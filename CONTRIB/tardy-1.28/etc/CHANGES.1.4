@@ -1,0 +1,1573 @@
+
+
+
+Project "tardy.1.4"                                               Page 1
+List of Changes                                 Wed Sep 13 15:27:53 2000
+
+Change  State           Description
+------- -------         -------------
+  10    completed       New release derived from tardy.1.3.
+  11    completed       change to use C++
+  12    completed       tar format input and output base classes
+  13    completed       cpio formats
+  14    completed       build RPM package spec
+  15    completed       more cpio formats
+  16    completed       re-jig output side
+  17    completed       weird checksum problems
+  18    completed       tracking header alignment
+  19    completed       FSF address
+  20    completed       aux -> etc
+  21    completed       aux -> etc
+  22    completed       aux -> etc
+  23    completed       conditional history updates
+
+
+
+Project "tardy.1.4", Change 10                                    Page 1
+Change Details                                  Wed Sep 13 15:27:54 2000
+
+NAME
+        Project "tardy.1.4", Delta 1, Change 10.
+
+SUMMARY
+        New release derived from tardy.1.3.
+
+DESCRIPTION
+        New release derived from tardy.1.3.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "unspecified"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   create      1         BUILDING
+        source  create      1         LICENSE
+        build   create      1         MANIFEST
+        build   create      1         Makefile.in
+        build   create      1         README
+        source  create      1         aux/BUILDING.man
+        source  create      1         aux/CHANGES.1.1
+        source  create      1         aux/CHANGES.1.2
+        source  create      1         aux/CHANGES.sh
+        source  create      1         aux/Howto.conf.in
+        source  create      1         aux/Howto.cook
+        source  create      1         aux/MANIFEST.sh
+        source  create      1         aux/Makefi.file.sh
+        source  create      1         aux/Makefile.awk
+        source  create      1         aux/Makefile.head
+        source  create      1         aux/Makefile.sh
+        source  create      1         aux/README.man
+        source  create      1         aux/config.h.in
+        source  create      1         aux/config.h.in1
+        source  create      1         aux/config.h.in2
+        source  create      1         aux/configure.in
+        source  create      1         aux/lsm.roff
+        source  create      1         aux/new.1.2.so
+        build   create      1         aux/new.so
+        source  create      1         aux/patch.file.sh
+        source  create      1         aux/patches.sh
+        source  create      1         aux/ssp.awk
+        source  create      1         aux/template/c
+        source  create      1         aux/template/generic
+        source  create      1         aux/template/h
+        source  create      1         aux/template/man
+        source  create      1         aux/template/ms
+        source  create      1         aux/template/report
+
+
+
+Project "tardy.1.4", Change 10                                    Page 2
+Change Details                                  Wed Sep 13 15:27:54 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         aux/template/sh
+        source  create      1         aux/template/test
+        source  create      1         aux/txt2c.awk
+        build   create      1         aux/version.so
+        source  create      1         common/ac/dirent.h
+        source  create      1         common/ac/limits.h
+        source  create      1         common/ac/stdarg.h
+        source  create      1         common/ac/stddef.h
+        source  create      1         common/ac/stdlib.h
+        source  create      1         common/ac/string.h
+        source  create      1         common/ac/termios.h
+        source  create      1         common/ac/time.h
+        source  create      1         common/ac/unistd.h
+        source  create      1         common/ansi.c
+        source  create      1         common/arglex.c
+        source  create      1         common/arglex.h
+        build   create      1         common/config.h.in
+        source  create      1         common/error.c
+        source  create      1         common/error.h
+        source  create      1         common/help.c
+        source  create      1         common/help.h
+        source  create      1         common/main.h
+        source  create      1         common/mem.c
+        source  create      1         common/mem.h
+        source  create      1         common/mprintf.c
+        source  create      1         common/mprintf.h
+        build   create      1         common/patchlevel.h
+        source  create      1         common/progname.c
+        source  create      1         common/progname.h
+        source  create      1         common/str.c
+        source  create      1         common/str.h
+        source  create      1         common/trace.c
+        source  create      1         common/trace.h
+        source  create      1         common/version.c
+        source  create      1         common/version.h
+        source  create      1         common/version_stmp.c
+        source  create      1         common/version_stmp.h
+        source  create      1         config
+        build   create      1         configure
+        source  create      1         man1/o__rules.so
+        source  create      1         man1/o_help.so
+        source  create      1         man1/tardy.1
+        source  create      1         man1/z_cr.so
+        source  create      1         man1/z_exit.so
+        source  create      1         tardy/main.c
+        source  create      1         tardy/tardy.c
+        source  create      1         tardy/tardy.h
+        test    create      1         test/00/t0001a.sh
+        test    create      1         test/00/t0002a.sh
+        test    create      1         test/00/t0003a.sh
+        test    create      1         test/00/t0004a.sh
+        test    create      1         test/00/t0005a.sh
+        test    create      1         test/00/t0006a.sh
+        test    create      1         test/00/t0007a.sh
+        test    create      1         test/00/t0008a.sh
+
+
+
+Project "tardy.1.4", Change 10                                    Page 3
+Change Details                                  Wed Sep 13 15:27:54 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        test    create      1         test/00/t0009a.sh
+        test    create      1         test/00/t0010a.sh
+        test    create      1         test/00/t0011a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sun Jan 25      pmiller
+                        22:49:01 1998
+        develop_begin   Sun Jan 25      pmiller
+                        22:49:01 1998
+        develop_end     Sun Jan 25      pmiller
+                        22:49:01 1998
+        review_pass     Sun Jan 25      pmiller
+                        22:49:01 1998
+        integrate_begin Sun Jan 25      pmiller
+                        22:49:01 1998
+        integrate_pass  Sun Jan 25      pmiller
+                        22:49:47 1998
+
+
+
+Project "tardy.1.4", Change 11                                    Page 1
+Change Details                                  Wed Sep 13 15:27:55 2000
+
+NAME
+        Project "tardy.1.4", Delta 2, Change 11.
+
+SUMMARY
+        change to use C++
+
+DESCRIPTION
+        change to use C++
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify      1 -> 2    BUILDING
+        build   modify      1 -> 2    MANIFEST
+        build   modify      1 -> 2    Makefile.in
+        build   modify      1 -> 2    README
+        source  modify      1 -> 2    aux/Howto.conf.in
+        source  modify      1 -> 2    aux/Howto.cook
+        source  modify      1 -> 2    aux/configure.in
+        build   modify      1 -> 2    aux/new.so
+        build   modify      1 -> 2    aux/version.so
+        source  create      1         common/ac/string.cc
+                                      Moved from common/ansi.c
+        source  remove      1         common/ansi.c
+                                      Moved to common/ac/string.cc
+        source  remove      1         common/arglex.c
+                                      Moved to common/arglex.cc
+        source  create      1         common/arglex.cc
+                                      Moved from common/arglex.c
+        source  modify      1 -> 2    common/arglex.h
+        build   modify      1 -> 2    common/config.h.in
+        source  remove      1         common/error.c
+                                      Moved to common/error.cc
+        source  create      1         common/error.cc
+                                      Moved from common/error.c
+        source  modify      1 -> 2    common/error.h
+        source  remove      1         common/help.c
+                                      Moved to common/help.cc
+        source  create      1         common/help.cc
+                                      Moved from common/help.c
+        source  modify      1 -> 2    common/help.h
+        source  modify      1 -> 2    common/main.h
+        source  remove      1         common/mem.c
+                                      Moved to common/mem.cc
+
+
+
+
+Project "tardy.1.4", Change 11                                    Page 2
+Change Details                                  Wed Sep 13 15:27:55 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         common/mem.cc
+                                      Moved from common/mem.c
+        source  modify      1 -> 2    common/mem.h
+        source  remove      1         common/mprintf.c
+                                      Moved to common/mprintf.cc
+        source  create      1         common/mprintf.cc
+                                      Moved from common/mprintf.c
+        source  modify      1 -> 2    common/mprintf.h
+        build   modify      1 -> 2    common/patchlevel.h
+        source  remove      1         common/progname.c
+                                      Moved to common/progname.cc
+        source  create      1         common/progname.cc
+                                      Moved from common/progname.c
+        source  modify      1 -> 2    common/progname.h
+        source  remove      1         common/str.c
+                                      Moved to common/str.cc
+        source  create      1         common/str.cc
+                                      Moved from common/str.c
+        source  modify      1 -> 2    common/str.h
+        source  remove      1         common/trace.c
+                                      Moved to common/trace.cc
+        source  create      1         common/trace.cc
+                                      Moved from common/trace.c
+        source  modify      1 -> 2    common/trace.h
+        source  create      1         common/versi_stamp.cc
+                                      Moved from common/version_stmp.c
+        source  remove      1         common/version.c
+                                      Moved to common/version.cc
+        source  create      1         common/version.cc
+                                      Moved from common/version.c
+        source  modify      1 -> 2    common/version.h
+        source  remove      1         common/version_stmp.c
+                                      Moved to common/versi_stamp.cc
+        source  modify      1 -> 2    common/version_stmp.h
+        source  modify      1 -> 2    config
+        build   modify      1 -> 2    configure
+        source  remove      1         tardy/main.c
+                                      Moved to tardy/main.cc
+        source  create      1         tardy/main.cc
+                                      Moved from tardy/main.c
+        source  remove      1         tardy/tardy.c
+                                      Moved to tardy/tardy.cc
+        source  create      1         tardy/tardy.cc
+                                      Moved from tardy/tardy.c
+        source  modify      1 -> 2    tardy/tardy.h
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sun Jan 25      pmiller
+                        22:52:30 1998
+        develop_begin   Sun Jan 25      pmiller  Elapsed time: 1.000
+                        22:52:41 1998            days.
+        develop_end     Mon Jan 26      pmiller
+                        18:18:48 1998
+
+
+
+Project "tardy.1.4", Change 11                                    Page 3
+Change Details                                  Wed Sep 13 15:27:55 2000
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        review_pass     Mon Jan 26      pmiller
+                        18:20:00 1998
+        integrate_begin Mon Jan 26      pmiller
+                        18:20:03 1998
+        integrate_fail  Mon Jan 26      pmiller  integration build
+                        18:21:09 1998            targets need attention
+        develop_end     Mon Jan 26      pmiller
+                        18:25:48 1998
+        review_pass     Mon Jan 26      pmiller
+                        18:25:51 1998
+        integrate_begin Mon Jan 26      pmiller
+                        18:25:53 1998
+        integrate_pass  Mon Jan 26      pmiller
+                        18:27:58 1998
+
+
+
+Project "tardy.1.4", Change 12                                    Page 1
+Change Details                                  Wed Sep 13 15:27:56 2000
+
+NAME
+        Project "tardy.1.4", Delta 3, Change 12.
+
+SUMMARY
+        tar format input and output base classes
+
+DESCRIPTION
+        This change introduces the base classes for reading and writing
+        tar archives.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify      2 -> 3    BUILDING
+        build   modify      2 -> 3    MANIFEST
+        build   modify      2 -> 3    Makefile.in
+        build   modify      2 -> 3    README
+        source  modify      2 -> 3    aux/Howto.cook
+        source  modify      2 -> 3    aux/configure.in
+        build   modify      2 -> 3    aux/new.so
+        source  modify      1 -> 2    aux/template/c
+        source  modify      1 -> 2    aux/template/h
+        build   modify      2 -> 3    aux/version.so
+        source  create      1         common/ac/fcntl.h
+        source  create      1         common/ac/stdio.h
+        source  create      1         common/cannonical.cc
+        source  create      1         common/cannonical.h
+        build   modify      2 -> 3    common/config.h.in
+        source  create      1         common/file/input.cc
+        source  create      1         common/file/input.h
+        source  create      1         common/file/input/normal.cc
+        source  create      1         common/file/input/normal.h
+        source  create      1         common/file/input/stdin.cc
+        source  create      1         common/file/input/stdin.h
+        source  create      1         common/file/output.cc
+        source  create      1         common/file/output.h
+        source  create      1         common/file/output/normal.cc
+        source  create      1         common/file/output/normal.h
+        source  create      1         common/file/output/stdout.cc
+        source  create      1         common/file/output/stdout.h
+        build   modify      2 -> 3    common/patchlevel.h
+        source  modify      1 -> 2    common/str.cc
+        source  modify      2 -> 3    common/str.h
+        source  create      1         common/tar/format.cc
+        source  create      1         common/tar/format.h
+        source  create      1         common/tar/header.cc
+        source  create      1         common/tar/header.h
+        source  create      1         common/tar/input.cc
+        source  create      1         common/tar/input.h
+
+
+
+Project "tardy.1.4", Change 12                                    Page 2
+Change Details                                  Wed Sep 13 15:27:56 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         common/tar/input/clean.cc
+        source  create      1         common/tar/input/clean.h
+        source  create      1         common/tar/input/group_name.cc
+        source  create      1         common/tar/input/group_name.h
+        source  create      1         common/tar/input/group_numbr.cc
+        source  create      1         common/tar/input/group_numbr.h
+        source  create      1         common/tar/input/mode_clear.cc
+        source  create      1         common/tar/input/mode_clear.h
+        source  create      1         common/tar/input/mode_set.cc
+        source  create      1         common/tar/input/mode_set.h
+        source  create      1         common/tar/input/now.cc
+        source  create      1         common/tar/input/now.h
+        source  create      1         common/tar/input/prefix.cc
+        source  create      1         common/tar/input/prefix.h
+        source  create      1         common/tar/input/remov_prefi.cc
+        source  create      1         common/tar/input/remov_prefi.h
+        source  create      1         common/tar/input/suppr_direc.cc
+        source  create      1         common/tar/input/suppr_direc.h
+        source  create      1         common/tar/input/tar.cc
+        source  create      1         common/tar/input/tar.h
+        source  create      1         common/tar/input/user_name.cc
+        source  create      1         common/tar/input/user_name.h
+        source  create      1         common/tar/input/user_number.cc
+        source  create      1         common/tar/input/user_number.h
+        source  create      1         common/tar/output.cc
+        source  create      1         common/tar/output.h
+        source  create      1         common/tar/output/list.cc
+        source  create      1         common/tar/output/list.h
+        source  create      1         common/tar/output/tar.cc
+        source  create      1         common/tar/output/tar.h
+        source  create      1         common/tar/output/tar_old.cc
+        source  create      1         common/tar/output/tar_old.h
+        source  create      1         common/tar/output/ustar.cc
+        source  create      1         common/tar/output/ustar.h
+        source  modify      2 -> 3    config
+        build   modify      2 -> 3    configure
+        source  modify      1 -> 2    tardy/tardy.cc
+        test    modify      1 -> 2    test/00/t0007a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Jan 26      pmiller
+                        18:29:32 1998
+        develop_begin   Mon Jan 26      pmiller  Elapsed time: 2.615
+                        18:29:35 1998            days.
+        develop_end     Wed Jan 28      pmiller
+                        23:06:10 1998
+        review_pass     Wed Jan 28      pmiller
+                        23:06:34 1998
+        integrate_begin Wed Jan 28      pmiller
+                        23:06:37 1998
+        integrate_pass  Wed Jan 28      pmiller
+                        23:09:07 1998
+
+
+
+Project "tardy.1.4", Change 13                                    Page 1
+Change Details                                  Wed Sep 13 15:27:58 2000
+
+NAME
+        Project "tardy.1.4", Delta 4, Change 13.
+
+SUMMARY
+        cpio formats
+
+DESCRIPTION
+        This change adds CPIO formats to tardy's repertoir.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify      3 -> 4    BUILDING
+        build   modify      3 -> 4    MANIFEST
+        build   modify      3 -> 4    Makefile.in
+        build   modify      3 -> 4    README
+        source  modify      3 -> 4    aux/Howto.cook
+        build   modify      3 -> 4    aux/new.so
+        build   modify      3 -> 4    aux/version.so
+        build   modify      3 -> 4    common/config.h.in
+        source  modify      1 -> 2    common/file/output.cc
+        source  modify      1 -> 2    common/file/output.h
+        source  modify      1 -> 2    common/file/output/normal.cc
+        source  modify      1 -> 2    common/file/output/normal.h
+        source  modify      1 -> 2    common/file/output/stdout.cc
+        source  modify      1 -> 2    common/file/output/stdout.h
+        build   modify      3 -> 4    common/patchlevel.h
+        source  modify      1 -> 2    common/tar/header.cc
+        source  modify      1 -> 2    common/tar/header.h
+        source  modify      1 -> 2    common/tar/input.cc
+        source  modify      1 -> 2    common/tar/input.h
+        source  modify      1 -> 2    common/tar/input/clean.cc
+        source  modify      1 -> 2    common/tar/input/clean.h
+        source  create      1         common/tar/input/filter_base.cc
+        source  create      1         common/tar/input/filter_base.h
+        source  modify      1 -> 2    common/tar/input/group_name.cc
+        source  modify      1 -> 2    common/tar/input/group_name.h
+        source  modify      1 -> 2    common/tar/input/group_numbr.cc
+        source  modify      1 -> 2    common/tar/input/group_numbr.h
+        source  modify      1 -> 2    common/tar/input/mode_clear.cc
+        source  modify      1 -> 2    common/tar/input/mode_clear.h
+        source  modify      1 -> 2    common/tar/input/mode_set.cc
+        source  modify      1 -> 2    common/tar/input/mode_set.h
+        source  modify      1 -> 2    common/tar/input/now.cc
+        source  modify      1 -> 2    common/tar/input/now.h
+        source  modify      1 -> 2    common/tar/input/prefix.cc
+        source  modify      1 -> 2    common/tar/input/prefix.h
+        source  modify      1 -> 2    common/tar/input/remov_prefi.cc
+        source  modify      1 -> 2    common/tar/input/remov_prefi.h
+
+
+
+Project "tardy.1.4", Change 13                                    Page 2
+Change Details                                  Wed Sep 13 15:27:58 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    common/tar/input/suppr_direc.cc
+        source  modify      1 -> 2    common/tar/input/suppr_direc.h
+        source  modify      1 -> 2    common/tar/input/tar.cc
+        source  modify      1 -> 2    common/tar/input/tar.h
+        source  modify      1 -> 2    common/tar/input/user_name.cc
+        source  modify      1 -> 2    common/tar/input/user_name.h
+        source  modify      1 -> 2    common/tar/input/user_number.cc
+        source  modify      1 -> 2    common/tar/input/user_number.h
+        source  modify      1 -> 2    common/tar/output.cc
+        source  modify      1 -> 2    common/tar/output.h
+        source  create      1         common/tar/output/cpio.cc
+        source  create      1         common/tar/output/cpio.h
+        source  create      1         common/tar/output/cpio/newascii.cc
+        source  create      1         common/tar/output/cpio/newascii.h
+        source  modify      1 -> 2    common/tar/output/list.cc
+        source  modify      1 -> 2    common/tar/output/list.h
+        source  modify      1 -> 2    common/tar/output/tar.cc
+        source  modify      1 -> 2    common/tar/output/tar.h
+        source  create      1         common/tar/output/tar_base.cc
+        source  create      1         common/tar/output/tar_base.h
+        source  modify      1 -> 2    common/tar/output/tar_old.cc
+        source  modify      1 -> 2    common/tar/output/tar_old.h
+        source  modify      1 -> 2    common/tar/output/ustar.cc
+        source  modify      1 -> 2    common/tar/output/ustar.h
+        build   modify      3 -> 4    configure
+        source  modify      1 -> 2    tardy/main.cc
+        source  modify      2 -> 3    tardy/tardy.cc
+        source  modify      2 -> 3    tardy/tardy.h
+        test    create      1         test/00/t0012a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Thu Jan 29      pmiller
+                        18:04:14 1998
+        develop_begin   Thu Jan 29      pmiller  Elapsed time: 2.082
+                        18:04:21 1998            days.
+        develop_end     Sun Feb  1      pmiller
+                        18:41:06 1998
+        review_pass     Sun Feb  1      pmiller
+                        18:43:16 1998
+        integrate_begin Sun Feb  1      pmiller
+                        18:43:18 1998
+        integrate_pass  Sun Feb  1      pmiller
+                        18:45:28 1998
+
+
+
+Project "tardy.1.4", Change 14                                    Page 1
+Change Details                                  Wed Sep 13 15:27:59 2000
+
+NAME
+        Project "tardy.1.4", Delta 5, Change 14.
+
+SUMMARY
+        build RPM package spec
+
+DESCRIPTION
+        build RPM package spec
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify      4 -> 5    BUILDING
+        build   modify      4 -> 5    MANIFEST
+        build   modify      4 -> 5    Makefile.in
+        build   modify      4 -> 5    README
+        source  modify      1 -> 2    aux/BUILDING.man
+        source  modify      4 -> 5    aux/Howto.cook
+        source  modify      1 -> 2    aux/Makefi.file.sh
+        source  modify      1 -> 2    aux/Makefile.head
+        source  modify      1 -> 2    aux/Makefile.sh
+        source  modify      1 -> 2    aux/README.man
+        source  create      1         aux/archive.cook
+        source  create      1         aux/html.roff
+        source  modify      1 -> 2    aux/lsm.roff
+        build   modify      4 -> 5    aux/new.so
+        source  create      1         aux/spec.sh
+        source  create      1         aux/tardy.gif.uue
+        build   modify      4 -> 5    aux/version.so
+        build   modify      4 -> 5    common/config.h.in
+        source  modify      1 -> 2    common/help.cc
+        build   modify      4 -> 5    common/patchlevel.h
+        build   modify      4 -> 5    configure
+        source  modify      1 -> 2    man1/z_cr.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sun Feb  1      pmiller
+                        21:03:23 1998
+        develop_begin   Sun Feb  1      pmiller  Elapsed time: 2.033
+                        21:03:27 1998            days.
+        develop_end     Tue Feb  3      pmiller
+                        21:18:30 1998
+
+
+
+
+Project "tardy.1.4", Change 14                                    Page 2
+Change Details                                  Wed Sep 13 15:27:59 2000
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        review_pass     Tue Feb  3      pmiller
+                        21:18:33 1998
+        integrate_begin Tue Feb  3      pmiller
+                        21:18:45 1998
+        integrate_pass  Tue Feb  3      pmiller
+                        21:23:31 1998
+
+
+
+Project "tardy.1.4", Change 15                                    Page 1
+Change Details                                  Wed Sep 13 15:28:00 2000
+
+NAME
+        Project "tardy.1.4", Delta 6, Change 15.
+
+SUMMARY
+        more cpio formats
+
+DESCRIPTION
+        This change adds more cpio output formats.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify      5 -> 6    BUILDING
+        build   modify      5 -> 6    MANIFEST
+        build   modify      5 -> 6    Makefile.in
+        build   modify      5 -> 6    README
+        build   modify      5 -> 6    aux/new.so
+        build   modify      5 -> 6    aux/version.so
+        build   modify      5 -> 6    common/config.h.in
+        source  create      1         common/fstrcmp.cc
+        source  create      1         common/fstrcmp.h
+        build   modify      5 -> 6    common/patchlevel.h
+        source  modify      3 -> 4    common/str.h
+        source  create      1         common/symtab.cc
+        source  create      1         common/symtab.h
+        source  modify      1 -> 2    common/tar/output/cpio.cc
+        source  create      1         common/tar/output/cpio/oldascii.cc
+        source  create      1         common/tar/output/cpio/oldascii.h
+        build   modify      5 -> 6    configure
+        source  create      1         tardy/ofmt.cc
+        source  create      1         tardy/ofmt.h
+        source  modify      3 -> 4    tardy/tardy.cc
+        test    create      1         test/00/t0013a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Feb  3      pmiller
+                        21:36:11 1998
+        develop_begin   Tue Feb  3      pmiller  Elapsed time: 3.192
+                        21:36:15 1998            days.
+        develop_end     Fri Feb  6      pmiller
+                        23:02:32 1998
+        review_pass     Fri Feb  6      pmiller
+                        23:02:36 1998
+        integrate_begin Fri Feb  6      pmiller
+                        23:02:39 1998
+        integrate_pass  Fri Feb  6      pmiller
+                        23:04:58 1998
+
+
+
+Project "tardy.1.4", Change 16                                    Page 1
+Change Details                                  Wed Sep 13 15:28:00 2000
+
+NAME
+        Project "tardy.1.4", Delta 7, Change 16.
+
+SUMMARY
+        re-jig output side
+
+DESCRIPTION
+        This change re-aranges the source code tree to better reflect
+        the inheritance heirachy.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify      6 -> 7    BUILDING
+        build   modify      6 -> 7    MANIFEST
+        build   modify      6 -> 7    Makefile.in
+        build   modify      6 -> 7    README
+        build   modify      6 -> 7    aux/new.so
+        build   modify      6 -> 7    aux/version.so
+        build   modify      6 -> 7    common/config.h.in
+        build   modify      6 -> 7    common/patchlevel.h
+        source  remove      2         common/tar/output/tar.cc
+                                      Moved to common/tar/output/tar/
+                                      bsd.cc
+        source  remove      2         common/tar/output/tar.h
+                                      Moved to common/tar/output/tar/
+                                      bsd.h
+        source  create      1         common/tar/output/tar/bsd.cc
+                                      Moved from common/tar/output/
+                                      tar.cc
+        source  create      1         common/tar/output/tar/bsd.h
+                                      Moved from common/tar/output/tar.h
+        source  create      1         common/tar/output/tar/posix.cc
+                                      Moved from common/tar/output/
+                                      ustar.cc
+        source  create      1         common/tar/output/tar/posix.h
+                                      Moved from common/tar/output/
+                                      ustar.h
+        source  create      1         common/tar/output/tar/v7.cc
+                                      Moved from common/tar/output/tar_
+                                      old.cc
+        source  create      1         common/tar/output/tar/v7.h
+                                      Moved from common/tar/output/tar_
+                                      old.h
+
+
+
+
+Project "tardy.1.4", Change 16                                    Page 2
+Change Details                                  Wed Sep 13 15:28:00 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  remove      2         common/tar/output/tar_old.cc
+                                      Moved to common/tar/output/tar/
+                                      v7.cc
+        source  remove      2         common/tar/output/tar_old.h
+                                      Moved to common/tar/output/tar/
+                                      v7.h
+        source  remove      2         common/tar/output/ustar.cc
+                                      Moved to common/tar/output/tar/
+                                      posix.cc
+        source  remove      2         common/tar/output/ustar.h
+                                      Moved to common/tar/output/tar/
+                                      posix.h
+        build   modify      6 -> 7    configure
+        source  modify      1 -> 2    tardy/ofmt.cc
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Fri Feb  6      pmiller
+                        23:14:22 1998
+        develop_begin   Fri Feb  6      pmiller  Elapsed time: 1.000
+                        23:14:29 1998            days.
+        develop_end     Sat Feb  7      pmiller
+                        20:31:36 1998
+        review_pass     Sat Feb  7      pmiller
+                        20:31:39 1998
+        integrate_begin Sat Feb  7      pmiller
+                        20:31:42 1998
+        integrate_pass  Sat Feb  7      pmiller
+                        20:35:10 1998
+
+
+
+Project "tardy.1.4", Change 17                                    Page 1
+Change Details                                  Wed Sep 13 15:28:01 2000
+
+NAME
+        Project "tardy.1.4", Delta 8, Change 17.
+
+SUMMARY
+        weird checksum problems
+
+DESCRIPTION
+        This change fixes a bug which gave weird checksum problems.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify      7 -> 8    BUILDING
+        build   modify      7 -> 8    MANIFEST
+        build   modify      7 -> 8    Makefile.in
+        build   modify      7 -> 8    README
+        source  modify      5 -> 6    aux/Howto.cook
+        build   modify      7 -> 8    aux/new.so
+        build   modify      7 -> 8    aux/version.so
+        build   modify      7 -> 8    common/config.h.in
+        build   modify      7 -> 8    common/patchlevel.h
+        source  modify      1 -> 2    common/tar/format.cc
+        source  modify      1 -> 2    common/tar/format.h
+        source  modify      2 -> 3    common/tar/input/tar.cc
+        build   modify      7 -> 8    configure
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sat Mar  6      pmiller
+                        22:26:39 1999
+        develop_begin   Sat Mar  6      pmiller  Elapsed time: 0.059
+                        22:26:43 1999            days.
+        develop_end     Sat Mar  6      pmiller
+                        22:53:20 1999
+        review_pass     Sat Mar  6      pmiller
+                        22:53:22 1999
+        integrate_begin Sat Mar  6      pmiller
+                        22:53:26 1999
+        integrate_pass  Sat Mar  6      pmiller
+                        22:56:05 1999
+
+
+
+Project "tardy.1.4", Change 18                                    Page 1
+Change Details                                  Wed Sep 13 15:28:02 2000
+
+NAME
+        Project "tardy.1.4", Delta 9, Change 18.
+
+SUMMARY
+        tracking header alignment
+
+DESCRIPTION
+        This change adds code for tracking header alignment, to aid in
+        finding a bug.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify      8 -> 9    BUILDING
+        build   modify      8 -> 9    MANIFEST
+        build   modify      8 -> 9    Makefile.in
+        build   modify      8 -> 9    README
+        build   modify      8 -> 9    aux/new.so
+        build   modify      8 -> 9    aux/version.so
+        build   modify      8 -> 9    common/config.h.in
+        build   modify      8 -> 9    common/patchlevel.h
+        source  modify      2 -> 3    common/tar/input/suppr_direc.cc
+        source  modify      3 -> 4    common/tar/input/tar.cc
+        source  modify      2 -> 3    common/tar/input/tar.h
+        build   modify      8 -> 9    configure
+        source  modify      4 -> 5    tardy/tardy.cc
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Mar  9      pmiller
+                        08:48:13 1999
+        develop_begin   Tue Mar  9      pmiller  Elapsed time: 0.226
+                        08:48:22 1999            days.
+        develop_end     Tue Mar  9      pmiller
+                        10:30:12 1999
+        review_pass     Tue Mar  9      pmiller
+                        10:30:19 1999
+        integrate_begin Tue Mar  9      pmiller
+                        10:30:21 1999
+        integrate_pass  Tue Mar  9      pmiller
+                        10:31:52 1999
+
+
+
+Project "tardy.1.4", Change 19                                    Page 1
+Change Details                                  Wed Sep 13 15:28:02 2000
+
+NAME
+        Project "tardy.1.4", Delta 10, Change 19.
+
+SUMMARY
+        FSF address
+
+DESCRIPTION
+        This change update the FSF address in the GPL file headers.
+
+        This change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify      9 -> 10   BUILDING
+        source  modify      1 -> 2    LICENSE
+        build   modify      9 -> 10   MANIFEST
+        build   modify      9 -> 10   Makefile.in
+        build   modify      9 -> 10   README
+        source  modify      2 -> 3    aux/BUILDING.man
+        source  modify      1 -> 2    aux/CHANGES.sh
+        source  modify      2 -> 3    aux/Howto.conf.in
+        source  modify      6 -> 7    aux/Howto.cook
+        source  modify      1 -> 2    aux/MANIFEST.sh
+        source  modify      2 -> 3    aux/Makefi.file.sh
+        source  modify      1 -> 2    aux/Makefile.awk
+        source  modify      2 -> 3    aux/Makefile.head
+        source  modify      2 -> 3    aux/Makefile.sh
+        source  modify      2 -> 3    aux/README.man
+        source  modify      1 -> 2    aux/archive.cook
+        source  modify      1 -> 2    aux/config.h.in1
+        source  modify      3 -> 4    aux/configure.in
+        source  modify      2 -> 3    aux/lsm.roff
+        source  modify      1 -> 2    aux/new.1.2.so
+        build   modify      9 -> 10   aux/new.so
+        source  modify      1 -> 2    aux/patch.file.sh
+        source  modify      1 -> 2    aux/patches.sh
+        source  modify      1 -> 2    aux/ssp.awk
+        source  modify      1 -> 2    aux/tardy.gif.uue
+        source  modify      2 -> 3    aux/template/c
+        source  modify      1 -> 2    aux/template/generic
+        source  modify      2 -> 3    aux/template/h
+        source  modify      1 -> 2    aux/template/man
+        source  modify      1 -> 2    aux/template/ms
+        source  modify      1 -> 2    aux/template/report
+        source  modify      1 -> 2    aux/template/sh
+        source  modify      1 -> 2    aux/template/test
+        source  modify      1 -> 2    aux/txt2c.awk
+        build   modify      9 -> 10   aux/version.so
+
+
+
+Project "tardy.1.4", Change 19                                    Page 2
+Change Details                                  Wed Sep 13 15:28:02 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    common/ac/dirent.h
+        source  modify      1 -> 2    common/ac/limits.h
+        source  modify      1 -> 2    common/ac/stdarg.h
+        source  modify      1 -> 2    common/ac/stddef.h
+        source  modify      1 -> 2    common/ac/stdlib.h
+        source  modify      1 -> 2    common/ac/string.cc
+        source  modify      1 -> 2    common/ac/string.h
+        source  modify      1 -> 2    common/ac/termios.h
+        source  modify      1 -> 2    common/ac/time.h
+        source  modify      1 -> 2    common/ac/unistd.h
+        source  modify      1 -> 2    common/arglex.cc
+        source  modify      2 -> 3    common/arglex.h
+        source  modify      1 -> 2    common/cannonical.cc
+        source  modify      1 -> 2    common/cannonical.h
+        build   modify      9 -> 10   common/config.h.in
+        source  modify      1 -> 2    common/error.cc
+        source  modify      2 -> 3    common/error.h
+        source  modify      1 -> 2    common/file/input.cc
+        source  modify      1 -> 2    common/file/input.h
+        source  modify      1 -> 2    common/file/input/normal.cc
+        source  modify      1 -> 2    common/file/input/normal.h
+        source  modify      1 -> 2    common/file/input/stdin.cc
+        source  modify      1 -> 2    common/file/input/stdin.h
+        source  modify      2 -> 3    common/file/output.cc
+        source  modify      2 -> 3    common/file/output.h
+        source  modify      2 -> 3    common/file/output/normal.cc
+        source  modify      2 -> 3    common/file/output/normal.h
+        source  modify      2 -> 3    common/file/output/stdout.cc
+        source  modify      2 -> 3    common/file/output/stdout.h
+        source  modify      1 -> 2    common/fstrcmp.cc
+        source  modify      1 -> 2    common/fstrcmp.h
+        source  modify      2 -> 3    common/help.cc
+        source  modify      2 -> 3    common/help.h
+        source  modify      2 -> 3    common/main.h
+        source  modify      1 -> 2    common/mem.cc
+        source  modify      2 -> 3    common/mem.h
+        source  modify      1 -> 2    common/mprintf.cc
+        source  modify      2 -> 3    common/mprintf.h
+        build   modify      9 -> 10   common/patchlevel.h
+        source  modify      1 -> 2    common/progname.cc
+        source  modify      2 -> 3    common/progname.h
+        source  modify      2 -> 3    common/str.cc
+        source  modify      4 -> 5    common/str.h
+        source  modify      1 -> 2    common/symtab.cc
+        source  modify      1 -> 2    common/symtab.h
+        source  modify      2 -> 3    common/tar/format.cc
+        source  modify      2 -> 3    common/tar/format.h
+        source  modify      2 -> 3    common/tar/header.cc
+        source  modify      2 -> 3    common/tar/header.h
+        source  modify      2 -> 3    common/tar/input.cc
+        source  modify      2 -> 3    common/tar/input.h
+        source  modify      2 -> 3    common/tar/input/clean.cc
+        source  modify      2 -> 3    common/tar/input/clean.h
+        source  modify      1 -> 2    common/tar/input/filter_base.cc
+        source  modify      1 -> 2    common/tar/input/filter_base.h
+
+
+
+Project "tardy.1.4", Change 19                                    Page 3
+Change Details                                  Wed Sep 13 15:28:02 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      2 -> 3    common/tar/input/group_name.cc
+        source  modify      2 -> 3    common/tar/input/group_name.h
+        source  modify      2 -> 3    common/tar/input/group_numbr.cc
+        source  modify      2 -> 3    common/tar/input/group_numbr.h
+        source  modify      2 -> 3    common/tar/input/mode_clear.cc
+        source  modify      2 -> 3    common/tar/input/mode_clear.h
+        source  modify      2 -> 3    common/tar/input/mode_set.cc
+        source  modify      2 -> 3    common/tar/input/mode_set.h
+        source  modify      2 -> 3    common/tar/input/now.cc
+        source  modify      2 -> 3    common/tar/input/now.h
+        source  modify      2 -> 3    common/tar/input/prefix.cc
+        source  modify      2 -> 3    common/tar/input/prefix.h
+        source  modify      2 -> 3    common/tar/input/remov_prefi.cc
+        source  modify      2 -> 3    common/tar/input/remov_prefi.h
+        source  modify      3 -> 4    common/tar/input/suppr_direc.cc
+        source  modify      2 -> 3    common/tar/input/suppr_direc.h
+        source  modify      4 -> 5    common/tar/input/tar.cc
+        source  modify      3 -> 4    common/tar/input/tar.h
+        source  modify      2 -> 3    common/tar/input/user_name.cc
+        source  modify      2 -> 3    common/tar/input/user_name.h
+        source  modify      2 -> 3    common/tar/input/user_number.cc
+        source  modify      2 -> 3    common/tar/input/user_number.h
+        source  modify      2 -> 3    common/tar/output.cc
+        source  modify      2 -> 3    common/tar/output.h
+        source  modify      2 -> 3    common/tar/output/cpio.cc
+        source  modify      1 -> 2    common/tar/output/cpio.h
+        source  modify      1 -> 2    common/tar/output/cpio/newascii.cc
+        source  modify      1 -> 2    common/tar/output/cpio/newascii.h
+        source  modify      1 -> 2    common/tar/output/cpio/oldascii.cc
+        source  modify      1 -> 2    common/tar/output/cpio/oldascii.h
+        source  modify      2 -> 3    common/tar/output/list.cc
+        source  modify      2 -> 3    common/tar/output/list.h
+        source  modify      1 -> 2    common/tar/output/tar/bsd.cc
+        source  modify      1 -> 2    common/tar/output/tar/bsd.h
+        source  modify      1 -> 2    common/tar/output/tar/posix.cc
+        source  modify      1 -> 2    common/tar/output/tar/posix.h
+        source  modify      1 -> 2    common/tar/output/tar/v7.cc
+        source  modify      1 -> 2    common/tar/output/tar/v7.h
+        source  modify      1 -> 2    common/tar/output/tar_base.cc
+        source  modify      1 -> 2    common/tar/output/tar_base.h
+        source  modify      1 -> 2    common/trace.cc
+        source  modify      2 -> 3    common/trace.h
+        source  modify      1 -> 2    common/versi_stamp.cc
+        source  modify      1 -> 2    common/version.cc
+        source  modify      2 -> 3    common/version.h
+        source  modify      2 -> 3    common/version_stmp.h
+        source  modify      3 -> 4    config
+        build   modify      9 -> 10   configure
+        source  modify      1 -> 2    man1/o__rules.so
+        source  modify      1 -> 2    man1/o_help.so
+        source  modify      1 -> 2    man1/tardy.1
+        source  modify      2 -> 3    man1/z_cr.so
+        source  modify      1 -> 2    man1/z_exit.so
+        source  modify      2 -> 3    tardy/main.cc
+        source  modify      2 -> 3    tardy/ofmt.cc
+
+
+
+Project "tardy.1.4", Change 19                                    Page 4
+Change Details                                  Wed Sep 13 15:28:02 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    tardy/ofmt.h
+        source  modify      5 -> 6    tardy/tardy.cc
+        source  modify      3 -> 4    tardy/tardy.h
+        test    modify      1 -> 2    test/00/t0001a.sh
+        test    modify      1 -> 2    test/00/t0002a.sh
+        test    modify      1 -> 2    test/00/t0003a.sh
+        test    modify      1 -> 2    test/00/t0004a.sh
+        test    modify      1 -> 2    test/00/t0005a.sh
+        test    modify      1 -> 2    test/00/t0006a.sh
+        test    modify      2 -> 3    test/00/t0007a.sh
+        test    modify      1 -> 2    test/00/t0008a.sh
+        test    modify      1 -> 2    test/00/t0009a.sh
+        test    modify      1 -> 2    test/00/t0010a.sh
+        test    modify      1 -> 2    test/00/t0011a.sh
+        test    modify      1 -> 2    test/00/t0012a.sh
+        test    modify      1 -> 2    test/00/t0013a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Thu Aug  5      pmiller
+                        11:38:27 1999
+        develop_begin   Thu Aug  5      pmiller  Elapsed time: 0.085
+                        11:38:29 1999            days.
+        develop_end     Thu Aug  5      pmiller
+                        12:16:54 1999
+        review_pass     Thu Aug  5      pmiller
+                        12:16:58 1999
+        integrate_begin Thu Aug  5      pmiller
+                        12:17:02 1999
+        integrate_pass  Thu Aug  5      pmiller
+                        12:22:58 1999
+
+
+
+Project "tardy.1.4", Change 20                                    Page 1
+Change Details                                  Wed Sep 13 15:28:05 2000
+
+NAME
+        Project "tardy.1.4", Delta 11, Change 20.
+
+SUMMARY
+        aux -> etc
+
+DESCRIPTION
+        This change moves the "aux" directory to "etc".  This avoids a
+        Cygwin build problem.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify     10 -> 11   BUILDING
+        build   modify     10 -> 11   MANIFEST
+        build   modify     10 -> 11   Makefile.in
+        build   modify     10 -> 11   README
+        source  remove      3         aux/BUILDING.man
+                                      Moved to etc/BUILDING.man
+        source  remove      1         aux/CHANGES.1.1
+                                      Moved to etc/CHANGES.1.1
+        source  remove      1         aux/CHANGES.1.2
+                                      Moved to etc/CHANGES.1.2
+        source  remove      2         aux/CHANGES.sh
+                                      Moved to etc/CHANGES.sh
+        source  remove      3         aux/Howto.conf.in
+                                      Moved to etc/Howto.conf.in
+        source  remove      7         aux/Howto.cook
+                                      Moved to etc/Howto.cook
+        source  remove      2         aux/MANIFEST.sh
+                                      Moved to etc/MANIFEST.sh
+        source  remove      3         aux/Makefi.file.sh
+                                      Moved to etc/Makefi.file.sh
+        source  remove      2         aux/Makefile.awk
+                                      Moved to etc/Makefile.awk
+        source  remove      3         aux/Makefile.head
+                                      Moved to etc/Makefile.head
+        source  remove      3         aux/Makefile.sh
+                                      Moved to etc/Makefile.sh
+        source  remove      3         aux/README.man
+                                      Moved to etc/README.man
+        source  remove      2         aux/archive.cook
+                                      Moved to etc/archive.cook
+        source  remove      1         aux/config.h.in
+                                      Moved to etc/config.h.in
+
+
+
+Project "tardy.1.4", Change 20                                    Page 2
+Change Details                                  Wed Sep 13 15:28:05 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  remove      2         aux/config.h.in1
+                                      Moved to etc/config.h.in1
+        source  remove      1         aux/config.h.in2
+                                      Moved to etc/config.h.in2
+        source  remove      4         aux/configure.in
+                                      Moved to etc/configure.in
+        source  remove      1         aux/html.roff
+                                      Moved to etc/html.roff
+        source  remove      3         aux/lsm.roff
+                                      Moved to etc/lsm.roff
+        source  remove      2         aux/new.1.2.so
+                                      Moved to etc/new.1.2.so
+        build   modify     10 -> 11   aux/new.so
+        source  remove      2         aux/patch.file.sh
+                                      Moved to etc/patch.file.sh
+        source  remove      2         aux/patches.sh
+                                      Moved to etc/patches.sh
+        source  remove      1         aux/spec.sh
+                                      Moved to etc/spec.sh
+        source  remove      2         aux/ssp.awk
+                                      Moved to etc/ssp.awk
+        source  remove      2         aux/tardy.gif.uue
+                                      Moved to etc/tardy.gif.uue
+        source  remove      3         aux/template/c
+                                      Moved to etc/template/c
+        source  remove      2         aux/template/generic
+                                      Moved to etc/template/generic
+        source  remove      3         aux/template/h
+                                      Moved to etc/template/h
+        source  remove      2         aux/template/man
+                                      Moved to etc/template/man
+        source  remove      2         aux/template/ms
+                                      Moved to etc/template/ms
+        source  remove      2         aux/template/report
+                                      Moved to etc/template/report
+        source  remove      2         aux/template/sh
+                                      Moved to etc/template/sh
+        source  remove      2         aux/template/test
+                                      Moved to etc/template/test
+        source  remove      2         aux/txt2c.awk
+                                      Moved to etc/txt2c.awk
+        build   modify     10 -> 11   aux/version.so
+        build   modify     10 -> 11   common/config.h.in
+        build   modify     10 -> 11   common/patchlevel.h
+        source  modify      4 -> 5    config
+        build   modify     10 -> 11   configure
+        source  create      1         etc/BUILDING.man
+                                      Moved from aux/BUILDING.man
+        source  create      1         etc/CHANGES.1.1
+                                      Moved from aux/CHANGES.1.1
+        source  create      1         etc/CHANGES.1.2
+                                      Moved from aux/CHANGES.1.2
+        source  create      1         etc/CHANGES.sh
+                                      Moved from aux/CHANGES.sh
+
+
+
+
+Project "tardy.1.4", Change 20                                    Page 3
+Change Details                                  Wed Sep 13 15:28:05 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         etc/Howto.conf.in
+                                      Moved from aux/Howto.conf.in
+        source  create      1         etc/Howto.cook
+                                      Moved from aux/Howto.cook
+        source  create      1         etc/MANIFEST.sh
+                                      Moved from aux/MANIFEST.sh
+        source  create      1         etc/Makefi.file.sh
+                                      Moved from aux/Makefi.file.sh
+        source  create      1         etc/Makefile.awk
+                                      Moved from aux/Makefile.awk
+        source  create      1         etc/Makefile.head
+                                      Moved from aux/Makefile.head
+        source  create      1         etc/Makefile.sh
+                                      Moved from aux/Makefile.sh
+        source  create      1         etc/README.man
+                                      Moved from aux/README.man
+        source  create      1         etc/archive.cook
+                                      Moved from aux/archive.cook
+        source  create      1         etc/config.h.in
+                                      Moved from aux/config.h.in
+        source  create      1         etc/config.h.in1
+                                      Moved from aux/config.h.in1
+        source  create      1         etc/config.h.in2
+                                      Moved from aux/config.h.in2
+        source  create      1         etc/configure.in
+                                      Moved from aux/configure.in
+        source  create      1         etc/html.roff
+                                      Moved from aux/html.roff
+        source  create      1         etc/lsm.roff
+                                      Moved from aux/lsm.roff
+        source  create      1         etc/new.1.2.so
+                                      Moved from aux/new.1.2.so
+        source  create      1         etc/patch.file.sh
+                                      Moved from aux/patch.file.sh
+        source  create      1         etc/patches.sh
+                                      Moved from aux/patches.sh
+        source  create      1         etc/spec.sh
+                                      Moved from aux/spec.sh
+        source  create      1         etc/ssp.awk
+                                      Moved from aux/ssp.awk
+        source  create      1         etc/tardy.gif.uue
+                                      Moved from aux/tardy.gif.uue
+        source  create      1         etc/template/c
+                                      Moved from aux/template/c
+        source  create      1         etc/template/generic
+                                      Moved from aux/template/generic
+        source  create      1         etc/template/h
+                                      Moved from aux/template/h
+        source  create      1         etc/template/man
+                                      Moved from aux/template/man
+        source  create      1         etc/template/ms
+                                      Moved from aux/template/ms
+        source  create      1         etc/template/report
+                                      Moved from aux/template/report
+
+
+
+
+Project "tardy.1.4", Change 20                                    Page 4
+Change Details                                  Wed Sep 13 15:28:05 2000
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         etc/template/sh
+                                      Moved from aux/template/sh
+        source  create      1         etc/template/test
+                                      Moved from aux/template/test
+        source  create      1         etc/txt2c.awk
+                                      Moved from aux/txt2c.awk
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Sep 13      pmiller
+                        13:58:12 2000
+        develop_begin   Wed Sep 13      pmiller  Elapsed time: 0.044
+                        13:58:13 2000            days.
+        develop_end     Wed Sep 13      pmiller
+                        14:17:54 2000
+        review_pass     Wed Sep 13      pmiller
+                        14:19:48 2000
+        integrate_begin Wed Sep 13      pmiller  Elapsed time: 0.029
+                        14:19:53 2000            days.
+        integrate_pass  Wed Sep 13      pmiller
+                        14:33:06 2000
+
+
+
+Project "tardy.1.4", Change 21                                    Page 1
+Change Details                                  Wed Sep 13 15:28:07 2000
+
+NAME
+        Project "tardy.1.4", Delta 12, Change 21.
+
+SUMMARY
+        aux -> etc
+
+DESCRIPTION
+        This change catches some more places aux was used.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by chain.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify     11 -> 12   BUILDING
+        build   modify     11 -> 12   MANIFEST
+        build   modify     11 -> 12   Makefile.in
+        build   modify     11 -> 12   README
+        build   modify     11 -> 12   aux/new.so
+        build   modify     11 -> 12   aux/version.so
+        build   modify     11 -> 12   common/config.h.in
+        source  modify      3 -> 4    common/help.cc
+        build   modify     11 -> 12   common/patchlevel.h
+        build   modify     11 -> 12   configure
+        source  modify      1 -> 2    etc/BUILDING.man
+        source  modify      1 -> 2    etc/Makefi.file.sh
+        source  modify      1 -> 2    etc/Makefile.sh
+        source  modify      1 -> 2    etc/README.man
+        source  modify      1 -> 2    etc/configure.in
+        source  modify      1 -> 2    etc/lsm.roff
+        source  modify      1 -> 2    etc/spec.sh
+        source  modify      3 -> 4    man1/z_cr.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Sep 13      pmiller
+                        14:39:36 2000
+        develop_begin   Wed Sep 13      pmiller
+                        14:39:37 2000
+        develop_end     Wed Sep 13      pmiller
+                        14:47:44 2000
+        review_pass     Wed Sep 13      pmiller
+                        14:47:49 2000
+        integrate_begin Wed Sep 13      pmiller
+                        14:47:51 2000
+
+
+
+
+Project "tardy.1.4", Change 21                                    Page 2
+Change Details                                  Wed Sep 13 15:28:07 2000
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        integrate_pass  Wed Sep 13      pmiller
+                        14:50:21 2000
+
+
+
+Project "tardy.1.4", Change 22                                    Page 1
+Change Details                                  Wed Sep 13 15:28:08 2000
+
+NAME
+        Project "tardy.1.4", Delta 13, Change 22.
+
+SUMMARY
+        aux -> etc
+
+DESCRIPTION
+        This change fixes stil more places the aux directory was named.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by chain.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify     12 -> 13   BUILDING
+        build   modify     12 -> 13   MANIFEST
+        build   modify     12 -> 13   Makefile.in
+        build   modify     12 -> 13   README
+        build   remove     12         aux/new.so
+        build   remove     12         aux/version.so
+        build   modify     12 -> 13   common/config.h.in
+        build   modify     12 -> 13   common/patchlevel.h
+        build   modify     12 -> 13   configure
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Sep 13      pmiller
+                        15:07:22 2000
+        develop_begin   Wed Sep 13      pmiller
+                        15:07:23 2000
+        develop_end     Wed Sep 13      pmiller
+                        15:08:53 2000
+        review_pass     Wed Sep 13      pmiller
+                        15:10:12 2000
+        integrate_begin Wed Sep 13      pmiller
+                        15:10:14 2000
+        integrate_pass  Wed Sep 13      pmiller
+                        15:12:41 2000
+
+
+
+Project "tardy.1.4", Change 23                                    Page 1
+Change Details                                  Wed Sep 13 15:28:08 2000
+
+NAME
+        Project "tardy.1.4", Delta 14, Change 23.
+
+SUMMARY
+        conditional history updates
+
+DESCRIPTION
+        This change adds conditional history updates.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify     13         BUILDING
+        build   modify     13         MANIFEST
+        build   modify     13         Makefile.in
+        build   modify     13         README
+        build   modify     13         common/config.h.in
+        build   modify     13 -> 14   common/patchlevel.h
+        source  modify      5 -> 6    config
+        build   modify     13         configure
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Sep 13      pmiller
+                        15:17:31 2000
+        develop_begin   Wed Sep 13      pmiller
+                        15:17:32 2000
+        develop_end     Wed Sep 13      pmiller
+                        15:18:56 2000
+        review_pass     Wed Sep 13      pmiller
+                        15:18:57 2000
+        integrate_begin Wed Sep 13      pmiller
+                        15:18:57 2000
+        integrate_      Wed Sep 13      pmiller
+        begin_undo      15:19:49 2000
+        develop_end_    Wed Sep 13      pmiller
+        undo            15:19:55 2000
+        develop_end     Wed Sep 13      pmiller
+                        15:20:34 2000
+        review_pass     Wed Sep 13      pmiller
+                        15:20:34 2000
+        integrate_begin Wed Sep 13      pmiller
+                        15:20:35 2000
+
+
+
+
+Project "tardy.1.4", Change 23                                    Page 2
+Change Details                                  Wed Sep 13 15:28:08 2000
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        integrate_pass  Wed Sep 13      pmiller
+                        15:21:10 2000

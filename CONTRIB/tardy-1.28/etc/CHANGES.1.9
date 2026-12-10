@@ -1,0 +1,347 @@
+
+
+
+Project "tardy.1.9"                                               Page 1
+List of Changes                                 Wed Oct 16 21:42:48 2002
+
+Change  State           Description
+------- -------         -------------
+  10    completed       prepare for release
+  11    completed       more gcc 3 build issues
+  12    completed       rename class string to rcstring
+  13    completed       typos
+  14    completed       man page error
+
+
+
+Project "tardy.1.9", Change 10                                    Page 1
+Change Details                                  Wed Oct 16 21:42:48 2002
+
+NAME
+        Project "tardy.1.9", Delta 1, Change 10.
+
+SUMMARY
+        prepare for release
+
+DESCRIPTION
+        This change prepares Tardy for the next public release.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         etc/CHANGES.1.8
+        source  modify      1 -> 2    etc/new.1.8.so
+        source  create      1         etc/new.1.9.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Aug 27      pmiller
+                        20:32:40 2002
+        develop_begin   Tue Aug 27      pmiller  Elapsed time: 0.037
+                        20:32:40 2002            days.
+        develop_end     Tue Aug 27      pmiller
+                        20:49:21 2002
+        review_pass     Tue Aug 27      pmiller
+                        20:49:24 2002
+        integrate_begin Tue Aug 27      pmiller
+                        20:49:26 2002
+        integrate_pass  Tue Aug 27      pmiller
+                        20:52:23 2002
+
+
+
+Project "tardy.1.9", Change 11                                    Page 1
+Change Details                                  Wed Oct 16 21:42:49 2002
+
+NAME
+        Project "tardy.1.9", Delta 2, Change 11.
+
+SUMMARY
+        more gcc 3 build issues
+
+DESCRIPTION
+        This change fixed yet anothe rproblem with building tardy on gcc
+        3.
+
+        My thanks to Matt Kraai <kraai@alumni.cmu.edu> for reporting
+        this problem.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    common/filenamelist/filter/
+                                      progress.h
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Fri Sep 27      pmiller
+                        08:45:41 2002
+        develop_begin   Fri Sep 27      pmiller
+                        08:45:41 2002
+        develop_end     Fri Sep 27      pmiller
+                        08:50:42 2002
+        review_pass     Fri Sep 27      pmiller
+                        08:50:44 2002
+        integrate_begin Fri Sep 27      pmiller
+                        08:50:46 2002
+        integrate_pass  Fri Sep 27      pmiller
+                        08:51:47 2002
+
+
+
+Project "tardy.1.9", Change 12                                    Page 1
+Change Details                                  Wed Oct 16 21:42:49 2002
+
+NAME
+        Project "tardy.1.9", Delta 3, Change 12.
+
+SUMMARY
+        rename class string to rcstring
+
+DESCRIPTION
+        This change renames the string class to rcstring. This allows it
+        to avoid conflicts with the C++ standard class fo the same name.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      2 -> 3    common/arglex.cc
+        source  modify      2 -> 3    common/cannonical.cc
+        source  modify      2 -> 3    common/cannonical.h
+        source  modify      2 -> 3    common/file/input/normal.h
+        source  modify      3 -> 4    common/file/output/normal.h
+        source  modify      1 -> 2    common/filenamelist.h
+        source  modify      2 -> 3    common/filenamelist/file.cc
+        source  modify      1 -> 2    common/filenamelist/file.h
+        source  modify      1 -> 2    common/filenamelist/filter.cc
+        source  modify      1 -> 2    common/filenamelist/filter.h
+        source  modify      2 -> 3    common/filenamelist/filter/
+                                      progress.cc
+        source  modify      2 -> 3    common/filenamelist/filter/
+                                      progress.h
+        source  modify      4 -> 5    common/mprintf.cc
+        source  create      1         common/rcstring.cc
+                                      Moved from common/str.cc
+        source  create      1         common/rcstring.h
+                                      Moved from common/str.h
+        source  remove      5         common/str.cc
+                                      Moved to common/rcstring.cc
+        source  remove      5         common/str.h
+                                      Moved to common/rcstring.h
+        source  modify      2 -> 3    common/symtab.cc
+        source  modify      2 -> 3    common/symtab.h
+        source  modify      5 -> 6    common/tar/format.cc
+        source  modify      5 -> 6    common/tar/format.h
+        source  modify      3 -> 4    common/tar/header.h
+        source  modify      3 -> 4    common/tar/input/clean.cc
+        source  modify      3 -> 4    common/tar/input/filename.cc
+        source  modify      1 -> 2    common/tar/input/filename.h
+        source  modify      1 -> 2    common/tar/input/filenamelist.cc
+
+
+
+Project "tardy.1.9", Change 12                                    Page 2
+Change Details                                  Wed Oct 16 21:42:49 2002
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      3 -> 4    common/tar/input/group_name.cc
+        source  modify      3 -> 4    common/tar/input/group_name.h
+        source  modify      3 -> 4    common/tar/input/prefix.cc
+        source  modify      3 -> 4    common/tar/input/prefix.h
+        source  modify      4 -> 5    common/tar/input/remov_prefi.cc
+        source  modify      3 -> 4    common/tar/input/remov_prefi.h
+        source  modify      8 -> 9    common/tar/input/tar.cc
+        source  modify      3 -> 4    common/tar/input/user_name.cc
+        source  modify      3 -> 4    common/tar/input/user_name.h
+        source  modify      3 -> 4    common/tar/output/list.cc
+        source  modify      4 -> 5    common/tar/output/tar/posix.cc
+        source  modify      4 -> 5    common/trace.cc
+        source  modify      3 -> 4    common/version.cc
+        source  modify      2 -> 3    tardy/ifmt.cc
+        source  modify      4 -> 5    tardy/ofmt.cc
+        source  modify      9 -> 10   tardy/tardy.cc
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Fri Sep 27      pmiller
+                        08:53:10 2002
+        develop_begin   Fri Sep 27      pmiller  Elapsed time: 0.058
+                        08:53:10 2002            days.
+        develop_end     Fri Sep 27      pmiller
+                        09:19:16 2002
+        review_pass     Fri Sep 27      pmiller
+                        09:19:21 2002
+        integrate_begin Fri Sep 27      pmiller
+                        09:19:23 2002
+        integrate_pass  Fri Sep 27      pmiller
+                        09:20:05 2002
+
+
+
+Project "tardy.1.9", Change 13                                    Page 1
+Change Details                                  Wed Oct 16 21:42:49 2002
+
+NAME
+        Project "tardy.1.9", Delta 4, Change 13.
+
+SUMMARY
+        typos
+
+DESCRIPTION
+        This change fixes a typo in the README file, and also converst
+        to use the assert macro from the <assert.h> file, because STL is
+        anyway and things are getting messy.
+
+        My thanks to Matt Kraai <kraai@debian.org> for reporting these
+        problems.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         common/ac/assert.h
+        source  create      1         common/ac/ctype.h
+        source  modify      3 -> 4    common/arglex.cc
+        source  modify      3 -> 4    common/cannonical.cc
+        source  modify      4 -> 5    common/error.cc
+        source  modify      4 -> 5    common/error.h
+        source  modify      2 -> 3    common/fstrcmp.cc
+        source  modify      6 -> 7    common/help.cc
+        source  modify      5 -> 6    common/mprintf.cc
+        source  modify      3 -> 4    common/progname.cc
+        source  modify      1 -> 2    common/rcstring.cc
+        source  modify      4 -> 5    common/tar/input/clean.cc
+        source  modify      2 -> 3    common/tar/input/filter_base.cc
+        source  modify      5 -> 6    common/tar/input/remov_prefi.cc
+        source  modify      4 -> 5    common/tar/input/suppr_direc.cc
+        source  modify      3 -> 4    common/tar/output/tar_base.cc
+        source  modify      3 -> 4    etc/README.man
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Oct 15      pmiller
+                        20:36:11 2002
+        develop_begin   Tue Oct 15      pmiller  Elapsed time: 0.094
+                        20:36:12 2002            days.
+        develop_end     Tue Oct 15      pmiller
+                        21:18:17 2002
+
+
+
+
+Project "tardy.1.9", Change 13                                    Page 2
+Change Details                                  Wed Oct 16 21:42:49 2002
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        review_pass     Tue Oct 15      pmiller
+                        21:18:21 2002
+        integrate_begin Tue Oct 15      pmiller
+                        21:18:23 2002
+        integrate_pass  Tue Oct 15      pmiller
+                        21:21:16 2002
+
+
+
+Project "tardy.1.9", Change 14                                    Page 1
+Change Details                                  Wed Oct 16 21:42:49 2002
+
+NAME
+        Project "tardy.1.9", Delta 5, Change 14.
+
+SUMMARY
+        man page error
+
+DESCRIPTION
+        This change fixes the old cpio ascii format name on thr man
+        page.
+
+        My thanks to Yann Dirson <dirson@debian.org> for reporting this
+        problem.
+
+        This change fixes Debian Bug#162216
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      4 -> 5    man1/tardy.1
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Oct 16      pmiller
+                        21:20:12 2002
+        develop_begin   Wed Oct 16      pmiller
+                        21:20:12 2002
+        develop_end     Wed Oct 16      pmiller
+                        21:28:44 2002
+        review_pass     Wed Oct 16      pmiller
+                        21:28:48 2002
+        integrate_begin Wed Oct 16      pmiller
+                        21:28:51 2002
+        integrate_pass  Wed Oct 16      pmiller
+                        21:31:34 2002

@@ -1,0 +1,65 @@
+.\"
+.\" tardy - a tar post-processor
+.\" Copyright (C) 2011, 2012 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify it
+.\" under the terms of the GNU General Public License as published by the Free
+.\" Software Foundation; either version 3 of the License, or (at your option)
+.\" any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful, but
+.\" WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+.\" or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+.\" for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License along
+.\" with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.\" ------------------------------------------------------------------------
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 28, 29
+The tardy(1) command now understands ZX compression for both
+reading and writing, symmetric with how it handles gzip comporession.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 26
+A memory scribble deep within the string code has been fixed.  It was
+related to how it split the hash table when growing the size.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 23
+Tardy now uses 64-bit file sizes consistently.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 17, 21, 26 (partial)
+The tardy(1) command is now able to use bzip2 compression on input and output,
+symmetric with its gzip compression handling.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 15
+Emanuel Haupt <ehaupt@FreeBSD.org> discovered an incorrect
+function prototype, that caused build problems on some 32-bit
+systems.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 12
+Dagobert Michelsen <dam@opencsw.org> discovered that Solaris
+needs more #include <stdarg.h> lines.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 11
+Dagobert Michelsen <dam@opencsw.org> discovered a build problem
+with the memmem replacement function.
+.\" ------------------------------------------------------------------------
+.\" Add new entries above this line.
+.ne 2i
+.SS Version 1.25 (2011\[hy]Nov\[hy]07)
+.\" vim: set ts=8 sw=4 et :

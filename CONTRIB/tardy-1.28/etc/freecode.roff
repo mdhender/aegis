@@ -1,0 +1,51 @@
+.\"
+.\" tardy - a tar post-processor
+.\" Copyright (C) 2011, 2012 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 3 of the License, or (at
+.\" your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License
+.\" along with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.\"
+.\"     The idea is that the output of this file can bse used as
+.\"
+.\"         freecode-submit < etc/freecode.txt
+.\"
+.\"     to update the Freecode record for Tardy, each release.
+.\"
+.so etc/version.so
+.hy 0
+.ad l
+.nf
+Project: Tardy
+Summary: A tar(1) post-processor.
+.fi
+Description:
+'in +4n
+The tardy program is a tar(1) post-processor. It may be used to
+manipulate the file headers in tar(5) archive files in various ways.
+.in -4n
+.nf
+License-List: GPL
+Project-Tag-List: Archiving
+Tar/GZ-URL: http://tardy.sourceforge.net/tardy-\*(v).tar.gz
+Mailinglist-URL: http://sourceforge.net/mailarchive/forum.php?forum=tardy-users
+Changelog-URL: http://tardy.sourceforge.net/changelog.txt
+Website-URL: http://tardy.sourceforge.net/
+Version: \*(v)
+.\" Tag-List:
+Hide: N
+
+.\" This section is limited to 600 bytes.
+See the web siet for the changelog:
+http://tardy.sourceforge.net/changelog.txt
+.\" vim: set ts=8 sw=4 et :

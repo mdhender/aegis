@@ -1,0 +1,327 @@
+
+
+
+Project "tardy.1.1"                                              Page 1
+List of Changes                                Tue Jul 27 13:44:37 1993
+
+Change  State           Description
+------- -------         -------------
+   1    completed       New release derived from tardy.1.0.
+   2    completed       turn on patch generation
+   3    completed       handle . in prefixes better
+   4    completed       improve the README to say what it is
+   5    completed       add the -now option to set file times
+   6    being_          add install target to Makefile
+        integrated
+
+
+
+Project "tardy.1.1", Change 1                                    Page 1
+Change Details                                 Tue Jul 27 13:44:38 1993
+
+NAME
+        Project "tardy.1.1", Delta 1, Change 1.
+
+SUMMARY
+        New release derived from tardy.1.0.
+
+DESCRIPTION
+        New release derived from tardy.1.0.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        source  create  1       LICENSE
+        source  create  1       aux/BUILDING.man
+        source  create  1       aux/CHANGES.sh
+        source  create  1       aux/Howto.cook
+        source  create  1       aux/MANIFEST.sh
+        source  create  1       aux/Makefile.awk
+        source  create  1       aux/Makefile.sh
+        source  create  1       aux/README.man
+        source  create  1       aux/patches.sh
+        source  create  1       conf/ConvexOS-10
+        source  create  1       conf/SunOS-4.1.2
+        source  create  1       conf/SunOS-4.1.3
+        source  create  1       conf/ULTRIX-4.2
+        source  create  1       conf/dcosx
+        source  create  1       conf/dgux-5.4.1
+        source  create  1       config
+        source  create  1       man1/tardy.1
+        source  create  1       tardy/ansi.c
+        source  create  1       tardy/arglex.c
+        source  create  1       tardy/arglex.h
+        source  create  1       tardy/error.c
+        source  create  1       tardy/error.h
+        source  create  1       tardy/help.c
+        source  create  1       tardy/help.h
+        source  create  1       tardy/main.c
+        source  create  1       tardy/main.h
+        source  create  1       tardy/s-v-arg.h
+        source  create  1       tardy/tardy.c
+        source  create  1       tardy/tardy.h
+        source  create  1       tardy/version.c
+        source  create  1       tardy/version.h
+        test    create  1       test/00/t0001a.sh
+        test    create  1       test/00/t0002a.sh
+        test    create  1       test/00/t0003a.sh
+        test    create  1       test/00/t0004a.sh
+        test    create  1       test/00/t0005a.sh
+        test    create  1       test/00/t0006a.sh
+        test    create  1       test/00/t0007a.sh
+
+
+
+Project "tardy.1.1", Change 1                                    Page 2
+Change Details                                 Tue Jul 27 13:44:38 1993
+
+HISTORY
+        What            When            Who     Comment
+        ------          ------          -----   ---------
+        new_change      Wed Mar 17      pmiller
+                        16:26:53 1993
+        develop_begin   Wed Mar 17      pmiller
+                        16:26:53 1993
+        develop_end     Wed Mar 17      pmiller
+                        16:26:53 1993
+        review_pass     Wed Mar 17      pmiller
+                        16:26:53 1993
+        integrate_begin Wed Mar 17      pmiller
+                        16:26:53 1993
+        integrate_pass  Wed Mar 17      pmiller
+                        16:28:26 1993
+
+
+
+Project "tardy.1.1", Change 2                                    Page 1
+Change Details                                 Tue Jul 27 13:44:38 1993
+
+NAME
+        Project "tardy.1.1", Delta 2, Change 2.
+
+SUMMARY
+        turn on patch generation
+
+DESCRIPTION
+        turn on patch generation
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        source  modify  2       aux/Howto.cook
+
+HISTORY
+        What            When            Who     Comment
+        ------          ------          -----   ---------
+        new_change      Wed Mar 17      pmiller
+                        16:29:19 1993
+        develop_begin   Wed Mar 17      pmiller
+                        16:29:32 1993
+        develop_end     Wed Mar 17      pmiller
+                        16:31:22 1993
+        review_pass     Wed Mar 17      pmiller
+                        16:35:00 1993
+        integrate_begin Wed Mar 17      pmiller Elapsed time: 1.110
+                        16:35:13 1993           days.
+        integrate_pass  Fri Mar 19      pmiller
+                        09:54:55 1993
+
+
+
+Project "tardy.1.1", Change 3                                    Page 1
+Change Details                                 Tue Jul 27 13:44:39 1993
+
+NAME
+        Project "tardy.1.1", Delta 3, Change 3.
+
+SUMMARY
+        handle . in prefixes better
+
+DESCRIPTION
+        Some operating systems omit the trailing / for directory
+        names. The prefix code needed to be smarter to cope with this.
+
+        My thanks to Wolfgang Denk <wd@pcsbst.pcs.com> for reporting
+        this problem.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        source  modify  2       tardy/tardy.c
+
+HISTORY
+        What            When            Who     Comment
+        ------          ------          -----   ---------
+        new_change      Fri Mar 19      pmiller
+                        09:52:55 1993
+        develop_begin   Fri Mar 19      pmiller Elapsed time: 0.025
+                        09:53:17 1993           days.
+        develop_end     Fri Mar 19      pmiller
+                        10:04:41 1993
+        review_pass     Fri Mar 19      pmiller
+                        10:05:09 1993
+        integrate_begin Fri Mar 19      pmiller
+                        10:05:21 1993
+        integrate_pass  Fri Mar 19      pmiller
+                        10:11:40 1993
+
+
+
+Project "tardy.1.1", Change 4                                    Page 1
+Change Details                                 Tue Jul 27 13:44:39 1993
+
+NAME
+        Project "tardy.1.1", Delta 4, Change 4.
+
+SUMMARY
+        improve the README to say what it is
+
+DESCRIPTION
+        improve the README to say what it is
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        source  modify  2       aux/BUILDING.man
+        source  modify  2       aux/README.man
+        source  modify  2       config
+        source  modify  2       man1/tardy.1
+        source  modify  2       tardy/help.c
+
+HISTORY
+        What            When            Who     Comment
+        ------          ------          -----   ---------
+        new_change      Wed Apr  7      pmiller
+                        17:27:09 1993
+        develop_begin   Wed Apr  7      pmiller Elapsed time: 0.038
+                        17:27:14 1993           days.
+        develop_end     Wed Apr  7      pmiller
+                        17:44:21 1993
+        review_pass     Wed Apr  7      pmiller
+                        17:45:29 1993
+        integrate_begin Wed Apr  7      pmiller
+                        17:45:44 1993
+        integrate_pass  Wed Apr  7      pmiller
+                        17:51:34 1993
+
+
+
+Project "tardy.1.1", Change 5                                    Page 1
+Change Details                                 Tue Jul 27 13:44:40 1993
+
+NAME
+        Project "tardy.1.1", Delta 5, Change 5.
+
+SUMMARY
+        add the -now option to set file times
+
+DESCRIPTION
+        The -Now option was added to set the last-time-modified field
+        of the file headers.  All files recieve the same time.
+        Also improved the way prefixes are handled, inparticular to
+        get rid of the double slash when . is the prefix.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        source  modify  3       config
+        source  modify  3       man1/tardy.1
+        source  modify  2       tardy/main.c
+        source  modify  3       tardy/tardy.c
+        source  modify  2       tardy/tardy.h
+
+HISTORY
+        What            When            Who     Comment
+        ------          ------          -----   ---------
+        new_change      Tue Jul 27      pmiller
+                        10:33:34 1993
+        develop_begin   Tue Jul 27      pmiller Elapsed time: 0.378
+                        10:33:44 1993           days.
+        develop_end     Tue Jul 27      pmiller
+                        13:23:41 1993
+        review_pass     Tue Jul 27      pmiller
+                        13:24:04 1993
+        integrate_begin Tue Jul 27      pmiller
+                        13:24:23 1993
+        integrate_pass  Tue Jul 27      pmiller
+                        13:31:40 1993
+
+
+
+Project "tardy.1.1", Change 6                                    Page 1
+Change Details                                 Tue Jul 27 13:44:41 1993
+
+NAME
+        Project "tardy.1.1", Delta 6, Change 6.
+
+SUMMARY
+        add install target to Makefile
+
+DESCRIPTION
+        The comp.sources.unix moderator requires an "install" target
+        in the makefile.   Add one.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+STATE
+        This change is in 'being_integrated' state.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        source  modify  2       aux/BUILDING.man
+        source  modify  1       aux/Makefile.sh
+
+HISTORY
+        What            When            Who     Comment
+        ------          ------          -----   ---------
+        new_change      Tue Jul 27      pmiller
+                        13:33:07 1993
+        develop_begin   Tue Jul 27      pmiller Elapsed time: 0.023
+                        13:33:13 1993           days.
+        develop_end     Tue Jul 27      pmiller
+                        13:43:32 1993
+        review_pass     Tue Jul 27      pmiller
+                        13:43:42 1993
+        integrate_begin Tue Jul 27      pmiller
+                        13:44:05 1993

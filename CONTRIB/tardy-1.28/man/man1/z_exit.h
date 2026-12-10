@@ -1,0 +1,7 @@
+".SH EXIT STATUS",
+"The",
+".I \\*(n)",
+"command will exit with a status of 1 on any error.",
+"The",
+".I \\*(n)",
+"command will only exit with a status of 0 if there are no errors.",

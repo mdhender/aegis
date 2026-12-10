@@ -1,0 +1,100 @@
+#
+#       tardy - a tar post-processor
+#       Copyright (C) 1993-1995, 1998-2000, 2002, 2008 Peter Miller
+#
+#       This program is free software; you can redistribute it and/or modify
+#       it under the terms of the GNU General Public License as published by
+#       the Free Software Foundation; either version 3 of the License, or
+#       (at your option) any later version.
+#
+#       This program is distributed in the hope that it will be useful,
+#       but WITHOUT ANY WARRANTY; without even the implied warranty of
+#       MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#       GNU General Public License for more details.
+#
+#       You should have received a copy of the GNU General Public License
+#       along with this program. If not, see
+#       <http://www.gnu.org/licenses/>.
+#
+# @configure_input@
+#
+
+#
+# directory containing the source
+#
+srcdir = @srcdir@
+VPATH = @srcdir@
+
+#
+# the name of the install program to use
+#
+INSTALL = @INSTALL@
+INSTALL_PROGRAM = @INSTALL_PROGRAM@
+INSTALL_DATA = @INSTALL_DATA@
+
+#
+# the name of the compiler to use
+#
+CXX = @CXX@
+
+#
+# The compiler flags to use
+#
+CFLAGS = -O
+
+#
+# The linker flags to use
+#
+LDFLAGS = -s
+
+#
+# prefix for installation path
+#
+prefix = @prefix@
+exec_prefix = @exec_prefix@
+
+#
+# Leave RPM_BUILD_RROT undefined.
+# It is used when building the RPM package.
+#
+
+#
+# where to put the executables
+#
+bindir = $(RPM_BUILD_ROOT)@bindir@
+
+#
+# where to put the manuals
+#
+mandir = $(RPM_BUILD_ROOT)@mandir@
+
+#
+# Which yacc to use
+#
+YACC = @YACC@
+
+#
+# extra libraries required for your system
+#
+LIBS = @LIBS@
+
+#
+# shell to use to run tests and commands
+#
+SH = @SH@
+
+#
+# command used to construct libraries
+#
+AR = ar
+
+#
+# program used to place index within libraries
+#
+RANLIB = @RANLIB@
+
+#
+# You should not need to alter anything below this point.
+#------------------------------------------------------------
+
+all: bin/tardy

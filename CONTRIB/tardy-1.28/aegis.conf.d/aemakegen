@@ -1,0 +1,72 @@
+#
+# tardy - a tar post-processor
+# Copyright (C) 2010-2013 Peter Miller
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or (at
+# your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+project_specific =
+[
+    {
+        name = "aemakegen:debian:build-depends";
+        value =
+            "cpio, "
+            "groff, "
+            "libboost-dev, "
+            "libbz2-dev, "
+            "libexplain-dev (>=0.41), "
+            "liblzma-dev, "
+            "zlib1g-dev"
+            ;
+    },
+    {
+        name = "aemakegen:rpm-spec:build-requires";
+        value = "cpio, groff, libboost-devel, libexplain-devel, zlib-devel";
+    },
+    {
+        name = "aemakegen:debian:copyright";
+        value = "false";
+    },
+    {
+        name = "aemakegen:debian:description:tardy";
+        value = "a tar post-processor";
+    },
+    {
+        name = "aemakegen:debian:extended-description:tardy";
+        value =
+@The tardy program is a tar(1) post-processor.  It may be used to
+manipulate the file headers in tar(5) archive files in various ways.
+This allows you to "spruce up" your tar files before posting them to the
+net, mostly to remove artefacts of the development environment, without
+introducing more.@;
+    },
+    {
+        name = "aemakegen:debian:homepage";
+        value = "http://tardy.sourceforge.net";
+    },
+    {
+        name = "aemakegen:debian:maintainer";
+        value = "Peter Miller <pmiller@opensource.org.au>";
+    },
+    {
+        name = "aemakegen:debian:priority";
+        value = "extra";
+    },
+    {
+        name = "aemakegen:debian:section";
+        value = "utils";
+    },
+];
+
+
+# vim: set ts=8 sw=4 et :

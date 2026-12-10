@@ -1,0 +1,6 @@
+".TP 8n",
+".B \\-Help",
+".br",
+"This option may be used to obtain more information about how to use the",
+".I \\*(n)",
+"program.",

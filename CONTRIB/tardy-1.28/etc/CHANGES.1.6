@@ -1,0 +1,163 @@
+
+
+
+Project "tardy.1.6"                                               Page 1
+List of Changes                                 Tue Oct 23 12:00:16 2001
+
+Change  State           Description
+------- -------         -------------
+  10    completed       prepare for release
+  11    completed       etc/version.so omitted form tarball
+  12    completed       more tarball dependencies
+
+
+
+Project "tardy.1.6", Change 10                                    Page 1
+Change Details                                  Tue Oct 23 12:00:16 2001
+
+NAME
+        Project "tardy.1.6", Delta 1, Change 10.
+
+SUMMARY
+        prepare for release
+
+DESCRIPTION
+        This change prepares Tardy for the next public release.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   remove     13         BUILDING
+        build   remove     17         MANIFEST
+        build   remove     13         Makefile.in
+        build   remove     16         README
+        build   remove     13         common/config.h.in
+        build   remove     18         common/patchlevel.h
+        build   remove     13         configure
+        source  create      1         etc/CHANGES.1.5
+        source  modify      1 -> 2    etc/new.1.5.so
+        source  create      1         etc/new.1.6.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Oct 23      pmiller
+                        08:24:04 2001
+        develop_begin   Tue Oct 23      pmiller  Elapsed time: 0.022
+                        08:24:04 2001            days.
+        develop_end     Tue Oct 23      pmiller
+                        08:34:10 2001
+        review_pass     Tue Oct 23      pmiller
+                        08:34:13 2001
+        integrate_begin Tue Oct 23      pmiller
+                        08:34:15 2001
+        integrate_pass  Tue Oct 23      pmiller
+                        08:34:45 2001
+
+
+
+Project "tardy.1.6", Change 11                                    Page 1
+Change Details                                  Tue Oct 23 12:00:16 2001
+
+NAME
+        Project "tardy.1.6", Delta 2, Change 11.
+
+SUMMARY
+        etc/version.so omitted form tarball
+
+DESCRIPTION
+        This change adds the etc/version.so file to the tarball. My
+        thanks to Mark Veltzer for reporting this problem.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    etc/archive.cook
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Oct 23      pmiller
+                        11:25:14 2001
+        develop_begin   Tue Oct 23      pmiller
+                        11:25:14 2001
+        develop_end     Tue Oct 23      pmiller
+                        11:33:37 2001
+        review_pass     Tue Oct 23      pmiller
+                        11:33:40 2001
+        integrate_begin Tue Oct 23      pmiller
+                        11:33:43 2001
+        integrate_pass  Tue Oct 23      pmiller
+                        11:33:59 2001
+
+
+
+Project "tardy.1.6", Change 12                                    Page 1
+Change Details                                  Tue Oct 23 12:00:16 2001
+
+NAME
+        Project "tardy.1.6", Delta 3, Change 12.
+
+SUMMARY
+        more tarball dependencies
+
+DESCRIPTION
+        This change adds more tarball dependencies.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by chain.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    etc/MANIFEST.sh
+        source  modify      2 -> 3    etc/archive.cook
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Oct 23      pmiller
+                        11:49:02 2001
+        develop_begin   Tue Oct 23      pmiller
+                        11:49:02 2001
+        develop_end     Tue Oct 23      pmiller
+                        11:57:10 2001
+        review_pass     Tue Oct 23      pmiller
+                        11:57:14 2001
+        integrate_begin Tue Oct 23      pmiller
+                        11:57:19 2001
+        integrate_pass  Tue Oct 23      pmiller
+                        11:57:42 2001

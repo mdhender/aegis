@@ -1,0 +1,634 @@
+
+
+
+Project "tardy.1.8"                                               Page 1
+List of Changes                                 Tue Aug 27 20:33:27 2002
+
+Change  State           Description
+------- -------         -------------
+  10    completed       prepare for release
+  11    completed       spec file
+  12    completed       create tarballs
+  13    completed       doxygen
+  14    completed       progress
+  15    completed       long file names
+  16    completed       long link names
+  17    completed       solaris build problems
+  18    completed       debian fix
+  19    completed       debian
+  20    completed       debian, again
+
+
+
+Project "tardy.1.8", Change 10                                    Page 1
+Change Details                                  Tue Aug 27 20:33:27 2002
+
+NAME
+        Project "tardy.1.8", Delta 1, Change 10.
+
+SUMMARY
+        prepare for release
+
+DESCRIPTION
+        This change prepares Tardy for the next public release.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         etc/CHANGES.1.7
+        source  create      1         etc/new.1.8.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Oct 24      pmiller
+                        09:33:03 2001
+        develop_begin   Wed Oct 24      pmiller
+                        09:33:03 2001
+        develop_end     Wed Oct 24      pmiller
+                        09:35:15 2001
+        review_pass     Wed Oct 24      pmiller
+                        09:35:17 2001
+        integrate_begin Wed Oct 24      pmiller
+                        09:35:20 2001
+        integrate_pass  Wed Oct 24      pmiller
+                        09:35:37 2001
+
+
+
+Project "tardy.1.8", Change 11                                    Page 1
+Change Details                                  Tue Aug 27 20:33:28 2002
+
+NAME
+        Project "tardy.1.8", Delta 2, Change 11.
+
+SUMMARY
+        spec file
+
+DESCRIPTION
+        This change fixes a problem with generating the spec file.
+
+        My thanks to Steven Knight for reporting this problem.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      4 -> 5    etc/archive.cook
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Oct 31      pmiller
+                        08:30:07 2001
+        develop_begin   Wed Oct 31      pmiller
+                        08:30:07 2001
+        develop_end     Wed Oct 31      pmiller
+                        08:36:34 2001
+        review_pass     Wed Oct 31      pmiller
+                        08:36:40 2001
+        integrate_begin Wed Oct 31      pmiller
+                        08:36:41 2001
+        integrate_pass  Wed Oct 31      pmiller
+                        08:38:17 2001
+
+
+
+Project "tardy.1.8", Change 12                                    Page 1
+Change Details                                  Tue Aug 27 20:33:28 2002
+
+NAME
+        Project "tardy.1.8", Delta 4, Change 12.
+
+SUMMARY
+        create tarballs
+
+DESCRIPTION
+        This change adds the necessary classes to create tarballs.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      2 -> 3    common/file/input/normal.cc
+        source  create      1         common/filenamelist.cc
+        source  create      1         common/filenamelist.h
+        source  create      1         common/filenamelist/file.cc
+        source  create      1         common/filenamelist/file.h
+        source  modify      3 -> 4    common/tar/input.h
+        source  create      1         common/tar/input/filename.cc
+        source  create      1         common/tar/input/filename.h
+        source  create      1         common/tar/input/filenamelist.cc
+        source  create      1         common/tar/input/filenamelist.h
+        source  modify      1 -> 2    etc/template/c
+        source  modify      1 -> 2    etc/template/h
+        source  modify      1 -> 2    etc/template/test
+        source  modify      2 -> 3    man1/tardy.1
+        source  create      1         tardy/ifmt.cc
+        source  create      1         tardy/ifmt.h
+        source  modify      4 -> 5    tardy/main.cc
+        source  modify      3 -> 4    tardy/ofmt.cc
+        source  modify      7 -> 8    tardy/tardy.cc
+        source  modify      4 -> 5    tardy/tardy.h
+        test    modify      3 -> 4    test/00/t0007a.sh
+        test    create      1         test/00/t0014a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Thu May  9      pmiller
+                        18:35:22 2002
+        develop_begin   Thu May  9      pmiller  Elapsed time: 1.000
+                        18:35:22 2002            days.
+        develop_end     Fri May 10      pmiller
+                        09:51:26 2002
+        review_pass     Fri May 10      pmiller
+                        09:51:28 2002
+        integrate_begin Fri May 10      pmiller
+                        09:51:30 2002
+
+
+
+
+Project "tardy.1.8", Change 12                                    Page 2
+Change Details                                  Tue Aug 27 20:33:28 2002
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        integrate_pass  Fri May 10      pmiller
+                        09:52:04 2002
+
+
+
+Project "tardy.1.8", Change 13                                    Page 1
+Change Details                                  Tue Aug 27 20:33:29 2002
+
+NAME
+        Project "tardy.1.8", Delta 3, Change 13.
+
+SUMMARY
+        doxygen
+
+DESCRIPTION
+        This change adds a doxygen documentation directory to the build
+        targets.  This helps with extending things.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      4 -> 5    etc/Howto.cook
+        source  create      1         etc/doxygen.cfg
+        source  create      1         etc/doxygen.cook
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Thu May  9      pmiller  Cloned from change 12.
+                        19:17:17 2002
+        develop_begin   Thu May  9      pmiller
+                        19:17:17 2002
+        develop_end     Thu May  9      pmiller
+                        19:19:26 2002
+        review_pass     Thu May  9      pmiller
+                        19:19:29 2002
+        integrate_begin Thu May  9      pmiller
+                        19:19:31 2002
+        integrate_pass  Thu May  9      pmiller
+                        19:20:16 2002
+
+
+
+Project "tardy.1.8", Change 14                                    Page 1
+Change Details                                  Tue Aug 27 20:33:29 2002
+
+NAME
+        Project "tardy.1.8", Delta 5, Change 14.
+
+SUMMARY
+        progress
+
+DESCRIPTION
+        This change adds a filenamelist progress filter.  It only works
+        with the -ifmt=list option, and with any other filename list
+        sources in the future.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    common/ac/stdio.h
+        source  create      1         common/filenamelist/filter.cc
+        source  create      1         common/filenamelist/filter.h
+        source  create      1         common/filenamelist/filter/
+                                      progress.cc
+        source  create      1         common/filenamelist/filter/
+                                      progress.h
+        source  modify      1 -> 2    common/tar/input/filename.cc
+        source  modify      3 -> 4    man1/tardy.1
+        source  modify      1 -> 2    tardy/ifmt.cc
+        source  modify      1 -> 2    tardy/ifmt.h
+        source  modify      5 -> 6    tardy/main.cc
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Fri May 10      pmiller
+                        16:39:28 2002
+        develop_begin   Fri May 10      pmiller  Elapsed time: 0.646
+                        16:39:28 2002            days.
+        develop_end     Fri May 10      pmiller
+                        21:30:02 2002
+        review_pass     Fri May 10      pmiller
+                        21:30:06 2002
+        integrate_begin Fri May 10      pmiller
+                        21:30:09 2002
+        integrate_pass  Fri May 10      pmiller
+                        21:31:25 2002
+
+
+
+Project "tardy.1.8", Change 15                                    Page 1
+Change Details                                  Tue Aug 27 20:33:30 2002
+
+NAME
+        Project "tardy.1.8", Delta 6, Change 15.
+
+SUMMARY
+        long file names
+
+DESCRIPTION
+        This change adds support for lobg file names, as generated by
+        GNU tar.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    common/filenamelist/file.cc
+        source  modify      4 -> 5    common/tar/format.cc
+        source  modify      3 -> 4    common/tar/format.h
+        source  modify      2 -> 3    common/tar/input/filename.cc
+        source  modify      6 -> 7    common/tar/input/tar.cc
+        source  modify      4 -> 5    common/tar/input/tar.h
+        source  modify      2 -> 3    common/tar/output/tar/posix.cc
+        test    create      1         test/00/t0015a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Fri May 10      pmiller
+                        22:23:14 2002
+        develop_begin   Fri May 10      pmiller  Elapsed time: 1.000
+                        22:23:14 2002            days.
+        develop_end     Sat May 11      pmiller
+                        11:55:19 2002
+        review_pass     Sat May 11      pmiller
+                        11:55:22 2002
+        integrate_begin Sat May 11      pmiller
+                        11:55:25 2002
+        integrate_pass  Sat May 11      pmiller
+                        11:56:07 2002
+
+
+
+Project "tardy.1.8", Change 16                                    Page 1
+Change Details                                  Tue Aug 27 20:33:30 2002
+
+NAME
+        Project "tardy.1.8", Delta 7, Change 16.
+
+SUMMARY
+        long link names
+
+DESCRIPTION
+        This change adds support for long (symbolic) link names, as
+        generated by GNU tar.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    common/filenamelist/filter/
+                                      progress.cc
+        source  modify      4 -> 5    common/tar/format.h
+        source  modify      7 -> 8    common/tar/input/tar.cc
+        source  modify      5 -> 6    common/tar/input/tar.h
+        source  modify      3 -> 4    common/tar/output/tar/posix.cc
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sat May 11      pmiller
+                        13:21:12 2002
+        develop_begin   Sat May 11      pmiller  Elapsed time: 0.073
+                        13:21:12 2002            days.
+        develop_end     Sat May 11      pmiller
+                        13:53:58 2002
+        review_pass     Sat May 11      pmiller
+                        13:54:16 2002
+        integrate_begin Sat May 11      pmiller
+                        13:54:19 2002
+        integrate_pass  Sat May 11      pmiller
+                        13:57:47 2002
+
+
+
+Project "tardy.1.8", Change 17                                    Page 1
+Change Details                                  Tue Aug 27 20:33:31 2002
+
+NAME
+        Project "tardy.1.8", Delta 8, Change 17.
+
+SUMMARY
+        solaris build problems
+
+DESCRIPTION
+        This change fixes a couple of Solaris build problems.  My thanks
+        to Daniel M. Quinlan <danq@brtt.com> for reporting them.
+
+        This, in turn, revealed that the code made extensize use of
+        sprintf, where it should be using snprintf.  This has also been
+        changed.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      2 -> 3    common/ac/stdarg.h
+        source  create      1         common/ac/stdio.cc
+        source  modify      3 -> 4    common/ac/string.cc
+        source  modify      3 -> 4    common/error.cc
+        source  modify      3 -> 4    common/file/input.cc
+        source  modify      4 -> 5    common/file/output.cc
+        source  modify      5 -> 6    common/help.cc
+        source  modify      3 -> 4    common/mprintf.cc
+        source  modify      4 -> 5    common/str.cc
+        source  modify      3 -> 4    common/tar/input.cc
+        source  modify      3 -> 4    common/tar/output.cc
+        source  modify      2 -> 3    common/tar/output/cpio/newascii.cc
+        source  modify      2 -> 3    common/tar/output/cpio/oldascii.cc
+        source  modify      3 -> 4    common/trace.cc
+        source  modify      2 -> 3    etc/configure.in
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Jun 24      pmiller
+                        10:11:49 2002
+        develop_begin   Mon Jun 24      pmiller  Elapsed time: 0.167
+                        10:11:49 2002            days.
+        develop_end     Mon Jun 24      pmiller
+                        11:26:53 2002
+        review_pass     Mon Jun 24      pmiller
+                        11:26:57 2002
+
+
+
+
+Project "tardy.1.8", Change 17                                    Page 2
+Change Details                                  Tue Aug 27 20:33:31 2002
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        integrate_begin Mon Jun 24      pmiller
+                        11:26:59 2002
+        integrate_pass  Mon Jun 24      pmiller
+                        11:27:49 2002
+
+
+
+Project "tardy.1.8", Change 18                                    Page 1
+Change Details                                  Tue Aug 27 20:33:31 2002
+
+NAME
+        Project "tardy.1.8", Delta 11, Change 18.
+
+SUMMARY
+        debian fix
+
+DESCRIPTION
+        This change fixes some problem which occur on Debian.
+        My thanks to Matt Krai for this patch.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  remove      1         debian/control
+        source  remove      1         debian/copyright
+        source  remove      1         debian/postinst
+        source  remove      1         debian/prerm
+        source  remove      1         debian/rules
+        source  modify      6 -> 7    etc/archive.cook
+        source  modify      8 -> 9    tardy/tardy.cc
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Aug 12      pmiller
+                        16:53:17 2002
+        develop_begin   Mon Aug 12      pmiller  Elapsed time: 11.101
+                        16:53:18 2002            days.
+        develop_end     Tue Aug 27      pmiller  Elapsed time: 0.340
+                        17:38:34 2002            days.
+        review_pass     Tue Aug 27      pmiller
+                        20:11:23 2002
+        integrate_begin Tue Aug 27      pmiller
+                        20:11:25 2002
+        integrate_pass  Tue Aug 27      pmiller
+                        20:14:45 2002
+
+
+
+Project "tardy.1.8", Change 19                                    Page 1
+Change Details                                  Tue Aug 27 20:33:31 2002
+
+NAME
+        Project "tardy.1.8", Delta 9, Change 19.
+
+SUMMARY
+        debian
+
+DESCRIPTION
+        This change adds support for the Debian Linux distribution.
+        My thanks to Matt Kraai for this patch.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         debian/changelog
+        source  create      1         debian/control
+        source  create      1         debian/copyright
+        source  create      1         debian/postinst
+        source  create      1         debian/prerm
+        source  create      1         debian/rules
+        source  modify      1 -> 2    etc/Makefile.head
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Aug 12      pmiller
+                        16:54:19 2002
+        develop_begin   Mon Aug 12      pmiller  Elapsed time: 0.035
+                        16:54:19 2002            days.
+        develop_end     Mon Aug 12      pmiller
+                        17:10:08 2002
+        review_pass     Mon Aug 12      pmiller
+                        17:10:28 2002
+        integrate_begin Mon Aug 12      pmiller
+                        17:10:30 2002
+        integrate_pass  Mon Aug 12      pmiller
+                        17:10:53 2002
+
+
+
+Project "tardy.1.8", Change 20                                    Page 1
+Change Details                                  Tue Aug 27 20:33:32 2002
+
+NAME
+        Project "tardy.1.8", Delta 10, Change 20.
+
+SUMMARY
+        debian, again
+
+DESCRIPTION
+        This change gets the debian/changelong file right.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  remove      1         debian/changelog
+        source  modify      5 -> 6    etc/archive.cook
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Aug 12      pmiller
+                        17:19:18 2002
+        develop_begin   Mon Aug 12      pmiller
+                        17:19:18 2002
+        develop_end     Mon Aug 12      pmiller
+                        17:25:41 2002
+        review_pass     Mon Aug 12      pmiller
+                        17:25:44 2002
+        integrate_begin Mon Aug 12      pmiller
+                        17:25:46 2002
+        integrate_pass  Mon Aug 12      pmiller
+                        17:27:49 2002

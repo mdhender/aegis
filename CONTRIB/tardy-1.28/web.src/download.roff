@@ -1,0 +1,185 @@
+.\"
+.\" tardy - a tar post-processor
+.\" Copyright (C) 2004, 2008, 2010-2013 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 3 of the License, or
+.\" (at your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License
+.\" along with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.ad l
+.hy 0
+.nf
+.so version.so
+<html><head>
+<link rel="icon" href="tardy.ico" type="image/x-icon">
+<link rel="shortcut icon" href="tardy.ico" type="image/x-icon">
+<title>Tardy \*(v) Download</title></head>
+<body bgcolor=white>
+<a href="index.html" ><img src="tardy.png" align=left
+/><img src="tardy.png" align=right /></a>
+<h1 align=center>Tardy \*(v)<br>
+Files for Download</h1>
+<p>
+There are several ways to obtain this software, both as source code and
+as pre-compiled binaries.
+<p>
+<br clear="all" />
+<table>
+
+<tr>
+    <td valign="top" align="center" >
+        <img src="tardy.png" alt="[]" />
+    </td>
+    <td valign="top" >
+        <h2> The Master Sources </h2>
+        There are several files you can download from this web site.
+        <p>
+        <table>
+        <tr><th>File Name</th><th>Description</th></tr>
+
+        <tr>
+        <td valign="top" nowrap><a href="tardy-\*(V).README"
+            ><tt>tardy-\*(V).README</tt></a></td>
+        <td>The <tt>README</tt> file from the tar distribution.</td>
+        </tr>
+
+        <td valign="top" nowrap><a href="tardy-\*(v).spec"
+            ><tt>tardy-\*(v).spec</tt></a></td>
+        <td>RedHat package manager specification file
+        (<a href="http://www.rpm.org/">RPM</a>), from the tar file</td>
+        </tr>
+
+        <tr>
+        <td valign="top" nowrap><a href="tardy-\*(V).tar.gz"
+            ><tt>tardy-\*(V).tar.gz</tt></a></td>
+        <td>The complete source.</td>
+        </tr>
+
+        <tr>
+        <td valign="top" nowrap><a href="tardy-\*(V).pdf"
+            ><tt>tardy-\*(V).pdf</tt></a></td>
+        <td>The Tardy Reference Manual.</td>
+        </tr>
+
+        <tr>
+        <td valign="top" nowrap><a href="changelog.txt"
+            ><tt>changelog.txt</tt></a></td>
+        <td>The log of changes made to the project.</td>
+        </tr>
+
+        </table>
+        <p><br/>
+    </td>
+    </tr>
+
+<tr>
+    <td valign="top" align="center" >
+        <a href="https://sourceforge.net/projects/tardy/files/" ><img
+        src="http://libexplain.sourceforge.net/sf.png" alt="[]" border=0 /></a>
+    </td>
+    <td valign="top" >
+        <h2> SourceForge </h2>
+        <ul>
+        <li> Tardy is also available from the SourceForge.Net <a
+        href="https://sourceforge.net/projects/tardy/files/"
+        >download mirrors</a>.  These will almost certainly be faster than the
+        above links.
+        <li> The most recent <a href="http://sourceforge.net/projects/tardy/\
+files/\*(v)/tardy-\*(v).tar.gz/download" >tarball</a> is available from there.
+        </ul> <p><br/> </td>
+</tr>
+
+<tr>
+    <td valign="top" align="center" >
+        <img src="http://srecord.sourceforge.net/debian.png" />
+    </td>
+    <td valign="top" >
+        <h2> Debian </h2>
+        <ul>
+        <li> <a href="debian/" ><tt>debian</tt></a>/<br>
+             Pre-built Debian packages for x86_64.
+        <li> <a href="debian/tardy_\*[W].orig.tar.gz"
+             ><tt>debian/tardy_\*[W].orig.tar.gz</tt></a><br>
+             The complete source, omitting the <tt>debian/</tt> directory.
+        <li> Also the Ubuntu packages, below, are Debian packages.
+        </ul>
+        <p><br/>
+    </td>
+</tr>
+
+<tr>
+    <td valign="top" align="center" >
+        <a href="https://launchpad.net/~pmiller-opensource/+archive/ppa" ><img
+        src="https://launchpad.net/@@/launchpad-logo.png" alt="[]" border=0
+        /></a>
+    </td>
+    <td valign="top" >
+        <h2> Ubuntu Packages </h2>
+        If you use Ubuntu Linux, there are pre-built packages available for
+        installation using the normal sudo apt-get install method, from <a
+        href="https://launchpad.net/~pmiller-opensource/+archive/ppa" >this
+        package archive</a> (<a href="https://help.launchpad.net/Packaging/PPA"
+        >PPA</a>).
+        <p>
+        Instructions are available there for how to manually add the PPA
+        to your <tt>/etc/apt/sources.list</tt> file, but the following commands
+        are sufficient on recent versions of Ubuntu:
+        <blockquote>
+<pre>sudo add-apt-repository ppa:pmiller-opensource/ppa
+sudo apt-get update
+sudo apt-get install tardy</pre>
+        </blockquote>
+        <p><br/>
+    </td>
+    </tr>
+
+<tr>
+    <td valign="top" align="center" >
+        <a href="http://aegis.sourceforge.net/cgi-bin/aeget/vii-1.1?menu" ><img
+        src="http://aegis.sourceforge.net/aegis.png" alt="[]" border=0 /></a>
+    </td>
+    <td valign="top" >
+        <h2> The Bleeding Edge </h2>
+        <ul>
+        <li> Tardy is developed using <a href="http://aegis.sourceforge.net/"
+            >Aegis</a> DVCS.
+        <li> The Aegis <a
+            href="http://aegis.sourceforge.net/cgi-bin/aeget/tardy.\*(v)/@@menu"
+            >repository</a> for the Tardy project is available.
+        <li> The complete project is available as <a
+            href="http://aegis.sourceforge.net/cgi-bin/aeget/tardy.1.23/?aedist"
+            >a single change set</a>, use <i>aedist</i>(1)
+            to unpack this file.
+        </ul>
+    </td>
+    </tr>
+
+</table>
+.\" ------------------------------------------------------------------------
+<hr>
+This page last updated
+.ds MO1 Jan
+.ds MO2 Feb
+.ds MO3 Mar
+.ds MO4 Apr
+.ds MO5 May
+.ds MO6 Jun
+.ds MO7 Jul
+.ds MO8 Aug
+.ds MO9 Sep
+.ds MO10 Oct
+.ds MO11 Nov
+.ds MO12 Dec
+.nr y4 \n[yr]+1900
+\n[dy]-\*[MO\n[mo]]-\n[y4].
+</body></html>
+.\" vim: set ts=8 sw=4 et :

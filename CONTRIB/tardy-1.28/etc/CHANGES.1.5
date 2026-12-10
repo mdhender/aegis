@@ -1,0 +1,157 @@
+
+
+
+Project "tardy.1.5"                                               Page 1
+List of Changes                                 Tue Oct 23 08:26:31 2001
+
+Change  State           Description
+------- -------         -------------
+  10    completed       prepare for release
+  11    completed       test problem
+
+
+
+Project "tardy.1.5", Change 10                                    Page 1
+Change Details                                  Tue Oct 23 08:26:31 2001
+
+NAME
+        Project "tardy.1.5", Delta 1, Change 10.
+
+SUMMARY
+        prepare for release
+
+DESCRIPTION
+        This change prepares Tardy for its next public release.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify     13         BUILDING
+        build   modify     14 -> 15   MANIFEST
+        build   modify     13         Makefile.in
+        build   modify     14 -> 15   README
+        build   modify     13         common/config.h.in
+        build   modify     15 -> 16   common/patchlevel.h
+        build   modify     13         configure
+        source  create      1         etc/CHANGES.1.4
+        source  modify      1 -> 2    etc/Howto.cook
+        source  modify      2 -> 3    etc/README.man
+        source  modify      1 -> 2    etc/new.1.2.so
+        source  create      1         etc/new.1.4.so
+        source  create      1         etc/new.1.5.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Sep 13      pmiller
+                        15:25:54 2000
+        develop_begin   Wed Sep 13      pmiller  Elapsed time: 0.067
+                        15:25:55 2000            days.
+        develop_end     Wed Sep 13      pmiller
+                        15:56:14 2000
+        review_pass     Wed Sep 13      pmiller
+                        15:56:18 2000
+        integrate_begin Wed Sep 13      pmiller  Elapsed time: 0.088
+                        15:56:21 2000            days.
+        integrate_pass  Wed Sep 13      pmiller
+                        16:36:00 2000
+
+
+
+Project "tardy.1.5", Change 11                                    Page 1
+Change Details                                  Tue Oct 23 08:26:32 2001
+
+NAME
+        Project "tardy.1.5", Delta 2, Change 11.
+
+SUMMARY
+        test problem
+
+DESCRIPTION
+        This change fixes a problem with one of the tests.
+        It also fixes a couple of build problems revealed by the recent
+        RH 7.0 upgrade.
+        My thanks to Steven Knight <knight@baldmt.com> for reporting
+        this problem.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   modify     13         BUILDING
+        build   modify     14 -> 16   MANIFEST
+        build   modify     13         Makefile.in
+        build   modify     14 -> 15   README
+        source  create      1         common/ac/errno.h
+        source  modify      2 -> 3    common/ac/string.cc
+        build   modify     13         common/config.h.in
+        source  modify      2 -> 3    common/error.cc
+        source  modify      3 -> 4    common/error.h
+        source  modify      2 -> 3    common/file/input.cc
+        source  modify      3 -> 4    common/file/output.cc
+        source  modify      4 -> 5    common/help.cc
+        source  modify      2 -> 3    common/mem.cc
+        source  modify      3 -> 4    common/mem.h
+        source  modify      2 -> 3    common/mprintf.cc
+        build   modify     15 -> 17   common/patchlevel.h
+        source  modify      2 -> 3    common/progname.cc
+        source  modify      3 -> 4    common/progname.h
+        source  modify      3 -> 4    common/str.cc
+        source  modify      3 -> 4    common/tar/format.cc
+        source  modify      3 -> 4    common/tar/input/remov_prefi.cc
+        source  modify      5 -> 6    common/tar/input/tar.cc
+        source  modify      2 -> 3    common/tar/output/tar_base.cc
+        source  modify      2 -> 3    common/trace.cc
+        source  modify      2 -> 3    common/version.cc
+        build   modify     13         configure
+        source  modify      2 -> 3    etc/Howto.cook
+        source  modify      2 -> 3    etc/spec.sh
+        source  modify      3 -> 4    tardy/main.cc
+        source  modify      6 -> 7    tardy/tardy.cc
+
+
+
+Project "tardy.1.5", Change 11                                    Page 2
+Change Details                                  Tue Oct 23 08:26:32 2001
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        test    modify      2 -> 3    test/00/t0010a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Jul  9      pmiller
+                        07:49:16 2001
+        develop_begin   Mon Jul  9      pmiller  Elapsed time: 0.200
+                        07:49:16 2001            days.
+        develop_end     Mon Jul  9      pmiller
+                        09:19:29 2001
+        review_pass     Mon Jul  9      pmiller
+                        09:20:12 2001
+        integrate_begin Mon Jul  9      pmiller
+                        09:20:15 2001
+        integrate_pass  Mon Jul  9      pmiller
+                        09:23:04 2001

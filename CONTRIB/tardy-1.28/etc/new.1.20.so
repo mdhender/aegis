@@ -1,0 +1,90 @@
+.\"
+.\" tardy - a tar post-processor
+.\" Copyright (C) 2010, 2011 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 3 of the License, or
+.\" (at your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License
+.\" along with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.\" ------------------------------------------------------------------------
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 56
+.\" Change 55
+Tardy is now able to automatically \f[I]gunzip\fP(1) input files
+\f[I]gzip\fP(1) output files.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 95
+.\" Change 93
+.\" Change 80
+.\" Change 88
+.\" Change 82
+.\" Change 83
+.\" Change 87
+.\" Change 85
+.\" Change 86
+.\" Change 39
+.\" Change 50
+Tardy is now able to read and write several \f[I]ar\fP(1) file formats.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 61
+.\" Change 76
+.\" Change 60
+.\" Change 59
+.\" Change 58
+.\" Change 77
+.\" Change 21
+Tardy is now able to read and write several \f[I]cpio\fP(1) file formats.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 53
+There is a new tardy \fB\-relative\-paths\fP filter, it may be used to
+ensure that all file names in the archive are relative (do not
+start with a '/' slash character).
+This is tidier that the \[lq]\fB\-prefix .\fP\[rq] alternative.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 73
+Tardy now uses \f[B]libexplain\fP for improved error messages.
+.br
+http://libexplain.sourceforge.net/
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 52
+There is a new Tardy \fB\-extract\fP option, that may be used to extract
+the contents of an archive, in any format that Tardy understands.
+.\" .......... .......... .......... .......... .......... .......... ..........
+.TP 2n
+.if n *
+.if t \(bu
+.\" tardy.1.20.D021
+.\" Change 32
+.\" Change 17
+Thomas <metaf4@users.askja.de> submitted a patch that added better
+output support for the USTAR archive format on.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 11
+Jari Aalto <jari.aalto@cante.net> reported several spelling errors im
+the man page, these have been corrected.
+.\" ------------------------------------------------------------------------
+.\" Place new next above this line.
+.SS Version 1.20 (2010-May-22)

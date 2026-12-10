@@ -1,0 +1,264 @@
+
+
+
+Project "tardy.1.28"						  Page 1
+List of Changes					Thu Jun 27 23:28:31 2013
+
+Change	State		Description
+------- -------		-------------
+  10	being_		prepare for release
+	integrated
+	pmiller
+  50	being_developed gnu long file name filter (clone of 1.26.C050)
+	pmiller		(clone of 1.27.C050)
+ 101	awaiting_	write ar(1) aix (clone of 1.26.C100) (clone of
+	development	1.27.C100)
+ 102	awaiting_	write ar(1) aix (clone of 1.26.C100) (clone of
+	development	1.27.C101)
+ 103	awaiting_	tar_input::read_data_strict (clone of 1.26.C101)
+	development	(clone of 1.27.C102)
+ 104	awaiting_	refactor to use tar_output_filter_tar_long_name
+	development	(clone of 1.26.C102) (clone of 1.27.C103)
+
+
+
+Project "tardy.1.28", Change 10					  Page 1
+Change Details					Thu Jun 27 23:28:31 2013
+
+NAME
+	Project "tardy.1.28", Delta 1, Change 10.
+
+SUMMARY
+	prepare for release
+
+DESCRIPTION
+	This change set prepares the Tardy projetc fo r the net public
+	release.
+
+	This change must pass a full regression test.  This change is
+	exempt from testing against the development directory. This
+	change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+	This change must build and test in the "linux-x86_64"
+	architecture.
+
+	arch.	 host	  aeb	      aet	  aet -bl     aet -reg
+	-------- -------- ---------   ---------	  ---------   ---------
+	linux-		  required    exempt	  exempt      required
+	x86_64
+
+CAUSE
+	This change was caused by internal_improvement.
+
+STATE
+	This change is in the 'being_integrated' state.
+
+FILES
+	Type	Action	 Edit	      File Name
+	------- -------- -------      -----------
+	source	modify	    1	      etc/new.1.27.so
+	source	create		      etc/new.1.28.so
+
+HISTORY
+	What		When		Who	 Comment
+	------		------		-----	 ---------
+	new_change	Thu Jun 27	pmiller
+			23:24:49 2013
+	develop_begin	Thu Jun 27	pmiller
+			23:24:49 2013
+	develop_end_2ai Thu Jun 27	pmiller
+			23:28:15 2013
+	integrate_begin Thu Jun 27	pmiller
+			23:28:29 2013
+
+
+
+Project "tardy.1.28", Change 50					  Page 1
+Change Details					Thu Jun 27 23:28:31 2013
+
+NAME
+	Project "tardy.1.28", Change 50.
+
+SUMMARY
+	gnu long file name filter (clone of 1.26.C050) (clone of
+	1.27.C050)
+
+DESCRIPTION
+	This change ...
+
+
+ARCHITECTURE
+	This change must build and test in the "linux-x86_64"
+	architecture.
+
+	arch.	 host	  aeb	      aet	  aet -bl     aet -reg
+	-------- -------- ---------   ---------	  ---------   ---------
+	linux-		  required    required	  required    required
+	x86_64
+
+CAUSE
+	This change was caused by internal_enhancement.
+
+STATE
+	This change is in the 'being_developed' state.
+
+FILES
+	Type	Action	 Edit	      File Name
+	------- -------- -------      -----------
+	source	modify	   14	      libtardy/tar/input/tar.cc
+
+HISTORY
+	What		When		Who	 Comment
+	------		------		-----	 ---------
+	new_change	Thu Jun 27	pmiller	 Cloned from change 50.
+			23:20:57 2013
+	develop_begin	Thu Jun 27	pmiller
+			23:20:57 2013
+
+
+
+Project "tardy.1.28", Change 101				  Page 1
+Change Details					Thu Jun 27 23:28:31 2013
+
+NAME
+	Project "tardy.1.28", Change 101.
+
+SUMMARY
+	write ar(1) aix (clone of 1.26.C100) (clone of 1.27.C100)
+
+DESCRIPTION
+	This change ...
+
+
+ARCHITECTURE
+	This change must build and test in the "linux-x86_64"
+	architecture.
+
+CAUSE
+	This change was caused by internal_enhancement.
+
+STATE
+	This change is in the 'awaiting_development' state.
+
+FILES
+	This change has no files.
+
+HISTORY
+	What		When		Who	 Comment
+	------		------		-----	 ---------
+	new_change	Thu Jun 27	pmiller	 Cloned from change 100.
+			23:20:28 2013
+
+
+
+Project "tardy.1.28", Change 102				  Page 1
+Change Details					Thu Jun 27 23:28:31 2013
+
+NAME
+	Project "tardy.1.28", Change 102.
+
+SUMMARY
+	write ar(1) aix (clone of 1.26.C100) (clone of 1.27.C101)
+
+DESCRIPTION
+	This change ...
+
+
+ARCHITECTURE
+	This change must build and test in the "linux-x86_64"
+	architecture.
+
+CAUSE
+	This change was caused by internal_enhancement.
+
+STATE
+	This change is in the 'awaiting_development' state.
+
+FILES
+	This change has no files.
+
+HISTORY
+	What		When		Who	 Comment
+	------		------		-----	 ---------
+	new_change	Thu Jun 27	pmiller	 Cloned from change 101.
+			23:20:28 2013
+
+
+
+Project "tardy.1.28", Change 103				  Page 1
+Change Details					Thu Jun 27 23:28:31 2013
+
+NAME
+	Project "tardy.1.28", Change 103.
+
+SUMMARY
+	tar_input::read_data_strict (clone of 1.26.C101) (clone of
+	1.27.C102)
+
+DESCRIPTION
+	This change ...
+
+	This change must pass a full regression test.  This change is
+	exempt from testing against the development directory. This
+	change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+	This change must build and test in the "linux-x86_64"
+	architecture.
+
+CAUSE
+	This change was caused by internal_improvement.
+
+STATE
+	This change is in the 'awaiting_development' state.
+
+FILES
+	This change has no files.
+
+HISTORY
+	What		When		Who	 Comment
+	------		------		-----	 ---------
+	new_change	Thu Jun 27	pmiller	 Cloned from change 102.
+			23:20:28 2013
+
+
+
+Project "tardy.1.28", Change 104				  Page 1
+Change Details					Thu Jun 27 23:28:31 2013
+
+NAME
+	Project "tardy.1.28", Change 104.
+
+SUMMARY
+	refactor to use tar_output_filter_tar_long_name (clone of
+	1.26.C102) (clone of 1.27.C103)
+
+DESCRIPTION
+	This change ...
+
+	This change must pass a full regression test.  This change is
+	exempt from testing against the development directory. This
+	change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+	This change must build and test in the "linux-x86_64"
+	architecture.
+
+CAUSE
+	This change was caused by internal_improvement.
+
+STATE
+	This change is in the 'awaiting_development' state.
+
+FILES
+	This change has no files.
+
+HISTORY
+	What		When		Who	 Comment
+	------		------		-----	 ---------
+	new_change	Thu Jun 27	pmiller	 Cloned from change 103.
+			23:20:28 2013

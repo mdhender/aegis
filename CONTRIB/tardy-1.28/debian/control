@@ -1,0 +1,29 @@
+Source: tardy
+Section: utils
+Priority: extra
+Maintainer: Peter Miller <pmiller@opensource.org.au>
+Homepage: http://tardy.sourceforge.net
+Build-Depends: cpio, debhelper (>= 5), ghostscript, groff, libboost-dev,
+ libbz2-dev, libexplain-dev (>=0.41), liblzma-dev, zlib1g-dev
+Standards-Version: 3.9.3
+
+Package: tardy
+Architecture: any
+Description: a tar post-processor
+ The tardy program is a tar(1) post-processor.  It may be used to
+ manipulate the file headers in tar(5) archive files in various ways.
+ This allows you to "spruce up" your tar files before posting them to the
+ net, mostly to remove artefacts of the development environment, without
+ introducing more.
+Depends: ${misc:Depends}, ${shlibs:Depends}
+
+Package: tardy-doc
+Architecture: all
+Section: doc
+Description: a tar post-processor - documentation
+ The tardy program is a tar(1) post-processor.  It may be used to
+ manipulate the file headers in tar(5) archive files in various ways.
+ This allows you to "spruce up" your tar files before posting them to the
+ net, mostly to remove artefacts of the development environment, without
+ introducing more.
+Depends: ${misc:Depends}

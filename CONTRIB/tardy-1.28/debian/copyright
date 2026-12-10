@@ -1,0 +1,10 @@
+Format: http://svn.debian.org/wsvn/dep/web/deps/dep5.mdwn?rev=174
+Upstream-Name: tardy
+Upstream-Contact: Peter Miller <pmiller@opensource.org.au>
+Source: http://tardy.sourceforge.net/
+
+Files: man/man1/tardy.h
+Copyright: *No copyright*
+License: UNKNOWN
+ The licenses covering these files are unknown.
+

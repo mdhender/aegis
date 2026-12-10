@@ -1,0 +1,157 @@
+
+
+
+Project "tardy.1.10"                                              Page 1
+List of Changes                                 Sun Oct 20 12:05:34 2002
+
+Change  State           Description
+------- -------         -------------
+  10    completed       prepare for release
+  11    completed       release notes numbering
+  12    completed       long name vs directories
+
+
+
+Project "tardy.1.10", Change 10                                   Page 1
+Change Details                                  Sun Oct 20 12:05:34 2002
+
+NAME
+        Project "tardy.1.10", Delta 1, Change 10.
+
+SUMMARY
+        prepare for release
+
+DESCRIPTION
+        This change prepares Tardy for the next public release.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         etc/CHANGES.1.9
+        source  create      1         etc/new.1.10.so
+        source  modify      1 -> 2    etc/new.1.9.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Oct 16      pmiller
+                        21:41:29 2002
+        develop_begin   Wed Oct 16      pmiller  Elapsed time: 0.026
+                        21:41:29 2002            days.
+        develop_end     Wed Oct 16      pmiller
+                        21:53:12 2002
+        review_pass     Wed Oct 16      pmiller
+                        21:53:15 2002
+        integrate_begin Wed Oct 16      pmiller
+                        21:53:18 2002
+        integrate_pass  Wed Oct 16      pmiller
+                        21:53:53 2002
+
+
+
+Project "tardy.1.10", Change 11                                   Page 1
+Change Details                                  Sun Oct 20 12:05:35 2002
+
+NAME
+        Project "tardy.1.10", Delta 2, Change 11.
+
+SUMMARY
+        release notes numbering
+
+DESCRIPTION
+        This change fixes the order of includes, so that the release
+        notes appear in the correct order.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      5 -> 6    etc/Howto.cook
+        source  create      1         etc/so.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Oct 16      pmiller
+                        22:17:55 2002
+        develop_begin   Wed Oct 16      pmiller
+                        22:17:56 2002
+        develop_end     Wed Oct 16      pmiller
+                        22:25:48 2002
+        review_pass     Wed Oct 16      pmiller
+                        22:25:52 2002
+        integrate_begin Wed Oct 16      pmiller
+                        22:25:54 2002
+        integrate_pass  Wed Oct 16      pmiller
+                        22:26:51 2002
+
+
+
+Project "tardy.1.10", Change 12                                   Page 1
+Change Details                                  Sun Oct 20 12:05:35 2002
+
+NAME
+        Project "tardy.1.10", Delta 3, Change 12.
+
+SUMMARY
+        long name vs directories
+
+DESCRIPTION
+        This change fixes a problem with long directory names, where the
+        trailing slash needs to be dealt with correctly.
+
+        My thanks to Heikki Orsila <heikki@ee.tut.fi> for reporting this
+        problem.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      9 -> 10   common/tar/input/tar.cc
+        test    create      1         test/00/t0016a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sun Oct 20      pmiller
+                        10:16:35 2002
+        develop_begin   Sun Oct 20      pmiller  Elapsed time: 0.190
+                        10:16:35 2002            days.
+        develop_end     Sun Oct 20      pmiller
+                        11:42:06 2002
+        review_pass     Sun Oct 20      pmiller
+                        11:42:09 2002
+        integrate_begin Sun Oct 20      pmiller
+                        11:42:11 2002
+        integrate_pass  Sun Oct 20      pmiller
+                        11:43:58 2002

@@ -1,0 +1,114 @@
+
+
+
+Project "tardy.1.7"                                               Page 1
+List of Changes                                 Wed Oct 24 09:34:07 2001
+
+Change  State           Description
+------- -------         -------------
+  10    completed       prepare for release
+  11    completed       makefile blues
+
+
+
+Project "tardy.1.7", Change 10                                    Page 1
+Change Details                                  Wed Oct 24 09:34:07 2001
+
+NAME
+        Project "tardy.1.7", Delta 1, Change 10.
+
+SUMMARY
+        prepare for release
+
+DESCRIPTION
+        This change preparse Tardy for the next public release.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         etc/CHANGES.1.6
+        source  modify      1 -> 2    etc/new.1.4.so
+        source  modify      2 -> 3    etc/new.1.5.so
+        source  modify      1 -> 2    etc/new.1.6.so
+        source  create      1         etc/new.1.7.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Oct 23      pmiller
+                        11:59:48 2001
+        develop_begin   Tue Oct 23      pmiller
+                        11:59:48 2001
+        develop_end     Tue Oct 23      pmiller
+                        12:04:05 2001
+        review_pass     Tue Oct 23      pmiller
+                        12:04:05 2001
+        integrate_begin Tue Oct 23      pmiller
+                        12:04:05 2001
+        integrate_pass  Tue Oct 23      pmiller
+                        12:04:20 2001
+
+
+
+Project "tardy.1.7", Change 11                                    Page 1
+Change Details                                  Wed Oct 24 09:34:07 2001
+
+NAME
+        Project "tardy.1.7", Delta 2, Change 11.
+
+SUMMARY
+        makefile blues
+
+DESCRIPTION
+        This change fixes some missing dependencies in the generated
+        Makefile.in
+
+        My thanks to Mark Veltzer for reporting this problem.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      3 -> 4    etc/Howto.cook
+        source  modify      2 -> 3    etc/Makefi.file.sh
+        source  modify      3 -> 4    etc/archive.cook
+        source  modify      1 -> 2    etc/new.1.7.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Oct 24      pmiller
+                        08:44:50 2001
+        develop_begin   Wed Oct 24      pmiller  Elapsed time: 0.077
+                        08:44:50 2001            days.
+        develop_end     Wed Oct 24      pmiller
+                        09:19:25 2001
+        review_pass     Wed Oct 24      pmiller
+                        09:19:28 2001
+        integrate_begin Wed Oct 24      pmiller  Elapsed time: 0.025
+                        09:19:30 2001            days.
+        integrate_pass  Wed Oct 24      pmiller
+                        09:30:54 2001

@@ -1,0 +1,830 @@
+
+
+Project "tardy.1.2"                                              Page 1
+List of Changes                                Sat Mar 23 22:52:46 1996
+
+Change  State           Description
+------- -------         -------------
+   1    completed       New release derived from tardy.1.1.
+   2    completed       correct wrong file type
+   3    completed       use autoconf
+   4    completed       no directory option
+   5    completed       use marter patch generation
+   6    completed       fix tar set
+   7    completed       add lsm
+   8    completed       correct build problem
+   9    completed       add option to remove directory prefixes
+  10    completed       add -clean option
+  11    being_          distinguish between broken fields and negative
+        integrated      fields
+
+
+
+Project "tardy.1.2", Change 1                                    Page 1
+Change Details                                 Sat Mar 23 22:52:47 1996
+
+NAME
+        Project "tardy.1.2", Delta 1, Change 1.
+
+SUMMARY
+        New release derived from tardy.1.1.
+
+DESCRIPTION
+        New release derived from tardy.1.1.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+ARCHITECTURE
+        This change must build and test in the "unspecified"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        source  create  1       LICENSE
+        source  create  1       aux/BUILDING.man
+        source  create  1       aux/CHANGES.sh
+        source  create  1       aux/Howto.cook
+        source  create  1       aux/MANIFEST.sh
+        source  create  1       aux/Makefile.awk
+        source  create  1       aux/Makefile.sh
+        source  create  1       aux/README.man
+        source  create  1       aux/patches.sh
+        source  create  1       conf/ConvexOS-10
+        source  create  1       conf/SunOS-4.1.2
+        source  create  1       conf/SunOS-4.1.3
+        source  create  1       conf/ULTRIX-4.2
+        source  create  1       conf/dcosx
+        source  create  1       conf/dgux-5.4.1
+        source  create  1       config
+        source  create  1       man1/tardy.1
+        source  create  1       tardy/ansi.c
+        source  create  1       tardy/arglex.c
+        source  create  1       tardy/arglex.h
+        source  create  1       tardy/error.c
+        source  create  1       tardy/error.h
+        source  create  1       tardy/help.c
+        source  create  1       tardy/help.h
+        source  create  1       tardy/main.c
+        source  create  1       tardy/main.h
+        source  create  1       tardy/s-v-arg.h
+        source  create  1       tardy/tardy.c
+        source  create  1       tardy/tardy.h
+        source  create  1       tardy/version.c
+        source  create  1       tardy/version.h
+        test    create  1       test/00/t0001a.sh
+        test    create  1       test/00/t0002a.sh
+        test    create  1       test/00/t0003a.sh
+
+
+
+Project "tardy.1.2", Change 1                                    Page 2
+Change Details                                 Sat Mar 23 22:52:47 1996
+
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        test    create  1       test/00/t0004a.sh
+        test    create  1       test/00/t0005a.sh
+        test    create  1       test/00/t0006a.sh
+        test    create  1       test/00/t0007a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Jul 27      pmiller
+                        14:12:10 1993
+        develop_begin   Tue Jul 27      pmiller
+                        14:12:10 1993
+        develop_end     Tue Jul 27      pmiller
+                        14:12:10 1993
+        review_pass     Tue Jul 27      pmiller
+                        14:12:10 1993
+        integrate_begin Tue Jul 27      pmiller
+                        14:12:10 1993
+        integrate_pass  Tue Jul 27      pmiller
+                        14:13:13 1993
+
+
+
+Project "tardy.1.2", Change 2                                    Page 1
+Change Details                                 Sat Mar 23 22:52:47 1996
+
+NAME
+        Project "tardy.1.2", Delta 3, Change 2.
+
+SUMMARY
+        correct wrong file type
+
+DESCRIPTION
+        This change adds filtering so that the old ``normal'' file
+        indicator is automatically changed to the new normal file
+        indicator. The -Old_Type option may be used to access the old
+        behaviour.
+
+        This change is necessary to get sun4 tar to talk to sun5 tar,
+        which complains bitterly about unknown file types.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+ARCHITECTURES
+        This change must build and test in each of the "alpha", "sun4"
+        and "sun5" architectures.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        build   modify  2       BUILDING
+        build   modify  2       MANIFEST
+        build   modify  2       Makefile.in
+        build   modify  2       README
+        source  create  1       aux/CHANGES.1.1
+        source  modify  2       aux/Howto.conf.in
+        source  modify  3       aux/Howto.cook
+        source  modify  3       aux/README.man
+        build   modify  2       aux/new.so
+        build   modify  2       aux/version.so
+        build   modify  2       common/patchlevel.h
+        build   modify  2       configure
+        source  modify  3       man1/tardy.1
+        source  modify  2       tardy/main.c
+        source  modify  3       tardy/tardy.c
+        source  modify  2       tardy/tardy.h
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Fri Mar 31      pmiller
+                        11:22:20 1995
+        develop_begin   Fri Mar 31      pmiller  Elapsed time: 1.603
+                        11:22:26 1995            days.
+        develop_end     Mon Apr  3      pmiller
+                        15:53:52 1995
+        review_pass     Mon Apr  3      pmiller
+                        15:54:33 1995
+
+
+
+Project "tardy.1.2", Change 2                                    Page 2
+Change Details                                 Sat Mar 23 22:52:47 1996
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        integrate_begin Mon Apr  3      pmiller
+                        15:55:14 1995
+        integrate_pass  Mon Apr  3      pmiller
+                        16:04:05 1995
+
+
+
+Project "tardy.1.2", Change 3                                    Page 1
+Change Details                                 Sat Mar 23 22:52:48 1996
+
+NAME
+        Project "tardy.1.2", Delta 2, Change 3.
+
+SUMMARY
+        use autoconf
+
+DESCRIPTION
+        This change adds GNU autoconf functionality to tardy.  This
+        allows simple configuration and installation.
+
+        This change is exempt from testing against the baseline.
+
+ARCHITECTURES
+        This change must build and test in each of the "alpha", "sun4"
+        and "sun5" architectures.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        build   create  1       BUILDING
+        build   create  1       MANIFEST
+        build   create  1       Makefile.in
+        build   create  1       README
+        source  modify  2       aux/BUILDING.man
+        source  create  1       aux/Howto.conf.in
+        source  modify  2       aux/Howto.cook
+        source  create  1       aux/Makefi.file.sh
+        source  create  1       aux/Makefile.head
+        source  modify  2       aux/Makefile.sh
+        source  modify  2       aux/README.man
+        source  create  1       aux/config.h.in
+        source  create  1       aux/config.h.in1
+        source  create  1       aux/config.h.in2
+        source  create  1       aux/configure.in
+        source  create  1       aux/new.1.2.so
+        build   create  1       aux/new.so
+        source  create  1       aux/template/c
+        source  create  1       aux/template/generic
+        source  create  1       aux/template/h
+        source  create  1       aux/template/man
+        source  create  1       aux/template/ms
+        source  create  1       aux/template/report
+        source  create  1       aux/template/sh
+        source  create  1       aux/template/test
+        build   create  1       aux/version.so
+        source  create  1       common/ac/dirent.h
+        source  create  1       common/ac/limits.h
+        source  create  1       common/ac/stdarg.h
+        source  create  1       common/ac/stddef.h
+        source  create  1       common/ac/stdlib.h
+        source  create  1       common/ac/string.h
+        source  create  1       common/ac/termios.h
+        source  create  1       common/ac/time.h
+        source  create  1       common/ac/unistd.h
+
+
+
+Project "tardy.1.2", Change 3                                    Page 2
+Change Details                                 Sat Mar 23 22:52:48 1996
+
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        build   create  1       common/patchlevel.h
+        source  remove  1       conf/ConvexOS-10
+        source  remove  1       conf/SunOS-4.1.2
+        source  remove  1       conf/SunOS-4.1.3
+        source  remove  1       conf/ULTRIX-4.2
+        source  remove  1       conf/dcosx
+        source  remove  1       conf/dgux-5.4.1
+        source  modify  2       config
+        build   create  1       configure
+        source  modify  2       man1/tardy.1
+        source  modify  2       tardy/ansi.c
+        source  modify  2       tardy/arglex.c
+        source  modify  2       tardy/error.c
+        source  modify  2       tardy/help.c
+        source  remove  1       tardy/s-v-arg.h
+        source  modify  2       tardy/tardy.c
+        source  modify  2       tardy/version.c
+        test    modify  2       test/00/t0001a.sh
+        test    modify  2       test/00/t0002a.sh
+        test    modify  2       test/00/t0003a.sh
+        test    modify  2       test/00/t0004a.sh
+        test    modify  2       test/00/t0005a.sh
+        test    modify  2       test/00/t0006a.sh
+        test    modify  2       test/00/t0007a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Fri Mar 31      pmiller
+                        12:11:17 1995
+        develop_begin   Fri Mar 31      pmiller  Elapsed time: 1.245
+                        12:11:22 1995            days.
+        develop_end     Mon Apr  3      pmiller
+                        14:01:33 1995
+        review_pass     Mon Apr  3      pmiller
+                        14:01:39 1995
+        integrate_begin Mon Apr  3      pmiller  Elapsed time: 0.167
+                        14:02:03 1995            days.
+        integrate_pass  Mon Apr  3      pmiller
+                        15:16:59 1995
+
+
+
+Project "tardy.1.2", Change 4                                    Page 1
+Change Details                                 Sat Mar 23 22:52:48 1996
+
+NAME
+        Project "tardy.1.2", Delta 7, Change 4.
+
+SUMMARY
+        no directory option
+
+DESCRIPTION
+        This change adds an option to supress directories in the
+        output tar file, and another option to supress special files.
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        build   modify  6       BUILDING
+        build   modify  6       MANIFEST
+        build   modify  6       Makefile.in
+        build   modify  6       README
+        build   modify  6       aux/new.so
+        build   modify  6       aux/version.so
+        build   modify  4       common/config.h.in
+        build   modify  6       common/patchlevel.h
+        build   modify  6       configure
+        source  modify  5       man1/tardy.1
+        source  modify  4       tardy/main.c
+        source  modify  4       tardy/tardy.c
+        source  modify  3       tardy/tardy.h
+        test    create  1       test/00/t0008a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Apr  3      pmiller  Elapsed time: 8.137
+                        13:46:06 1995            days.
+        develop_begin   Fri Apr 14      pmiller  Elapsed time: 0.090
+                        07:17:39 1995            days.
+        develop_end     Fri Apr 14      pmiller
+                        07:58:03 1995
+        review_pass     Fri Apr 14      pmiller
+                        08:00:51 1995
+        integrate_begin Fri Apr 14      pmiller
+                        08:00:56 1995
+        integrate_pass  Fri Apr 14      pmiller
+                        08:02:39 1995
+
+
+
+Project "tardy.1.2", Change 5                                    Page 1
+Change Details                                 Sat Mar 23 22:52:48 1996
+
+NAME
+        Project "tardy.1.2", Delta 6, Change 5.
+
+SUMMARY
+        use marter patch generation
+
+DESCRIPTION
+        use marter patch generation
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        build   modify  5       BUILDING
+        build   modify  5       MANIFEST
+        build   modify  5       Makefile.in
+        build   modify  5       README
+        source  modify  6       aux/Howto.cook
+        build   modify  5       aux/new.so
+        source  create  1       aux/patch.file.sh
+        source  modify  2       aux/patches.sh
+        build   modify  5       aux/version.so
+        build   modify  3       common/config.h.in
+        build   modify  5       common/patchlevel.h
+        build   modify  5       configure
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Apr  3      pmiller  Elapsed time: 6.016
+                        14:59:22 1995            days.
+        develop_begin   Wed Apr 12      pmiller  Elapsed time: 1.942
+                        07:36:32 1995            days.
+        develop_end     Fri Apr 14      pmiller
+                        07:10:19 1995
+        review_pass     Fri Apr 14      pmiller
+                        07:10:23 1995
+        integrate_begin Fri Apr 14      pmiller
+                        07:10:27 1995
+        integrate_pass  Fri Apr 14      pmiller
+                        07:17:13 1995
+
+
+
+Project "tardy.1.2", Change 6                                    Page 1
+Change Details                                 Sat Mar 23 22:52:48 1996
+
+NAME
+        Project "tardy.1.2", Delta 4, Change 6.
+
+SUMMARY
+        fix tar set
+
+DESCRIPTION
+        the common/config.h.in file is missing from the tar
+        distribution
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        build   modify  3       BUILDING
+        build   modify  3       MANIFEST
+        build   modify  3       Makefile.in
+        build   modify  3       README
+        source  modify  3       aux/Howto.conf.in
+        source  modify  4       aux/Howto.cook
+        source  modify  2       aux/Makefi.file.sh
+        source  modify  2       aux/Makefile.head
+        source  modify  2       aux/configure.in
+        build   modify  3       aux/new.so
+        build   modify  3       aux/version.so
+        build   create  1       common/config.h.in
+        build   modify  3       common/patchlevel.h
+        source  modify  3       config
+        build   modify  3       configure
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Apr 10      pmiller
+                        06:26:42 1995
+        develop_begin   Mon Apr 10      pmiller  Elapsed time: 0.068
+                        06:29:25 1995            days.
+        develop_end     Mon Apr 10      pmiller
+                        06:59:54 1995
+        review_pass     Mon Apr 10      pmiller
+                        07:00:52 1995
+        integrate_begin Mon Apr 10      pmiller  Elapsed time: 1.054
+                        07:00:56 1995            days.
+        integrate_pass  Tue Apr 11      pmiller
+                        07:25:20 1995
+
+
+
+Project "tardy.1.2", Change 7                                    Page 1
+Change Details                                 Sat Mar 23 22:52:49 1996
+
+NAME
+        Project "tardy.1.2", Delta 5, Change 7.
+
+SUMMARY
+        add lsm
+
+DESCRIPTION
+        This change adds a Linux Software Module description
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        build   modify  4       BUILDING
+        build   modify  4       MANIFEST
+        build   modify  4       Makefile.in
+        build   modify  4       README
+        source  modify  3       aux/BUILDING.man
+        source  modify  5       aux/Howto.cook
+        source  modify  3       aux/Makefile.head
+        source  modify  3       aux/Makefile.sh
+        source  create  1       aux/lsm.roff
+        build   modify  4       aux/new.so
+        build   modify  4       aux/version.so
+        source  create  1       common/ansi.c
+                                Moved from tardy/ansi.c
+        source  create  1       common/arglex.c
+                                Moved from tardy/arglex.c
+        source  create  1       common/arglex.h
+                                Moved from tardy/arglex.h
+        build   modify  2       common/config.h.in
+        source  create  1       common/error.c
+                                Moved from tardy/error.c
+        source  create  1       common/error.h
+                                Moved from tardy/error.h
+        source  create  1       common/help.c
+                                Moved from tardy/help.c
+        source  create  1       common/help.h
+                                Moved from tardy/help.h
+        source  create  1       common/main.h
+                                Moved from tardy/main.h
+        source  create  1       common/mem.c
+        source  create  1       common/mem.h
+        source  create  1       common/mprintf.c
+        source  create  1       common/mprintf.h
+        build   modify  4       common/patchlevel.h
+        source  create  1       common/progname.c
+
+
+
+Project "tardy.1.2", Change 7                                    Page 2
+Change Details                                 Sat Mar 23 22:52:49 1996
+
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        source  create  1       common/progname.h
+        source  create  1       common/str.c
+        source  create  1       common/str.h
+        source  create  1       common/trace.c
+        source  create  1       common/trace.h
+        source  create  1       common/version.c
+                                Moved from tardy/version.c
+        source  create  1       common/version.h
+                                Moved from tardy/version.h
+        source  create  1       common/version_stmp.c
+        source  create  1       common/version_stmp.h
+        build   modify  4       configure
+        source  create  1       man1/o__rules.so
+        source  create  1       man1/o_help.so
+        source  modify  4       man1/tardy.1
+        source  create  1       man1/z_cr.so
+        source  create  1       man1/z_exit.so
+        source  create  1       ssp/main.c
+        source  create  1       ssp/ssp.c
+        source  create  1       ssp/ssp.h
+        source  remove  2       tardy/ansi.c
+                                Moved to common/ansi.c
+        source  remove  2       tardy/arglex.c
+                                Moved to common/arglex.c
+        source  remove  1       tardy/arglex.h
+                                Moved to common/arglex.h
+        source  remove  2       tardy/error.c
+                                Moved to common/error.c
+        source  remove  1       tardy/error.h
+                                Moved to common/error.h
+        source  remove  2       tardy/help.c
+                                Moved to common/help.c
+        source  remove  1       tardy/help.h
+                                Moved to common/help.h
+        source  modify  3       tardy/main.c
+        source  remove  1       tardy/main.h
+                                Moved to common/main.h
+        source  remove  2       tardy/version.c
+                                Moved to common/version.c
+        source  remove  1       tardy/version.h
+                                Moved to common/version.h
+        source  create  1       txt2c/main.c
+        source  create  1       txt2c/txt2c.c
+        source  create  1       txt2c/txt2c.h
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Apr 11      pmiller
+                        07:28:00 1995
+        develop_begin   Tue Apr 11      pmiller  Elapsed time: 1.003
+                        07:28:04 1995            days.
+        develop_end     Wed Apr 12      pmiller
+                        07:29:22 1995
+        review_pass     Wed Apr 12      pmiller
+
+
+
+Project "tardy.1.2", Change 7                                    Page 3
+Change Details                                 Sat Mar 23 22:52:49 1996
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+                        07:29:26 1995
+        integrate_begin Wed Apr 12      pmiller
+                        07:29:33 1995
+        integrate_pass  Wed Apr 12      pmiller
+                        07:35:05 1995
+
+
+
+Project "tardy.1.2", Change 8                                    Page 1
+Change Details                                 Sat Mar 23 22:52:49 1996
+
+NAME
+        Project "tardy.1.2", Delta 8, Change 8.
+
+SUMMARY
+        correct build problem
+
+DESCRIPTION
+        The patchlevel has not correctly updated during integration.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        build   modify  7       BUILDING
+        build   modify  7       MANIFEST
+        build   modify  7       Makefile.in
+        build   modify  7       README
+        source  modify  7       aux/Howto.cook
+        build   modify  7       aux/new.so
+        build   modify  7       aux/version.so
+        build   modify  5       common/config.h.in
+        build   modify  7       common/patchlevel.h
+        source  modify  4       config
+        build   modify  7       configure
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Fri Apr 14      pmiller
+                        08:09:14 1995
+        develop_begin   Fri Apr 14      pmiller
+                        08:09:18 1995
+        develop_end     Fri Apr 14      pmiller
+                        08:12:32 1995
+        review_pass     Fri Apr 14      pmiller
+                        08:12:35 1995
+        integrate_begin Fri Apr 14      pmiller
+                        08:12:38 1995
+        integrate_pass  Fri Apr 14      pmiller
+                        08:14:50 1995
+
+
+
+Project "tardy.1.2", Change 9                                    Page 1
+Change Details                                 Sat Mar 23 22:52:49 1996
+
+NAME
+        Project "tardy.1.2", Delta 9, Change 9.
+
+SUMMARY
+        add option to remove directory prefixes
+
+DESCRIPTION
+        This change adds the -Remove_Prefix option, to remove
+        directory prefixes from file names
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        build   modify  8       BUILDING
+        build   modify  8       MANIFEST
+        build   modify  8       Makefile.in
+        build   modify  8       README
+        build   modify  8       aux/new.so
+        build   modify  8       aux/version.so
+        build   modify  6       common/config.h.in
+        build   modify  8       common/patchlevel.h
+        build   modify  8       configure
+        source  modify  6       man1/tardy.1
+        source  modify  5       tardy/main.c
+        source  modify  5       tardy/tardy.c
+        source  modify  4       tardy/tardy.h
+        test    create  1       test/00/t0009a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Fri Oct  6      pmiller
+                        15:50:08 1995
+        develop_begin   Fri Oct  6      pmiller  Elapsed time: 0.229
+                        15:50:11 1995            days.
+        develop_end     Fri Oct  6      pmiller
+                        17:33:26 1995
+        review_pass     Fri Oct  6      pmiller
+                        17:33:31 1995
+        integrate_begin Fri Oct  6      pmiller
+                        17:33:37 1995
+        integrate_pass  Fri Oct  6      pmiller
+                        17:36:27 1995
+
+
+
+Project "tardy.1.2", Change 10                                   Page 1
+Change Details                                 Sat Mar 23 22:52:49 1996
+
+NAME
+        Project "tardy.1.2", Delta 10, Change 10.
+
+SUMMARY
+        add -clean option
+
+DESCRIPTION
+        This change adds the -clean option, to clean shell special
+        characters from file names.
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        build   modify  9       BUILDING
+        build   modify  9       MANIFEST
+        build   modify  9       Makefile.in
+        build   modify  9       README
+        build   modify  9       aux/new.so
+        build   modify  9       aux/version.so
+        build   modify  7       common/config.h.in
+        build   modify  9       common/patchlevel.h
+        build   modify  9       configure
+        source  modify  7       man1/tardy.1
+        source  modify  6       tardy/main.c
+        source  modify  6       tardy/tardy.c
+        source  modify  5       tardy/tardy.h
+        test    create  1       test/00/t0010a.sh
+        test    create  1       test/00/t0011a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sat Mar 23      pmiller
+                        20:28:51 1996
+        develop_begin   Sat Mar 23      pmiller  Elapsed time: 0.169
+                        20:29:04 1996            days.
+        develop_end     Sat Mar 23      pmiller
+                        21:45:02 1996
+        review_pass     Sat Mar 23      pmiller
+                        21:45:07 1996
+        integrate_begin Sat Mar 23      pmiller
+                        21:45:10 1996
+        integrate_pass  Sat Mar 23      pmiller
+                        21:47:34 1996
+
+
+
+Project "tardy.1.2", Change 11                                   Page 1
+Change Details                                 Sat Mar 23 22:52:50 1996
+
+NAME
+        Project "tardy.1.2", Delta 11, Change 11.
+
+SUMMARY
+        distinguish between broken fields and negative fields
+
+DESCRIPTION
+        distinguish between broken fields and negative fields
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+        arch.    host     aeb       aet       aet -bl   aet -reg
+        -------- -------- --------- --------- --------- ---------
+        linux-            required  exempt    exempt    exempt
+        i486
+
+CAUSE
+        This change was caused by internal_bug.
+
+STATE
+        This change is in the 'being_integrated' state.
+
+FILES
+        Type    Action  Edit    File Name
+        ------- ------- ------- -----------
+        source  modify  6       tardy/tardy.c
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sat Mar 23      pmiller
+                        22:11:17 1996
+        develop_begin   Sat Mar 23      pmiller  Elapsed time: 0.090
+                        22:11:21 1996            days.
+        develop_end     Sat Mar 23      pmiller
+                        22:51:42 1996
+        review_pass     Sat Mar 23      pmiller
+                        22:51:46 1996
+        integrate_begin Sat Mar 23      pmiller
+                        22:51:49 1996

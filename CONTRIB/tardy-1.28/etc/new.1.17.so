@@ -1,0 +1,34 @@
+.\"
+.\" tardy - a tar post-processor
+.\" Copyright (C) 2008-2010 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 3 of the License, or
+.\" (at your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License
+.\" along with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.\" ------------------------------------------------------------------------
+.PP
+.if n *
+.if t \(bu
+.\" Change 20, 18, 16, 12
+Numerous build glitches and warnings have been fixed.
+.PP
+.if n *
+.if t \(bu
+.\" tardy.1.17.D004
+.\" Change 17, 15
+.\" pmiller, Tue Jun 23 10:33:11 2009, tardy -exclude
+There is a new tardy -exclude option that may be used to exclude
+(remove) files from the archive.
+.\" ------------------------------------------------------------------------
+.\" Place new next above this line.
+.SS Version 1.17 (2008-Jun-23)

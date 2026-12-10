@@ -1,0 +1,36 @@
+.hy 0
+.de TH
+..
+.TS H
+l r lw(2.5i) lw(2.5i).
+.TH
+tardy(1)	\*[Page*Of*tardy(1)]	T{
+.ad r
+tardy - a tar
+T}	T{
+.ad l
+post-processor
+T}
+tardy(1)	\*[Page*Of*tardy(1)]	T{
+.ad r
+tardy - a tar post-
+T}	T{
+.ad l
+processor
+T}
+tardy(1)	\*[Page*Of*tardy(1)]	T{
+.ad r
+
+T}	T{
+.ad l
+tardy - a tar post-processor
+T}
+tardy(1)	\*[Page*Of*tardy(1)]	T{
+.ad r
+tardy - a
+T}	T{
+.ad l
+tar post-processor
+T}
+.TE
+.ad b

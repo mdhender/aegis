@@ -1,0 +1,47 @@
+.\"
+.\"     tardy - a tar post-processor
+.\"     Copyright (C) 2002, 2004, 2008, 2010 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.PP
+.if n *
+.if t \(bu
+.\" change 23
+Tardy has a new home page, http://tardy.sourceforge.net/
+.PP
+.if n *
+.if t \(bu
+.\" change 21
+The tardy --remove-prefix option has been extended to accept a numeric
+argument, giving the count of directories to be removed.
+.PP
+.if n *
+.if t \(bu
+.\" change 20
+A bug has been fixed in the tardy --reomve-prefix option.  If there is a
+directory named exactly for the prefix being removed, it is now renamed
+to "." rather than being left unaltered.
+.PP
+.if n *
+.if t \(bu
+.\" change 19, 16
+The tar output has been altered to be consistent with GNU Tar 1.14 and
+later.  As of GNU Tar 1.14, it warns if the block size on input is not
+what it expects.  Tardy now uses the same default block size as GNU Tar
+when writing tarballs, which silences the GNU Tar warning.
+.\" ------------------------------------------------------------------------
+.\" Place new next above this line.
+.SS Version 1.11 (2002-Oct-20)
