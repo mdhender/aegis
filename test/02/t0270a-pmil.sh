@@ -223,10 +223,11 @@ the-default-target: all
 
 fred/example.yacc.c fred/example.yacc.h: fred/example.y
 {TAB}$(YACC) -d $(YFLAGS) fred/example.y
-{TAB}sed -e 's/[yY][yY]/example_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' -e \
-{TAB}{TAB}'/<stddef.h>/d' y.tab.c > fred/example.yacc.c
-{TAB}sed -e 's/[yY][yY]/example_/g' -e 's/Y_TAB_H/fred_example_YACC_H/g' \
-{TAB}{TAB}y.tab.h > fred/example.yacc.h
+{TAB}sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/example_/g' -e \
+{TAB}{TAB}'/<stdio.h>/d' -e '/<stdlib.h>/d' -e '/<stddef.h>/d' y.tab.c > \
+{TAB}{TAB}fred/example.yacc.c
+{TAB}sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/example_/g' -e \
+{TAB}{TAB}'s/Y_TAB_H/fred_example_YACC_H/g' y.tab.h > fred/example.yacc.h
 {TAB}test -f y.output && mv y.output fred/example.output || true
 {TAB}rm -f y.tab.c y.tab.h y.output || true
 
