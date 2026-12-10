@@ -1,0 +1,37 @@
+/*
+ * The new file templates are very handy.  They allow all sorts of things
+ * to be se automatically.  You need to edit them to add your own name,
+ * and copyright conditions.
+ */
+
+file_template =
+[
+	{
+		pattern = [ "*.[cyl]" ];
+		body = "${read_file ${source etc/template/c abs}}";
+	},
+	{
+		pattern = [ "*.h" ];
+		body = "${read_file ${source etc/template/h abs}}";
+	},
+	{
+		pattern = [ "test/*/*.sh" ];
+		body = "${read_file ${source etc/template/test abs}}";
+	},
+	{
+		pattern = [ "*.sh" ];
+		body = "${read_file ${source etc/template/sh abs}}";
+	},
+	{
+		pattern = [ "*.man", "*.[12345678]" ];
+		body = "${read_file ${source etc/template/man abs}}";
+	},
+	{
+		pattern = [ "*.so", "*.ms", "*.me" ];
+		body = "${read_file ${source etc/template/ms abs}}";
+	},
+	{
+		pattern = [ "*" ];
+		body = "${read_file ${source etc/template/generic abs}}";
+	}
+];

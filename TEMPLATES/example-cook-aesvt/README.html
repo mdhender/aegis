@@ -1,0 +1,527 @@
+<html>
+<!-- This is a HTML file.  Open it with your favorite web browser. -->
+<head><title>Example Aegis Project (using Cook and Aesvt)</title></head>
+<body bgcolor=white>
+<h1>Description</h1>
+This is a template <a href="http://aegis.sourceforge.net/">Aegis</a>
+project.  It provides a general and robust framework from which a great
+number of projects may be formed.  It scales to truely huge projects.
+<p>
+If you want to get started using
+<a href="http://aegis.sourceforge.net/">Aegis</a>,
+this provides a simple and rapid way of setting-up a project.
+
+<h1>Download</h1>
+This template project is distributed in the form of an
+<i>aedist</i> change set, a special way of packaging an
+<a href="http://aegis.sourceforge.net/">Aegis</a> change.
+<p>
+The project template is in a file called <a
+href="http://aegis.sourceforge.net/example-cook-aesvt.ae">
+<tt>example-cook-aesvt.ae</tt></a> and usually obtained
+from <a href="http://aegis.sourceforge.net/">
+<tt>http://aegis.sourceforge.net/</tt></a> (or one of its mirrors)
+using your favorite web browser.
+
+<h2><i>Assumed Environment</i></h2>
+In order to follow these instructions, there are several software packages
+you will need.
+<ul><li>
+It is assumed that you have downloaded and installed
+<a href="http://aegis.sourceforge.net/">Aegis</a>
+according to the instructions.  If you haven't, you need to before you
+can proceed.  (You need Aegis 4.21 or later.)
+<p>
+It is a really <i>really</i> good idea to print a copy of the <a
+href="http://aegis.sourceforge.net/user-guide.pdf"> Aegis User Guide</a>
+(which describes how Aegis works and how it is used) and the <a
+href="http://aegis.sourceforge.net/refman.pdf"> Aegis Reference
+Manual</a> (which contains all of the <i>man</i> pages).  Keep them
+handy as you work through these instructions, especially if this is your
+first time.<p>
+<li>
+It is assumed that you have downloaded and installed <a
+href="http://www.canb.auug.org.au/~millerp/cook.html">Cook</a> according
+to the instructions.  If you haven't, you need to before you can
+proceed.  (You need Cook 2.8 or later.)
+<p>
+It's probably a good idea to have to Cook manuals handy, too.  They're not
+essential, but it helps if you're trying to read the <tt>Howto.cook</tt>
+file.<p>
+<li>
+It is assumed that you have downloaded and installed <a
+href="http://www.gnu.org/gnu/rcs/">RCS</a> according to the
+instructions.  This is only necessary for the <i>merge</i>(1) program,
+which is used to perform 3-way merges of test files.  If you have a
+different preferred merge tool, it's pretty easy to change it later.<p>
+<li>
+It is assumed that you have downloaded and installed <a
+href="http://www.gnu.org/gnu/bison/">Bison</a> according to the
+instructions.  (This is optional if your system already as a <i>yacc</i>
+of some sort.)<p>
+<li>
+It is assumed that you have downloaded and installed <a
+href="http://www.gnu.org/gnu/flex/">Flex</a> according to the
+instructions.  (This is optional if your system already as a <i>lex</i>
+of some sort.)<p>
+<li>
+It is assumed that your account is configured appropriately.  In
+particular, you need access to the Aegis aliases.  If the command
+&ldquo;<tt>ael p</tt>&rdquo; gives the error "ael: command not found",
+then you probably need to add the line
+<pre>. /usr/local/lib/aegis/profile</pre>
+to the <i>.profile</i> file in your home directory, and reboot.  (The
+actual path may vary, depending on where you installed Aegis.)  Many
+Linux systems do this automagically, by adding a suitable symbolic link
+at <i>/etc/profile.d/aegis.sh</i>
+</ul>
+
+<h1>Creating the Repository</h1>
+For the best results, as this protects against the greatest number
+of kinds of accidents, you are recommended to create a separate user
+account for your repository.  Usually, this account has the same name
+as your project.  These instructions assume a user account called
+&ldquo;example&rdquo; and a project also called &ldquo;example&rdquo;.
+<p>
+As the example user, you need to execute the following commands.  The
+typical response is shown here also.  The first command creates the
+project.
+<blockquote><pre>$ <b>aenpr example</b>
+aegis: project "example": created
+aegis: project "example.1": created
+aegis: project "example.1.0": created
+$</pre></blockquote>
+<p>
+The next command adds your normal login as a project administrator,
+and other development roles.  (Your normal login as assumed to be
+&ldquo;<i>you</i>&rdquo; for this example.)
+<blockquote><pre>$ <b>aena -p example.1.0 <i>you</i></b>
+aegis: project "example.1.0": user "<i>you</i>" is now an administrator
+$ <b>aend -p example.1.0 <i>you</i></b>
+aegis: project "example.1.0": user "<i>you</i>" is now a developer
+$ <b>aenrv -p example.1.0 <i>you</i></b>
+aegis: project "example.1.0": user "<i>you</i>" is now a reviewer
+$ <b>aeni -p example.1.0 <i>you</i></b>
+aegis: project "example.1.0": user "<i>you</i>" is now an integrator
+$</pre></blockquote>
+<p>
+The <tt>.forward</tt> file of the &ldquo;example&rdquo; user needs to be
+set to someone appropriate to read mail directed at the project.
+<p>
+You can now ask your system administrator to set the
+&ldquo;example&rdquo; user's password field to &ldquo;<tt>*</tt>&rdquo;.
+This effectively prevents the &ldquo;example&rdquo; user from logging
+in.  Aegis is designed to make this unnecessary from now on.
+<p>
+The rest of the commands may be executed under your usual account.
+By adding your normal account as an administrator, you are now
+authorized to perform the necessary actions.  As an administrator,
+&ldquo;you&rdquo; can add new developers, reviewers, <i>etc</i>, without
+loggin in as the project owner.
+<p>
+You can set a short-cut to the project you are interested in by using
+the <i>ae_p</i> command to set the <tt>AEGIS_PROJECT</tt> environment
+variable:
+<blockquote><pre>$ <b>ae_p example.1.0</b>
+$</pre></blockquote>
+<p>
+You need to edit the project attributes to reflect your needs.
+The project attributes are edited using the following command
+<blockquote><pre>$ <b>aepa -e</b>
+<i>...you are placed into the editor...</i>
+$</pre></blockquote>
+<p>
+You will be placed into an editor (controlled by the <tt>VISUAL</tt>
+environment variable, or &ldquo;<i>vi</i>&rdquo; if it isn't set).  You
+need to edit the attributes file to look like this:
+<blockquote><pre>description = "an example project";
+developer_may_review = true;
+developer_may_integrate = true;
+reviewer_may_integrate = true;
+developers_may_create_changes = true;
+umask = 022;</pre></blockquote>
+<p>
+You should set the description to something appropriate for you
+project (be <i>very</i> careful about the end quote and semicolon).
+You will also notice that the staff roles are set for a
+single-person project.  When you decide to tighten things up,
+you should start by setting <tt>developer_may_review = false</tt>.
+<p>
+An easier way to do this is to use the <i>tkaepa</i>(1) command.
+It provides you with a simple GUI to edit the project attributes.
+<blockquote><pre>$ <b>tkaepa</b>
+<i>...click the OK button when you are done...</i>
+$</pre></blockquote>
+Will probably want to select the develop end action to be <i>goto
+awaiting integration</i>, especially of this is you first time using
+Aegis and there is no second person to do they reviewing for you.
+<p>
+The project is now ready for adding the template project change
+set you downloaded.
+<p>
+If you need to add more staff to the project, because your normal
+account is an authorized project administrator, use the <tt>aend</tt>
+(<i>et al</i>) commands to do this from your normal account.
+
+<h2><i>Apply the Change-set</i></h2>
+The downloaded change set is applied using the following command
+<blockquote><pre>$ <b>aedist --rec -f example-cook-aesvt.ae -p example.1.0</b>
+<i>...lots of output...</i>
+$</pre></blockquote>
+<p>
+You <i>must</i> give the project name on the command line, or aedist
+will try to use the project name it finds in the change set -
+and will not find it.
+<p>
+The <i>aedist</i> command will, in turn, issue a number of other
+commands.  These are all normal Aegis commands you could issue
+yourself, if you were familiar with Aegis.  It will, however,
+stop with a moderately alarming message:
+    <blockquote>
+    Warning: This change contains files which could host a Trojan horse
+    attack.  You should review it before building it or testing it or
+    completing development.  This change remains in the being_developed
+    state.
+    </blockquote>
+This message comes because in order to build the project, you
+are going to have to execute a number of commands contained in
+the project &ldquo;<tt>aegis.conf</tt>&rdquo; file, and in the
+&ldquo;<tt>Howto.cook</tt>&rdquo; file.  For your own protection,
+<i>aedist</i> stops at this point.  You may want to inspect these two
+files before continuing.
+<p>
+In order to complete development of the change set, you must first build it...
+<blockquote><pre>$ <b>aecd</b>
+$ <b>aeb</b>
+<i>...you will see commands which build the project...</i>
+$</pre></blockquote>
+<p>
+There are a number of things that could go wrong at this point...
+<ul><li>
+If you don't have Cook installed, the build command (aeb) will fail.
+<li>
+If you don't have GNU bison installed, you need to edit the
+<tt>Howto.cook</tt> file to use yacc instead.  Look for
+&ldquo;<tt>Section:  Using Yacc</tt>&rdquo;, and use the commented-out
+assignment.
+<li>
+If you don't have GNU Flex installed, you need to edit the
+<tt>Howto.cook</tt> file to use lex instead.  Look for
+&ldquo;<tt>Section:  Using Lex</tt>&rdquo;, and use the commented-out
+assignments.
+</ul><p>
+Once the change builds, you need to difference it (this is a little
+redundant for this first command, but you'll see how useful it is
+later).
+<blockquote><pre>$ <b>aed</b>
+<i>...you will see commands which "diff" the project...</i>
+$</pre></blockquote>
+<p>
+Now you will need to test the change.  This is because this change set
+includes a number of tests for the example programs.  They give you an
+idea of what is meant to happen when developing software using Aegis -
+none of the tests should fail.
+<blockquote><pre>$ <b>aet</b>
+<i>...lots of output...</i>
+$ <b>aet -bl</b>
+<i>...lots of output...</i>
+$</pre></blockquote>
+<p>
+The change is now ready to end development.
+<blockquote><pre>$ <b>aede</b>
+aegis: project "example.1.0": change 10: development complete
+$</pre></blockquote>
+<p>
+If you selected the develop end action to be <i>goto awaiting
+integration</i> then you can skip this next bit, because it talks about
+the review state that you have configured to project to skip.
+<p>
+The change set is now ready to be reviewed.  In a single-person
+project like this one, you can review your own work.  Obviously
+this is a conflict of interest, and larger projects are usually
+configured to have Aegis prevent this.
+<blockquote><pre>$ <b>aerpass -p example.1.0 -c 10</b>
+aegis: project "example.1.0": change 10: review pass
+$</pre></blockquote>
+<p>
+The change is now ready to be integrated.  Only when integration is
+complete are the files actually committed to the repository.
+<blockquote><pre>$ <b>aeib -p example.1.0 -c 10 </b>
+$ <b>aeb</b>
+<i>...you will see commands which build the project...</i>
+$ <b>aed</b>
+<i>...you will see commands which "diff" the project...</i>
+$ <b>aet</b>
+<i>...lots of output...</i>
+$ <b>aet -bl</b>
+<i>...lots of output...</i>
+$ <b>cd</b>
+$ <b>aeipass</b>
+<i>...you will see commands committing the files to aesvt...</i>
+aegis: project "example.1.0": change 10: integrate pass
+$</pre></blockquote>
+<p>
+The &ldquo;<i>cd</i>&rdquo; command you see is actually important: you
+need to be out of the development directory and integration directory so
+that they can be cleaned up (deleted) when the change completes.
+<p>
+Note that, when you are comfortable using Aegis, it is possible
+to perform the whole integration stage with a single command, see
+<i>aeintegratq</i>(1) for more information.  You can even run it from
+<i>cron</i>(8).
+
+<h2><i>Where to from here</i></h2>
+If you go this far, your example project is ready for use.
+<p>
+It is strongly suggested that you complete the first change &ldquo;as
+is&rdquo; and perform your own customizations in later changes, rather
+than trying to get the project started and customize it at the same
+time.
+<p>
+The rest of this file describes how to perform various common changes to
+the example project.
+
+<h1>Directory Structure</h1>
+Now that the example project is in a fit state to be worked on,
+you will need to know where it expects things to be parked.
+<p>
+The directory structure as it presently stands looks something
+like this (only primary source files are shown):
+<blockquote><pre>
+Howto.cook
+include/
+	version.h
+lib/
+	name1/
+		source1.c
+		version.c
+	name2/
+		source2.c
+man/
+	man1/
+		progA.1
+		progB.1
+prog/
+	progA/
+		main.c
+	progB/
+		main.c
+</pre></blockquote><p>
+In addition, the compiled executables are placed under the
+&ldquo;<i>bin</i>&rdquo; directory.  This permits, for example, adding
+the <tt>bin</tt> directory from the baseline to your command search
+<tt>PATH</tt> environment variable.
+<p>
+When a development directory is created for an Aegis change, it is
+initially empty.  However, the <tt>Howto.cook</tt> file always removes
+targets before running recipes, this is to ensure the the integration
+directory (see the Aegis manual) can't damage the baseline.
+<p>
+In order to modify a file, you need to work on a copy, obtained
+via Aegis using the &ldquo;aecp&rdquo; command (named after the
+&ldquo;cp&rdquo; command).  This way Aegis knows which files you are
+modifying.  The copy of the file to be modified is placed in the
+development directory in the same <i>relative</i> location as it appears
+in the baseline.
+<p>
+Similarly, you create new files using the &ldquo;aenf&rdquo; command
+(it's mnemonic).  Again, this way Aegis knows which files you are
+creating.
+<p>
+Anything which isn't present in the development directory is obtained
+from the baseline.  If there is, for example, an include file in the
+development directory, the baseline source files will be recompiled and
+the new object files placed in the development directory.
+
+<h2><i>Whole Project Builds</i></h2>
+The method used to build the project is to perform &ldquo;whole
+project&rdquo; builds.  For an explanation of advantages of
+the whole project build concept, you may want to read the <a
+href="http://aegis.sourceforge.net/auug97.pdf"> Recursive Make
+Considered Harmful</a> paper.
+
+<h2>Adding New Programs</h2>
+This section assumes that you have taken the initial change set for
+this template project through to completion, rather than trying to do
+everything at once.  This is important, because some of the instructions
+below will fail if this isn't the case.
+<p>
+In order to add a new program, you must do one thing.
+<ol><li>
+Two things actually, but everything in Aegis is done within a change,
+so I won't mention it again.  You create a change and begin development
+of it using the <i>aenc</i> and <i>aedb</i> commands.  You go to the
+newly-created work area using the <i>aecd</i> command.<p>
+<li>
+You need to add the source files of your new program, using
+the &ldquo;new file&rdquo; Aegis command.  If the program were called
+&ldquo;<i>fred</i>&rdquo; then you would say
+<blockquote><pre>$ <b>aenf prog/</b><i>fred</i><b>/main.c</b>
+$</pre></blockquote>
+or similar.  There could be many <tt>.c</tt> and <tt>.h</tt> files,
+and you should create them all.  Using your favorite editor, set
+their contents appropriately.  (I'm guessing you have a particular
+already-working program you are experimenting on.)<p>
+<li>
+The <tt>Howto.cook</tt> file will notice the new program automatically,
+provided you put its source files in a directory under the <tt>prog</tt>
+directory.  You <i>do not</i> need to edit the <tt>Howto.cook</tt>
+file to tell it about the new program.
+</ol><p>
+Using the project structure provided by this Aegis project template you
+can't have the sources to two separate programs in the one directory.
+If you have two programs with a common portion, see the libraries
+section, below, for how to manage the common portion.
+<p>
+Aegis wants to know if your program builds, and so it watches the exit
+status of the <i>cook</i> command.  To build your new program, it is
+only necessary to use the
+<blockquote><pre>$ <b>aeb</b>
+aegis: cook -b Howto.cook project=example.1.0 change=11
+<i>...lots of output...</i>
+aegis: project "example.1.0": change 11: development build complete
+$</pre></blockquote>
+command.  This will compile all of the modules and link them to produce
+the new program.  You will find the executable in the &ldquo;bin&rdquo;
+directory.
+<p>
+You may also want to add a test of your new program.  This is
+optional, but it is one of the strengths of the Aegis process.
+<p>
+All that is left is to complete development of the change and
+to integrate it, using the normal Aegis process.
+
+<h2>Adding New Program Modules</h2>
+If you need to add another module (often a <tt>.c</tt> file) to an
+existing program, it is only necessary to add the new source file, viz:
+<blockquote><pre>$ <b>aenf prog/fred/gizmo.c prog/fred/gizmo.h</b>
+$</pre></blockquote>
+The <tt>.c</tt> file is the implementation, and the <tt>.h</tt> file is
+the published API.  You should put function prototypes in the <tt>.h</tt>
+file, and include it both into the file which defines the function,
+and into the files which call the function.  Edit the new files with
+your favorite text editor to add the new functionality.
+<p>
+Obviously, to invoke the new functionality, it must be called
+from somewhere.  You copy the necessary file in order to edit it.
+<blockquote><pre>$ <b>aecp prog/fred/main.c</b>
+$</pre></blockquote>
+It is assumed that this file will <tt>#include</tt> the <tt>.h</tt> file
+(to get the function prototype), and somewhere call the new functionality.
+<p>
+The new file is detected automatically, there is <i>no</i> need to edit
+the <tt>Howto.cook</tt> file to tell it about the new source file.  The
+include dependencies are managed automatically.  There is <b>no</b> need
+to edit the <tt>Howto.cook</tt> file to make this happen.
+<p>
+To build the new version your program, it is only necessary to
+use the
+<blockquote><pre>$ <b>aeb</b>
+<i>...lots of output...</i>
+$</pre></blockquote>
+command.  This will compile all of the new and changed modules and link
+them to produce the new version of the program.  You will find the
+executable in the &ldquo;<i>bin</i>&rdquo; directory.
+<p>
+You may also want to add a test of your new functionality.  This is
+optional, but it is one of the strengths of the Aegis process.
+<p>
+All that is left is to complete development of the change and to integrate
+it, using the normal Aegis process.
+
+<h1>Adding New Libraries</h1>
+In order to add a new library, you must do two things.
+<ol><li>
+You need to add the source files of your new library, using
+the &ldquo;new file&rdquo; Aegis command.  If the library were called
+&ldquo;<i>nurk</i>&rdquo; then you would say
+<blockquote><pre>$ <b>aenf lib/</b><i>nurk</i><b>/func.c</b>
+$</pre></blockquote>
+or similar.
+Place the include files which define the published API into the
+<i>include</i> directory...
+<blockquote><pre>$ <b>aenf include/func.h</b>
+$</pre></blockquote>
+(Include files which are internal to the library should be placed below
+the <i>lib/nurk</i> directory.)
+There could be many <tt>.c</tt> and <tt>.h</tt> files,
+and you should create them all.  Using your favorite editor, set
+their contents appropriately.<p>
+<li>
+The <tt>Howto.cook</tt> file will automatically notice the new library,
+provided you place its source files in a directory leblow the <tt>lib</tt>
+directory.  You <i>do not</i> need to edit the <tt>Howto.cook</tt>
+file to tell it about the new library.
+<p>
+However, for each program which uses this new library (in the
+<tt>Programs</tt> section of the <tt>Howto.cook</tt> file) you
+need to add a line of the form
+<blockquote><pre>bin/fred_libs = lib/libnurk.a;</pre></blockquote>
+</ol><p>
+Using the project structure provided by this Aegis project template you
+can't have the sources to two separate libraries in the one directory.
+<p>
+To build your new library, it is only necessary to use the
+<blockquote><pre>$ <b>aeb</b>
+<i>...lots of output...</i>
+$</pre></blockquote>
+command.  This will compile all of the modules and archive them to
+produce the new library.  It will then re-build and re-link any
+programs which need the new library.  (Note: if none use it, it won't
+be compiled and archived!)  You will find the executables in the
+&ldquo;<i>bin</i>&rdquo; directory.
+<p>
+You may also want to add a test of your new functionality.  This is
+optional, but it is one of the strengths of the Aegis process.
+<p>
+All that is left is to complete development of the change and
+to integrate it, using the normal Aegis process.
+
+<h1>Adding New Library Modules</h1>
+If you need to add another module (often a <tt>.c</tt> file) to an
+existing library, it is only necessary to add the new source file, viz:
+<blockquote><pre>$ <b>aenf lib/nurk/kermit.c include/kermit.h</b>
+$</pre></blockquote>
+The <tt>.c</tt> file is the implementation, and the <tt>.h</tt> file is
+the published API.  You should put function prototypes in the <tt>.h</tt>
+file, and include it both into the file which defines the function,
+and into the files which call the function.  Edit the new files with
+your favorite text editor to add the new functionality.
+<p>
+Obviously, to invoke the new functionality, it must be called
+from somewhere.  You copy the necessary file in order to edit it.
+<blockquote><pre>$ <b>aecp prog/fred/main.c</b>
+$</pre></blockquote>
+It is assumed that this file will <tt>#include</tt> the <tt>.h</tt> file
+(to get the function prototype), and somewhere call the new functionality.
+<p>
+The include dependencies are managed automatically.  There is
+<b>no</b> need to edit the <tt>Howto.cook</tt> file to make this happen.
+<p>
+To build the new version your program, it is only necessary to
+use the
+<blockquote><pre>$ <b>aeb</b>
+<i>...lots of output...</i>
+$</pre></blockquote>
+command.  This will compile all of the new and changed modules and
+link them to produce the new version of the library.  You will find the
+executable in the &ldquo;<i>bin</i>&rdquo; directory.
+<p>
+You may also want to add a test of your new functionality.  This is
+optional, but it is one of the strengths of the Aegis process.
+<p>
+All that is left is to complete development of the change and to integrate
+it, using the normal Aegis process.
+
+<h1>Yacc and Lex</h1>
+The <tt>Howto.cook</tt> file included in the project understands yacc
+and lex.  It can even cope with more than one yacc grammar in a program
+or library.  It does this by editing the &ldquo;<tt>yy</tt>&rdquo; symbols to have
+a prefix based on the filename.  (Yes, bison and flex have arguments for
+this, but this technique works with other yacc and lex implementations,
+as well.)
+<p>
+Simply add your <tt>.y</tt> and <tt>.l</tt> files as you would add any
+other source file.  It will be detected and linked, the same as other
+sources.
+</body></html>
