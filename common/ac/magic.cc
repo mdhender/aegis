@@ -19,6 +19,7 @@
 #include <common/ac/magic.h>
 #include <common/ac/string.h>
 #include <common/ac/stdio.h>
+#include <common/sizeof.h>
 
 
 #ifndef HAVE_MAGIC_FILE

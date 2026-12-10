@@ -122,7 +122,7 @@ char *dmem_copy_string(const char *file, int line,
    dmem_copy_string(__FILE__, __LINE__, (p), ## __VA_ARGS__)
 #endif
 
-#if HAVE_HEADER_NEW || HAVE_NEW_H
+#if (HAVE_HEADER_NEW || HAVE_NEW_H) && __cplusplus < 201703L
 #define THROW_BAD_ALLOC throw(std::bad_alloc)
 #else
 #define THROW_BAD_ALLOC
