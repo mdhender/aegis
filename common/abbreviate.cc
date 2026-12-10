@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1997, 1998, 2002-2006, 2008, 2012 Peter Miller
+// Copyright (C) 1997, 1998, 2002-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -21,88 +21,117 @@
 #include <common/ac/string.h>
 
 #include <common/abbreviate.h>
-#include <common/mem.h>
+#include <common/nstring/accumulator.h>
+#include <common/nstring/list.h>
 #include <common/sizeof.h>
-#include <common/str_list.h>
-#include <common/stracc.h>
 
+#if 0
 
-static string_ty *
-abbreviate(string_ty *s, size_t max_len, int keep_last_dot)
+static nstring
+ary_look(const nstring_list &x)
 {
-    size_t          word_total;
-    size_t          punct_total;
-    size_t          total;
-    char            *cp;
-    int             j;          // must be signed
-    size_t          k;
-    size_t          word_max;
+    nstring_list temp;
+    size_t tot = 0;
+    for (size_t j = 0; j < x.size(); ++j)
+    {
+        temp.push_back(x[j].quote_c());
+        tot += x[j].size();
+    }
+    return "{ " + temp.unsplit(", ") + "}" + nstring::format(" // %zu", tot);
+}
 
+#endif
+#ifdef DEBUG
+
+#endif
+#ifdef DEBUG
+
+
+static size_t
+inner_size(const nstring_list &x)
+{
+    size_t result = 0;;
+    for (size_t j = 0; j < x.size(); ++j)
+    {
+        result += x[j].size();
+    }
+    return result;
+}
+
+#endif
+
+
+nstring
+abbreviate(const nstring &s, size_t max_len, bool keep_last_dot)
+{
     //
     // trivial sanity check
     //
     assert(max_len > 0);
-    total = s->str_length;
-    if (total <= max_len || max_len == 0)
-        return str_copy(s);
+    if (s.size() <= max_len)
+        return s;
+    if (!max_len)
+        return nstring();
 
     //
     // Break it all up into punctuation and words.
     // The punctuation *preceeds* the word.
     //
-    string_list_ty word;
-    string_list_ty punct;
-    punct_total = 0;
-    word_total = 0;
-    cp = s->str_text;
+    nstring_list word;
+    nstring_list punct;
+    size_t punct_total = 0;
+    size_t word_total = 0;
+    size_t total = 0;
+    const char *cp = s.c_str();
     while (*cp)
     {
-        char           *start;
-        string_ty      *s1;
-
-        start = cp;
+        const char *start = cp;
         while (*cp && !isalnum((unsigned char)*cp))
             ++cp;
-        s1 = str_n_from_c(start, cp - start);
+        nstring s1(start, cp - start);
         punct.push_back(s1);
-        punct_total += s1->str_length;
-        str_free(s1);
+        punct_total += s1.size();
+        total += s1.size();
 
         start = cp;
         if (*cp && isdigit((unsigned char)*cp))
         {
+            // treat numbers a whole words
             while (*cp && isdigit((unsigned char)*cp))
                 ++cp;
         }
         else
         {
-            int             was_upper = 1;
+            // if thet UsedCamelCase, treat each camel as a whole word
+            bool was_upper = true;
             while (*cp && isalpha((unsigned char)*cp))
             {
-                int             is_upper = isupper((unsigned char)*cp);
+                bool is_upper = isupper((unsigned char)*cp);
                 if (!was_upper && is_upper)
                     break;
                 was_upper = is_upper;
                 ++cp;
             }
         }
-        s1 = str_n_from_c(start, cp - start);
-        word.push_back(s1);
-        word_total += s1->str_length;
-        str_free(s1);
+        nstring s2(start, cp - start);
+        word.push_back(s2);
+        word_total += s2.size();
+        total += s2.size();
     }
-    assert(punct.nstrings);     // can't be empty string
-    assert(punct.nstrings == word.nstrings);
+    assert(punct.size());     // can't be empty string
+    assert(punct.size() == word.size());  // FIXME: test this
+    assert(punct_total + word_total == total);
+    assert(punct_total == inner_size(punct));
+    assert(word_total == inner_size(word));
 
     //
     // kill leading punctuation
     //
-    if (punct.string[0]->str_length)
+    if (!punct.front().empty())
     {
-        total -= punct.string[0]->str_length;
-        punct_total -= punct.string[0]->str_length;
-        str_free(punct.string[0]);
-        punct.string[0] = str_from_c("");
+        total -= punct.front().size();
+        punct_total -= punct.front().size();
+        punct[0] = nstring();
         if (total <= max_len)
             goto reassemble;
     }
@@ -110,172 +139,157 @@ abbreviate(string_ty *s, size_t max_len, int keep_last_dot)
     //
     // kill trailing punctuation
     //
-    if
-    (
-        punct.string[punct.nstrings - 1]->str_length
-    &&
-        !word.string[word.nstrings - 1]->str_length
-    )
+    if (!punct.back().empty() && word.back().empty())
     {
-        total -= punct.string[punct.nstrings - 1]->str_length;
-        punct_total -= punct.string[punct.nstrings - 1]->str_length;
-        str_free(punct.string[--punct.nstrings]);
-        str_free(word.string[--word.nstrings]);
+        total -= punct.back().size();
+        punct_total -= punct.back().size();
+        punct.pop_back();
+        word.pop_back();
         if (total <= max_len)
             goto reassemble;
     }
-    assert(punct.nstrings);
-    assert(punct.nstrings == word.nstrings);
+    assert(punct.size());
+    assert(punct.size() == word.size());
+    assert(punct.size() == word.size());
+    assert(punct_total + word_total == total);
+    assert(punct_total == inner_size(punct));
+    assert(word_total == inner_size(word));
 
     //
     // shorten punctuation to one character each
+    // (j must be a signed type)
     //
-    for (j = punct.nstrings - 1; j >= 0; --j)
+    for (int j = punct.size() - 1; j >= 0; --j)
     {
-        string_ty      *s1;
-
-        if (punct.string[j]->str_length < 2)
+        if (punct[j].size() < 2)
             continue;
-        total -= punct.string[j]->str_length - 1;
-        punct_total -= punct.string[j]->str_length - 1;
-        s1 = str_n_from_c(punct.string[j]->str_text, (size_t)1);
-        str_free(punct.string[j]);
-        punct.string[j] = s1;
+        total -= punct[j].size() - 1;
+        punct_total -= punct[j].size() - 1;
+        nstring s1 = punct[j].substr(0, 1);
+        punct[j] = s1;
         if (total <= max_len)
             goto reassemble;
     }
+    assert(punct.size() == word.size());
+    assert(punct_total + word_total == total);
+    assert(punct_total == inner_size(punct));
+    assert(word_total == inner_size(word));
 
     //
-    // nuke all punctuation if we are very squeezed for space
-    // (except last dot, for file suffixes)
+    // remove all punctuation if we are very squeezed for space
+    // (except last dot, for file extension).
     //
     if (punct_total * 5 > max_len)
     {
-        for (j = punct.nstrings - 1; j >= 0; --j)
+        nstring dot(".");
+        if (keep_last_dot && punct.back() == dot)
         {
-            if (!punct.string[j]->str_length)
-                continue;
-            assert(punct.string[j]->str_length == 1);
-            if
-            (
-                keep_last_dot
-            &&
-                j == (int)punct.nstrings - 1
-            &&
-                punct.string[j]->str_text[0] == '.'
-            )
-                continue;
-            --total;
-            --punct_total;
-            str_free(punct.string[j]);
-            punct.string[j] = str_from_c("");
-            if (total <= max_len)
-                goto reassemble;
+            punct.clear();
+            total -= punct_total;
+            punct_total = 0;
+            while (punct.size() + 1 < word.size())
+            {
+                punct.push_back(nstring());
+            }
+            punct.push_back(dot);
+            punct_total = 1;
+            ++total;
+        }
+        else
+        {
+            punct.clear();
+            total -= punct_total;
+            punct_total = 0;
+            while (punct.size() < word.size())
+                punct.push_back(nstring());
         }
     }
+    assert(punct.size() == word.size());
+    assert(punct_total + word_total == total);
+    assert(punct_total == inner_size(punct));
+    assert(word_total == inner_size(word));
 
     //
     // shorten all the words
     //
-    word_max = 1;
-    for (k = 0; k < word.nstrings; ++k)
-        if (word.string[k]->str_length > word_max)
-            word_max = word.string[k]->str_length;
-    --word_max;
-    while (word_max >= 1)
     {
-        for (j = word.nstrings - 1; j >= 0; --j)
+        size_t word_max = 1;
+        for (size_t k = 0; k < word.size(); ++k)
+            if (word[k].size() > word_max)
+                word_max = word[k].size();
+        for (--word_max; word_max >= 1; --word_max)
         {
-            string_ty      *s1;
-
-            if (word.string[j]->str_length <= word_max)
-                continue;
-            total -= (word.string[j]->str_length - word_max);
-            s1 = str_n_from_c(word.string[j]->str_text, word_max);
-            str_free(word.string[j]);
-            word.string[j] = s1;
-            if (total <= max_len)
-                goto reassemble;
+            // j must be a signed type
+            for (int j = word.size() - 1; j >= 0; --j)
+            {
+                nstring w = word[j];
+                if (w.size() <= word_max)
+                    continue;
+                word_total -= w.size();
+                total -= w.size();
+                nstring s1 = w.substr(0, word_max);
+                word[j] = s1;
+                word_total += s1.size();
+                total += s1.size();
+                if (total <= max_len)
+                    goto reassemble;
+            }
         }
-        --word_max;
     }
+    assert(punct.size() == word.size());
+    assert(punct_total + word_total == total);
+    assert(punct_total == inner_size(punct));
+    assert(word_total == inner_size(word));
 
   reassemble:
-    static stracc_t ac;
-    ac.clear();
-    for (k = 0; k < punct.nstrings; ++k)
+    nstring_accumulator ac;
+    for (size_t k = 0; k < punct.size(); ++k)
     {
-        string_ty *p = punct.string[k];
-        ac.push_back(p->str_text, p->str_length);
-        p = word.string[k];
-        ac.push_back(p->str_text, p->str_length);
+        ac.push_back(punct[k]);
+        ac.push_back(word[k]);
     }
     return ac.mkstr();
 }
 
 
-static string_ty *
-nuke_unprintable(string_ty *s)
+static nstring
+nuke_unprintable(const nstring &s)
 {
-    static char     *buffer;
-    static size_t   buffer_max;
-    char            *ip;
-    char            *op;
-
-    if (s->str_length > buffer_max)
+    nstring_accumulator buffer;
+    const char *ip = s.c_str();
+    for (;;)
     {
-        for (;;)
-        {
-            buffer_max = buffer_max * 2 + 16;
-            if (s->str_length <= buffer_max)
-                break;
-        }
-        delete [] buffer;
-        buffer = new char [buffer_max];
-    }
-    ip = s->str_text;
-    op = buffer;
-    while (*ip)
-    {
-        unsigned char   c;
-
-        c = *ip++;
-        if (isspace((unsigned char)c) || !isprint((unsigned char)c))
+        unsigned char c = *ip++;
+        if (!c)
+            break;
+        if (isspace(c) || !isprint(c))
             c = '_';
-        *op++ = c;
+        buffer.push_back(c);
     }
-    return str_n_from_c(buffer, op - buffer);
+    return buffer.mkstr();
 }
 
 
-string_ty *
-abbreviate_dirname(string_ty *s, size_t max_len)
+nstring
+abbreviate_dirname(const nstring &s, size_t max_len)
 {
-    string_ty       *s2;
-    string_ty       *result;
-
-    s2 = nuke_unprintable(s);
-    result = abbreviate(s2, max_len, 0);
-    str_free(s2);
+    nstring s2 = nuke_unprintable(s);
+    nstring result = abbreviate(s2, max_len, false);
     return result;
 }
 
 
-string_ty *
-abbreviate_filename(string_ty *s, size_t max_len)
+nstring
+abbreviate_filename(const nstring &s, size_t max_len)
 {
-    string_ty       *s2;
-    string_ty       *result;
-
-    s2 = nuke_unprintable(s);
-    result = abbreviate(s2, max_len, 1);
-    str_free(s2);
+    nstring s2 = nuke_unprintable(s);
+    nstring result = abbreviate(s2, max_len, true);
     return result;
 }
 
 
-static int
-contains_moronic_ms_restrictions(string_ty *fn)
+static bool
+contains_moronic_ms_restrictions(const nstring &fn)
 {
     static const char *const moronic[] =
     {
@@ -287,77 +301,56 @@ contains_moronic_ms_restrictions(string_ty *fn)
         "con",
         "nul",
     };
-    const char      *const *cpp;
-    string_ty       *fn2;
-    static string_list_ty wl;
-    int             result;
+    static nstring_list wl;
 
-    if (wl.nstrings == 0)
+    if (wl.size() == 0)
     {
-        for (cpp = moronic; cpp < ENDOF(moronic); ++cpp)
+        for (const char *const *cpp = moronic; cpp < ENDOF(moronic); ++cpp)
         {
-            fn2 = str_from_c(*cpp);
+            nstring fn2(*cpp);
             wl.push_back(fn2);
-            str_free(fn2);
         }
     }
 
-    fn2 = str_downcase(fn);
-    result = wl.member(fn2);
-    str_free(fn2);
-    return result;
+    nstring fn2 = fn.downcase();
+    return wl.member(fn2);
 }
 
 
-string_ty *
-abbreviate_8dos3(string_ty *s)
+nstring
+abbreviate_8dos3(const nstring &s)
 {
-    string_ty       *s1;
-    char            *cp;
-    string_ty       *result;
-
-    s1 = nuke_unprintable(s);
-    cp = strrchr(s1->str_text, '.');
+    nstring s1 = nuke_unprintable(s);
+    const char *cp = strrchr(s1.c_str(), '.');
     if (!cp)
-        result = abbreviate(s1, 8, 0);
-    else
+        return abbreviate(s1, 8, 0);
+
+    // the part before the dot
+    size_t nbytes2 = cp - s1.c_str();
+    nstring s2 = s1.substr(0, nbytes2);
+    nstring s2a = abbreviate(s2, 8, 0);
+    if
+    (
+        s2a.empty()
+    ||
+        !isalpha((unsigned char)s2a[0])
+    ||
+        contains_moronic_ms_restrictions(s2a)
+    )
     {
-        string_ty       *s2;
-        string_ty       *s2a;
-        string_ty       *s3;
-        string_ty       *s3a;
-
-        s2 = str_n_from_c(s1->str_text, cp - s1->str_text);
-        ++cp;
-        s2a = abbreviate(s2, 8, 0);
-        if
-        (
-            s2a->str_length == 0
-        ||
-            !isalpha((unsigned char)s2a->str_text[0])
-        ||
-            contains_moronic_ms_restrictions(s2a)
-        )
-        {
-            string_ty       *s4;
-
-            str_free(s2a);
-            s4 = str_format("a%s", s2->str_text);
-            s2a = abbreviate(s4, 8, 0);
-            str_free(s4);
-        }
-        str_free(s2);
-        s3 = str_n_from_c(cp, s1->str_text + s1->str_length - cp);
-        s3a = abbreviate(s3, 3, 0);
-        str_free(s3);
-        if (s3a->str_length)
-            result = str_format("%s.%s", s2a->str_text, s3a->str_text);
-        else
-            result = str_copy(s2a);
-        str_free(s2a);
-        str_free(s3a);
+        nstring s4 = "a" + s2;
+        s2a = abbreviate(s4, 8, 0);
     }
-    str_free(s1);
+
+    // the part after the dot
+    ++cp;
+    size_t start3 = cp - s1.c_str();
+    size_t nbytes3 = s1.size() - start3;
+    nstring s3 = s1.substr(start3, nbytes3);
+    nstring s3a = abbreviate(s3, 3, 0);
+
+    // reassemble
+    nstring result = (s3a.empty() ? s2a : s2a + "." + s3a);
     return result;
 }
 

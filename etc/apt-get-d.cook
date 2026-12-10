@@ -1,6 +1,6 @@
 /*
  * aegis - project change supervisor
- * Copyright (C) 2012 Peter Miller
+ * Copyright (C) 2012, 2013 Peter Miller
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,6 +17,7 @@
  */
 
 apt-package-list = ;
+darch = [collect dpkg-architecture -qDEB_BUILD_ARCH];
 
 function apt-get-command =
 {
@@ -26,8 +27,13 @@ function apt-get-command =
 
 function apt-get-package =
 {
-    if [not [collect dpkg -l | grep "'^ii  "[@1]" '" | wc -l || true]] then
+    if [not [collect dpkg -l | grep "'^ii  "[@1]" '"
+            | wc -l || true]] then
+    if [not [collect dpkg -l | grep "'^ii  "[@1]":"[darch]" '"
+            | wc -l || true]] then
+    {
         apt-package-list += [@1];
+    }
 }
 
 /*
@@ -36,9 +42,6 @@ function apt-get-package =
 if [find_command apt-get] then
 {
     function apt-get-command cook;
-    function apt-get-command fhist; /* our history tool */
-    function apt-get-command tardy;
-
     function apt-get-package autoconf;
     function apt-get-package automake;
     function apt-get-package bison;
@@ -54,6 +57,7 @@ if [find_command apt-get] then
     function apt-get-package dpkg-dev; /* dpkg-buildpackage cmd */
     function apt-get-package ed; /* tests */
     function apt-get-package exuberant-ctags; /* ctags cmd */
+    function apt-get-package fhist; /* our history tool */
     function apt-get-package flex;
     function apt-get-package gawk;
     function apt-get-package gettext; /* xgettext cmd */
@@ -75,6 +79,7 @@ if [find_command apt-get] then
     function apt-get-package rcs; /* for tests */
     function apt-get-package subversion; /* for tests */
     function apt-get-package tar;
+    function apt-get-package tardy;
     function apt-get-package uuid-dev;
     function apt-get-package wdg-html-validator; /* for building web pages */
     function apt-get-package zlib1g-dev;

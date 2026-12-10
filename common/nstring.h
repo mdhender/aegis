@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2010, 2012 Peter Miller
+// Copyright (C) 2004-2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -22,6 +22,7 @@
 #include <common/str.h>
 
 class nstring_list; // forward
+class wstring; // forward
 
 /**
   * The nstring class is used to represent a reference counted narrow string
@@ -39,66 +40,52 @@ public:
       *
       * This destructor is <b>not</b> virtual, do not derive from this class.
       */
-    ~nstring()
-    {
-        str_free(ref);
-        ref = 0;
-    }
+    ~nstring();
 
     /**
       * The default constructor.
       */
-    nstring() :
-        ref(get_empty_ref())
-    {
-    }
+    nstring();
 
     /**
       * The constructor.
       */
-    nstring(const char *arg) :
-        ref(arg ? str_from_c(arg) : get_empty_ref())
-    {
-    }
+    nstring(const char *arg);
 
     /**
       * The constructor.
       */
-    nstring(const char *data, size_t len) :
-        ref(str_n_from_c(data, len))
-    {
-    }
+    nstring(const char *data, size_t len);
 
     /**
-      * The constructor.
+      * A constructor.
       */
-    explicit
-    nstring(string_ty *arg) :
-        ref(arg ? str_copy(arg) : get_empty_ref())
-    {
-    }
+    explicit nstring(string_ty *arg);
 
+private:
+    // Do not use.
+    // (It can happen when the compiler is trying to find a cast that works).
+    nstring(int krap);
+
+public:
     /**
       * The copy constructor.
       */
-    nstring(const nstring &arg) :
-        ref(str_copy(arg.ref))
-    {
-    }
+    nstring(const nstring &rhs);
+
+    /**
+      * A constructor.
+      *
+      * @param rhs
+      *     The wide-character text, to vonvert to multi byte, and make a
+      *     nstring out of it.
+      */
+    explicit nstring(const wstring &rhs);
 
     /**
       * The assignment operator.
       */
-    nstring &
-    operator=(const nstring &arg)
-    {
-        if (this != &arg)
-        {
-            str_free(ref);
-            ref = (arg.ref ? str_copy(arg.ref) : get_empty_ref());
-        }
-        return *this;
-    }
+    nstring &operator=(const nstring &rhs);
 
     // ----------  A  ------------------------------------------------------
     // ----------  B  ------------------------------------------------------
@@ -159,7 +146,7 @@ public:
 
     /**
       * @brief
-      * joing strings together
+      * join strings together
       *
       * The str_cat_three function is used to join three strings together
       * to form a new string.  The are joined in the order given.
@@ -192,6 +179,12 @@ public:
     {
         return ref->str_text;
     }
+
+    /**
+      * The count_the_dots method maybe used to count the number dots
+      * ('.') that apperin th string.
+      */
+    size_t count_the_dots(void) const;
 
     // ----------  D  ------------------------------------------------------
 
@@ -462,6 +455,8 @@ public:
       */
     int len_printable(int maxlen) const;
 
+    bool looks_like_utf8(void) const;
+
     // ----------  M  ------------------------------------------------------
     // ----------  N  ------------------------------------------------------
     // ----------  O  ------------------------------------------------------
@@ -689,6 +684,15 @@ public:
       */
     nstring substr(long start, long nbytes) const;
 
+    /**
+      * Swap the contents of two nsdtring objects.  This method swaps
+      * the internal pointers to string_ty.  This can be done safely
+      * without involving a reference / unreference cycle and is
+      * therefore highly efficient.
+      */
+    void swap(nstring &rhs);
+
+
     // ----------  T  ------------------------------------------------------
 
     /**
@@ -744,6 +748,12 @@ public:
       */
     nstring trim_right(void) const;
 
+    /**
+      * The trim_right_lines method is used to trim while space from the
+      * right hand side of each line of the given string.
+      */
+    nstring trim_right_lines(void) const;
+
     // ----------  U  ------------------------------------------------------
 
     /**
@@ -780,21 +790,21 @@ public:
 
     /**
       * @brief
-      * check is valid
+      *     check is valid
       *
-      * The str_validate function is used to confirm that the given
-      * string pointer, @a str, points to a valid string.  Usually used
-      * for debugging, often in assert()s.
+      * The valid mthod is used to confirm that the given string
+      * pointer, @a str, points to a valid string.  Usually used for
+      * debugging, often in assert()s.
       *
       * @return
       *     Non-zero if valid, zero if invalid.
       */
-    bool
-    valid(void)
-        const
-    {
-        return str_validate(ref);
-    }
+    bool valid(void) const;
+
+    /**
+      * assert(valid());
+      */
+    void validate(void) const;
 
     /**
       * @brief

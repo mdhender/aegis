@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2012, 2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -47,9 +47,9 @@ void
 xml_user_uconf::report(change_identifier &cid, output::pointer op)
 {
     trace(("xml_user_uconf::report()\n{\n"));
-    if (cid.project_set())
+    if (cid.project_is_set())
         list_project_inappropriate();
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
     cid.get_up()->uconf_write_xml(op);
     trace(("}\n"));

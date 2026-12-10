@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2006-2008, 2012 Peter Miller
+// Copyright (C) 2006-2008, 2012, 2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -79,8 +79,8 @@ repository::add_file_wrapper(change_identifier &cid, fstate_src_ty *src)
     //
     // Obtain the necessary version of the file.
     //
-    int need_unlink = 0;
-    nstring path(project_file_version_path(cid.get_pp(), src, &need_unlink));
+    bool need_unlink = false;
+    nstring path(cid.get_pp()->file_version_path(src, need_unlink));
 
     //
     // Run the actual repository "add" command.
@@ -113,8 +113,8 @@ repository::modify_file_wrapper(change_identifier &cid, fstate_src_ty *src)
     //
     // Obtain the necessary version of the file.
     //
-    int need_unlink = 0;
-    nstring path(project_file_version_path(cid.get_pp(), src, &need_unlink));
+    bool need_unlink = false;
+    nstring path(cid.get_pp()->file_version_path(src, need_unlink));
 
     //
     // Run the actual repository "modify" command.
@@ -181,10 +181,10 @@ repository::rename_file_wrapper(change_identifier &cid, fstate_src_ty *src)
             //
             // Obtain the necessary version of the file.
             //
-            int need_unlink = 0;
+            bool need_unlink = false;
             nstring path
                 (
-                    project_file_version_path(cid.get_pp(), src, &need_unlink)
+                    cid.get_pp()->file_version_path(src, need_unlink)
                 );
 
             //

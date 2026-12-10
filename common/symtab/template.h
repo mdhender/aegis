@@ -1,20 +1,19 @@
 //
-//	aegis - project change supervisor
-//	Copyright (C) 2004-2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2004-2008, 2014 Peter Miller
 //
-//	This program is free software; you can redistribute it and/or modify
-//	it under the terms of the GNU General Public License as published by
-//	the Free Software Foundation; either version 3 of the License, or
-//	(at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//	This program is distributed in the hope that it will be useful,
-//	but WITHOUT ANY WARRANTY; without even the implied warranty of
-//	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//	GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//	You should have received a copy of the GNU General Public License
-//	along with this program. If not, see
-//	<http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef COMMON_SYMTAB_TEMPLATE_H
@@ -49,51 +48,49 @@ public:
       */
     ~symtab()
     {
-	if (stp)
-	{
-	    delete stp;
-	    stp = 0;
-	}
+        clear();
     }
 
     /**
       * The default constructor.
       */
     symtab() :
-	stp(0)
+        stp(0)
     {
+        set_reaper();
     }
 
     /**
       * The copy constructor.
       */
     symtab(const symtab &arg) :
-	stp(0)
+        stp(0)
     {
-	copy(arg);
+        copy(arg);
     }
 
     /**
       * The assignment operator.
       */
-    symtab &operator=(const symtab &arg)
+    symtab &operator=(const symtab &rhs)
     {
-	if (this != &arg)
-	{
-	    clear();
-	    copy(arg);
-	}
-	return *this;
+        if (this != &rhs)
+        {
+            clear();
+            copy(rhs);
+        }
+        return *this;
     }
 
     /**
       * The clear method is used to delete all entries from the symbol table.
       */
     void
-    clear()
+    clear(void)
     {
-	if (stp)
-    	    stp->clear();
+        if (stp)
+            stp->clear();
+        stp = 0;
     }
 
     /**
@@ -143,11 +140,11 @@ public:
       */
     value_type_t *
     query(string_ty *key)
-	const
+        const
     {
-	if (!stp)
-	    return 0;
-	return (value_type_t *)stp->query(key);
+        if (!stp)
+            return 0;
+        return (value_type_t *)stp->query(key);
     }
 
     /**
@@ -158,11 +155,11 @@ public:
       */
     value_type_t *
     query(const nstring &key)
-	const
+        const
     {
-	if (!stp)
-	    return 0;
-	return (value_type_t *)stp->query(key);
+        if (!stp)
+            return 0;
+        return (value_type_t *)stp->query(key);
     }
 
     /**
@@ -174,11 +171,11 @@ public:
       */
     value_type_t *
     query(const nstring_list &key_list)
-	const
+        const
     {
-	if (!stp)
-	    return 0;
-	return (value_type_t *)stp->query(key_list);
+        if (!stp)
+            return 0;
+        return (value_type_t *)stp->query(key_list);
     }
 
     /**
@@ -197,13 +194,13 @@ public:
     void
     assign(string_ty *key, value_type_t *value)
     {
-	if (!stp)
-	    stp = new symtab_ty(5);
-	stp->assign(key, (void *)value);
+        if (!stp)
+            stp = new symtab_ty(5);
+        stp->assign(key, (void *)value);
     }
 
     /**
-      * The assign mentod is used to associate a value with a key.
+      * The assign method is used to associate a value with a key.
       *
       * @param key
       *     The symbol table entry to set.
@@ -216,9 +213,9 @@ public:
     void
     assign(const nstring &key, value_type_t *value)
     {
-	if (!stp)
-	    stp = new symtab_ty(5);
-	stp->assign(key, (void *)value);
+        if (!stp)
+            stp = new symtab_ty(5);
+        stp->assign(key, (void *)value);
     }
 
     /**
@@ -234,8 +231,8 @@ public:
     void
     assign(const nstring &key, const value_type_t &value)
     {
-	// I hope they called set_reaper already.
-	assign(key, new value_type_t(value));
+        // I hope they called set_reaper already.
+        assign(key, new value_type_t(value));
     }
 
     /**
@@ -251,8 +248,8 @@ public:
     void
     remove(const nstring &key)
     {
-	if (stp)
-	    stp->remove(key);
+        if (stp)
+            stp->remove(key);
     }
 
     /**
@@ -264,10 +261,10 @@ public:
       */
     void
     dump(const char *caption)
-	const
+        const
     {
-	if (stp)
-	    stp->dump(caption);
+        if (stp)
+            stp->dump(caption);
     }
 
     /**
@@ -276,11 +273,10 @@ public:
       * symbol tables need their contents deleted when they are deleted.
       */
     void
-    set_reaper()
+    set_reaper(void)
     {
-	if (!stp)
-	    stp = new symtab_ty(5);
-	stp->set_reap(reaper);
+        if (!stp)
+            stp = new symtab_ty(5);
     }
 
     /**
@@ -288,10 +284,10 @@ public:
       * is empty (i.e. there are no rows).
       */
     bool
-    empty()
-	const
+    empty(void)
+        const
     {
-	return (!stp || stp->empty());
+        return (!stp || stp->empty());
     }
 
     /**
@@ -299,10 +295,10 @@ public:
       * in the symbol table.
       */
     size_t
-    size()
-	const
+    size(void)
+        const
     {
-	return (stp ? stp->size() : 0);
+        return (stp ? stp->size() : 0);
     }
 
     /**
@@ -321,12 +317,12 @@ public:
       */
     void
     keys(nstring_list &result)
-	const
+        const
     {
-	if (stp)
-	    stp->keys(result);
-	else
-	    result.clear();
+        if (stp)
+            stp->keys(result);
+        else
+            result.clear();
     }
 
 private:
@@ -337,7 +333,7 @@ private:
     symtab_ty *stp;
 
     /**
-      * The reaper class methos is used to delete symbol table contents
+      * The reaper class method is used to delete symbol table contents
       * when assigned over, and when the symbol table destructor is run.
       */
     static void reaper(void *p) { delete (value_type_t *)p; }
@@ -349,17 +345,18 @@ private:
     void
     copy(const symtab &arg)
     {
-	nstring_list names;
-	arg.keys(names);
-	for (size_t j = 0; j < names.size(); ++j)
-	{
-	    value_type_t *p = arg.query(names[j]);
-	    if (p)
-		assign(names[j], *p);
-	}
+        nstring_list names;
+        arg.keys(names);
+        for (size_t j = 0; j < names.size(); ++j)
+        {
+            value_type_t *p = arg.query(names[j]);
+            if (p)
+                assign(names[j], *p);
+        }
     }
 };
 
 /** @} */
 
 #endif // COMMON_SYMTAB_TEMPLATE_H
+// vim: set ts=8 sw=4 et :

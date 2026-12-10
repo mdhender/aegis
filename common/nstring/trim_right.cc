@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2009 Peter Miller
+// Copyright (C) 2009, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 
 
 nstring
-nstring::trim_right()
+nstring::trim_right(void)
     const
 {
     const char *begin = c_str();
@@ -31,3 +31,6 @@ nstring::trim_right()
         --cp;
     return nstring(begin, cp - begin);
 }
+
+
+// vim: set ts=8 sw=4 et :

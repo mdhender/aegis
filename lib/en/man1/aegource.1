@@ -1,0 +1,56 @@
+'\" t
+.\" aegis - project change supervisor
+.\" Copyright (C) 2013 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 3 of the License, or
+.\" (at your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License along
+.\" with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.so lib/en/man1/z_name.so
+.ds n) aegource
+.TH "\*(n)" 1 \*(N) "Reference Manual" ""
+.SH NAME
+aegource \- visualise project history via gource(1)"
+.XX "aegource(1)" "visualise project history via gource(1)"
+.SH SYNOPSIS
+.B \*(n)
+[
+.IR option \&...
+]
+.br
+.B \*(n)
+.B -VERSion
+.SH DESCRIPTION
+The \fI\*(n)\fP command is used to turn Aegis history meta\[hy]data into the
+log file format used by the \f[I]gource\fP(1) command.
+The custom log file is written to the standard output.
+.SS Example
+The simplest way to use the \f[I]aegource\fP(1) command is in a pipeline
+to the \f[I]gource\fP(1) command:
+.PP
+.RS
+.ft CW
+aegource | gource \-\-log\-format custom \-
+.ft P
+.RE
+.PP
+You will probably want to use the \f[B]\-s\fP option of the
+\f[I]gource\fP(1) command to adjust the time scale.
+.SH OPTIONS
+The following options are understood:
+.so lib/en/man1/o_project.so
+.so lib/en/man1/o_help.so
+.so lib/en/man1/o_trunk.so
+.so lib/en/man1/o__rules.so
+.so lib/en/man1/z_exit.so
+.so lib/en/man1/z_cr.so
+.\" vim: set ts=8 sw=4 et :

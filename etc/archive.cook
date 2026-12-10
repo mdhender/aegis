@@ -1,6 +1,6 @@
 /*
  * aegis - project change supervisor
- * Copyright (C) 1997-2008, 2011, 2012 Peter Miller
+ * Copyright (C) 1997-2008, 2011-2014 Peter Miller
  * Copyright (C) 2006-2010 Walter Franzini
  *
  * This program is free software; you can redistribute it and/or modify
@@ -102,8 +102,7 @@ if [find_command convert] then
 
 archive/favicon.ico: archive/aegis2.png
 {
-    if [quiet] then
-        function print Build [target];
+    function if_quiet Build;
     convert [resolve archive/aegis2.png] -scale 16 -gamma 2
         temp16.png;
     convert [resolve archive/aegis2.png] -scale 32 -gamma 2
@@ -132,7 +131,7 @@ html-targets =
     ;
 
 /*
- The "convert" command is part of the ImageMagick package.
+ * The "convert" command is part of the ImageMagick package.
  */
 html-targets +=
     [fromto web/missiku/%.png.uue archive/missiku/%_2.png
@@ -145,16 +144,14 @@ cascade [html-sources] = web/version.so;
 
 web/version.so: etc/version.so
 {
-    if [quiet] then
-        function print Build [target];
+    function if_quiet Build;
     cp [resolve [need]] [target];
 }
 
 web/%0%.html.d: web/%0%.html
         set no-cascade
 {
-    if [quiet] then
-        function print Depends [target];
+    function if_quiet Depends;
     c_incl -nc -ns -eia -r -nrec
         [addprefix "-I" [search_list]]
         -prefix "'cascade web/%0%.html ='"
@@ -169,8 +166,7 @@ web/%0%.html.d: web/%0%.html
 archive/%0%.html: web/%0%.html etc/validate.sh
     set shallow precious
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet Groff;
     roffpp
         [addprefix "-I" [search_list]]
         [resolve web/%0%.html]
@@ -180,16 +176,13 @@ archive/%0%.html: web/%0%.html etc/validate.sh
 
     if [defined baseline] then
     {
-        if [quiet] then
-            function print Validate [target];
         sh [resolve etc/validate.sh] [target];
     }
 }
 
 archive/%.txt: etc/%.man
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet Groff;
     roffpp
         [addprefix "-I" [search_list]]
         [resolve etc/%.man]
@@ -201,40 +194,35 @@ archive/%.txt: etc/%.man
 archive/[project_minus].ug.ps.gz: lib/en/user-guide/user-guide.ps.gz
     set shallow
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
 }
 
 archive/[project_minus].rm.ps.gz: lib/en/refman/refman.ps.gz
     set shallow
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
 }
 
 archive/[project_minus].faq: lib/en/faq/faq.txt
     set shallow
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
 }
 
 archive/[project_minus].lsm: lib/en/lsm/lsm.txt
     set shallow
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
 }
 
 archive/[project_minus].README: lib/en/readme/readme.txt
     set shallow
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
 }
 
@@ -291,8 +279,7 @@ if [matches linux%1 [arch]] then
 
 etc/CHANGES.txt: [arch]/bin/aegis
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [resolve [aegis]] -list project_details -p [project]
         -pw\=80 -pl\=66 -v > [target]
                                                                 set meter;
@@ -365,8 +352,7 @@ archive/%.tar.gz: [source_file_order]
         [debian-built-files]
     set shallow
 {
-    if [quiet] then
-        function print Tar [target];
+    function if_quiet Tar;
     if [exists archive/%.tar] then
         rm archive/%.tar
             set clearstat;
@@ -383,10 +369,9 @@ archive/%.tar.gz: [source_file_order]
 
 [project_short].spec: etc/spec.sh [source_files] [arch]/bin/aemakegen
 {
-    if [quiet] then
-        function print Generate [target];
-    version\=[version_short]
-    suidbins\=\"[set-uid-root-commands]\"
+    function if_quiet Generate;
+    version\=[version_short] /* env var cmd pefix */
+    suidbins\=\"[set-uid-root-commands]\" /* env var cmd prefix */
     [resolve [arch]/bin/aemakegen]
         --project\=[project]
         --change\=[change]
@@ -394,23 +379,18 @@ archive/%.tar.gz: [source_file_order]
         --flavour\=aegis
         > [target]
         ;
-    sh [resolve etc/spec.sh] > [target].old;
-
-    diff -u [target].old [target] || true;
 }
 
 archive/[project_minus].spec: [project_short].spec
     set shallow
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
 }
 
 lib/%0%: lib/%0%.uue: [arch]/bin/test_base64
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [resolve [arch]/bin/test_base64] -uu -i -nh
         [resolve lib/%0%.uue] [target];
 }
@@ -418,15 +398,13 @@ lib/%0%: lib/%0%.uue: [arch]/bin/test_base64
 archive/[project_short].png: lib/icon2/64x64.png
     set shallow
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
 }
 
 [project_short].png: archive/[project_short].png
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
 }
 
@@ -442,8 +420,7 @@ archive/[project_minus]-1.[rpm-arch].rpm archive/[project_minus]-1.src.rpm:
         etc/rpm-build.sh
     set shallow
 {
-    if [quiet] then
-        function print Build [target];
+    function if_quiet Build;
     /*
      * The book says that the icon files need to be in the SOURCES
      * directory.  Actually, they need to be in the same directory
@@ -466,8 +443,7 @@ archive/[project_minus]-1.[rpm-arch].rpm archive/[project_minus]-1.src.rpm:
 
 LICENSE: lib/en/cat1/aelic.1
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cat [resolve [need]] > [target];
 }
 
@@ -480,8 +456,7 @@ LICENSE: lib/en/cat1/aelic.1
  */
 archive/[branch_project_minus].ae: [source_files] [aedist]
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [aedist] --send --entire-source -ndh
       -compat\=[version]
         --comp-alg\=gzip
@@ -493,7 +468,7 @@ archive/[branch_project_minus].ae: [source_files] [aedist]
 
 example-cook-aesvt-version = 1.0;
 example-cook-aesvt-baseline =
-     [collect [aegis] -cd -bl -p example-cook-aesvt.[example-cook-aesvt-version]
+     [collect aegis -cd -bl -p example-cook-aesvt.[example-cook-aesvt-version]
         '2>/dev/null' || true];
 
 if [example-cook-aesvt-baseline] then
@@ -502,31 +477,29 @@ if [example-cook-aesvt-baseline] then
         archive/example-cook-aesvt.html
         archive/example-cook-aesvt.ae
         ;
+}
 
-    archive/example-cook-aesvt.html: [example-cook-aesvt-baseline]/README.html
-        set shallow
-    {
-        if [quiet] then
-            function print Copy [target];
-        cp [need] [target];
-    }
+archive/example-cook-aesvt.html: [example-cook-aesvt-baseline]/README.html
+    set shallow
+{
+    function if_quiet Copy;
+    cp [need] [target];
+}
 
-    archive/example-cook-aesvt.ae:
-        [example-cook-aesvt-baseline
-                        ]/example-cook-aesvt.[example-cook-aesvt-version].ae
-        set shallow
-    {
-        if [quiet] then
-            function print Copy [target];
-        cp [need] [target];
-    }
+archive/example-cook-aesvt.ae:
+    [example-cook-aesvt-baseline
+                    ]/example-cook-aesvt.[example-cook-aesvt-version].ae
+    set shallow
+{
+    function if_quiet Copy;
+    cp [need] [target];
 }
 
 /* ---------------------------------------------------------------------- */
 
 example-cook-fhist-version = 1.0;
 example-cook-fhist-baseline =
-     [collect [aegis] -cd -bl -p example-cook-fhist.[example-cook-fhist-version]
+     [collect aegis -cd -bl -p example-cook-fhist.[example-cook-fhist-version]
         '2>/dev/null' || true];
 
 if [example-cook-fhist-baseline] then
@@ -535,31 +508,29 @@ if [example-cook-fhist-baseline] then
         archive/example-cook-fhist.html
         archive/example-cook-fhist.ae
         ;
+}
 
-    archive/example-cook-fhist.html: [example-cook-fhist-baseline]/README.html
-        set shallow
-    {
-        if [quiet] then
-            function print Copy [target];
-        cp [need] [target];
-    }
+archive/example-cook-fhist.html: [example-cook-fhist-baseline]/README.html
+    set shallow
+{
+    function if_quiet Copy;
+    cp [need] [target];
+}
 
-    archive/example-cook-fhist.ae:
-        [example-cook-fhist-baseline
-                        ]/example-cook-fhist.[example-cook-fhist-version].ae
-        set shallow
-    {
-        if [quiet] then
-            function print Copy [target];
-        cp [need] [target];
-    }
+archive/example-cook-fhist.ae:
+    [example-cook-fhist-baseline
+                    ]/example-cook-fhist.[example-cook-fhist-version].ae
+    set shallow
+{
+    function if_quiet Copy;
+    cp [need] [target];
 }
 
 /* ---------------------------------------------------------------------- */
 
 example-make-rcs-version = 1.0;
 example-make-rcs-baseline =
-    [collect [aegis] -cd -bl -p example-make-rcs.[example-make-rcs-version]
+    [collect aegis -cd -bl -p example-make-rcs.[example-make-rcs-version]
         '2>/dev/null' || true];
 
 if [example-make-rcs-baseline] then
@@ -568,31 +539,28 @@ if [example-make-rcs-baseline] then
         archive/example-make-rcs.html
         archive/example-make-rcs.ae
         ;
+}
 
-    archive/example-make-rcs.html: [example-make-rcs-baseline]/README.html
-        set shallow
-    {
-        if [quiet] then
-            function print Copy [target];
-        cp [need] [target];
-    }
+archive/example-make-rcs.html: [example-make-rcs-baseline]/README.html
+    set shallow
+{
+    function if_quiet Copy;
+    cp [need] [target];
+}
 
-    archive/example-make-rcs.ae:
-        [example-make-rcs-baseline
-                        ]/example-make-rcs.[example-make-rcs-version].ae
-        set shallow
-    {
-        if [quiet] then
-            function print Copy [target];
-        cp [need] [target];
-    }
+archive/example-make-rcs.ae:
+    [example-make-rcs-baseline]/example-make-rcs.[example-make-rcs-version].ae
+    set shallow
+{
+    function if_quiet Copy;
+    cp [need] [target];
 }
 
 /* ---------------------------------------------------------------------- */
 
 example-c-plus-plus-version = 1.0;
 example-c-plus-plus-baseline =
-   [collect [aegis] -cd -bl -p example-c-plus-plus.[example-c-plus-plus-version]
+   [collect aegis -cd -bl -p example-c-plus-plus.[example-c-plus-plus-version]
         '2>/dev/null' || true];
 
 if [example-c-plus-plus-baseline] then
@@ -601,31 +569,29 @@ if [example-c-plus-plus-baseline] then
         archive/example-c-plus-plus.html
         archive/example-c-plus-plus.ae
         ;
+}
 
-    archive/example-c-plus-plus.html: [example-c-plus-plus-baseline]/README.html
-        set shallow
-    {
-        if [quiet] then
-            function print Copy [target];
-        cp [need] [target];
-    }
+archive/example-c-plus-plus.html: [example-c-plus-plus-baseline]/README.html
+    set shallow
+{
+    function if_quiet Copy;
+    cp [need] [target];
+}
 
-    archive/example-c-plus-plus.ae:
-        [example-c-plus-plus-baseline
-                        ]/example-c-plus-plus.[example-c-plus-plus-version].ae
-        set shallow
-    {
-        if [quiet] then
-            function print Copy [target];
-        cp [need] [target];
-    }
+archive/example-c-plus-plus.ae:
+    [example-c-plus-plus-baseline
+                    ]/example-c-plus-plus.[example-c-plus-plus-version].ae
+    set shallow
+{
+    function if_quiet Copy;
+    cp [need] [target];
 }
 
 /* ---------------------------------------------------------------------- */
 
 example-c-plus-plus-version = 1.0;
 example-c-plus-plus-baseline =
-   [collect [aegis] -cd -bl -p example-c-plus-plus.[example-c-plus-plus-version]
+   [collect aegis -cd -bl -p example-c-plus-plus.[example-c-plus-plus-version]
         '2>/dev/null' || true];
 
 if [example-c-plus-plus-baseline] then
@@ -634,24 +600,70 @@ if [example-c-plus-plus-baseline] then
         archive/example-c-plus-plus.html
         archive/example-c-plus-plus.ae
         ;
+}
 
-    archive/example-c-plus-plus.html: [example-c-plus-plus-baseline]/README.html
-        set shallow
-    {
-        if [quiet] then
-            function print Copy [target];
-        cp [need] [target];
-    }
+archive/example-c-plus-plus.html: [example-c-plus-plus-baseline]/README.html
+    set shallow
+{
+    function if_quiet Copy;
+    cp [need] [target];
+}
 
-    archive/example-c-plus-plus.ae:
-        [example-c-plus-plus-baseline
-                        ]/example-c-plus-plus.[example-c-plus-plus-version].ae
-        set shallow
-    {
-        if [quiet] then
-            function print Copy [target];
-        cp [need] [target];
-    }
+archive/example-c-plus-plus.ae:
+    [example-c-plus-plus-baseline
+                    ]/example-c-plus-plus.[example-c-plus-plus-version].ae
+    set shallow
+{
+    function if_quiet Copy;
+    cp [need] [target];
+}
+
+/* ---------------------------------------------------------------------- */
+
+example-minimum-baseline =
+   [collect aegis -cd -bl -p example-minimum '2>/dev/null' || true];
+
+if [example-minimum-baseline] then
+{
+    html-targets +=
+        archive/example-minimum.ae
+        ;
+}
+
+archive/example-minimum.ae:
+        [glob [example-minimum-baseline]"/*"]
+        [arch]/bin/aedist
+    set shallow
+{
+    function if_quiet Build;
+    [resolve [arch]/bin/aedist]
+        -send -bl -es
+        -p example-minimum
+        -o [target];
+}
+
+/* ---------------------------------------------------------------------- */
+
+example-minimum-make-baseline =
+   [collect aegis -cd -bl -p example-minimum-make '2>/dev/null' || true];
+
+if [example-minimum-make-baseline] then
+{
+    html-targets +=
+        archive/example-minimum-make.ae
+        ;
+}
+
+archive/example-minimum-make.ae:
+        [glob [example-minimum-make-baseline]"/*"]
+        [arch]/bin/aedist
+    set shallow
+{
+    function if_quiet Build;
+    [resolve [arch]/bin/aedist]
+        -send -bl -es
+        -p example-minimum-make
+        -o [target];
 }
 
 /* ---------------------------------------------------------------------- */
@@ -666,8 +678,7 @@ check-tarball: [project_short]-sf.tgz;
 
 [project_short]-sf.tgz: archive/[project_minus].tar.gz
 {
-    if [quiet] then
-        function print Check Tarball;
+    function if_quiet "Check Tarball";
     sh [resolve etc/check-tar-gz.sh]
         [pathname [resolve archive/[project_minus].tar.gz]]
         [pathname [target]];
@@ -676,8 +687,7 @@ check-tarball: [project_short]-sf.tgz;
 archive/%0%.png: web/%0%.png.uue: [arch]/bin/test_base64
     set shallow
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [arch]/bin/test_base64 -uu -i -nh [resolve web/%0%.png.uue] [target];
 }
 
@@ -686,8 +696,7 @@ archive/%0%.png: web/%0%.png.uue: [arch]/bin/test_base64
 archive/missiku/%_2.png: archive/missiku/%.png
     set shallow
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
 #if 1
     convert -scale 64 [resolve archive/missiku/%.png] [target];
 #else
@@ -707,8 +716,7 @@ archive/missiku/index.html: web/missiku/index.sh
         [match_mask web/missiku/%.png.uue [source_files]]
     set shallow
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     sh [resolve web/missiku/index.sh]
         [sort
             [fromto %0%.png.uue %.png
@@ -726,8 +734,7 @@ archive/eg_oss_%.ae: web/eg_oss_%.sh
     lib/config.example/aesvt
     lib/config.example/merge
 {
-    if [quiet] then
-        function print Build [target];
+    function if_quiet Build;
     sh [resolve web/eg_oss_%.sh]
         [arch]
         aegis.conf.d/diff\=[resolve lib/config.example/gnu_diff]
@@ -746,8 +753,7 @@ if [is_stable_branch] then
     archive/[other_branch]/index.html:
         [other_branch_baseline]/archive/index.html
     {
-        if [quiet] then
-            function print Build [target];
+        function if_quiet Build;
         rsync -a [other_branch_baseline]/archive/ archive/[other_branch]/
             set meter;
     }
@@ -808,10 +814,13 @@ debian-package: archive/[project_minus].tar.gz
     tar xzf ../[project_minus].tar.gz &&
     cd [project_minus] &&
 #if 0
-    dpkg-buildpackage -sgpg [key] -sa &&
+    dpkg-buildpackage -sgpg [key] -sa
 #else
-    debuild [key] -sa &&
+    debuild [key] -sa
+        --changes-option\=-DDistribution\=[collect
+            gawk -F\= "'/CODENAME/{print $2}'" /etc/lsb-release]
 #endif
+    &&
     cd .. &&
     rm -rf [project_minus] &&
     lintian -iIv --pedantic *.changes
@@ -838,8 +847,7 @@ debian-package: archive/[project_minus].tar.gz
 debian/copyright: [source_files]
     set shallow
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     licensecheck "--check='[.]asm$|[.][chy]$'" --copyright [resolve [need]]
         | sed "'s|^bl\\(bl\\)*/||'"
         | /usr/lib/cdbs/licensecheck2dep5
@@ -851,8 +859,7 @@ debian/copyright: [source_files]
 
 etc/lsb-release.so: /etc/lsb-release etc/lsb-release.sh
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     sh [resolve etc/lsb-release.sh] > [target];
 }
 

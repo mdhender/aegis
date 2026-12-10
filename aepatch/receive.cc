@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -126,33 +126,33 @@ mangle_file_names(patch_list_ty *plp, project *pp)
     for (j = 0; j < plp->length; ++j)
     {
         p = plp->item[j];
-        for (idx = 0; idx < p->name.nstrings; ++idx)
+        for (idx = 0; idx < p->name.size(); ++idx)
         {
             size_t          k;
 
-            for (k = 0; k < path_prefix_remove.nstrings; ++k)
+            for (k = 0; k < path_prefix_remove.size(); ++k)
             {
                 s =
                     is_a_path_prefix
                     (
-                        p->name.string[idx],
-                        path_prefix_remove.string[k]
+                        p->name[idx],
+                        path_prefix_remove[k]
                     );
                 if (s)
                 {
-                    trace(("\"%s\" -> \"%s\"\n", p->name.string[idx]->str_text,
+                    trace(("\"%s\" -> \"%s\"\n", p->name[idx]->str_text,
                         s->str_text));
-                    str_free(p->name.string[idx]);
-                    p->name.string[idx] = s;
+                    str_free(p->name[idx]);
+                    p->name[idx] = s;
                 }
             }
             if (path_prefix_add)
             {
-                s = os_path_cat(path_prefix_add, p->name.string[idx]);
-                trace(("\"%s\" -> \"%s\"\n", p->name.string[idx]->str_text,
+                s = os_path_cat(path_prefix_add, p->name[idx]);
+                trace(("\"%s\" -> \"%s\"\n", p->name[idx]->str_text,
                     s->str_text));
-                str_free(p->name.string[idx]);
-                p->name.string[idx] = s;
+                str_free(p->name[idx]);
+                p->name[idx] = s;
             }
         }
     }
@@ -168,12 +168,12 @@ mangle_file_names(patch_list_ty *plp, project *pp)
     for (j = 0; j < plp->length; ++j)
     {
         p = plp->item[j];
-        for (idx = 0; idx < p->name.nstrings; ++idx)
+        for (idx = 0; idx < p->name.size(); ++idx)
         {
             npaths = 0;
-            if (str_equal(dev_null, p->name.string[idx]))
+            if (str_equal(dev_null, p->name[idx]))
                 continue;
-            cp = p->name.string[idx]->str_text;
+            cp = p->name[idx]->str_text;
             for (;;)
             {
                 s = str_from_c(cp);
@@ -222,13 +222,13 @@ mangle_file_names(patch_list_ty *plp, project *pp)
         //
         trace(("%zd of %zd\n", j, plp->length));
         p = plp->item[j];
-        trace(("nstrings = %d\n", (int)p->name.nstrings));
-        assert(p->name.nstrings);
-        if (p->name.nstrings == 0)
+        trace(("size() = %d\n", (int)p->name.size()));
+        assert(p->name.size());
+        if (p->name.size() == 0)
             continue;
-        s = p->name.string[0];
-        if (best.idx < (int)p->name.nstrings)
-            s = p->name.string[best.idx];
+        s = p->name.front();
+        if (best.idx < (int)p->name.size())
+            s = p->name[best.idx];
         trace(("\"%s\"\n", s->str_text));
         cp = s->str_text;
         for (npaths = best.npaths; npaths > 0; --npaths)
@@ -238,7 +238,7 @@ mangle_file_names(patch_list_ty *plp, project *pp)
                 break;
             cp = cp2 + 1;
         }
-        trace(("%s -> %s\n", p->name.string[0]->str_text, cp));
+        trace(("%s -> %s\n", p->name.front()->str_text, cp));
 
         //
         // Insert the reconstructed name into the front of the
@@ -261,11 +261,10 @@ number_of_files(string_ty *project_name, long change_number)
 
     pp = project_alloc(project_name);
     pp->bind_existing();
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
     result = change_file_count(cp);
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     return result;
 }
 
@@ -303,7 +302,7 @@ extract_meta_data(string_ty **spp)
     //
     // Build an input source out of the marked text.
     //
-    input ip = new input_string(nstring(begin, end - begin));
+    input::pointer ip = input_string::create(nstring(begin, end - begin));
 
     //
     // Crop the description to emit the meta-data
@@ -319,11 +318,10 @@ extract_meta_data(string_ty **spp)
     //
     // Decipher the meta data.
     //
-    ip = new input_base64(ip);
-    ip = input_gunzip_open(ip);
-    ip = input_bunzip2_open(ip);
+    ip = input_base64::create(ip);
+    ip = input_gunzip::create_if_candidate(ip);
+    ip = input_bunzip2::create_if_candidate(ip);
     change_set = (cstate_ty *)parse_input(ip, &cstate_type);
-    ip.close();
     return change_set;
 }
 
@@ -541,7 +539,7 @@ receive(void)
 
     //
     // Search the names in the patch, trying to figure out how much
-    // path prefix to throw away.  When this is done, name.string[0]
+    // path prefix to throw away.  When this is done, name.front()
     // is the name we will use for the files.
     //
     bool build_files_are_ok = true;
@@ -631,7 +629,7 @@ receive(void)
     cattr_type.free(dflt);
     cattr_write_file(attribute_file_name, cattr_data, 0);
     cattr_type.free(cattr_data);
-    project_free(pp);
+    pp->free();
     pp = 0;
 
     nstring reason;
@@ -687,10 +685,10 @@ receive(void)
     //
     pp = project_alloc(project_name);
     pp->bind_existing();
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
-    dd = change_development_directory_get(cp, 0);
-    dd = str_copy(dd); // will vanish when change_free();
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
+    dd = cp->development_directory_get(0);
+    dd = str_copy(dd);
 
     os_chdir(dd);
 
@@ -707,8 +705,8 @@ receive(void)
         string_ty       *file_name;
 
         p = plp->item[j];
-        assert(p->name.nstrings >= 1);
-        file_name = p->name.string[0];
+        assert(p->name.size() >= 1);
+        file_name = p->name.front();
         p_src_data = pp->file_find(file_name, view_path_extreme);
         if (!p_src_data)
         {
@@ -780,8 +778,8 @@ receive(void)
         // For now, we are only copying files.
         //
         p = plp->item[j];
-        assert(p->name.nstrings >= 1);
-        file_name = p->name.string[0];
+        assert(p->name.size() >= 1);
+        file_name = p->name.front();
         csrc = cstate_src_find(change_set, file_name);
         if (csrc)
             p->usage = csrc->usage;
@@ -820,7 +818,7 @@ receive(void)
         files_source.push_back_unique(file_name);
     }
     bool uncopy = false;
-    if (files_source.nstrings)
+    if (files_source.size())
     {
         string_ty       *delopt;
 
@@ -850,7 +848,7 @@ receive(void)
         str_free(s);
 
         // change state invalid
-        change_lock_sync_forced(cp);
+        cp->lock_sync_forced();
     }
 
     //
@@ -865,7 +863,7 @@ receive(void)
         // For now, we are only removing files.
         //
         p = plp->item[j];
-        assert(p->name.nstrings >= 1);
+        assert(p->name.size() >= 1);
         switch (p->action)
         {
         case file_action_remove:
@@ -884,9 +882,9 @@ receive(void)
         //
         // add it to the list
         //
-        files_source.push_back_unique(p->name.string[0]);
+        files_source.push_back_unique(p->name.front());
     }
-    if (files_source.nstrings)
+    if (files_source.size())
     {
         s =
             str_format
@@ -900,7 +898,7 @@ receive(void)
         str_free(s);
 
         // change state invalid
-        change_lock_sync_forced(cp);
+        cp->lock_sync_forced();
     }
 
     //
@@ -918,7 +916,7 @@ receive(void)
         // for now, we are only dealing with create
         //
         p = plp->item[j];
-        assert(p->name.nstrings >= 1);
+        assert(p->name.size() >= 1);
         switch (p->action)
         {
         case file_action_create:
@@ -937,7 +935,7 @@ receive(void)
         //
         // add it to the list
         //
-        fn = p->name.string[0];
+        fn = p->name.front();
         switch (p->usage)
         {
         case file_usage_source:
@@ -967,7 +965,7 @@ receive(void)
         }
     }
 
-    if (files_test_auto.nstrings)
+    if (files_test_auto.size())
     {
         s =
             str_format
@@ -982,9 +980,9 @@ receive(void)
         str_free(s);
 
         // change state invalid
-        change_lock_sync_forced(cp);
+        cp->lock_sync_forced();
     }
-    if (files_test_manual.nstrings)
+    if (files_test_manual.size())
     {
         s =
             str_format
@@ -999,14 +997,14 @@ receive(void)
         str_free(s);
 
         // change state invalid
-        change_lock_sync_forced(cp);
+        cp->lock_sync_forced();
     }
 
     //
     // NOTE: do this one last, in case it includes the first instance
     // of the project config file.
     //
-    if (files_source.nstrings)
+    if (files_source.size())
     {
         s =
             str_format
@@ -1021,9 +1019,9 @@ receive(void)
         str_free(s);
 
         // change state invalid
-        change_lock_sync_forced(cp);
+        cp->lock_sync_forced();
     }
-    if (files_build.nstrings)
+    if (files_build.size())
     {
         s =
             str_format
@@ -1038,9 +1036,9 @@ receive(void)
         str_free(s);
 
         // change state invalid
-        change_lock_sync_forced(cp);
+        cp->lock_sync_forced();
     }
-    if (files_config.nstrings)
+    if (files_config.size())
     {
         s =
             str_format
@@ -1055,7 +1053,7 @@ receive(void)
         str_free(s);
 
         // change state invalid
-        change_lock_sync_forced(cp);
+        cp->lock_sync_forced();
     }
 
     //
@@ -1086,7 +1084,7 @@ receive(void)
             continue;
 
         case file_usage_source:
-            if (cp->file_is_config(p->name.string[0]))
+            if (cp->file_is_config(p->name.front()))
             {
                 could_have_a_trojan = true;
                 config_seen = 1;
@@ -1103,8 +1101,8 @@ receive(void)
             could_have_a_trojan = true;
             break;
         }
-        assert(p->name.nstrings >= 1);
-        trace(("%s\n", p->name.string[0]->str_text));
+        assert(p->name.size() >= 1);
+        trace(("%s\n", p->name.front()->str_text));
 
         //
         // Recall that, somewhere above, we may have messed
@@ -1129,7 +1127,7 @@ receive(void)
         {
         case file_action_create:
             os_become_orig();
-            patch_apply(p, (string_ty *)0, p->name.string[0]);
+            patch_apply(p, (string_ty *)0, p->name.front());
             os_become_undo();
             break;
 
@@ -1140,9 +1138,9 @@ receive(void)
             // The input file (to which the patch is applied) may
             // be found in the baseline.
             //
-            orig = project_file_path(pp, p->name.string[0]);
+            orig = project_file_path(pp, p->name.front());
             os_become_orig();
-            patch_apply(p, orig, p->name.string[0]);
+            patch_apply(p, orig, p->name.front());
             os_become_undo();
             str_free(orig);
             break;
@@ -1156,8 +1154,7 @@ receive(void)
             break;
         }
     }
-    change_free(cp);
-    cp = 0;
+    cp.reset();
 
     if (change_set)
     {
@@ -1362,8 +1359,8 @@ receive(void)
     //
     // re-read the change state data.
     //
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
     cstate_ty *cstate_data = cp->cstate_get();
 
     //
@@ -1418,9 +1415,8 @@ receive(void)
         str_free(s);
     }
 
-    change_free(cp);
-    cp = 0;
-    project_free(pp);
+    cp.reset();
+    pp->free();
     pp = 0;
 
     //

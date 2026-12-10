@@ -1,0 +1,50 @@
+'\" t
+.\" aegis - project change supervisor
+.\" Copyright (C) 2013 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 3 of the License, or
+.\" (at your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License along
+.\" with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.so lib/en/man1/z_name.so
+.ds n) ae
+.TH "ae" 1 \*(N) "Reference Manual" ""
+.SH NAME
+ae \- short cut to many aegis commands
+.XX "ae(1)" "short cut to many aegis commands"
+.SH SYNOPSIS
+.B \*(n)
+.I function
+[
+.IR option \&...
+]
+.sp 0.3
+.B \*(n)
+.B -List
+.sp 0.3
+.B \*(n)
+.B -Help
+.sp 0.3
+.B \*(n)
+.B -VERSion
+.SH DESCRIPTION
+The \f[I]\*(n)\fP(1) command is used to launch several disparate Aegis
+commands with a single command.  Use the \[lq]ae \-list\[rq] command
+for a list of supported commands.  The \f[I]ae\fP(1) command does not
+implement any Aegis commands itself.
+.SH OPTIONS
+The following options are understood:
+.so lib/en/man1/o_help.so
+.so lib/en/man1/o__rules.so
+.so lib/en/man1/z_exit.so
+.so lib/en/man1/z_cr.so
+.\" vim: set ts=8 sw=4 et :

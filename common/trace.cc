@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1991-1995, 1997, 1999, 2002-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 1991-2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -226,8 +226,8 @@ trace_printf(const char *s, ...)
 }
 
 
-const char*
-trace_args()
+const char *
+trace_args(void)
 {
     static nstring args;
     if (args.empty())
@@ -237,7 +237,7 @@ trace_args()
             if (kp->flag != 3)
                 continue;
             if (args.empty())
-                args += " -Trace";
+                args += " --trace";
             args += " ";
             args += kp->filename->str_text;
         }
@@ -503,7 +503,7 @@ trace_string_real(const char *name, const char *vp)
 
 
 void
-trace_indent_reset()
+trace_indent_reset(void)
 {
     depth = 0;
 }
@@ -612,6 +612,47 @@ trace_double_real(const char *name, const double &value)
         trace_printf("%s = ", name);
     trace_printf("%g", value);
     trace_printf(name && *name ? ";\n" : ",\n");
+}
+
+
+void
+trace_hexdump(const void *data, size_t data_size)
+{
+    const unsigned char *data_p = (const unsigned char *)data;
+    for (size_t j = 0; j < data_size; j += 16)
+    {
+        trace(("%04lX:", j));
+        for (size_t k = 0; k < 16; ++k)
+        {
+            if (j + k >= data_size)
+                trace(("  "));
+            else
+            {
+                unsigned char c = data_p[j + k];
+                trace(("%02X", c));
+                (void)c;
+            }
+        }
+        trace((" "));
+        for (size_t k = 0; k < 16 && j + k < data_size; ++k)
+        {
+            unsigned char c = data_p[j + k];
+            c &= 0x7F;
+            if
+            (
+                c == '(' || c == ')'
+            ||
+                c == '{' || c == '}'
+            ||
+                c == '[' || c == ']'
+            )
+                c = '_';
+            else if (!isprint(c))
+                c = '.';
+            trace(("%c", c));
+        }
+        trace(("\n"));
+    }
 }
 
 

@@ -1,6 +1,6 @@
 /*
  * aegis - project change supervisor
- * Copyright (C) 2002-2008, 2012 Peter Miller
+ * Copyright (C) 2002-2008, 2012-2014 Peter Miller
  * Copyright (C) 2006, 2007, 2009 Walter Franzini
  *
  * This program is free software; you can redistribute it and/or modify
@@ -31,12 +31,15 @@ if [not [autoheader]] then
     set shallow
     single-thread conftest.subs
 {
+    function if_quiet Generate;
     if [not [exists script]] then
         mkdir script
             set clearstat;
     /* these 2 env vars control what is generated */
     CONFIG_FILES\=[target]\:[resolve script/%.in] CONFIG_HEADERS\=
-        [resolve [arch]/config.status];
+        [resolve [arch]/config.status]
+        ['if' [quiet] 'then' --quiet]
+        ;
     chmod 755 [target];
 }
 
@@ -69,11 +72,10 @@ configured_files =
     ];
 configured_files: [configured_files];
 
-configure: aegis.conf.d/site.conf etc/configure.ac
+configure: aegis.conf.d/site.conf configure.ac
     install-sh config.guess config.sub
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     /*
      * unfortunately,
      * install-sh must be in the current directory
@@ -87,7 +89,7 @@ configure: aegis.conf.d/site.conf etc/configure.ac
     if [not [exists config.sub]] then
         ln -s [resolve config.sub] config.sub
             set clearstat;
-    [autoconf] [resolve etc/configure.ac] > [target];
+    [autoconf] [resolve configure.ac] > [target];
     chmod 755 [target];
 }
 
@@ -141,8 +143,7 @@ if [not [config.sub]] then
 
 config.sub: [config.sub]
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cat [resolve [need]] > [target];
     chmod 755 [target];
 }
@@ -166,8 +167,7 @@ if [not [config.guess]] then
 
 config.guess : [config.guess]
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     cp [need] [target];
     chmod 755 [target];
 }
@@ -250,35 +250,40 @@ if [not [exists [site.conf]]] then
     ];
 }
 
-common/config.h.in: etc/configure.ac
+common/config.h.in: configure.ac
 {
-    if [quiet] then
-        function print Generate [target];
-    [autoheader] [resolve etc/configure.ac] > [target];
+    function if_quiet Generate;
+    [autoheader] [resolve configure.ac] > [target];
 }
 
 
 [arch]/%0%.h: %0%.h.in [arch]/config.status
     single-thread conftest.subs
 {
+    function if_quiet Generate;
     if [not [exists [dirname %0%.h]]] then
         mkdir [dirname %0%.h]
             set clearstat;
     /* these 2 env vars control what is generated */
     CONFIG_FILES\= CONFIG_HEADERS\=[target]\:[resolve %0%.h.in]
-        [resolve [arch]/config.status];
+        [resolve [arch]/config.status]
+        ['if' [quiet] 'then' --quiet]
+        ;
 }
 
 [arch]/%0%: %0%.in [arch]/config.status
     set ['if' [not [defined baseline]] 'then' shallow]
     single-thread conftest.subs
 {
+    function if_quiet Generate;
     if [not [exists [dirname %0%]]] then
         mkdir [dirname %0%]
             set clearstat;
     /* these 2 env vars control what is generated */
     CONFIG_FILES\=[target]\:[resolve %0%.in] CONFIG_HEADERS\=
-        [resolve [arch]/config.status];
+        [resolve [arch]/config.status]
+        ['if' [quiet] 'then' --quiet]
+        ;
 
     /*
      * Make shell scripts and CGI scripts executable.

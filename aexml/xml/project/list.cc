@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2006, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 2003-2006, 2008, 2011-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -51,9 +51,9 @@ void
 xml_project_list::report(change_identifier &cid, output::pointer op)
 {
     trace(("xml_project_list()\n{\n"));
-    if (cid.project_set())
+    if (cid.project_is_set())
         list_project_inappropriate();
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //
@@ -66,10 +66,10 @@ xml_project_list::report(change_identifier &cid, output::pointer op)
     // list each project
     //
     op->fputs("<gstate>\n<where>\n");
-    for (size_t j = 0; j < name.nstrings; ++j)
+    for (size_t j = 0; j < name.size(); ++j)
     {
         op->fputs("<gstate_where>\n");
-        project *pp = project_alloc(name.string[j]);
+        project *pp = project_alloc(name[j]);
         pp->bind_existing();
         string_write_xml(op, "name", project_name_get(pp));
 
@@ -87,10 +87,10 @@ xml_project_list::report(change_identifier &cid, output::pointer op)
             // The development directory of the project change is the
             // one which contains the trunk or branch baseline.
             //
-            string_ty *top = project_top_path_get(pp, 0);
+            nstring top = pp->top_path_get(false);
             string_write_xml(op, "directory", top);
         }
-        project_free(pp);
+        pp->free();
         op->fputs("</gstate_where>\n");
     }
     op->fputs("</where>\n</gstate>\n");

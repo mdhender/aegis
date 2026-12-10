@@ -1,6 +1,6 @@
 /*
  * aegis - project change supervisor
- * Copyright (C) 1991-2008, 2011, 2012 Peter Miller
+ * Copyright (C) 1991-2008, 2011-2014 Peter Miller
  * Copyright (C) 2007, 2008 Walter Franzini
  *
  * This program is free software; you can redistribute it and/or modify
@@ -35,6 +35,19 @@ function defined-or-null =
     if [defined [@1]] then
         return [[@1]];
     return;
+}
+
+function if_quiet =
+{
+    if [quiet] then
+        function print /*[@1]*/ [target];
+    else if [in [count [younger]] 0] then
+        function print Building [targets] because forced;
+    else if [in [count [younger]] 1 2 3 ] then
+        function print Building [targets] because of [younger];
+    else
+        function print Building [targets] because of
+            [wordlist 1 3 [younger]], et al;
 }
 
 /*
@@ -318,8 +331,7 @@ change_files_build = ;
 etc/cook/change_files.[version]: : etc/quote_strin.awk
     set shallow nodefault
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     echo "removed_files = "
          `aelcf -p [project] -c [change] -action remove | wc -l `
          \"\;\" > [target];
@@ -343,8 +355,7 @@ project_files_build = ;
 etc/cook/project_files.[version]: : etc/quote_strin.awk
     set shallow nodefault
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     echo "project_files =" >> [target];
     aelpf -p [project] -c [change]
           | awk -f [resolve etc/quote_strin.awk] >> [target];
@@ -716,8 +727,7 @@ cxx_c_o = [or
  */
 [arch]/%1/%0%2.o: %1/%0%2.cc [c++_path]
 {
-    if [quiet] then
-        function print Compile [target];
+    function if_quiet Compile;
     extra = [c++_flags];
     if [defined %2_flags] then
         extra = [extra] [%2_flags];
@@ -761,8 +771,7 @@ cxx_c_o = [or
 
 [arch]/%1/%0%2.o: [arch]/%1/%0%2.cc [c++_path]
 {
-    if [quiet] then
-        function print Compile [target];
+    function if_quiet Compile;
     extra = [c++_flags];
     if [defined %2_flags] then
         extra = [extra] [%2_flags];
@@ -789,8 +798,7 @@ cxx_c_o = [or
 %1/%0%2.cc.d: %1/%0%2.cc
     set no-cascade
 {
-    if [quiet] then
-        function print Depends [target];
+    function if_quiet Depends;
     c_incl -nc -ns -eia -nrec
         [c_incl_include_flags]
         -prefix "'cascade %1/%0%2.cc ='"
@@ -812,8 +820,7 @@ cxx_c_o = [or
 %1/%0%2.h.d: %1/%0%2.h
     set no-cascade
 {
-    if [quiet] then
-        function print Depends [target];
+    function if_quiet Depends;
     c_incl -nc -ns -eia -nrec
         [c_incl_include_flags]
         -prefix "'cascade %1/%0%2.h ='"
@@ -830,8 +837,7 @@ cxx_c_o = [or
 %1/%0%2.cc.d: [arch]/%1/%0%2.cc
     set no-cascade
 {
-    if [quiet] then
-        function print Depends [target];
+    function if_quiet Depends;
     c_incl -nc -ns -eia -nrec
         [c_incl_include_flags]
         -prefix "'cascade [arch]/%1/%0%2.cc ='"
@@ -1117,8 +1123,7 @@ yacc_cmd_flags = -v;
 %1/%0%2.yacc.cc %1/%0%2.yacc.h: %1/%0%2.y
     single-thread y.tab.c y.tab.h
 {
-    if [quiet] then
-        function print Yacc [target];
+    function if_quiet Yacc;
     rm -f %1/%0%2.list y.output
         set silent;
     [yacc] -d [yacc_cmd_flags] [resolve %1/%0%2.y];
@@ -1141,8 +1146,7 @@ yacc_cmd_flags = -v;
 
 [arch]/bin/%: script/%.tcl
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
     chmod 755 [target];
 }
@@ -1161,8 +1165,7 @@ if [not [check_sh]] then
 
 [arch]/bin/%: etc/%.sh
 {
-    if [quiet] then
-        function print Link [target];
+    function if_quiet Link;
     cat [resolve etc/%.sh] > [target];
     [check_sh] -n [target];
     chmod 755 [target];
@@ -1180,8 +1183,7 @@ ranlib = [find_command ranlib];
 [arch]/%/%.a: [%_lib]
     set meter
 {
-    if [quiet] then
-        function print Link [target];
+    function if_quiet Link;
     ar qc [target] [resolve [%_lib]];
     if [ranlib] then
         [ranlib] [target];
@@ -1195,8 +1197,7 @@ set-uid-root-commands = aegis aeimport aelock;
 
 [arch]/bin/%: [%_obj]
 {
-    if [quiet] then
-        function print Link [target];
+    function if_quiet Link;
     sh [resolve etc/rsrvd_syms.sh] `cat`;
 data
 [unsplit "\n" [resolve [%_obj]]]
@@ -1235,8 +1236,7 @@ dataend
 %1/%0%2.fmtgen.cc %1/%0%2.fmtgen.h: %1/%0%2.def: [arch]/bin/fmtgen
     /* host-binding [[generate-arch]-hosts] */
 {
-    if [quiet] then
-        function print 'Format generate' [target];
+    function if_quiet Format generate;
     /*
      * We don't resolve the path of the .def file, because fmtgen can
      * do it itself, and because this allows the unresolved source
@@ -1258,8 +1258,7 @@ dataend
 %0%.fmtgen.cc: %0%.def: [arch]/bin/fmtgen
     /* host-binding [[generate-arch]-hosts] */
 {
-    if [quiet] then
-        function print Fmtgen [target];
+    function if_quiet Fmtgen;
     [resolve [arch]/bin/fmtgen]
         [addprefix "-I" [search_list]]
         -ic %0%.fmtgen.cc
@@ -1270,8 +1269,7 @@ dataend
 %0%.fmtgen.h: %0%.def: [arch]/bin/fmtgen
     /* host-binding [[generate-arch]-hosts] */
 {
-    if [quiet] then
-        function print Fmtgen [target];
+    function if_quiet Fmtgen;
     [resolve [arch]/bin/fmtgen]
         [addprefix "-I" [search_list]]
         -ii %0%.fmtgen.h
@@ -1282,8 +1280,7 @@ dataend
 %1/%0%2.def.d: %1/%0%2.def
     set no-cascade
 {
-    if [quiet] then
-        function print Depends [target];
+    function if_quiet Depends;
     c_incl -nc -ns -eia -nrec
         [c_incl_include_flags]
         -prefix "'cascade %1/%0%2.def ='"
@@ -1322,8 +1319,7 @@ def-dep-files =
 [arch]/lib/report.index : lib/report.index
     set shallow
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cat [resolve [need]] > [target];
 }
 
@@ -1332,8 +1328,7 @@ etc/version.so:
     set ['if' [or [not [defined baseline] ] [not [exists bl/etc/version.so
         ] ] ] 'then' shallow]
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     echo \".ds v) [version_short]\" > [target];
     echo \".ds V) [version]\" >> [target];
     echo [version]
@@ -1362,24 +1357,22 @@ etc/version.so:
 Makefile.in: [arch]/bin/aemakegen [arch]/bin/aemakefile [vs_file]
     [stringset [source_file_order] - [targets]]
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [resolve [arch]/bin/aemakegen] --debug
         --target\=makefile --flavour\=aegis
         --project\=[project] --change\=[change]
 
         /* also tell it about the extra files in the tarball */
-        [stringset [source_file_order] - [source_files] [targets]]
+        [filter_out po/%.po
+            [stringset [source_file_order] - [source_files] [targets]]
+        ]
 
         > [target];
-    [resolve [arch]/bin/aemakefile] [vs_file] [source_files] > [target].old;
-    /* tkdiff [target].old [target] set errok; */
 }
 
 etc/CHANGES: [arch]/bin/aereport lib/report/proj_detai.rpt [vs_file]
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [resolve [arch]/bin/aereport]
         -f [resolve lib/report/proj_detai.rpt]
         -o [target]

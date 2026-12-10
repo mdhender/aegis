@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 1991-1994, 1999, 2002, 2005, 2006, 2008, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1991-2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef TRACE_H
@@ -34,18 +33,18 @@ struct string_ty; // forward
   */
 
 #ifdef DEBUG
-#define trace_pretest_ \
-        (                                                       \
-                (                                               \
-                        trace_pretest_result                    \
-                ?                                               \
-                        trace_pretest_result                    \
-                :                                               \
-                        trace_pretest(__FILE__, &trace_pretest_result) \
-                )                                               \
-        &                                                       \
-                1                                               \
-        )
+#define trace_pretest_                                     \
+    (                                                      \
+        (                                                  \
+            trace_pretest_result                           \
+        ?                                                  \
+            trace_pretest_result                           \
+        :                                                  \
+            trace_pretest(__FILE__, &trace_pretest_result) \
+        )                                                  \
+    &                                                      \
+        1                                                  \
+    )
 #define trace_where_ trace_where(__FILE__, __LINE__)
 #define trace(x) (void)(trace_pretest_ && (trace_where_, trace_printf x, 0))
 #define trace_if() (trace_pretest_ && (trace_where_, 1))
@@ -290,6 +289,17 @@ void trace_double_real(const char *, const double &);
   * printable for debugging purposes.  It's very verbose.
   */
 const char *unctrl(int);
+
+/**
+  * The trace_hexdump function id used to insert a hexdump into the
+  * trace output.
+  *
+  * @param data
+  *     Pointer the base of the array of bytes to be dumped
+  * @param data_size
+  *     The size, in bytes, of the array to be dumped.
+  */
+void trace_hexdump(const void *data, size_t data_size);
 
 /** @} */
 #endif // TRACE_H

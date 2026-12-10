@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2009, 2011-2014 Peter Miller
 // Copyright (C) 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -605,8 +605,8 @@ patch_send(void)
     {
         fstate_src_ty   *csrc;
 
-        int original_filename_unlink = 0;
-        int input_filename_unlink = 0;
+        bool original_filename_unlink = false;
+        bool input_filename_unlink = false;
 
         csrc = change_file_nth(cid.get_cp(), j, view_path_first);
         if (!csrc)
@@ -664,11 +664,10 @@ patch_send(void)
             default:
 #endif
                 original_filename =
-                    project_file_version_path
+                    cid.get_pp()->file_version_path
                     (
-                        cid.get_pp(),
                         csrc,
-                        &original_filename_unlink
+                        original_filename_unlink
                     );
                 break;
             }
@@ -700,11 +699,10 @@ patch_send(void)
             case file_action_create:
                 original_filename = dev_null;
                 input_filename =
-                    project_file_version_path
+                    cid.get_pp()->file_version_path
                     (
-                        cid.get_pp(),
                         csrc,
-                        &input_filename_unlink
+                        input_filename_unlink
                     );
                 break;
 
@@ -747,11 +745,10 @@ patch_send(void)
                         fstate_src_ty *old_src = fep->get_src();
                         assert(old_src);
                         original_filename =
-                            project_file_version_path
+                            cid.get_pp()->file_version_path
                             (
-                                cid.get_pp(),
                                 old_src,
-                                &original_filename_unlink
+                                original_filename_unlink
                             );
                     }
 
@@ -790,22 +787,20 @@ patch_send(void)
                     fstate_src_ty *old_src = fep->get_src();
                     assert(old_src);
                     original_filename =
-                        project_file_version_path
+                        cid.get_pp()->file_version_path
                         (
-                            cid.get_pp(),
                             old_src,
-                            &original_filename_unlink
+                            original_filename_unlink
                         );
 
                     fep = felp->back();
                     old_src = fep->get_src();
                     assert(old_src);
                     input_filename =
-                        project_file_version_path
+                        cid.get_pp()->file_version_path
                         (
-                            cid.get_pp(),
                             old_src,
-                            &input_filename_unlink
+                            input_filename_unlink
                         );
                 }
                 break;
@@ -861,8 +856,8 @@ patch_send(void)
         // Read the diff into the patch output.
         //
         trace(("open \"%s\"\n", output_file_name->str_text));
-        input ifp = input_file_open(output_file_name, true);
-        assert(ifp.is_open());
+        input::pointer ifp = input_file::open(nstring(output_file_name), true);
+        assert(ifp);
         if (ifp->length() != 0)
         {
             ofp->fputs("Index: ");
@@ -870,7 +865,7 @@ patch_send(void)
             ofp->fputc('\n');
             ofp << ifp;
         }
-        ifp.close();
+        ifp.reset();
         os_become_undo();
         str_free(output_file_name);
     }

@@ -1,8 +1,7 @@
-aegis (4.25.D510-1) unstable; urgency=low
+aegis (4.25.D615-1~pm~trusty) trusty; urgency=low
 
-  * This change set fixes a problem in the generated debian/control files, where
-    the extended descriptions were absent, or from th wrong part of th
-    packaging.
+  * This change se replaces the vhange_hoistory_new with te hangge::history_new
+    method.
   * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
   * 4.22.D048: Closes: #435422
   * 4.23.D099: Closes: #393624
@@ -16,7 +15,851 @@ aegis (4.25.D510-1) unstable; urgency=low
   * This is a summary, see earlier changelog entries for details of individual
     bug fixes.
 
- -- Peter Miller <pmiller@opensource.org.au>  Tue, 04 Dec 2012 13:02:58 +1100
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 21 Jun 2014 16:08:43 +1000
+
+aegis (4.25.D614-1) unstable; urgency=low
+
+  * This change set refactors chnage::logfile_get to return nstring, and then
+    have open_log accept a nstring argument.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 21 Jun 2014 10:54:37 +1000
+
+aegis (4.25.D613-1) unstable; urgency=low
+
+  * This change set switches change::logfile to return nstring
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 20 Jun 2014 11:36:31 +1000
+
+aegis (4.25.D612-1) unstable; urgency=low
+
+  * This change set edits out the change_logfile_get function into the
+    change::logfile_get function.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 18 Jun 2014 20:03:06 +1000
+
+aegis (4.25.D611-1) unstable; urgency=low
+
+  * This change set refactors the change_bind_existing function to use the
+    change::change_bind_existing method
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 14 Jun 2014 21:55:28 +1000
+
+aegis (4.25.D610-1) unstable; urgency=low
+
+  * This change set refactors the change_integration_direvtory_set function to
+    be the change::integration_direvtory_set method.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jun 2014 15:55:12 +1000
+
+aegis (4.25.D609-1) unstable; urgency=low
+
+  * This change set refactors the change_development_directory_get function to
+    be the change::devlopment_directory_get method.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jun 2014 09:28:33 +1000
+
+aegis (4.25.D608-1) unstable; urgency=low
+
+  * This change replaces most of the aentu command line parsing with change_
+    identifier.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 11 Jun 2014 09:40:38 +1000
+
+aegis (4.25.D607-1) unstable; urgency=low
+
+  * This change replaces the change_file_remove function with the change::file_
+    remove methods.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 11 Jun 2014 08:03:51 +1000
+
+aegis (4.25.D606-1) unstable; urgency=low
+
+  * This change replaces most of the aentu command line parsing with change_
+    identifier.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 10 Jun 2014 21:15:46 +1000
+
+aegis (4.25.D605-1) unstable; urgency=low
+
+  * This change set refactors aermu to use vchange_identifier.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 09 Jun 2014 22:36:19 +1000
+
+aegis (4.25.D604-1) unstable; urgency=low
+
+  * This change set updates aegis/aentu.cc to use change_identifier.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 09 Jun 2014 21:44:06 +1000
+
+aegis (4.25.D603-1) unstable; urgency=low
+
+  * This change upgrades aent to use change_identifier.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 09 Jun 2014 19:14:03 +1000
+
+aegis (4.25.D602-1) unstable; urgency=low
+
+  * This change set refactors to use change::development_directory_get method,
+    as a replacement to the change_development_directory_get function.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 09 Jun 2014 18:29:19 +1000
+
+aegis (4.25.D601-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 07 Jun 2014 21:34:03 +1000
+
+aegis (4.25.D600-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.	In this instance
+    format_version_list bevoming a full-blown class.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 07 Jun 2014 19:27:01 +1000
+
+aegis (4.25.D599-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a long-standing reference counting bug.
+  * The formt_version::who and format_)version::description become string lists.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 07 Jun 2014 09:14:40 +1000
+
+aegis (4.25.D598-1) unstable; urgency=low
+
+  * This change vontiunues the work to make aeimport use nstring exclusivly.  To
+    resolve a long standing refeence vouynting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 06 Jun 2014 21:30:01 +1000
+
+aegis (4.25.D597-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 02 Jun 2014 19:05:07 +1000
+
+aegis (4.25.D596-1) unstable; urgency=low
+
+  * This change set vontinues to work on removing string_ty usage, in an effort
+    to fix a long-standing reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 02 Jun 2014 15:12:24 +1000
+
+aegis (4.25.D595-1) unstable; urgency=low
+
+  * This change set gets rid of another string_ty use in aeimport.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 02 Jun 2014 11:22:16 +1000
+
+aegis (4.25.D594-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 28 May 2014 13:15:30 +1000
+
+aegis (4.25.D593-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 28 May 2014 00:47:36 +1000
+
+aegis (4.25.D592-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 27 May 2014 21:23:16 +1000
+
+aegis (4.25.D591-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 26 May 2014 08:29:46 +1000
+
+aegis (4.25.D590-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 21 May 2014 20:38:50 +1000
+
+aegis (4.25.D589-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 21 May 2014 15:49:21 +1000
+
+aegis (4.25.D588-1) unstable; urgency=low
+
+  * This change set fixes some build problems when the DEBUG symbol is defined.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 20 May 2014 22:20:33 +1000
+
+aegis (4.25.D587-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 19 May 2014 15:55:05 +1000
+
+aegis (4.25.D586-1) unstable; urgency=low
+
+  * This change set continues the work of refactoring aeimport to use nstring
+    exclusively, to fix a longstanding reference counting bug.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 14 May 2014 23:29:54 +1000
+
+aegis (4.25.D585-1) unstable; urgency=low
+
+  * This change set refactors to use c++ objvts for polymorphic formasts, rather
+    than doing it manuallythe old C way.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 14 May 2014 17:27:24 +1000
+
+aegis (4.25.D584-1) unstable; urgency=low
+
+  * This change set is the first of several refactoring to remove all string_ty
+    => nstring from aeimport (to fix a reference cvounding problem).
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 13 May 2014 19:07:05 +1000
+
+aegis (4.25.D583-1) unstable; urgency=low
+
+  * This change set makes hange::bogus private, and a vouple of cascading
+    issues.  In general, use vp->is_bogus() instead.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 05 May 2014 23:42:36 +1000
+
+aegis (4.25.D582-1) unstable; urgency=low
+
+  * This change set makes change::number private, adds chnage::number_get()
+    method for access.	The hange::numb er_get_mzd first passes he hnage number
+    through magic_zero_decode
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 05 May 2014 11:48:10 +1000
+
+aegis (4.25.D581-1) unstable; urgency=low
+
+  * This change set make the change::cstate_filename private, and also using a
+    nstring, whith come cascades into other classes.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 04 May 2014 22:47:34 +1000
+
+aegis (4.25.D580-1) unstable; urgency=low
+
+  * This change set factor out some common code to simplify access to the wide/
+    multibyte representationd.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 04 May 2014 20:47:11 +1000
+
+aegis (4.25.D579-1) unstable; urgency=low
+
+  * This change set makes string_list_ty::string permanently private, and adds
+    some more Docygen dovumentation.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 04 May 2014 15:48:34 +1000
+
+aegis (4.25.D578-1) unstable; urgency=low
+
+  * This change updates the aede-policy on copyright to accept more forms of the
+    "circle C" symbol.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 03 May 2014 21:32:00 +1000
+
+aegis (4.25.D577-1) unstable; urgency=low
+
+  * This change set rewrites abbreviate using nstring / nstring_list but rather
+    than string_ty / string_list_ty
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 01 May 2014 15:41:01 +1000
+
+aegis (4.25.D576-1) unstable; urgency=low
+
+  * This change set rewrites nstring_list but using <vector> rather than string_
+    list_ty. A necessary step towards retiring string_list_ty (but it won't be
+    for a while yet).
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 30 Apr 2014 22:35:32 +1000
+
+aegis (4.25.D575-1) unstable; urgency=low
+
+  * This change set fixes a theoretical problem in the wide string cvlass.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 24 Apr 2014 12:37:17 +1000
+
+aegis (4.25.D574-1) unstable; urgency=low
+
+  * This change set continues the work to make string_lisa_tty::string private.
+    Use the array index operator instead.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 23 Apr 2014 11:58:49 +1000
+
+aegis (4.25.D573-1) unstable; urgency=low
+
+  * This change set continues the work to make string_lisa_tty::string private.
+    Use the array index operator instead.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 23 Apr 2014 09:13:27 +1000
+
+aegis (4.25.D572-1) unstable; urgency=low
+
+  * This change set continues the work to make string_list_ty::string private.
+    Use the array index operator instead.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 22 Apr 2014 20:41:20 +1000
+
+aegis (4.25.D571-1) unstable; urgency=low
+
+  * This change set continues the work to make string_lisa_tty::string private.
+    Use the array index operator instead.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 22 Apr 2014 14:11:42 +1000
+
+aegis (4.25.D570-1) unstable; urgency=low
+
+  * This change set makes more of string_lisdt_ty private
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 21 Apr 2014 12:38:28 +1000
+
+aegis (4.25.D569-1) unstable; urgency=low
+
+  * This change set makes more of string_lisdt_ty private.  It is taking several
+    vhange sets in orderthat individual change sets are of reviewable size.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 20 Apr 2014 17:05:48 +1000
+
+aegis (4.25.D568-1) unstable; urgency=low
+
+  * This change set makes more of string_list_ty private, in small pieces to be
+    of a reviewable size.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 20 Apr 2014 15:28:36 +1000
+
+aegis (4.25.D567-1) unstable; urgency=low
+
+  * This change set makes more of string_list_ty private, manageably small to
+    permits code review.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 19 Apr 2014 09:20:12 +1000
+
+aegis (4.25.D566-1) unstable; urgency=low
+
+  * This change set makes more of string_list_ty private
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 18 Apr 2014 22:55:15 +1000
+
+aegis (4.25.D565-1) unstable; urgency=low
+
+  * This change set improves the whiteout file settings.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 17 Apr 2014 13:03:21 +1000
+
+aegis (4.25.D564-1) unstable; urgency=low
+
+  * This change set fixes some he places that string_lidst_ty::nstrings is
+    accessed, in preparation to make it private.  Use the string_list_ty::size()
+    method instead.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 16 Apr 2014 17:55:51 +1000
+
+aegis (4.25.D563-1) unstable; urgency=low
+
+  * This change set renames change_libaegis/os/edit.ccfile_source to be
+    hange::file_ource, and fixes all h places that is a problem.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 14 Apr 2014 20:54:25 +1000
+
+aegis (4.25.D562-1) unstable; urgency=low
+
+  * This change set adds another (rare) MIME Content-Transfer-Encoding, base 85.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 03 Apr 2014 13:05:13 +1100
+
+aegis (4.25.D561-1) unstable; urgency=low
+
+  * This change set adds a suitable filter to implement aedist -rec -no-patch
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 01 Apr 2014 18:42:04 +1100
+
+aegis (4.25.D560-1) unstable; urgency=low
+
+  * This change set improves the directory hpoices of the tests.  Well, thos
+    that use test_funcs, anyways.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 30 Mar 2014 23:56:34 +1100
+
+aegis (4.25.D559-1) unstable; urgency=low
+
+  * This change set adds a little more debugging to executing sub-vommands.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 30 Mar 2014 22:29:08 +1100
+
+aegis (4.25.D558-1) unstable; urgency=low
+
+  * This change set converts aedist -list to use the new iformat code. Stepping
+    stone towards aedfist --receive using the new iformat code.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 30 Mar 2014 20:00:03 +1100
+
+aegis (4.25.D557-1) unstable; urgency=low
+
+  * This change set adds support for --input-format=name to the aedist -receive
+    an -list commanf lines.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 29 Mar 2014 23:39:54 +1100
+
+aegis (4.25.D556-1) unstable; urgency=low
+
+  * This change fixes and inverted decision that caused aedist -send to fail.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 29 Mar 2014 21:10:45 +1100
+
+aegis (4.25.D555-1) unstable; urgency=low
+
+  * This change set moves the --trace options earlier in the invoked sub-
+    command, to improve debugging output.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 29 Mar 2014 15:17:23 +1100
+
+aegis (4.25.D554-1) unstable; urgency=low
+
+  * This change set adds some smarts to the output_file::create cvlass method,
+    to use different outpu vclasses in some special cases.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 29 Mar 2014 13:51:42 +1100
+
+aegis (4.25.D553-1) unstable; urgency=low
+
+  * This change set adds some more detail to the aeist manual page.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 29 Mar 2014 10:10:08 +1100
+
+aegis (4.25.D552-1) unstable; urgency=low
+
+  * This change set adds the iformat option to aedist, in an attempt to make the
+    iformat changes a series of small increments.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 28 Mar 2014 23:54:52 +1100
+
+aegis (4.25.D551-1) unstable; urgency=low
+
+  * This change setcopes with some new inuttypes, and adds some more debugging.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 18 Mar 2014 10:05:43 +1100
+
+aegis (4.25.D550-1) unstable; urgency=low
+
+  * This change set adds tarball output to aedist, no tarball input yet.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 15 Mar 2014 01:14:49 +1100
+
+aegis (4.25.D549-1) unstable; urgency=low
+
+  * This change set moves that tar i/o lasses ino the library, where they can be
+    sdhared my several tools.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 14 Mar 2014 19:13:16 +1100
+
+aegis (4.25.D548-1) unstable; urgency=low
+
+  * This change set refactors aevlone to the use vhnge_identifier cvlass to
+    parseits command line.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 12 Mar 2014 16:00:47 +1100
+
+aegis (4.25.D547-1) unstable; urgency=low
+
+  * This change makes the build evenquieter, because all the leading verbs can
+    be replaced by 'cook' which is always printed as well.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 11 Mar 2014 21:25:58 +1100
+
+aegis (4.25.D546-1) unstable; urgency=low
+
+  * This change set renames input_filer::create to be input_filer::ope to avoid
+    cognative dfissonance, since in a file context create and open are different
+    things.  Even though thid means we are diverging slightly from the 'create'
+    idiom
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 11 Mar 2014 12:34:00 +1100
+
+aegis (4.25.D545-1) unstable; urgency=low
+
+  * This change set refactors how the input 'smart pointer' is implemted.  Using
+    the one from the standard library, becaise the std version is more robusdt
+    than mine.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 11 Mar 2014 11:14:10 +1100
+
+aegis (4.25.D544-1) unstable; urgency=low
+
+  * This change set fixes a problm with tt t0265a-pmil, it was hanging, because
+    it invboked vi at a time when that i impossible to satisfy.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 08 Mar 2014 12:32:53 +1100
+
+aegis (4.25.D543-1) unstable; urgency=low
+
+  * This change set adapts to the most recent Debian Policy for debian/*
+    contents.  In paticular it adds suppoort for the reconfig cruft, should a
+    package be lying fallow so long that its configure script is far out of
+    date.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 04 Mar 2014 23:42:20 +1100
+
+aegis (4.25.D542-1) unstable; urgency=low
+
+  * The sedist --send command has been refactored to use the change_identifier
+    class.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 13 Feb 2014 08:17:34 +1100
+
+aegis (4.25.D541-1) unstable; urgency=low
+
+  * This change set replaces change::pointer with a "smart" pointer, to better
+    manage change set lifetimes.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 10 Feb 2014 17:34:40 +1100
+
+aegis (4.25.D540-1) unstable; urgency=low
+
+  * This change set silences some warnings rom the cgettext(1) ommand, used to
+    maintain the i18n strings.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 10 Feb 2014 16:03:32 +1100
+
+aegis (4.25.D539-1) unstable; urgency=low
+
+  * From: Walter Franzini <walter.franzini@gmail.com>
+  * Date: Fri Feb  7 17:38:10 2014
+  * This changeset introduce the aeexport command that can be used to
+  * export a project managed with Aegis in git fast-import format.
+  * Signed-off-by: Walter Franzini <walter.franzini@gmail.com>
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 08 Feb 2014 10:10:58 +1100
+
+aegis (4.25.D538-1) unstable; urgency=low
+
+  * This change gets rid of the last of change_alloc in the code, in favor of
+    chnge::create
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 29 Jan 2014 00:09:28 +1100
+
+aegis (4.25.D537-1) unstable; urgency=low
+
+  * This change set removes the trasnsition funvtion change_alloc in favor of
+    the change::create class method.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 28 Jan 2014 23:14:15 +1100
+
+aegis (4.25.D536-1) unstable; urgency=low
+
+  * The change:pp instance variable is now private, use the change::projevt_
+    get() metho for access.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 28 Jan 2014 19:33:25 +1100
+
+aegis (4.25.D535-1) unstable; urgency=low
+
+  * This change set refactors the project::~project destructor, and alsdo
+    projet_fredd beomes prokject::free
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 28 Jan 2014 18:19:35 +1100
+
+aegis (4.25.D534-1) unstable; urgency=low
+
+  * This change set fixes a couple of inappropriate nstring constructoring.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 28 Jan 2014 14:28:04 +1100
+
+aegis (4.25.D533-1) unstable; urgency=low
+
+  * This change set make the change::referenc_coutn private, and cleans up all
+    the inappropriate uses, so found.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 28 Jan 2014 13:42:45 +1100
+
+aegis (4.25.D532-1) unstable; urgency=low
+
+  * This change set works on he problem of nstring(int), whivh probablylads to
+    some ubtle segfaults.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 28 Jan 2014 11:07:25 +1100
+
+aegis (4.25.D531-1) unstable; urgency=low
+
+  * This change set refactors the change_alloc function be the change::create
+    class method, and in turn uses a proper c++ constructor..
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 27 Jan 2014 21:07:56 +1100
+
+aegis (4.25.D530-1) unstable; urgency=low
+
+  * This change set replaces change_free with a change::free method, which in
+    turn calls the change::~change
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 27 Jan 2014 18:51:27 +1100
+
+aegis (4.25.D529-1) unstable; urgency=low
+
+  * There is a new aesub ${change fstate-path} substitution which may be used by
+    your DMT to provide dependency information for file generated from change
+    set meta-data.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 27 Jan 2014 16:59:59 +1100
+
+aegis (4.25.D528-1) unstable; urgency=low
+
+  * There ids a new aesub ${change fstate-path} substitution.  It can be used as
+    pendency information in your DMT when generateding files that depend on the
+    change set
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 24 Jan 2014 22:52:27 +1100
+
+aegis (4.25.D527-1) unstable; urgency=low
+
+  * There is a new aesub ${change cstate-file} substitution, so that it can be
+    used by you DMT as a sependency for files generated from change set meta-
+    data.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 24 Jan 2014 21:33:50 +1100
+
+aegis (4.25.D526-1) unstable; urgency=low
+
+  * This change Refactor some of the nstrring handling of the strint_ty *ref,
+    using a better assignment operator idiom.
+  * It also copes with some stuff that is throwing errors with the new vompiler
+    version.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 24 Jan 2014 18:38:58 +1100
+
+aegis (4.25.D525-1) unstable; urgency=low
+
+  * There is a new ${project trunk_top_path} substitution, which may be used to
+    obtain he absolute path of the top directory tree containing all project
+    meta-data, history and baselines.
+  * Aldso refectoring projet::top_path_get and change::top_path_get
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 22 Jan 2014 14:49:24 +1100
+
+aegis (4.25.D524-1) unstable; urgency=low
+
+  * This change set adapts to a chnage with the debian-helper
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 13 Nov 2013 07:43:44 +1100
+
+aegis (4.25.D523-1) unstable; urgency=low
+
+  * This change set puts in the i18n shared-library paackage,  becuse that is
+    shared byu everyone, just the right place for th i18n files.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 15 Jun 2013 15:08:00 +1000
+
+aegis (4.25.D522-1) unstable; urgency=low
+
+  * The aemakegen(1) command now understands keeping i18n files in a top-level
+    "po" directory.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 15 Jun 2013 12:02:13 +1000
+
+aegis (4.25.D521-1) unstable; urgency=low
+
+  * This change set renames on the hange_idntifer mthos o mak he code read
+    better.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 01 Jun 2013 16:01:33 +1000
+
+aegis (4.25.D520-1) unstable; urgency=low
+
+  * This change set has Aegis being robust in the face of random NUL bombs in
+    txt filse. Urgh.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 01 Jun 2013 14:41:21 +1000
+
+aegis (4.25.D519-1) unstable; urgency=low
+
+  * This change set refactors change_file_version_path to be change::file_
+    version_path, and also project_file_version_path to be project::file_
+    version_path.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 16 Mar 2013 23:22:56 +1100
+
+aegis (4.25.D518-1) unstable; urgency=low
+
+  * There is a new ae(1) command, used as a short-cut to numerous Aegis
+    commands.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 15 Mar 2013 22:57:17 +1100
+
+aegis (4.25.D517-1) unstable; urgency=low
+
+  * Aryeh Friedman <aryeh.friedman@gmail.com> contributed some words for the
+    Aegis How To, concerning copying a project.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 13 Mar 2013 19:46:40 +1100
+
+aegis (4.25.D516-1) unstable; urgency=low
+
+  * This change set fixes a problem with the build system, it was not also
+    checking for arch name inpackages.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 13 Mar 2013 17:45:52 +1100
+
+aegis (4.25.D515-1) unstable; urgency=low
+
+  * The lintian program now insists on a "valid" release name. This change set
+    provides on, based on /etc/lsb-release
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 13 Mar 2013 14:09:50 +1100
+
+aegis (4.25.D514-1) unstable; urgency=low
+
+  * This change set adds code to emit output the shape gource expects.	Gource
+    is a tool to create visualisations of version control commit histories.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 08 Jan 2013 14:58:05 +1100
+
+aegis (4.25.D513-1) unstable; urgency=low
+
+  * This change et adds another exmaple project, this time for minimal make-
+    based projects.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 28 Dec 2012 11:19:22 +1100
+
+aegis (4.25.D512-1) unstable; urgency=low
+
+  * The "aede-policy" project attribute now takes a comma separated list of
+    policy names.  For backwards compatibility, the previous space separated
+    list still works.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 28 Dec 2012 10:28:00 +1100
+
+aegis (4.25.D511-1) unstable; urgency=low
+
+  * This change set adds the absolute minimum project to the list of example
+    projects and project seeds.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 27 Dec 2012 18:52:49 +1100
+
+aegis (4.25.D510-1) unstable; urgency=low
+
+  * This change set fixes a problem in the generated debian/control files, where
+    the extended descriptions were absent, or from th wrong part of th
+    packaging.
+  * Signed-off-by: Peter Miller <pmiller@opensource.org.au>
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 04 Dec 2012 13:50:04 +1100
 
 aegis (4.25.D509-1) unstable; urgency=low
 

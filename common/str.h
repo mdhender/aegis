@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1995, 1998, 1999, 2001-2006, 2008, 2012 Peter Miller
+// Copyright (C) 1991-1995, 1998, 1999, 2001-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -76,6 +76,32 @@ struct string_ty
       * Read-only access permitted to users.
       */
     size_t str_length;
+
+    /**
+      * The size method is used to obtain  h enumber of bytes in this string
+      * (not including the terminating NUL).
+      */
+    size_t size(void) const { return str_length; }
+
+    string_ty *substr(size_t start, size_t nbytes) const;
+
+    /**
+      * @brief
+      *     check is valid
+      *
+      * The str_validate function is used to confirm that the given string
+      * pointer, @a str, points to a valid string.
+      * Usually used for debugging, often in assert()s.
+      *
+      * @return
+      *     Non-zero if valid, zero if invalid.
+      */
+    bool valid(void) const;
+
+    /**
+      * assert(valid());
+      */
+    void validate(void) const;
 
     /**
       * The text value of the string.  It's actually longer than its
@@ -465,6 +491,7 @@ string_ty *str_snip(string_ty *str);
   * @return
   *     Non-zero if valid, zero if invalid.
   */
+DEPRECATED
 int str_validate(const string_ty *str);
 
 /**

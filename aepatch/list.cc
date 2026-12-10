@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2001-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -109,9 +109,9 @@ list(void)
     for (size_t j = 0; j < plp->length; ++j)
     {
         assert(plp->item[j]);
-        assert(plp->item[j]->name.nstrings);
-        assert(plp->item[j]->name.string[0]);
-        ofp->fputs(plp->item[j]->name.string[0]);
+        assert(plp->item[j]->name.size());
+        assert(plp->item[j]->name.front());
+        ofp->fputs(plp->item[j]->name.front());
         ofp->fputc('\n');
     }
 }

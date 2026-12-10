@@ -1,6 +1,6 @@
 /*
  * aegis - project change supervisor
- * Copyright (C) 2002-2004, 2006-2008, 2011, 2012 Peter Miller
+ * Copyright (C) 2002-2004, 2006-2008, 2011, 2012, 2014 Peter Miller
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -49,8 +49,7 @@ cat: [cat];
 
 lib/%3/cat%1/%2.%1: lib/%3/man%1/%2.%1
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet Groff;
     roffpp
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -62,8 +61,7 @@ lib/%3/cat%1/%2.%1: lib/%3/man%1/%2.%1
 lib/%3/man%1/%2.%1.d: lib/%3/man%1/%2.%1
     set no-cascade
 {
-    if [quiet] then
-        function print Depends [target];
+    function if_quiet Depends;
     c_incl -nc -ns -eia -r -nrec
         [stringset
             [cc_include_flags]
@@ -83,8 +81,7 @@ lib/%3/man%1/%2.%1,M:: lib/%3/man%1/%2.%1,Md;
 
 lib/%3/man%1/%2.%1,Md: lib/%3/man%1/%2.%1
 {
-    if [quiet] then
-        function print Build [target];
+    function if_quiet Build;
     c_incl -nc -ns -eia -r
         [stringset
             [cc_include_flags]
@@ -122,8 +119,7 @@ lib/%/refman/main.d: lib/%/readme/new.so;
 lib/%/readme/new.so: [match_mask lib/%/readme/new.%%.so [source_files]]
     etc/so.sh
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     sh [resolve etc/so.sh]
         -r
         /* DO NOT resolve these next arguments... */
@@ -153,8 +149,7 @@ web-html: [fromto %0%.pdf %0%.html [pdf]];
 
 lib/%1/%2/%2.txt: lib/%1/%2/main.roff
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet Groff;
     roffpp
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -167,8 +162,7 @@ lib/%1/%2/%2.txt: lib/%1/%2/main.roff
 archive/%2.pdf: lib/en/%2/main.ms etc/page-list.awk
     set shallow
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet Groff;
     roffpp
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -193,8 +187,7 @@ archive/%2.pdf: lib/en/%2/main.ms etc/page-list.awk
 archive/%2-%3.pdf: lib/%3/%2/main.ms etc/page-list.awk
     set shallow
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet Groff;
     roffpp
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -218,8 +211,7 @@ archive/%2-%3.pdf: lib/%3/%2/main.ms etc/page-list.awk
 
 archive/%2.html: lib/en/%2/main.ms
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet groff;
     roffpp
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -235,8 +227,7 @@ archive/%2.html: lib/en/%2/main.ms
 archive/%2.pdf: lib/en/%2/main.mm etc/page-list.awk
     set shallow
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet groff;
     roffpp
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -260,8 +251,7 @@ archive/%2.pdf: lib/en/%2/main.mm etc/page-list.awk
 
 archive/%2.html: lib/en/%2/main.mm
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet groff;
     roffpp
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -276,8 +266,7 @@ archive/%2.html: lib/en/%2/main.mm
 
 lib/%1/%2/%2.txt: lib/%1/%2/main.man
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet groff;
     roffpp
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -290,8 +279,7 @@ lib/%1/%2/%2.txt: lib/%1/%2/main.man
 archive/%2.pdf: lib/en/%2/main.man
     set shallow
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet groff;
     roffpp
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -314,8 +302,7 @@ archive/%2.pdf: lib/en/%2/main.man
 
 archive/%2.html: lib/en/%2/main.man
 {
-    if [quiet] then
-        function print Groff [target];
+    function if_quiet groff;
     roffpp
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -333,8 +320,7 @@ lib/%/refman/main.d:: lib/%/refman/index.so lib/%/refman/parts.so;
 lib/%/refman/index.so: [match_mask lib/%/man%%1/%%2.%%1 [source_files]]
     etc/ptx1.awk etc/ptx.ignore etc/ptx2.awk
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet groff;
     [awk] -f [resolve etc/ptx1.awk]
         [resolve [match_mask lib/%/man%%1/%%2.%%1 [source_files]]]
     | ptx -O -r -w1000 -i[resolve etc/ptx.ignore]
@@ -346,8 +332,7 @@ lib/%/refman/index.so: [match_mask lib/%/man%%1/%%2.%%1 [source_files]]
 lib/%/refman/parts.so: [match_mask lib/%/man%%1/%%2.%%1 [source_files]]
     etc/ptx.sh
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     sh -f [resolve etc/ptx.sh]
         [match_mask lib/%/man%%1/%%2.%%1 [source_files]]
     > [target];
@@ -356,8 +341,7 @@ lib/%/refman/parts.so: [match_mask lib/%/man%%1/%%2.%%1 [source_files]]
 lib/%1/%2/main.%3.d: lib/%1/%2/main.%3
     set no-cascade
 {
-    if [quiet] then
-        function print Depends [target];
+    function if_quiet Depends;
     c_incl -nc -ns -eia -r -nrec
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -374,8 +358,7 @@ lib/%1/%2/main.%3,M:: lib/%1/%2/main.%3,Md;
 
 lib/%1/%2/main.%3,Md: lib/%1/%2/main.%3
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     c_incl -nc -ns -eia -r
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -389,8 +372,7 @@ lib/%1/%2/main.%3,Md: lib/%1/%2/main.%3
 lib/%1/%2/%0%3.so.d: lib/%1/%2/%0%3.so
     set no-cascade
 {
-    if [quiet] then
-        function print Depends [target];
+    function if_quiet Depends;
     c_incl -nc -ns -eia -r -nrec
         [addprefix "-I" [search_list]]
         [prepost "-I" /[arch] [search_list]]
@@ -440,23 +422,20 @@ special:
 
 README: lib/en/readme/readme.txt
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
 }
 
 BUILDING: lib/en/building/building.txt
 {
-    if [quiet] then
-        function print Copy [target];
+    function if_quiet Copy;
     cp [resolve [need]] [target];
 }
 
 lib/%/faq/toc.so: lib/%/faq/main.roff: etc/faq.toc.awk
     set no-cascade
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [awk] -f [resolve etc/faq.toc.awk lib/%/faq/main.roff] > [target];
 }
 
@@ -465,8 +444,7 @@ cascade lib/en/howto/developer.so = lib/en/howto/developer_nbr.so;
 
 lib/%/howto/developer_nbr.so: etc/howtodevnbr.sh etc/version.so
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     sh [resolve etc/howtodevnbr.sh] [version_short] > [target];
 }
 

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2011-2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -45,7 +45,7 @@ void
 xml_project_state::report(change_identifier &cid, output::pointer op)
 {
     trace(("xml_project_pstate()\n{\n"));
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     project *ppp = cid.get_pp()->trunk_get();

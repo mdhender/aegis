@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2002-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2006-2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -35,6 +35,7 @@
 #include <libaegis/input/bunzip2.h>
 #include <libaegis/input/file.h>
 #include <libaegis/input/gunzip.h>
+#include <libaegis/input/tar.h>
 #include <libaegis/os.h>
 #include <libaegis/output/file.h>
 #include <libaegis/project/file.h>
@@ -45,7 +46,6 @@
 #include <libaegis/user.h>
 
 #include <aetar/arglex3.h>
-#include <aetar/input/tar.h>
 #include <aetar/receive.h>
 
 
@@ -382,10 +382,10 @@ receive(void)
     // Open the tape archive file.
     //
     os_become_orig();
-    input ifp = input_file_open(ifn);
-    ifp = input_gunzip_open(ifp);
-    ifp = input_bunzip2_open(ifp);
-    input_tar *tar_p = new input_tar(ifp);
+    input::pointer ifp = input_file::open(ifn);
+    ifp = input_gunzip::create_if_candidate(ifp);
+    ifp = input_bunzip2::create_if_candidate(ifp);
+    input_tar::pointer tar_p = input_tar::create(ifp);
     os_become_undo();
 
     //
@@ -469,13 +469,11 @@ receive(void)
     //
     pp = project_alloc(project_name);
     pp->bind_existing();
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
-    nstring dd(change_development_directory_get(cp, 0));
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
+    nstring dd(cp->development_directory_get(0));
     int umask = cp->umask_get();
     get_exclude_attribute(cp, exclude_patterns);
-    change_free(cp);
-    cp = 0;
     nstring_list files_created;
     nstring_list files_modified;
     nstring_list file_manifest;
@@ -496,9 +494,9 @@ receive(void)
         nstring filename;
         bool executable = false;
         os_become_orig();
-        input ip = tar_p->child(filename, executable);
+        input::pointer ip = tar_p->child(filename, executable);
         os_become_undo();
-        if (!ip.is_open())
+        if (!ip)
             break;
 
         //
@@ -566,14 +564,13 @@ receive(void)
             output::pointer ofp = output_file::binary_open(filename);
             ofp << ip;
         }
-        ip.close();
+        ip.reset();
         int mode = 0666;
         if (executable)
             mode |= 0111;
         os_chmod(filename, mode & ~umask);
         os_become_undo();
     }
-    delete tar_p;
 
     if (exclude_cvs)
     {
@@ -750,7 +747,7 @@ receive(void)
         os_become_undo();
     }
 
-    project_free(pp);
+    pp->free();
     pp = 0;
     trace(("}\n"));
 }

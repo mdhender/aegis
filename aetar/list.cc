@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2002-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -26,11 +26,11 @@
 #include <libaegis/input/bunzip2.h>
 #include <libaegis/input/file.h>
 #include <libaegis/input/gunzip.h>
+#include <libaegis/input/tar.h>
 #include <libaegis/os.h>
 #include <libaegis/output/file.h>
 
 #include <aetar/arglex3.h>
-#include <aetar/input/tar.h>
 #include <aetar/list.h>
 
 
@@ -49,7 +49,7 @@ usage(void)
 void
 list(void)
 {
-    string_ty *ifn = 0;
+    nstring ifn;
     string_ty *ofn = 0;
     arglex();
     while (arglex_token != arglex_token_eoln)
@@ -61,7 +61,7 @@ list(void)
             continue;
 
         case arglex_token_file:
-            if (ifn)
+            if (!ifn.empty())
                 duplicate_option(usage);
             switch (arglex())
             {
@@ -70,11 +70,11 @@ list(void)
                 // NOTREACHED
 
             case arglex_token_stdio:
-                ifn = str_from_c("");
+                ifn.clear();
                 break;
 
             case arglex_token_string:
-                ifn = str_from_c(arglex_value.alv_string);
+                ifn = arglex_value.alv_string;
                 break;
             }
             break;
@@ -105,18 +105,18 @@ list(void)
     // read the input
     //
     os_become_orig();
-    input ifp = input_file_open(ifn);
+    input::pointer ifp = input_file::open(ifn);
 
     //
     // It may be compressed.
     //
-    ifp = input_gunzip_open(ifp);
-    ifp = input_bunzip2_open(ifp);
+    ifp = input_gunzip::create_if_candidate(ifp);
+    ifp = input_bunzip2::create_if_candidate(ifp);
 
     //
     // Now treat it as a tar archive.
     //
-    input_tar *itp = new input_tar(ifp);
+    input_tar::pointer itp = input_tar::create(ifp);
 
     //
     // Write the file names to the output.
@@ -126,8 +126,8 @@ list(void)
     {
         bool executable = false;
         nstring archive_name;
-        input ip = itp->child(archive_name, executable);
-        if (!ip.is_open())
+        input::pointer ip = itp->child(archive_name, executable);
+        if (!ip)
             break;
         ofp->fputs(archive_name);
         ofp->fputc('\n');
@@ -136,7 +136,7 @@ list(void)
 #endif
     }
     ofp.reset();
-    ifp.close();
+    ifp.reset();
     os_become_undo();
 }
 

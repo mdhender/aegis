@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2010 Peter Miller
+// Copyright (C) 2010, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -34,8 +34,11 @@ nstring_list::unsplit(size_t start, size_t length, const char *separator)
     {
         if (separator && j != start)
             ac.push_back(separator);
-        string_ty *s = content[j];
-        ac.push_back(s->str_text, s->str_length);
+        nstring s = content[j];
+        ac.push_back(s);
     }
     return ac.mkstr();
 }
+
+
+// vim: set ts=8 sw=4 et :

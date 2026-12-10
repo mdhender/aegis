@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1995, 1997-1999, 2001-2006, 2008, 2012 Peter Miller
+// Copyright (C) 1991-1995, 1997-1999, 2001-2006, 2008, 2012, 2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -17,13 +17,14 @@
 //
 
 #include <common/ac/assert.h>
+#include <common/ac/ctype.h>
 #include <common/ac/stddef.h>
 #include <common/ac/string.h>
-#include <common/ac/ctype.h>
 
 #include <common/arglex.h>
 #include <common/error.h>
 #include <common/mem.h>
+#include <common/nstring/accumulator.h>
 #include <common/progname.h>
 #include <common/sizeof.h>
 #include <common/str.h>
@@ -37,6 +38,7 @@ static arglex_table_ty table[] =
     { "-TRAce",   arglex_token_trace,   },
     { "-Page_Length", arglex_token_page_length, },
     { "-Page_Width", arglex_token_page_width, },
+    ARGLEX_END_MARKER
 };
 
 typedef const char **argv_t;
@@ -374,7 +376,7 @@ arglex(void)
     partial = 0;
     if (!is_inco)
     {
-        for (tp = table; tp < ENDOF(table); tp++)
+        for (tp = table; tp->t_name; tp++)
         {
             if (arglex_compare(tp->t_name, arg, &partial))
                 hit[nhit++] = tp;
@@ -610,7 +612,7 @@ arglex_token_name(int n)
     default:
         break;
     }
-    for (tp = table; tp < ENDOF(table); tp++)
+    for (tp = table; tp->t_name; tp++)
     {
         if (tp->t_token == n)
             return tp->t_name;
@@ -718,6 +720,85 @@ arglex_get_string(void)
     result = arglex();
     strings_only_mode = hold;
     return result;
+}
+
+
+nstring
+arglex_abbreviate(const char *s)
+{
+    nstring_accumulator result;
+    for (;;)
+    {
+        unsigned char c = *s++;
+        switch (c)
+        {
+        case '\0':
+            return result.mkstr();
+
+        case 'a': case 'b': case 'c': case 'd': case 'e': case 'f': case 'g':
+        case 'h': case 'i': case 'j': case 'k': case 'l': case 'm': case 'n':
+        case 'o': case 'p': case 'q': case 'r': case 's': case 't': case 'u':
+        case 'v': case 'w': case 'x': case 'y': case 'z': case '_':
+            break;
+
+        case 'A': case 'B': case 'C': case 'D': case 'E': case 'F': case 'G':
+        case 'H': case 'I': case 'J': case 'K': case 'L': case 'M': case 'N':
+        case 'O': case 'P': case 'Q': case 'R': case 'S': case 'T': case 'U':
+        case 'V': case 'W': case 'X': case 'Y': case 'Z':
+            c = tolower(c);
+            result.push_back(c);
+            break;
+
+        default:
+            result.push_back(c);
+            break;
+        }
+    }
+}
+
+
+void
+arglex_test_ambiguous(void)
+{
+    arglex_table_ty *tbl =
+        (utable ? arglex_table_catenate(table, utable) : table);
+
+    int number_of_errors = 0;
+    for (const arglex_table_ty *tp1 = tbl; tp1->t_name; ++tp1)
+    {
+        nstring abbrev = arglex_abbreviate(tp1->t_name);
+
+        for (const arglex_table_ty *tp2 = tbl; tp2->t_name; ++tp2)
+        {
+            if
+            (
+                tp1->t_token != tp2->t_token
+            &&
+                arglex_compare(tp2->t_name, abbrev.c_str(), 0)
+            )
+            {
+                error_raw
+                (
+                    "option %s is ambiguous (%s vs %s)",
+                    abbrev.c_str(),
+                    tp1->t_name,
+                    tp2->t_name
+                );
+                ++number_of_errors;
+            }
+        }
+    }
+    if (number_of_errors > 0)
+    {
+        fatal_raw
+        (
+            "found %d fatal error%s",
+            number_of_errors,
+            (number_of_errors == 1 ? "" : "s")
+        );
+    }
+    if (tbl != table)
+        mem_free(tbl);
 }
 
 

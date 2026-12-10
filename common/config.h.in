@@ -1,8 +1,8 @@
-/* common/config.h.in.  Generated from etc/configure.ac by autoheader.  */
+/* common/config.h.in.  Generated from configure.ac by autoheader.  */
 
 /*
  *      aegis - project change supervisor
- *      Copyright (C) 1991-2008, 2010, 2012 Peter Miller
+ *      Copyright (C) 1991-2008, 2010, 2012, 2014 Peter Miller
  *
  *      This program is free software; you can redistribute it and/or modify
  *      it under the terms of the GNU General Public License as published by
@@ -542,6 +542,11 @@
 
 /* Define this symbol if your system has a working UUID implementation. */
 #undef UUID_OK
+
+/* Enable large inode numbers on Mac OS X 10.5.  */
+#ifndef _DARWIN_USE_64_BIT_INODE
+# define _DARWIN_USE_64_BIT_INODE 1
+#endif
 
 /* Number of bits in a file offset, on hosts where this is settable. */
 #undef _FILE_OFFSET_BITS

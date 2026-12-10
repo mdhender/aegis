@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008, 2012 Peter Miller
+// Copyright (C) 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -251,7 +251,7 @@ type_structure_code::gen_body()
     );
     printf("this_thing->reference_count = 1;\n");
     printf("this_thing->mask = 0;\n");
-    printf("this_thing->errpos = str_copy(lex_position());\n");
+    printf("this_thing->errpos = lex_position().get_ref_copy();\n");
 
     //
     // It is tempting to say

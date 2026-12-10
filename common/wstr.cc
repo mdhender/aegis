@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1995, 1996, 1998, 1999, 2002-2006, 2008, 2012 Peter Miller
+// Copyright (C) 1995-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -35,6 +35,7 @@
 #include <common/error.h>
 #include <common/language.h>
 #include <common/mem.h>
+#include <common/multibyte.h>
 #include <common/str.h>
 #include <common/trace.h>
 #include <common/wstr.h>
@@ -368,139 +369,10 @@ wstr_n_from_c(const char *s, size_t length)
 }
 
 
-//
-// NAME
-//      wstr_to_mbs - wide string to multi-byte C string
-//
-// SYNOPSIS
-//      void wstr_to_mbs(wstring_ty *s, char **rslt, size_t *rslt_len);
-//
-// DESCRIPTION
-//      The wstr_to_mbs function convers a wide character string into a
-//      multi-byte C string.  The conversion is done in the current
-//      locale.  The result is NUL terminated, however the result length
-//      does not include the NUL.
-//
-// CAVEAT
-//      DO NOT free the result.  The result will change between calls,
-//      so copy it if you need to keep it.
-//
-
 void
-wstr_to_mbs(const wstring_ty *s, char **result_p, size_t *result_length_p)
+wstr_to_mbs(const wstring_ty *s, char **result_p, size_t *result_size_p)
 {
-    static char     *buf;
-    static size_t   bufmax;
-    int             n;
-    const wchar_t   *ip;
-    size_t          remainder;
-    char            *op;
-    size_t          buflen;
-
-    trace(("%s\n", __PRETTY_FUNCTION__));
-    //
-    // For reasons I don't understand, the MB_CUR_MAX symbol (wich is
-    // defined as a reference to __mb_cur_max) does not get resolved
-    // at link time, despite being present in libc.  It's easier to
-    // just dodge the question.
-    //
-#ifdef __CYGWIN__
-#undef MB_CUR_MAX
-#define MB_CUR_MAX 8
-#endif
-
-    //
-    // Do the conversion "long hand".  This is because the wcstombs
-    // function barfs when it sees an invalid wchar_t.  This
-    // function treats them literally and keeps going.
-    //
-    buflen = (s->wstr_length + 1) * MB_CUR_MAX;
-    if (buflen < s->wstr_length + 1)
-    {
-        //
-        // There are some wonderfully brain-dead implementations
-        // out there.  The more stupid ones manage to make
-        // MB_CUR_MAX be zero!
-        //
-        buflen = s->wstr_length + 1;
-    }
-    if (buflen > bufmax)
-    {
-        for (;;)
-        {
-            bufmax = bufmax * 2 + 8;
-            if (buflen <= bufmax)
-                break;
-        }
-        delete [] buf;
-        buf = new char [bufmax];
-    }
-
-    //
-    // perform the conversion in the native language default
-    //
-    language_human();
-
-    //
-    // The wctomb function has internal state.  It needs to be reset.
-    //
-    wctomb((char *)0, 0);                                       //lint !e418
-
-    ip = s->wstr_text;
-    remainder = s->wstr_length;
-    op = buf;
-    while (remainder > 0)
-    {
-        n = wctomb(op, *ip);
-        if (n <= 0)
-        {
-            //
-            // Copy the character literally.
-            // Throw away anything that will not fit.
-            //
-            *op++ = *ip++;
-            if (!op[-1])
-                op[-1] = '?';
-            --remainder;
-
-            //
-            // The wctomb function's internal state will now
-            // be "error" or broken, or otherwise useless.
-            // Reset it so that we can keep going.
-            //
-            wctomb((char *)0, 0);                               //lint !e418
-        }
-        else
-        {
-            op += n;
-            ++ip;
-            --remainder;
-        }
-    }
-
-    //
-    // The final NUL could require shift state end characters,
-    // meaning that n could be more than 1.
-    //
-    n = wctomb(op, (wchar_t)0);
-    if (n <= 0)
-        *op = 0;
-    else
-    {
-        op += n - 1;
-        assert(*op == 0);
-    }
-
-    //
-    // restore the locale to the C locale
-    //
-    language_C();
-
-    //
-    // set the output side effects
-    //
-    *result_p = buf;
-    *result_length_p = op - buf;
+    wcs_to_mbs(s->wstr_text, s->wstr_length, result_p, result_size_p);
 }
 
 

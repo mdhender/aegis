@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2005-2009, 2011-2014 Peter Miller
 // Copyright (C) 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -222,7 +222,7 @@ public:
     }
 
     void
-    operator()(change::pointer cp)
+    operator()(const change::pointer &cp)
     {
         change_fatal(cp, 0, i18n("bad patch send state"));
     }
@@ -1046,15 +1046,14 @@ revml_send(void)
 
                         file_event *orig_fep = orig_felp->back();
                         assert(orig_fep);
-                        int temp_unlink = 0;
+                        bool temp_unlink = false;
                         nstring temp =
                             nstring
                             (
-                                project_file_version_path
+                                cid.get_pp()->file_version_path
                                 (
-                                    cid.get_pp(),
                                     orig_fep->get_src(),
-                                    &temp_unlink
+                                    temp_unlink
                                 )
                             );
                         original = file_revision(temp, temp_unlink);
@@ -1173,15 +1172,14 @@ revml_send(void)
                                 orig_felp->get(orig_felp->size() - 2);
                             assert(orig_fep);
                             assert(orig_fep->get_src());
-                            int path_unlink = 0;
+                            bool path_unlink = false;
                             nstring path =
                                 nstring
                                 (
-                                    project_file_version_path
+                                    cid.get_pp()->file_version_path
                                     (
-                                        cid.get_pp(),
                                         orig_fep->get_src(),
-                                        &path_unlink
+                                        path_unlink
                                     )
                                 );
                             original = file_revision(path, path_unlink);
@@ -1195,15 +1193,14 @@ revml_send(void)
                     //
                     file_event *fep = felp->back();
                     assert(fep->get_src());
-                    int path_unlink = 0;
+                    bool path_unlink = false;
                     nstring path =
                         nstring
                         (
-                            project_file_version_path
+                            cid.get_pp()->file_version_path
                             (
-                                cid.get_pp(),
                                 fep->get_src(),
-                                &path_unlink
+                                path_unlink
                             )
                         );
                     input_rev = file_revision(path, path_unlink);
@@ -1251,15 +1248,14 @@ revml_send(void)
                         file_event *fep = felp->get(felp->size() - 2);
                         assert(fep);
                         assert(fep->get_src());
-                        int path_unlink = 0;
+                        bool path_unlink = false;
                         nstring path =
                             nstring
                             (
-                                project_file_version_path
+                                cid.get_pp()->file_version_path
                                 (
-                                    cid.get_pp(),
                                     fep->get_src(),
-                                    &path_unlink
+                                    path_unlink
                                 )
                             );
                         original = file_revision(path, path_unlink);
@@ -1304,15 +1300,14 @@ revml_send(void)
                         file_event *fep = felp->get(felp->size() - 2);
                         assert(fep);
                         assert(fep->get_src());
-                        int path_unlink = 0;
+                        bool path_unlink = false;
                         nstring path =
                             nstring
                             (
-                                project_file_version_path
+                                cid.get_pp()->file_version_path
                                 (
-                                    cid.get_pp(),
                                     fep->get_src(),
-                                    &path_unlink
+                                    path_unlink
                                 )
                             );
                         original = file_revision(path, path_unlink);
@@ -1324,15 +1319,14 @@ revml_send(void)
                     file_event *fep = felp->back();
                     assert(fep);
                     assert(fep->get_src());
-                    int path_unlink = 0;
+                    bool path_unlink = false;
                     nstring path =
                         nstring
                         (
-                            project_file_version_path
+                            cid.get_pp()->file_version_path
                             (
-                                cid.get_pp(),
                                 fep->get_src(),
-                                &path_unlink
+                                path_unlink
                             )
                         );
                     input_rev = file_revision(path, path_unlink);
@@ -1484,8 +1478,9 @@ revml_send(void)
                 // Read the diff into the archive.
                 //
                 os_become_orig();
-                input ifp = input_file_open(diff_output_filename, true);
-                assert(ifp.is_open());
+                input::pointer ifp =
+                    input_file::open(nstring(diff_output_filename), true);
+                assert(ifp);
                 if (ifp->length() != 0)
                 {
                     // No newline here, or it will add a bogus blank
@@ -1496,7 +1491,7 @@ revml_send(void)
                     ofp2.reset();
                     ofp->fputs("</delta>\n");
                 }
-                ifp.close();
+                ifp.reset();
                 os_become_undo();
                 break;
             }
@@ -1516,12 +1511,12 @@ revml_send(void)
             // No newline here, or it will add a bogus blank line to the
             // start of the content.
             ofp->fputs("<content encoding=\"none\">");
-            input ifp = input_file_open(input_rev.get_path().get_ref());
-            assert(ifp.is_open());
+            input::pointer ifp = input_file::open(input_rev.get_path());
+            assert(ifp);
             output::pointer ofp2 = output_revml_encode::create(ofp);
             ofp2 << ifp;
             ofp2.reset();
-            ifp.close();
+            ifp.reset();
             ofp->fputs("</content>\n");
             os_become_undo();
             break;

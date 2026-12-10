@@ -1,20 +1,19 @@
 //
-//	aegis - project change supervisor
-//	Copyright (C) 1991-1994, 1996, 1997, 2003-2006, 2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1991-1994, 1996, 1997, 2003-2006, 2008, 2014 Peter Miller
 //
-//	This program is free software; you can redistribute it and/or modify
-//	it under the terms of the GNU General Public License as published by
-//	the Free Software Foundation; either version 3 of the License, or
-//	(at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//	This program is distributed in the hope that it will be useful,
-//	but WITHOUT ANY WARRANTY; without even the implied warranty of
-//	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//	GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//	You should have received a copy of the GNU General Public License
-//	along with this program. If not, see
-//	<http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef COMMON_STR_LIST_H
@@ -22,9 +21,9 @@
 
 #include <common/str.h>
 
-/** \addtogroup String_List
-  * \brief String Lists
-  * \ingroup String
+/** @addtogroup String_List
+  * @brief String Lists
+  * @ingroup String
   * @{
   */
 
@@ -60,9 +59,9 @@ public:
       * The member method is used to test whether a given string value
       * is a member of the string list.
       *
-      * \param arg
+      * @param arg
       *     The string value to search for.
-      * \returns
+      * @returns
       *     bool: true if the string is present, false if it is not.
       */
     bool member(string_ty *arg) const;
@@ -72,9 +71,9 @@ public:
       * value is a member of the string list.  The conparison is
       * performed in a case-INsensitive way.
       *
-      * \param arg
+      * @param arg
       *     The string value to search for.
-      * \returns
+      * @returns
       *     bool: true if the string is present, false if it is not.
       */
     bool member_nocase(string_ty *arg) const;
@@ -83,38 +82,49 @@ public:
       * The size method is used to obtain the number of string in the
       * list.
       */
-    size_t size() const { return nstrings; }
+    size_t size(void) const { return nstrings; }
 
     /**
       * The empty method i used to determine if the list is empty
       * (contains no strings) or not.
       *
-      * \returns
+      * @returns
       *     bool: true if the list contains no strings, false if the
       *     list contains one or more strings.
       */
-    bool empty() const { return (nstrings == 0); }
+    bool empty(void) const { return (nstrings == 0); }
 
     /**
       * The [] operator may be used to extract a list member.  It may
       * only be used as an r-value.
+      *
+      * @param n
+      *     The zero-based index into the list.
       */
     string_ty *operator[](size_t n) const { return string[n]; }
 
     /**
+      * The [] operator may be used to obtain a reference to a list member.
+      *
+      * @param n
+      *     The zero-based index into the list.
+      */
+    string_ty *&operator[](size_t n) { return string[n]; }
+
+    /**
       * The unsplit method is used to form a string from a word list.
       *
-      * \param start
+      * @param start
       *     The first string in the list to start from.
-      * \param finish
+      * @param finish
       *     One past the last string in the list be be used.
-      * \param sep
+      * @param sep
       *     The seapator string between words.  If yoy give NULL, it
       *     will use a single space.
-      * \returns
+      * @returns
       *     A pointer to the newly formed string in dynamic memory.
       *
-      * \note
+      * @note
       *     It is the responsibility of the caller to ensure that the
       *     new string is freed when finished with, by a call to str_free().
       */
@@ -123,13 +133,13 @@ public:
     /**
       * The unsplit method is used to form a string from a word list.
       *
-      * \param sep
+      * @param sep
       *     The seapator string between words.  If yoy give NULL, it
       *     will use a single space.
-      * \returns
+      * @returns
       *     A pointer to the newly formed string in dynamic memory.
       *
-      * \note
+      * @note
       *     It is the responsibility of the caller to ensure that the
       *     new string is freed when finished with, by a call to str_free().
       */
@@ -138,9 +148,9 @@ public:
     /**
       * The push_front method is used to prepend a string to the list.
       *
-      * \param arg
+      * @param arg
       *     The string to be appended.
-      * \note
+      * @note
       *     This is not terribly efficient, try not to use it too often,
       *     because it has to shuffle all of the string contents up by
       *     one.
@@ -150,9 +160,9 @@ public:
     /**
       * The push_front method is used to prepend a string to the list.
       *
-      * \param arg
+      * @param arg
       *     The list of string to be appended.
-      * \note
+      * @note
       *     This is not terribly efficient, try not to use it too often,
       *     because it has to shuffle all of the string contents up first.
       */
@@ -162,7 +172,7 @@ public:
       * The push_back method is used to append a string to the list.
       * This has O(1) insert times.
       *
-      * \param arg
+      * @param arg
       *     The string to be appended.
       */
     void push_back(string_ty *arg);
@@ -172,7 +182,7 @@ public:
       * but only if it isn't already in the list.
       * This has O(n) insert times.
       *
-      * \param arg
+      * @param arg
       *     The string to be appended.
       */
     void push_back_unique(string_ty *arg);
@@ -181,7 +191,7 @@ public:
       * The push_back method is used to append all the strings string in
       * one list to the end of this list.  This has O(1) insert times.
       *
-      * \param arg
+      * @param arg
       *     The strings to be appended.
       */
     void push_back(const string_list_ty &arg);
@@ -190,7 +200,7 @@ public:
       * The push_back method is used to append all the strings string in
       * one list to the end of this list.  This has O(n*m) insert times.
       *
-      * \param arg
+      * @param arg
       *     The strings to be appended.
       */
     void push_back_unique(const string_list_ty &arg);
@@ -199,15 +209,15 @@ public:
       * The split method is used to convert a string to a word list.
       * The string list is cleared()ed before the string is split into it.
       *
-      * \param arg
+      * @param arg
       *     The string to be split into pieces.
-      * \param sep
+      * @param sep
       *      Separator characters; sequences of noe or more of these
       *      characters seaprate each part.  Defaults to " " if NULL is
       *      given.
-      * \param white
+      * @param white
       *      if true, supress extra white space around separators
-      * \note
+      * @note
       *     Quoting is not understood.
       */
     void split(string_ty *arg, const char *sep = 0, bool white = false);
@@ -217,7 +227,7 @@ public:
       * error if the string is not present.
       * This has O(n) behaviour.
       *
-      * \param arg
+      * @param arg
       *     The string value to be removed.
       */
     void remove(string_ty *arg);
@@ -227,7 +237,7 @@ public:
       * an error if one or more of the strings are not present.
       * This has O(n*m) behaviour.
       *
-      * \param arg
+      * @param arg
       *     The string values to be removed.
       */
     void remove(const string_list_ty &arg);
@@ -236,19 +246,27 @@ public:
       * The clear method is used to remove all list elements.  This has
       * O(n) behaviour.  Afterwards, the list is once again empty.
       */
-    void clear();
+    void clear(void);
 
     /**
       * The front method is used to obtain the first string value in the
       * list.
       */
-    string_ty *front() { return (nstrings ? string[0] : 0); }
+    string_ty *front(void) const { return (nstrings ? string[0] : 0); }
 
     /**
       * The back method is used to obtain the last string value in the
       * list.
+      *
+      * FIXME: why is there no str_copy being used?
+      * after a @a pop_back() the pointer will be invalid.
+      * but we risk a memory leak, for code that doesn't.
+      * Use nstring() for better behaviour.
       */
-    string_ty *back() { return (nstrings ? string[nstrings - 1] : 0); }
+    string_ty *back(void) const
+    {
+        return (nstrings ? string[nstrings - 1] : 0);
+    }
 
     /**
       * The pop_front method is used to discard the first value in the list.
@@ -260,14 +278,14 @@ public:
       * The pop_back method is used to discard the last value in the list.
       * This has O(1) behaviour.
       */
-    void pop_back();
+    void pop_back(void);
 
     /**
       * The equal method is used to determine if this string list is
       * equal to another string list.  Two lists are considered equal if
       * they both contains the same strings, regardless of order.
       *
-      * \returns
+      * @returns
       *     bool: true if equal, false if not
       */
     bool equal(const string_list_ty &arg) const;
@@ -276,13 +294,13 @@ public:
       * The subset method is used to determine if this string list is
       * a subset of another string list, regardless of order.
       *
-      * \param arg
+      * @param arg
       *     strings list to test against,
       *     i.e. that is (*this is-a-subset-of arg).
-      * \returns
+      * @returns
       *     bool: true if subset, false if not
       *
-      * \note
+      * @note
       *     By subset, this also includes improper subsets (equality).
       */
     bool subset(const string_list_ty &arg) const;
@@ -292,36 +310,41 @@ public:
       * string list values in a string list.  The comparison function
       * used is strcmp.
       */
-    void sort();
+    void sort(void);
 
     /**
       * The sort method is used to perform an <i>in situ</i> sort the
       * string list values in a string list.  The comparison function
       * used is strcasecmp.
       */
-    void sort_nocase();
+    void sort_nocase(void);
 
     /**
       * The sort method is used to perform an <i>in situ</i> sort the
       * string list values in a string list.  The comparison function
       * used is strverscmp.
       */
-    void sort_version();
+    void sort_version(void);
 
     /**
       * The quote_shell method is used to produce a new string list by
       * quoting the strings of this string list.
       */
-    string_list_ty quote_shell() const;
+    string_list_ty quote_shell(void) const;
 
     /**
-      * The validate method is used to validate a string list.
+      * The valid method is used to validate a string list.
       * Usually used for debugging, usually with assert.
       *
-      * \returns
-      *     bool: true if the string list is valis, false if not.
+      * @returns
+      *     bool: true if the string list is valid, false if not.
       */
-    bool validate() const;
+    bool valid(void) const;
+
+    /**
+      * assert(valid());
+      */
+    void validate(void) const;
 
     /**
       * The intersection method is used to calculate the set
@@ -330,9 +353,29 @@ public:
       */
     string_list_ty intersection(const string_list_ty &rhs) const;
 
-// private:
+private:
+    /**
+      * The nstrings instance variable is used to remember the number of
+      * strings held in his string list.
+      *
+      * assert(nstrings < nstrings_max);
+      */
     size_t nstrings;
+
+    /**
+      * The nstrings_max instance variable is used to remember the
+      * the allocated size of the #string array.
+      *
+      * assert(!string == !nstrings_max);
+      */
     size_t nstrings_max;
+
+    /**
+      * The string instance variable is used to remember the dynamically
+      * allocated array of strings pointers that constitute tis string list.
+      *
+      * assert(!string == !nstrings_max);
+      */
     string_ty **string;
 };
 
@@ -351,13 +394,13 @@ string_list_member(const string_list_ty *slp, string_ty *s)
   * single string, separated by the given separator.
   *
   * @param slp
-  *	The string list to be joined.
+  *     The string list to be joined.
   * @param start
-  *	The index of the first string in the list to be joined (counting
-  *	from zero).
+  *     The index of the first string in the list to be joined (counting
+  *     from zero).
   * @param finish
-  *	The index of the last string in the list to be joined (counting
-  *	from one, or one past the end, counting from zero).
+  *     The index of the last string in the list to be joined (counting
+  *     from one, or one past the end, counting from zero).
   * @param sep
   *     The separator characters.  Defaults to spaces if NULL.
   */
@@ -372,18 +415,18 @@ wl2str(const string_list_ty *slp, int start, int finish, const char *sep)
   * at a given separatopr character.
   *
   * @param slp
-  *	The place to put the resulting list of strings.  They are in
-  *	the same order as they appeared in the input string (arg).
+  *     The place to put the resulting list of strings.  They are in
+  *     the same order as they appeared in the input string (arg).
   * @param arg
-  *	The input string to be split into component strings.
+  *     The input string to be split into component strings.
   * @param sep
-  *	This is the set of separator characters.  Supostrings will be
-  *	extracted if *any* of the characters in this strings are seen
-  *	(like $IFS in the shell).  If NULL, white space will be used.
+  *     This is the set of separator characters.  Supostrings will be
+  *     extracted if *any* of the characters in this strings are seen
+  *     (like $IFS in the shell).  If NULL, white space will be used.
   * @param white
-  *	If true (non-zero) leading ans trailing white space will be
-  *	removed from the result strings.  If false (zero) white space
-  *	will be retained.
+  *     If true (non-zero) leading ans trailing white space will be
+  *     removed from the result strings.  If false (zero) white space
+  *     will be retained.
   */
 inline DEPRECATED void
 str2wl(string_list_ty *slp, string_ty *arg, const char *sep, int white)
@@ -396,9 +439,9 @@ str2wl(string_list_ty *slp, string_ty *arg, const char *sep, int white)
   * the start of a string list.
   *
   * @param lhs
-  *	The string list to be added to.
+  *     The string list to be added to.
   * @param rhs
-  *	The string to be added to the front of lhs.
+  *     The string to be added to the front of lhs.
   */
 inline DEPRECATED void
 string_list_prepend(string_list_ty *lhs, string_ty *rhs)
@@ -411,9 +454,9 @@ string_list_prepend(string_list_ty *lhs, string_ty *rhs)
   * of another string list to the start of a string list.
   *
   * @param lhs
-  *	The string list to be added to.
+  *     The string list to be added to.
   * @param rhs
-  *	The string list to be added to the front of lhs.
+  *     The string list to be added to the front of lhs.
   */
 inline DEPRECATED void
 string_list_prepend_list(string_list_ty *lhs, const string_list_ty *rhs)
@@ -426,9 +469,9 @@ string_list_prepend_list(string_list_ty *lhs, const string_list_ty *rhs)
   * the end of a string list.
   *
   * @param lhs
-  *	The string list to be added to.
+  *     The string list to be added to.
   * @param rhs
-  *	The string to be added to the end of lhs.
+  *     The string to be added to the end of lhs.
   */
 inline DEPRECATED void
 string_list_append(string_list_ty *lhs, string_ty *rhs)
@@ -441,9 +484,9 @@ string_list_append(string_list_ty *lhs, string_ty *rhs)
   * of another string list to the end of a string list.
   *
   * @param lhs
-  *	The string list to be added to.
+  *     The string list to be added to.
   * @param rhs
-  *	The string list to be added to the end of lhs.
+  *     The string list to be added to the end of lhs.
   */
 inline DEPRECATED void
 string_list_append_list(string_list_ty *lhs, const string_list_ty *rhs)
@@ -457,9 +500,9 @@ string_list_append_list(string_list_ty *lhs, const string_list_ty *rhs)
   * This is an O(n) operation.
   *
   * @param lhs
-  *	The string list to be added to.
+  *     The string list to be added to.
   * @param rhs
-  *	The string to be added to the end of lhs.
+  *     The string to be added to the end of lhs.
   */
 inline DEPRECATED void
 string_list_append_unique(string_list_ty *lhs, string_ty *rhs)
@@ -473,9 +516,9 @@ string_list_append_unique(string_list_ty *lhs, string_ty *rhs)
   * they are not already present.  This is an O(n**2) operation.
   *
   * @param lhs
-  *	The string list to be added to.
+  *     The string list to be added to.
   * @param rhs
-  *	The string list to be added to the end of lhs.
+  *     The string list to be added to the end of lhs.
   */
 inline DEPRECATED void
 string_list_append_list_unique(string_list_ty *lhs, const string_list_ty *rhs)
@@ -512,9 +555,9 @@ string_list_remove(string_list_ty *slp, string_ty *s)
   * of one string list (rhs) from another string list (lhs).
   *
   * @param lhs
-  *	The string list to have element removed.
+  *     The string list to have element removed.
   * @param rhs
-  *	The list of values to be removed from lhs.
+  *     The list of values to be removed from lhs.
   */
 inline DEPRECATED void
 string_list_remove_list(string_list_ty *lhs, const string_list_ty *rhs)
@@ -554,8 +597,8 @@ string_list_constructor(string_list_ty *slp)
   * considered.  This is an O(n**2) operation.
   *
   * @return
-  *	Returns true if the two sets of strings are the same,
-  *	false if they are not.
+  *     Returns true if the two sets of strings are the same,
+  *     false if they are not.
   */
 inline bool
 operator==(const string_list_ty &lhs, const string_list_ty &rhs)
@@ -584,8 +627,8 @@ operator!=(const string_list_ty &lhs, const string_list_ty &rhs)
   * (improper) subset of rhs.
   *
   * @return
-  *	Returns true (non-zero) if the two sets of strings are the same,
-  *	false (zero) if they are not.
+  *     Returns true (non-zero) if the two sets of strings are the same,
+  *     false (zero) if they are not.
   */
 inline DEPRECATED int
 string_list_subset(const string_list_ty *lhs, const string_list_ty *rhs)
@@ -610,9 +653,9 @@ string_list_sort(string_list_ty *slp)
   * str_quote_shell() function.
   *
   * @param lhs
-  *	The place to put this list of quoted strings.
+  *     The place to put this list of quoted strings.
   * @param rhs
-  *	The unquoted input strings.
+  *     The unquoted input strings.
   */
 inline DEPRECATED void
 string_list_quote_shell(string_list_ty *lhs, const string_list_ty *rhs)
@@ -688,3 +731,4 @@ operator*(const string_list_ty &lhs, const string_list_ty &rhs)
 
 /** @} */
 #endif // COMMON_STR_LIST_H
+// vim: set ts=8 sw=4 et :

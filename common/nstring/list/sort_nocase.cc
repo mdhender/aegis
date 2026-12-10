@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008 Peter Miller
+// Copyright (C) 2008, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -16,11 +16,24 @@
 // with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
+#include <common/ac/string.h>
+#include <algorithm>
+
 #include <common/nstring/list.h>
 
 
-void
-nstring_list::sort_nocase()
+static bool
+compare(const nstring &a, const nstring &b)
 {
-    content.sort_nocase();
+    return strcasecmp(a.c_str(), b.c_str()) < 0;
 }
+
+
+void
+nstring_list::sort_nocase(void)
+{
+    std::sort(content.begin(), content.end(), compare);
+}
+
+
+// vim: set ts=8 sw=4 et :

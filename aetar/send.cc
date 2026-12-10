@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2008, 2010-2012 Peter Miller
+// Copyright (C) 2002-2008, 2010-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -41,6 +41,7 @@
 #include <libaegis/output/file.h>
 #include <libaegis/output/filter/bzip2.h>
 #include <libaegis/output/filter/gzip.h>
+#include <libaegis/output/tar.h>
 #include <libaegis/project/file.h>
 #include <libaegis/project/file/roll_forward.h>
 #include <libaegis/project.h>
@@ -48,9 +49,8 @@
 #include <libaegis/sub.h>
 #include <libaegis/user.h>
 
-#include <aedist/send.h>
+#include <aetar/send.h>
 #include <aetar/arglex3.h>
-#include <aetar/output/tar.h>
 
 
 #define NO_TIME_SET ((time_t)(-1))
@@ -349,7 +349,7 @@ tar_send(void)
         out_fp = output_filter_bzip2::create(out_fp);
         break;
     }
-    output_tar *tar_p = new output_tar(out_fp);
+    output_tar::pointer tar_p = output_tar::create(out_fp);
     os_become_undo();
 
     //
@@ -488,7 +488,7 @@ tar_send(void)
             }
         }
     }
-    if (!wl.nstrings)
+    if (!wl.size())
         change_fatal(cid.get_cp(), 0, i18n("bad send no files"));
 
     //
@@ -501,15 +501,15 @@ tar_send(void)
     //
     if (!path_prefix.empty() && path_prefix[path_prefix.size() - 1] != '/')
         path_prefix = path_prefix + "/";
-    for (size_t j = 0; j < wl.nstrings; ++j)
+    for (size_t j = 0; j < wl.size(); ++j)
     {
         string_ty       *filename;
         fstate_src_ty   *csrc = 0;
         long            len;
         string_ty       *abs_filename = 0;
-        int             abs_filename_unlink = 0;
+        bool abs_filename_unlink = false;
 
-        filename = wl.string[j];
+        filename = wl[j];
 
         switch (cid.get_cp()->cstate_get()->state)
         {
@@ -564,7 +564,6 @@ tar_send(void)
             abs_filename = cid.get_cp()->file_path(csrc->file_name);
             if (!abs_filename)
                 abs_filename = project_file_path(cid.get_pp(), csrc->file_name);
-            abs_filename_unlink = 0;
 
             //
             // The executable field is only set by aeipass, so we need
@@ -612,11 +611,10 @@ tar_send(void)
                 break;
             }
             abs_filename =
-                project_file_version_path
+                cid.get_pp()->file_version_path
                 (
-                    cid.get_pp(),
                     csrc,
-                    &abs_filename_unlink
+                    abs_filename_unlink
                 );
             break;
         }
@@ -636,14 +634,14 @@ tar_send(void)
         case file_action_insulate:
             {
                 os_become_orig();
-                input ifp = input_file_open(abs_filename);
-                assert(ifp.is_open());
+                input::pointer ifp = input_file::open(nstring(abs_filename));
+                assert(ifp);
                 len = ifp->length();
                 nstring tar_name = path_prefix + nstring(filename);
                 output::pointer ofp =
                     tar_p->child(tar_name, len, csrc->executable);
                 ofp << ifp;
-                ifp.close();
+                ifp.reset();
                 ofp.reset();
                 os_become_undo();
             }
@@ -666,7 +664,7 @@ tar_send(void)
     // finish writing the tar archive
     //
     os_become_orig();
-    delete tar_p;
+    tar_p.reset();
     os_become_undo();
 }
 

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1995, 1998, 1999, 2001-2006, 2008, 2012 Peter Miller
+// Copyright (C) 1991-1995, 1998, 1999, 2001-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -233,6 +233,7 @@ str_n_from_c(const char *s, size_t length)
 string_ty *
 str_copy(string_ty *s)
 {
+    assert(s->valid());
     s->str_references++;
     return s;
 }
@@ -246,9 +247,9 @@ str_free(string_ty *s)
 
     if (!s)
         return;
-    if (s->str_references > 1)
+    s->str_references--;
+    if (s->str_references > 0)
     {
-        s->str_references--;
         return;
     }
 
@@ -262,8 +263,9 @@ str_free(string_ty *s)
         if (*spp == s)
         {
             *spp = s->str_next;
-            mem_free(s);
+            s->str_next = 0;
             --hash_load;
+            mem_free(s);
             return;
         }
     }
@@ -271,30 +273,31 @@ str_free(string_ty *s)
     //
     // should never reach here!
     //
-#ifdef DEBUG
-    error_raw("attempted to free non-existent string (bug)");
-    abort();
-#else
-    fatal_raw("attempted to free non-existent string (bug)");
-#endif
+    assert(!"attempted to free non-existent string (bug)");
 }
 
 
-int
-str_validate(const string_ty *s)
+void
+string_ty::validate(void)
+    const
 {
-    str_hash_ty     idx;
-    string_ty       **spp;
+    assert(valid());
+}
 
-    if (!s)
-        return 0;
-    if (s->str_references == 0)
-        return 0;
-    idx = s->str_hash & hash_mask;
-    for (spp = &hash_table[idx]; *spp; spp = &(*spp)->str_next)
-        if (*spp == s)
-            return 1;
-    return 0;
+
+bool
+string_ty::valid(void)
+    const
+{
+    if (!this)
+        return false;
+    if (str_references == 0)
+        return false;
+    str_hash_ty idx = str_hash & hash_mask;
+    for (string_ty **spp = &hash_table[idx]; *spp; spp = &(*spp)->str_next)
+        if (*spp == this)
+            return true;
+    return false;
 }
 
 

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1995, 2002-2006, 2008, 2010, 2012 Peter Miller
+// Copyright (C) 1995, 2002-2006, 2008, 2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -375,10 +375,14 @@ language_check_translations(void)
             //
             if (setlocale_is_working)
             {
-                char            *cp;
+                // To silence a warning from xgettext
+                static const char the_empty_string[1] = { '\0' };
 
                 language_human();
-                cp = gettext("");
+                char *cp = gettext(the_empty_string);
+                // Empty msgid.  It is reserved by GNU gettext:
+                // gettext("") returns the header entry with meta
+                // information, not the empty string.
                 if (!cp || !*cp)
                 {
                     const char *lang = lang_set();

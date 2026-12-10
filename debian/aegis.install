@@ -2,6 +2,7 @@ etc/profile.d/aegis.bash
 etc/profile.d/aegis.csh
 etc/profile.d/aegis.sh
 etc/profile.d/aegis.zsh
+usr/bin/ae
 usr/bin/ae-cvs-ci
 usr/bin/ae-repo-ci
 usr/bin/ae-sccs-put
@@ -16,12 +17,14 @@ usr/bin/aede-policy
 usr/bin/aediff
 usr/bin/aedist
 usr/bin/aeedit
+usr/bin/aeexport
 usr/bin/aefind
 usr/bin/aefinish
 usr/bin/aefp
 usr/bin/aeget
 usr/bin/aeget.instal
 usr/bin/aegis
+usr/bin/aegource
 usr/bin/aegrep
 usr/bin/aeimport
 usr/bin/aeintegratq
@@ -179,6 +182,7 @@ usr/share/locale/vi/LC_MESSAGES/aegis.mo
 usr/share/man/man1/ae-cvs-ci.1
 usr/share/man/man1/ae-repo-ci.1
 usr/share/man/man1/ae-sccs-put.1
+usr/share/man/man1/ae.1
 usr/share/man/man1/ae_c.1
 usr/share/man/man1/ae_diff2htm.1
 usr/share/man/man1/ae_p.1
@@ -206,6 +210,7 @@ usr/share/man/man1/aediff.1
 usr/share/man/man1/aedist.1
 usr/share/man/man1/aedn.1
 usr/share/man/man1/aeedit.1
+usr/share/man/man1/aeexport.1
 usr/share/man/man1/aefa.1
 usr/share/man/man1/aefind.1
 usr/share/man/man1/aefinish.1
@@ -213,6 +218,7 @@ usr/share/man/man1/aefp.1
 usr/share/man/man1/aeget.1
 usr/share/man/man1/aegis.1
 usr/share/man/man1/aegis.cgi.1
+usr/share/man/man1/aegource.1
 usr/share/man/man1/aegrep.1
 usr/share/man/man1/aeib.1
 usr/share/man/man1/aeibu.1
@@ -251,12 +257,12 @@ usr/share/man/man1/aentu.1
 usr/share/man/man1/aepa.1
 usr/share/man/man1/aepatch.1
 usr/share/man/man1/aepromptcmd.1
-usr/share/man/man1/aer.1
 usr/share/man/man1/aera.1
 usr/share/man/man1/aerb.1
 usr/share/man/man1/aerbu.1
 usr/share/man/man1/aerd.1
 usr/share/man/man1/aerect.1
+usr/share/man/man1/aereport.1
 usr/share/man/man1/aerevml.1
 usr/share/man/man1/aerfail.1
 usr/share/man/man1/aeri.1

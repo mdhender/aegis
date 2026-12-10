@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2002, 2004-2006, 2008-2010, 2012 Peter Miller
+// Copyright (C) 2001, 2002, 2004-2006, 2008-2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -125,8 +125,10 @@ copy_useful_stuff(patch_list_ty *plp, rfc822 &hdr)
 
 
 static patch_list_ty *
-patch_slurp(input ifp)
+patch_slurp(const input::pointer &ip)
 {
+    input::pointer ifp = ip;
+
     //
     // Look for an RFC822 header.
     //
@@ -176,14 +178,14 @@ patch_slurp(input ifp)
             //
             // The rest of the input is in base64 encoding.
             //
-            ifp = new input_base64(ifp);
+            ifp = input_base64::create(ifp);
         }
         else if (s == uuencode)
         {
             //
             // The rest of the input is uuencoded.
             //
-            ifp = new input_uudecode(ifp);
+            ifp = input_uudecode::create(ifp);
         }
         else if (s == quotprin)
         {
@@ -206,8 +208,7 @@ patch_slurp(input ifp)
             // If the original Content-Type was actually
             // quoted-printable, we attempt to recover.
             //
-            if (input_quoted_printable::recognise(ifp))
-                ifp = input_quoted_printable::create(ifp);
+            ifp = input_quoted_printable::create_if_candidate(ifp);
         }
         else if (s == sevenbit || s == none)
         {
@@ -227,8 +228,8 @@ patch_slurp(input ifp)
     //
     // The contents could be compressed.
     //
-    ifp = input_gunzip_open(ifp);
-    ifp = input_bunzip2_open(ifp);
+    ifp = input_gunzip::create_if_candidate(ifp);
+    ifp = input_bunzip2::create_if_candidate(ifp);
 
     //
     // Filter out any CRLF sequences.
@@ -238,7 +239,7 @@ patch_slurp(input ifp)
     //
     // Read the patch body.
     //
-    patch_list_ty *plp = patch_read(ifp, 1);
+    patch_list_ty *plp = patch_read(ifp, true);
     assert(plp);
 
     copy_useful_stuff(plp, hdr);
@@ -257,11 +258,11 @@ patch_slurp(string_ty *ifn)
     // open the input
     //
     os_become_orig();
-    input ifp = input_file_open(ifn);
+    input::pointer ifp = input_file::open(nstring(ifn));
     patch_list_ty *plp = patch_slurp(ifp);
     if (plp && ifp->is_remote())
         plp->comment = str_copy(ifn);
-    ifp.close();
+    ifp.reset();
     os_become_undo();
     return plp;
 }

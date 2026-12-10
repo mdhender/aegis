@@ -1,6 +1,6 @@
 /*
  * aegis - project change supervisor
- * Copyright (C) 1997, 1999, 2001-2004, 2006-2010, 2012 Peter Miller
+ * Copyright (C) 1997, 1999, 2001-2004, 2006-2010, 2012, 2014 Peter Miller
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -111,8 +111,7 @@ msgcmp = msgcmp;
 lib/%1/LC_MESSAGES/%.merge: lib/%1/LC_MESSAGES/%.po i18n-tmp/aegis.pot
     lib/en/LC_MESSAGES/aegis.po
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [msgmerge]
         ['if' [quiet] 'then' --quiet]
         --indent
@@ -149,8 +148,7 @@ lib/%1/LC_MESSAGES/%.merge: lib/%1/LC_MESSAGES/%.po i18n-tmp/aegis.pot
     etc/msgfmt.sh
     set ['if' [not [defined baseline]] 'then' shallow]
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     /*
      * This only works for GNU gettext.
      */
@@ -168,14 +166,15 @@ xgettext = xgettext;
 i18n-tmp/aegis.pot: [all,I]:
     etc/i18n.clean.sh
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     /*
      * The author only speaks English, so the master translation is
      * "en", hence lib/en/LC_MESSAGES/aegis.po is the file
      * intended.
      */
     [xgettext]
+        --package-name\=[project_short]
+        --package-version\=[version]
         --sort-output
         --indent
         --add-location
@@ -193,13 +192,15 @@ i18n-tmp/aegis.pot: [all,I]:
     sh [resolve etc/i18n.clean.sh] [target];
 }
 
-%0%.cc,I: %0%.cc
+%0%.cc,I: %0%.cc etc/i18n.clean.sh
     set no-cascade
 {
     [xgettext]
+        --package-name\=[project_short]
+        --package-version\=[version]
         --sort-output
         --indent
-        --omit-header
+        /* --omit-header */
         --force-po
         --add-location
         -o [target]
@@ -215,6 +216,11 @@ i18n-tmp/aegis.pot: [all,I]:
         [prepost "--dir=" "" [search_list]]
         %0%.cc
         ;
+    /*
+     * Get rid of the "POT-Creation-Date" header,
+     * it messes up the .po file checking.
+     */
+    sh [resolve etc/i18n.clean.sh] [target];
 }
 
 
@@ -259,8 +265,7 @@ i18n-tmp/aegis.pot: [all,I]:
 po/[project_short].pot: lib/en/LC_MESSAGES/aegis.po i18n-tmp/aegis.pot
     etc/i18n-munge.awk
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [msgmerge]
         ['if' [quiet] 'then' --quiet]
         /*
@@ -287,8 +292,7 @@ po/[project_short].pot: lib/en/LC_MESSAGES/aegis.po i18n-tmp/aegis.pot
 
 po/[project_short].en.po: lib/en/LC_MESSAGES/aegis.po i18n-tmp/aegis.pot
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [msgmerge]
         ['if' [quiet] 'then' --quiet]
         /*
@@ -306,8 +310,7 @@ po/[project_short].en.po: lib/en/LC_MESSAGES/aegis.po i18n-tmp/aegis.pot
 
 po/[project_short].%.po: lib/%/LC_MESSAGES/aegis.po po/[project_short].pot
 {
-    if [quiet] then
-        function print Generate [target];
+    function if_quiet Generate;
     [msgmerge]
         ['if' [quiet] 'then' --quiet]
         /*

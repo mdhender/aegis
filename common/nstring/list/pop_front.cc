@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2012 Peter Miller
+// Copyright (C) 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 void
 nstring_list::pop_front(void)
 {
-    content.pop_front();
+    content.erase(content.begin());
 }
 
 

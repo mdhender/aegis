@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -22,14 +22,12 @@
 
 
 void
-nstring::clear()
+nstring::clear(void)
 {
     assert(ref);
-    if (ref->str_length)
-    {
-        str_free(ref);
-        ref = get_empty_ref();
-    }
+    nstring temp;
+    swap(temp);
+    assert(ref);
 }
 
 

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1995, 1999, 2001-2006, 2008, 2009, 2012 Peter Miller
+// Copyright (C) 1991-1995, 1999, 2001-2006, 2008, 2009, 2012, 2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -144,6 +144,24 @@ void arglex_dispatch(const arglex_dispatch_ty *table, unsigned table_size,
 void arglex_synthetic(int, char **, int);
 void arglex_retable(arglex_table_ty *);
 int arglex_get_string(void);
+
+/**
+  * The arglex_test_ambiguous function is used to check the arguments
+  * tables used by arglex, to see if they contain any ambiguous pairs
+  * when considering minimum option abbreviations.
+  *
+  * If it finds a problem, it will print an error message, and exit
+  * EXIT_FAILURE.  It will only return if there are no problems.
+  */
+void arglex_test_ambiguous(void);
+
+class nstring; // forward
+
+/**
+  * The arglex_abbreviate function is used to turn an option string
+  * into the minimum lower case abbreviation of that option.
+  */
+nstring arglex_abbreviate(const char *s);
 
 /** @} */
 #endif // ARGLEX_H

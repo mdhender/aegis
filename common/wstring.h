@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2004-2008, 2012, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef COMMON_WSTRING_H
@@ -94,7 +93,7 @@ public:
       * The constructor.
       */
     wstring(wstring_ty *arg) :
-        ref(arg ? wstr_copy(arg) : get_empty_ref())
+        ref(wstr_copy(arg))
     {
     }
 
@@ -121,29 +120,20 @@ public:
     /**
       * The assignment operator.
       */
-    wstring &
-    operator=(const wstring &arg)
-    {
-        if (this != &arg)
-        {
-            wstr_free(ref);
-            ref = wstr_copy(arg.ref);
-        }
-        return *this;
-    }
+    wstring &operator=(const wstring &arg);
 
     /**
       * The clear method may be used to discard the contents of the
       * string, and replace it with the empty string.
       */
-    void clear();
+    void clear(void);
 
     /**
       * The c_str method is used to obtain a pointer to the underlying C
       * string (guaranteed to the NUL terminated).
       */
     const wchar_t *
-    c_str()
+    c_str(void)
         const
     {
         return ref->wstr_text;
@@ -153,24 +143,24 @@ public:
       * The to_nstring method is used to convert a wide string to a
       * narrow string.
       */
-    nstring to_nstring() const;
+    nstring to_nstring(void) const;
 
     bool
-    empty()
+    empty(void)
         const
     {
         return (ref->wstr_length == 0);
     }
 
     size_t
-    size()
+    size(void)
         const
     {
         return ref->wstr_length;
     }
 
     size_t
-    length()
+    length(void)
         const
     {
         return ref->wstr_length;
@@ -202,24 +192,22 @@ public:
     operator+(const wstring &arg)
         const
     {
-        return wstring(wstr_catenate(ref, arg.ref));
+        return catenate(arg);
     }
 
     wstring &
     operator+=(const wstring &arg)
     {
-        if (!arg.empty())
-        {
-            wstring_ty *s = wstr_catenate(ref, arg.ref);
-            wstr_free(ref);
-            ref = s;
-        }
+        wstring temp = catenate(arg);
+        temp.swap(*this);
         return *this;
     }
 
+    void swap(wstring &arg);
+
     /**
       * @brief
-      * joing strings together
+      * joining strings together
       *
       * The wstr_cat_three function is used to join three strings together
       * to form a new string.  The are joined in the order given.
@@ -255,7 +243,7 @@ public:
       *     to <b>shall not</b> be altered.
       */
     wstring
-    upcase()
+    upcase(void)
         const
     {
         return wstring(wstr_to_upper(ref));
@@ -275,7 +263,7 @@ public:
       *     to <b>shall not</b> be altered.
       */
     wstring
-    downcase()
+    downcase(void)
         const
     {
         return wstring(wstr_to_lower(ref));
@@ -294,7 +282,7 @@ public:
       *     a pointer to a string in dynamic memory.
       */
     wstring
-    capitalize()
+    capitalize(void)
         const
     {
         return wstring(wstr_capitalize(ref));
@@ -348,10 +336,17 @@ public:
       * will become private.
       */
     wstring_ty *
-    get_ref()
+    get_ref(void)
         const
     {
         return ref;
+    }
+
+    wstring_ty *
+    get_ref_copy(void)
+        const
+    {
+        return wstr_copy(ref);
     }
 
     /**
@@ -360,7 +355,7 @@ public:
       * create a valid C identifier from the string.
       */
     wstring
-    identifier()
+    identifier(void)
         const
     {
         return wstr_to_ident(get_ref());
@@ -391,7 +386,7 @@ public:
       * columns wide.
       */
     int
-    column_width()
+    column_width(void)
         const
     {
         return wstr_column_width(ref);
@@ -410,7 +405,7 @@ private:
       * underlying string object of length zero.
       */
     static wstring_ty *
-    get_empty_ref()
+    get_empty_ref(void)
     {
         return wstr_from_c("");
     }
@@ -419,13 +414,13 @@ private:
 inline wstring
 operator+(const char *lhs, const wstring &rhs)
 {
-    return wstring(lhs).catenate(rhs);
+    return wstring(lhs) + rhs;
 }
 
 inline wstring
 operator+(const wstring &lhs, const char *rhs)
 {
-    return lhs.catenate(wstring(rhs));
+    return lhs + wstring(rhs);
 }
 
 /** @} */
