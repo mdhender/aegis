@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2003-2008, 2012 Peter Miller
+// Copyright (C) 2001, 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -22,7 +22,7 @@
 
 
 void
-change_branch_umask_set(change::pointer cp, int n)
+change_branch_umask_set(const change::pointer &cp, int n)
 {
     cstate_ty       *cstate_data;
     cstate_branch_ty *bp;

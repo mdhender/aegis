@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1997-2006, 2008, 2009, 2012 Peter Miller
+//      Copyright (C) 1997-2006, 2008, 2009, 2012, 2013 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -41,7 +41,7 @@ static arglex_table_ty argtab[] =
     { "-COMPATibility", arglex_token_compatibility, },
     { "-COMPress", arglex_token_compress, },
     { "-Not_COmpress", arglex_token_compress_not, },
-    { "-Compression_Algorithm", arglex_token_compression_algorithm, },
+    { "-COmpression_Algorithm", arglex_token_compression_algorithm, },
     { "-CONFIGured", arglex_token_configured, },
     { "-Not_CONFIGured", arglex_token_configured_not, },
     { "-CoPy_file", arglex_token_copy_file, },
@@ -148,7 +148,7 @@ static arglex_table_ty argtab[] =
     { "-Review_FAIL", arglex_token_review_fail, },
     { "-Review_PASS", arglex_token_review_pass, },
     { "-Review_Pass_Undo", arglex_token_review_pass_undo, },
-    { "-Roll_Back", arglex_token_rescind, },
+    { "-ROll_Back", arglex_token_rescind, },
     { "-Signed_Off_By", arglex_token_signed_off_by, },
     { "-Not_Signed_Off_By", arglex_token_signed_off_by_not, },
     { "-SUGgest", arglex_token_suggest, },

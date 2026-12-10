@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1995, 1997, 1999, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1995, 1997, 1999, 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -209,6 +209,20 @@ public:
     string_ty *substitute(change::pointer cp, string_ty *the_command);
 
     /**
+      * The substitute method is used to perform substitutions on
+      * strings.  Usually command strings, but not always.
+      *
+      * The format of substitutions, and the commonly available
+      * substitutions, are described in aesub(5).
+      *
+      * @param cp
+      *     The change to provide context for the substitution.
+      * @param the_command
+      *     The string to be sustituted into.
+      */
+    nstring substitute(change::pointer cp, const nstring &the_command);
+
+    /**
       * The substitute_p method is used to substitute into the given string.
       *
       * @param pp
@@ -218,6 +232,17 @@ public:
       *     See aesub(5) for valid substitutions.
       */
     string_ty *substitute_p(project *pp, string_ty *the_command);
+
+    /**
+      * The substitute_p method is used to substitute into the given string.
+      *
+      * @param pp
+      *     The project to provide context for the substitution.
+      * @param the_command
+      *     The string to be sustituted into.
+      *     See aesub(5) for valid substitutions.
+      */
+    nstring substitute_p(project *pp, const nstring &the_command);
 
     /**
       * The sub_intl method is used to substitute into the given string.

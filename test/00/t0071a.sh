@@ -1,22 +1,21 @@
 #!/bin/sh
 #
-#       aegis - project change supervisor
-#       Copyright (C) 1997-2008, 2012 Peter Miller
-#       Copyright (C) 2007, 2008 Walter Franzini
+# aegis - project change supervisor
+# Copyright (C) 1997-2008, 2012, 2014 Peter Miller
+# Copyright (C) 2007, 2008 Walter Franzini
 #
-#       This program is free software; you can redistribute it and/or modify
-#       it under the terms of the GNU General Public License as published by
-#       the Free Software Foundation; either version 3 of the License, or
-#       (at your option) any later version.
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or (at
+# your option) any later version.
 #
-#       This program is distributed in the hope that it will be useful,
-#       but WITHOUT ANY WARRANTY; without even the implied warranty of
-#       MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#       GNU General Public License for more details.
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# General Public License for more details.
 #
-#       You should have received a copy of the GNU General Public License
-#       along with this program. If not, see
-#       <http://www.gnu.org/licenses/>.
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 
 unset AEGIS_PROJECT
@@ -43,6 +42,8 @@ AEGIS_FLAGS="delete_file_preference = no_keep; \
 export AEGIS_FLAGS
 AEGIS_THROTTLE=-1
 export AEGIS_THROTTLE
+
+TAB=`awk 'BEGIN{printf("%c", 9)}' /dev/null`
 
 here=`pwd`
 if test $? -ne 0 ; then exit 2; fi
@@ -300,32 +301,33 @@ $bin/aegis -ipass -v > log 2>&1
 if test $? -ne 0 ; then cat log; no_result; fi
 
 activity="clone 301"
-$bin/aegis -clone 11 -v > log 2>&1
-if test $? -ne 0 ; then cat log; fail; fi
+#$bin/aegis -clone 11 -v > log 2>&1
+$bin/aegis -clone 11 --trace main get_command aeclone -v
+if test $? -ne 0 ; then fail; fi
 
 activity="check change file state 305"
-cat > ok << 'fubar'
+sed "s/{TAB}/$TAB/g"  > ok << 'fubar'
 src =
 [
-        {
-                file_name = "fred";
-                uuid = "UUID";
-                action = modify;
-                edit_origin =
-                {
-                        revision = "2";
-                        encoding = none;
-                        uuid = "UUID";
-                };
-                usage = source;
-        },
+{TAB}{
+{TAB}{TAB}file_name = "fred";
+{TAB}{TAB}uuid = "UUID";
+{TAB}{TAB}action = modify;
+{TAB}{TAB}edit_origin =
+{TAB}{TAB}{
+{TAB}{TAB}{TAB}revision = "2";
+{TAB}{TAB}{TAB}encoding = none;
+{TAB}{TAB}{TAB}uuid = "UUID";
+{TAB}{TAB}};
+{TAB}{TAB}usage = source;
+{TAB}},
 ];
 fubar
 if test $? -ne 0 ; then no_result; fi
 check_it ok $work/test/info/change/0/012.fs
 
 activity="check change state 325"
-cat > ok << 'fubar'
+sed "s/{TAB}/$TAB/g" > ok << 'fubar'
 brief_description = "two (clone of D002)";
 description = "two";
 cause = internal_enhancement;
@@ -334,34 +336,34 @@ test_baseline_exempt = true;
 regression_test_exempt = true;
 architecture =
 [
-        "unspecified",
+{TAB}"unspecified",
 ];
 copyright_years =
 [
-        YYYY,
+{TAB}YYYY,
 ];
 attribute =
 [
-        {
-                name = "original-UUID";
-                value = "aaaaaaaa-bbbb-4bbb-8ccc-ccccdddddead";
-        },
+{TAB}{
+{TAB}{TAB}name = "original-UUID";
+{TAB}{TAB}value = "aaaaaaaa-bbbb-4bbb-8ccc-ccccdddddead";
+{TAB}},
 ];
 state = being_developed;
 development_directory = ".../test.C012";
 history =
 [
-        {
-                when = TIME;
-                what = new_change;
-                who = "USER";
-                why = "Cloned from change 11.";
-        },
-        {
-                when = TIME;
-                what = develop_begin;
-                who = "USER";
-        },
+{TAB}{
+{TAB}{TAB}when = TIME;
+{TAB}{TAB}what = new_change;
+{TAB}{TAB}who = "USER";
+{TAB}{TAB}why = "Cloned from change D002.";
+{TAB}},
+{TAB}{
+{TAB}{TAB}when = TIME;
+{TAB}{TAB}what = develop_begin;
+{TAB}{TAB}who = "USER";
+{TAB}},
 ];
 fubar
 if test $? -ne 0 ; then no_result; fi

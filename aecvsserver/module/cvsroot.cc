@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2009, 2011-2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -50,7 +50,7 @@ module_cvsroot::module_cvsroot()
 
 void
 module_cvsroot::modified(server_ty *sp, string_ty *file_name, file_info_ty *,
-    input &)
+    const input::pointer &)
 {
     //
     // Throw away the file contents the client is sending to us.  We only
@@ -69,7 +69,7 @@ module_cvsroot::modified(server_ty *sp, string_ty *file_name, file_info_ty *,
 
 
 string_ty *
-module_cvsroot::calculate_canonical_name()
+module_cvsroot::calculate_canonical_name(void)
     const
 {
     // FIXME: memory leak
@@ -107,8 +107,8 @@ checkout_modules_inner(string_list_ty *modules, project *pp)
         str_format
         (
             "%-15s %-15s # %.*s\n",
-            s->str_text,
-            s->str_text,
+            proj.c_str(),
+            proj.c_str(),
             desc_len,
             desc.c_str()
         );
@@ -127,14 +127,14 @@ checkout_modules_inner(string_list_ty *modules, project *pp)
 
         if (!project_change_nth(pp, k, &cn))
             break;
-        cp2 = change_alloc(pp, cn);
-        change_bind_existing(cp2);
+        cp2 = change::create(pp, cn);
+        cp2->bind_existing();
         // active only
         if (cp2->is_a_branch())
         {
             project *pp2 = pp->bind_branch(cp2);
             checkout_modules_inner(modules, pp2);
-            project_free(pp2);
+            pp2->free();
         }
         else
         {
@@ -161,11 +161,9 @@ checkout_modules_inner(string_list_ty *modules, project *pp)
                 modules->push_back(s2);
                 str_free(s2);
             }
-            change_free(cp2);
         }
     }
     // do NOT free "lp"
-    // do NOT free "cp"
 }
 
 
@@ -410,13 +408,13 @@ module_cvsroot::checkout_modules(server_ty *sp)
     // being-developed change sets.
     //
     gonzo_project_list(&toplevel);
-    for (j = 0; j < toplevel.nstrings; ++j)
+    for (j = 0; j < toplevel.size(); ++j)
     {
         string_ty       *prjname;
         project *pp;
         int             err;
 
-        prjname = toplevel.string[j];
+        prjname = toplevel[j];
         pp = project_alloc(prjname);
         pp->bind_existing();
 
@@ -433,7 +431,7 @@ module_cvsroot::checkout_modules(server_ty *sp)
             checkout_modules_inner(&modules, pp);
         else
             modules.push_back(project_name_get(pp).get_ref_copy());
-        project_free(pp);
+        pp->free();
     }
     toplevel.clear();
 
@@ -441,12 +439,12 @@ module_cvsroot::checkout_modules(server_ty *sp)
     // Also extract the project aliases.
     //
     gonzo_alias_list(&toplevel);
-    for (j = 0; j < toplevel.nstrings; ++j)
+    for (j = 0; j < toplevel.size(); ++j)
     {
         string_ty       *alias_name;
         string_ty       *other;
 
-        alias_name = toplevel.string[j];
+        alias_name = toplevel[j];
         other = gonzo_alias_to_actual(alias_name);
         assert(other);
         if (!other)
@@ -475,7 +473,7 @@ module_cvsroot::checkout_modules(server_ty *sp)
     //
     server_side = str_from_c("CVSROOT/modules");
     client_side = server_directory_calc_client_side(sp, server_side);
-    input ip = new input_string(nstring(s));
+    input::pointer ip = input_string::create(nstring(s));
     str_free(s);
     mode = 0444;
     version = fake_version_now();

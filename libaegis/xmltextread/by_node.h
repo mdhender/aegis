@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005, 2006, 2008, 2012 Peter Miller
+// Copyright (C) 2005, 2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -40,7 +40,8 @@ public:
     /**
       * The constructor.
       */
-    xml_text_reader_by_node(input &deeper, bool validate = false);
+    xml_text_reader_by_node(const input::pointer &deeper,
+        bool validate = false);
 
     /**
       * The register_node_handler method is sued to register a node name
@@ -58,6 +59,7 @@ public:
       */
     void register_node_handler(const nstring &name, xml_node &handler);
 
+protected:
     // See base class for documentation.
     void process_node(void);
 

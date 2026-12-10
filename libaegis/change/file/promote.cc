@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2005-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -222,7 +222,7 @@ change::file_promote(void)
     {
         const nstring &file_name = remove_later[k];
         trace(("remove \"%s\"\n", file_name.c_str()));
-        change_file_remove(this, file_name.get_ref());
+        file_remove(file_name);
         changed = true;
     }
     trace(("return %s;\n", (changed ? "true" : "false")));

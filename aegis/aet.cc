@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -139,12 +139,12 @@ limit_suggestions(change::pointer cp, string_list_ty *flp, int want,
     //
     // do nothing if at all possible
     //
-    if (sort_by_name && want > 0 && flp->nstrings < (size_t)want)
+    if (sort_by_name && want > 0 && flp->size() < (size_t)want)
     {
         sub_context_ty  *scp;
 
         scp = sub_context_new();
-        sub_var_set_long(scp, "Number1", (long)flp->nstrings);
+        sub_var_set_long(scp, "Number1", (long)flp->size());
         sub_var_optional(scp, "Number1");
         sub_var_set_long(scp, "Number2", (long)want);
         sub_var_optional(scp, "Number2");
@@ -154,21 +154,21 @@ limit_suggestions(change::pointer cp, string_list_ty *flp, int want,
     assert(want != 0);
     if (want < 0)
         want = 10;
-    if (sort_by_name && flp->nstrings <= (size_t)want)
+    if (sort_by_name && flp->size() <= (size_t)want)
         return;
 
     //
     // Build the list of candidate files, and initialize their
     // counts.
     //
-    pp = cp->pp;
-    nitems = flp->nstrings;
+    pp = cp->project_get();
+    nitems = flp->size();
     item = (limit_suggestions_ty *)mem_alloc(nitems * sizeof(item[0]));
     stp = new symtab_ty(nitems);
     for (j = 0; j < nitems; ++j)
     {
         lp = item + j;
-        lp->filename = str_copy(flp->string[j]);
+        lp->filename = str_copy((*flp)[j]);
         lp->count = 0;
         stp->assign(lp->filename, lp);
     }
@@ -623,7 +623,7 @@ test_main(void)
         regression_flag = 1;
     if (suggest_noise < 0)
         suggest_noise = 10;
-    if (wl.nstrings)
+    if (wl.size())
     {
         if (automatic_flag)
         {
@@ -755,7 +755,7 @@ test_main(void)
     // acting like second reviewers, it helps if they, like reviewers,
     // can run additional tests.
     //
-    if (integrating && (wl.nstrings || suggest))
+    if (integrating && (wl.size() || suggest))
     {
         reviewing = 1;
         change_warning(cid.get_cp(), 0, i18n("int must test all"));
@@ -783,9 +783,9 @@ test_main(void)
     // check that the named files make sense
     //
     string_list_ty wl2;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
-        s1 = wl.string[j];
+        s1 = wl[j];
         if (s1->str_text[0] == '/')
             s2 = str_copy(s1);
         else
@@ -795,9 +795,9 @@ test_main(void)
         cid.get_up()->become_end();
         str_free(s2);
         s2 = 0;
-        for (k = 0; k < search_path.nstrings; ++k)
+        for (k = 0; k < search_path.size(); ++k)
         {
-            s2 = os_below_dir(search_path.string[k], s1);
+            s2 = os_below_dir(search_path[k], s1);
             if (s2)
                 break;
         }
@@ -805,7 +805,7 @@ test_main(void)
         if (!s2)
         {
             scp = sub_context_new();
-            sub_var_set_string(scp, "File_Name", wl.string[j]);
+            sub_var_set_string(scp, "File_Name", wl[j]);
             change_fatal(cid.get_cp(), scp, i18n("$filename unrelated"));
             // NOTREACHED
             sub_context_delete(scp);
@@ -816,15 +816,15 @@ test_main(void)
         //
         string_list_ty wl_in;
         change_file_directory_query(cid.get_cp(), s2, &wl_in, 0);
-        if (wl_in.nstrings)
+        if (wl_in.size())
         {
             int             used;
             string_ty       *s3;
 
             used = 0;
-            for (k = 0; k < wl_in.nstrings; ++k)
+            for (k = 0; k < wl_in.size(); ++k)
             {
-                s3 = wl_in.string[k];
+                s3 = wl_in[k];
                 c_src_data =
                     cid.get_cp()->file_find(nstring(s3), view_path_first);
                 assert(c_src_data);
@@ -863,7 +863,7 @@ test_main(void)
                     sub_var_set_string(scp, "File_Name", s2);
                 else
                     sub_var_set_charstar(scp, "File_Name", ".");
-                sub_var_set_long(scp, "Number", (long)wl_in.nstrings);
+                sub_var_set_long(scp, "Number", (long)wl_in.size());
                 sub_var_optional(scp, "Number");
                 project_fatal
                 (
@@ -1007,7 +1007,7 @@ test_main(void)
 
     if (automatic_flag || manual_flag)
     {
-        assert(!wl.nstrings);
+        assert(!wl.size());
         if (regression_flag)
         {
             //
@@ -1102,7 +1102,7 @@ test_main(void)
     //
     if (suggest)
         exempt = 0;
-    else if (wl.nstrings)
+    else if (wl.size())
         exempt = 0;
     else if (regression_flag)
     {
@@ -1115,7 +1115,7 @@ test_main(void)
         else
             exempt = cstate_data->test_exempt;
     }
-    if (!wl.nstrings)
+    if (!wl.size())
     {
         if (exempt)
             quit(0);
@@ -1140,10 +1140,10 @@ test_main(void)
     else if (integrating)
     {
         user_ty::pointer pup = project_user(cid.get_pp());
-        log_open(change_logfile_get(cid.get_cp()), pup, log_style);
+        log_open(cid.get_cp()->logfile_get(), pup, log_style);
     }
     else
-        log_open(change_logfile_get(cid.get_cp()), cid.get_up(), log_style);
+        log_open(cid.get_cp()->logfile_get(), cid.get_up(), log_style);
 
     //
     // Limit the suggestions.
@@ -1168,7 +1168,7 @@ test_main(void)
     else if (!force)
     {
         string_list_ty wl3;
-        for (j = 0; j < wl.nstrings; ++j)
+        for (j = 0; j < wl.size(); ++j)
         {
             string_ty       *fn;
             time_t          last_time;
@@ -1178,7 +1178,7 @@ test_main(void)
             // this only applies to change tests,
             // not project tests
             //
-            fn = wl.string[j];
+            fn = wl[j];
             src_data = cid.get_cp()->file_find(nstring(fn), view_path_first);
             if (!src_data)
             {
@@ -1585,7 +1585,7 @@ test_independent(void)
         arglex();
     }
     cid.command_line_check(test_usage);
-    if (wl.nstrings)
+    if (wl.size())
     {
         if (automatic_flag)
         {
@@ -1642,15 +1642,16 @@ test_independent(void)
     //
     // Find the base for relative filenames.
     //
-    nstring base(search_path_base_get(search_path, cid.get_up()));
+    nstring_list n_search_path(search_path);
+    nstring base = search_path_base_get(n_search_path, cid.get_up());
 
     //
     // make sure the paths make sense
     //
     string_list_ty wl2;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
-        s1 = wl.string[j];
+        s1 = wl[j];
         if (s1->str_text[0] == '/')
             s2 = str_copy(s1);
         else
@@ -1660,9 +1661,9 @@ test_independent(void)
         cid.get_up()->become_end();
         str_free(s2);
         s2 = 0;
-        for (k = 0; k < search_path.nstrings; ++k)
+        for (k = 0; k < search_path.size(); ++k)
         {
-            s2 = os_below_dir(search_path.string[k], s1);
+            s2 = os_below_dir(search_path[k], s1);
             if (s2)
                 break;
         }
@@ -1672,7 +1673,7 @@ test_independent(void)
             sub_context_ty  *scp;
 
             scp = sub_context_new();
-            sub_var_set_string(scp, "File_Name", wl.string[j]);
+            sub_var_set_string(scp, "File_Name", wl[j]);
             project_fatal(cid.get_pp(), scp, i18n("$filename unrelated"));
             // NOTREACHED
             sub_context_delete(scp);
@@ -1683,14 +1684,14 @@ test_independent(void)
         //
         string_list_ty wl_in;
         cid.get_pp()->file_directory_query(s2, &wl_in, 0, view_path_extreme);
-        if (wl_in.nstrings)
+        if (wl_in.size())
         {
             int             used;
 
             used = 0;
-            for (k = 0; k < wl_in.nstrings; ++k)
+            for (k = 0; k < wl_in.size(); ++k)
             {
-                s3 = wl_in.string[k];
+                s3 = wl_in[k];
                 src_data = cid.get_pp()->file_find(s3, view_path_extreme);
                 if (!src_data)
                     continue;
@@ -1729,7 +1730,7 @@ test_independent(void)
                     sub_var_set_string(scp, "File_Name", s2);
                 else
                     sub_var_set_charstar(scp, "File_Name", ".");
-                sub_var_set_long(scp, "Number", (long)wl_in.nstrings);
+                sub_var_set_long(scp, "Number", (long)wl_in.size());
                 sub_var_optional(scp, "Number");
                 project_fatal
                 (
@@ -1822,7 +1823,7 @@ test_independent(void)
                 break;
             }
         }
-        if (!wl.nstrings)
+        if (!wl.size())
             project_fatal(cid.get_pp(), 0, i18n("has no tests"));
     }
 
@@ -1851,7 +1852,7 @@ test_independent(void)
     //
     // verbose result message
     //
-    verbose_message(cid.get_pp(), (change::pointer )0, brlp);
+    verbose_message(cid.get_pp(), change::pointer(), brlp);
 
     //
     // clean up and go home

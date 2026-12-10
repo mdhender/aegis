@@ -1,6 +1,6 @@
 '\" t
 .\" aegis - project change supervisor
-.\" Copyright (C) 1999, 2001-2008, 2010, 2012 Peter Miller
+.\" Copyright (C) 1999, 2001-2008, 2010, 2012, 2014 Peter Miller
 .\" Copyright (C) 2007, 2008 Walter Franzini
 .\"
 .\" This program is free software; you can redistribute it and/or modify
@@ -153,6 +153,11 @@ set's UUID information.  This is the default (unless the compatibility
 option will to avoid attributes).
 .so lib/en/man1/o_mime_heade.so
 .TP 8n
+\fB\-Output_Format=\fP\f[I]name\fP
+This option may be used to select the output format to be useds.
+Using a \f[I]name\fP of \[lq]list\[rq] or \[lq]help\[rq] will cause the
+list of known formats to be printed on the standard output.
+.TP 8n
 \fB\-Partial_Source\fP
 This option may be used to send only source files of a change.
 This is the default, except for the \fI\-BaseLine\fP option.
@@ -197,6 +202,11 @@ just as for the \fIaecp\fP(1) command.
 You may also use a delta name instead of a delta number.
 .so lib/en/man1/o_dir.so
 .so lib/en/man1/o_file_cs.so
+.TP 8n
+\fB\-Input_Format=\fP\f[I]name\fP
+This option may be used to select the input format to be used.
+Using a \f[I]name\fP of \[lq]list\[rq] or \[lq]help\[rq] will cause the
+list of known input formats to be printed on the standard output.
 .TP 8n
 \fB\-PATch\fP
 This option may be used to apply patches from the input, if available.

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -22,7 +22,7 @@
 
 
 string_ty *
-change_metrics_filename_pattern_get(change::pointer cp)
+change_metrics_filename_pattern_get(const change::pointer &cp)
 {
         pconf_ty        *pconf_data;
 
@@ -30,7 +30,6 @@ change_metrics_filename_pattern_get(change::pointer cp)
         // Get the project config file.  Don't insist that it exists,
         // because it will not for the first change.
         //
-        assert(cp->reference_count >= 1);
         pconf_data = change_pconf_get(cp, 0);
         if (!pconf_data->metrics_filename_pattern)
                 pconf_data->metrics_filename_pattern =

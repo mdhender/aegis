@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -369,22 +369,21 @@ new_change_main(void)
         // default a few things
         //      (create a fake change to extract the pconf)
         //
-        cp = change_alloc(pp, TRUNK_CHANGE_NUMBER - 1);
-        change_bind_new(cp);
+        cp = change::create(pp, TRUNK_CHANGE_NUMBER - 1);
+        cp->bind_new();
         cstate_data = cp->cstate_get();
         cstate_data->state = cstate_state_awaiting_development;
         pconf_data = change_pconf_get(cp, 0);
         change_attributes_default(cattr_data, pp, pconf_data);
-        change_free(cp);
+        cp.reset();
 
         //
         // edit the attributes
         //
-        scp = sub_context_new();
-        sub_var_set_string(scp, "Name", project_name_get(pp));
-        io_comment_append(scp, i18n("Project $name"));
-        io_comment_append(scp, i18n("nc dflt hint"));
-        sub_context_delete(scp);
+        sub_context_ty sc;
+        sc.var_set_string("Name", project_name_get(pp));
+        io_comment_append(&sc, i18n("Project $name"));
+        io_comment_append(&sc, i18n("nc dflt hint"));
         change_attributes_edit(&cattr_data, edit);
     }
 
@@ -417,8 +416,8 @@ new_change_main(void)
             sub_context_delete(scp);
         }
     }
-    cp = change_alloc(pp, change_number);
-    change_bind_new(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_new();
     cstate_data = cp->cstate_get();
     cstate_data->state = cstate_state_awaiting_development;
     pconf_data = change_pconf_get(cp, 0);
@@ -542,7 +541,7 @@ new_change_main(void)
     // set change state from the attributes
     // Create the change history.
     //
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_new_change;
     if (reason)
         history_data->why = reason;
@@ -622,8 +621,7 @@ new_change_main(void)
     // verbose success message
     //
     change_verbose_new_change_complete(cp);
-    project_free(pp);
-    change_free(cp);
+    pp->free();
     trace(("}\n"));
 }
 

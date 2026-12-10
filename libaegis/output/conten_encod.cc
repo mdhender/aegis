@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2006, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -21,6 +21,7 @@
 #include <common/sizeof.h>
 #include <libaegis/output/conten_encod.h>
 #include <libaegis/output/filter/base64.h>
+#include <libaegis/output/filter/base85.h>
 #include <libaegis/output/filter/quoted_print.h>
 #include <libaegis/output/filter/uuencode.h>
 #include <libaegis/sub.h>
@@ -37,9 +38,12 @@ content_encoding_grok(const char *name)
 
     static table_t table[] =
     {
-        { "None", content_encoding_none, },
+        { "7Bit", content_encoding_none, },
         { "8Bit", content_encoding_none, },
+        { "BINary", content_encoding_none, },
         { "Base64", content_encoding_base64, },
+        { "Base85", content_encoding_base85, },
+        { "None", content_encoding_none, },
         { "Quoted_Printable", content_encoding_quoted_printable, },
         { "Unix_to_Unix_encode", content_encoding_uuencode, },
     };
@@ -80,6 +84,10 @@ content_encoding_header(output::pointer ofp, content_encoding_t name)
         ofp->fputs("Content-Transfer-Encoding: base64\n");
         break;
 
+    case content_encoding_base85:
+        ofp->fputs("Content-Transfer-Encoding: base85\n");
+        break;
+
     case content_encoding_quoted_printable:
         ofp->fputs("Content-Transfer-Encoding: quoted-printable\n");
         break;
@@ -92,7 +100,7 @@ content_encoding_header(output::pointer ofp, content_encoding_t name)
 
 
 output::pointer
-output_content_encoding(output::pointer ofp, content_encoding_t name)
+output_content_encoding(const output::pointer &ofp, content_encoding_t name)
 {
     switch (name)
     {
@@ -102,6 +110,9 @@ output_content_encoding(output::pointer ofp, content_encoding_t name)
 
     case content_encoding_base64:
         return output_filter_base64::create(ofp);
+
+    case content_encoding_base85:
+        return output_filter_base85::create(ofp);
 
     case content_encoding_quoted_printable:
         return output_filter_quoted_printable::create(ofp, false);

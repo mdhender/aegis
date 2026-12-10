@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1994-1997, 1999, 2001-2008, 2012 Peter Miller
+// Copyright (C) 1994-1997, 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -185,7 +185,7 @@ report_main(void)
         trace(("prepending report file name to args\n"));
         arg.push_front(infile);
     }
-    else if (arg.nstrings == 0)
+    else if (arg.size() == 0)
     {
         sub_context_ty  *scp;
 

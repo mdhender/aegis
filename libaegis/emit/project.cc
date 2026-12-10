@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -36,7 +36,7 @@ emit_project_name(project *pp)
         // the newline is so that the lines don't exceed 510 characters
         printf(".<a\nhref=\"%s/", http_script_name());
         html_escape_string(project_name_get(pp));
-        printf("/?menu\">%ld</a>", magic_zero_decode(cp->number));
+        printf("/?menu\">%ld</a>", cp->number_get_mzd());
     }
     else
     {
@@ -66,7 +66,7 @@ emit_project_name_but1(project *pp)
     {
         change::pointer cp = pp->change_get();
         emit_project_name(pp->parent_get());
-        printf(".%ld", magic_zero_decode(cp->number));
+        printf(".%ld", cp->number_get_mzd());
     }
     else
     {

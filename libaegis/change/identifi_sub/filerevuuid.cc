@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008, 2012 Peter Miller
+// Copyright (C) 2008, 2012, 2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -107,9 +107,9 @@ change_identifier_subset::get_file_revision(fstate_src_ty *orig_src,
     case file_action_transparent:
         break;
     }
-    int from_unlink = 0;
+    bool from_unlink = false;
     trace(("edit = %s\n", result_src->edit->revision->str_text));
-    nstring from(change_file_version_path(cp, result_src, &from_unlink));
+    nstring from(cp->file_version_path(result_src, from_unlink));
     trace(("}\n"));
     return file_revision(from, from_unlink);
 }

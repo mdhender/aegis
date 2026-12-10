@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2005-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2005-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -46,21 +46,21 @@ public:
         time_t latest, bool recursive, const char *format);
 
     // See base class for documentation.
-    time_t earliest();
+    time_t earliest(void);
 
     // See base class for documentation.
-    time_t latest();
+    time_t latest(void);
 
     // See base class for documentation.
-    bool recurse_branches();
+    bool recurse_branches(void);
 
     // See base class for documentation.
-    void operator()(change::pointer cp);
+    void operator()(const change::pointer &cp);
 
     /**
       * Print the histogram as HTML to the standard output.
       */
-    void print();
+    void print(void);
 
 private:
     project *pp;

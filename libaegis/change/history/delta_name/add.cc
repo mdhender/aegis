@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
 
 
 void
-change_history_delta_name_add(change::pointer cp, long delta_number,
+change_history_delta_name_add(const change::pointer &cp, long delta_number,
     string_ty *delta_name)
 {
     cstate_ty       *cstate_data;
@@ -33,7 +33,7 @@ change_history_delta_name_add(change::pointer cp, long delta_number,
     cstate_branch_history_ty *he;
 
     trace(("change_history_delta_name_add(cp = %p, delta_number = %ld, "
-        "delta_name = \"%s\")\n{\n", cp, delta_number,
+        "delta_name = \"%s\")\n{\n", cp.get(), delta_number,
         delta_name->str_text));
     cstate_data = cp->cstate_get();
     assert(cstate_data->branch);

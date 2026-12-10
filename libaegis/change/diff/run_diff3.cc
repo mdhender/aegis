@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -63,16 +63,15 @@ change_run_diff3_command(change::pointer cp, user_ty::pointer up,
             "change_run_diff3_command(cp = %p, up = %p, "
                 "original = \"%s\", most_recent = \"%s\", "
                 "input_file_name = \"%s\", output_filename = \"%s\")\n{\n",
-            cp,
+            cp.get(),
             up.get(),
             original->str_text,
             most_recent->str_text,
             input_file_name->str_text,
             output_filename->str_text
     ));
-    assert(cp->reference_count >= 1);
     pconf_data = change_pconf_get(cp, 1);
-    dd = change_development_directory_get(cp, 0);
+    dd = cp->development_directory_get(0);
     scp = sub_context_new();
     sub_var_set_string(scp, "ORiginal", original);
     sub_var_set_string(scp, "Most_Recent", most_recent);

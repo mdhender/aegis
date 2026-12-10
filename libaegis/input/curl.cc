@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -243,6 +243,13 @@ input_curl::input_curl(const nstring &arg) :
     if (!stp)
         stp = itab_alloc();
     itab_assign(stp, (itab_key_ty)handle, (void *)this);
+}
+
+
+input_curl::pointer
+input_curl::create(const nstring &url)
+{
+    return pointer(new input_curl(url));
 }
 
 
@@ -506,7 +513,7 @@ perform(void)
 
 
 void
-input_curl::read_error()
+input_curl::read_error(void)
 {
     sub_context_ty sc;
     sc.var_set_string("File_Name", fn);
@@ -584,21 +591,21 @@ input_curl::read_inner(void *data, size_t len)
 
 
 off_t
-input_curl::ftell_inner()
+input_curl::ftell_inner(void)
 {
     return pos;
 }
 
 
 nstring
-input_curl::name()
+input_curl::name(void)
 {
     return fn;
 }
 
 
 off_t
-input_curl::length()
+input_curl::length(void)
 {
     // Maybe there was a Content-Length header?
     return -1;
@@ -630,21 +637,21 @@ input_curl::read_inner(void *, size_t)
 
 
 long
-input_curl::ftell_inner()
+input_curl::ftell_inner(void)
 {
     return 0;
 }
 
 
 nstring
-input_curl::name()
+input_curl::name(void)
 {
     return fn;
 }
 
 
 long
-input_curl::length()
+input_curl::length(void)
 {
     return -1;
 }
@@ -653,7 +660,7 @@ input_curl::length()
 
 
 bool
-input_curl::looks_likely(const nstring &file_name)
+input_curl::candidate(const nstring &file_name)
 {
     const char *cp = file_name.c_str();
     if (!isalpha((unsigned char)*cp))
@@ -669,7 +676,7 @@ input_curl::looks_likely(const nstring &file_name)
 
 
 bool
-input_curl::is_remote()
+input_curl::is_remote(void)
     const
 {
     return true;

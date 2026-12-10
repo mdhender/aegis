@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -45,7 +45,6 @@ change_run_architecture_discriminator_command(change::pointer cp)
     if (loop_detect)
         return 0;
     ++loop_detect;
-    assert(cp->reference_count >= 1);
 
     //
     // Get the command to be executed.  If there is none, return nothing.

@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 1991-1995, 1998, 1999, 2001-2006, 2008, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1991-1995, 1998, 1999, 2001-2006, 2008, 2012, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/stdio.h>
@@ -25,7 +24,7 @@
 #include <libaegis/file.h>
 #include <libaegis/fopen_nfs.h>
 #include <libaegis/glue.h>
-#include <libaegis/input/file_text.h>
+#include <libaegis/input/file.h>
 #include <common/mem.h>
 #include <common/nstring/accumulator.h>
 #include <libaegis/os.h>
@@ -127,7 +126,7 @@ read_whole_file(const nstring &fn)
 {
     nstring_accumulator acc;
     os_become_must_be_active();
-    input fp = input_file_text_open(fn.get_ref());
+    input::pointer fp = input_file::open_text(fn);
     for (;;)
     {
         int c = fp->getch();

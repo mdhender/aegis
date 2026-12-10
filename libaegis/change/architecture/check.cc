@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -25,14 +25,13 @@
 
 
 void
-change_check_architectures(change::pointer cp)
+change_check_architectures(const change::pointer &cp)
 {
     cstate_ty       *cstate_data;
     pconf_ty        *pconf_data;
     size_t          j, k;
     int             error_count;
 
-    assert(cp->reference_count >= 1);
     cstate_data = cp->cstate_get();
     if (!cstate_data->architecture)
         return; // should not happen

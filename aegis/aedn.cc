@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1994-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1994-1999, 2001-2008, 2011-2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -142,7 +142,7 @@ delta_name_main(void)
     // the head of the branch (most recent integration) as the change
     // the label is to be attached to.
     //
-    if (!cid.set())
+    if (!cid.is_set())
         cid.set_delta_from_branch_head();
 
     //

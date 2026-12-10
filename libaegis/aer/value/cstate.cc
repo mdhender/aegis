@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1994-1996, 1999, 2001-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 1994-1996, 1999, 2001-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -39,14 +39,14 @@ rpt_value_cstate::~rpt_value_cstate()
 {
     trace(("%s\n", __PRETTY_FUNCTION__));
     if (pp)
-        project_free(pp);
+        pp->free();
     delete [] list;
 }
 
 
 rpt_value_cstate::rpt_value_cstate(project *a_pp, size_t a_length,
         const long *a_list) :
-    pp(project_copy(a_pp)),
+    pp(a_pp->copy()),
     length(a_length),
     list(0)
 {
@@ -107,9 +107,9 @@ rpt_value_cstate::lookup(const rpt_value::pointer &rhs, bool)
     //
     // find the change
     //
-    change::pointer cp = change_alloc(pp, magic_zero_encode(change_number));
-    change_bind_existing(cp);
-    trace(("cp = %p;\n", cp));
+    change::pointer cp = change::create(pp, magic_zero_encode(change_number));
+    cp->bind_existing();
+    trace(("cp = %p;\n", cp.get()));
 
     //
     // create the result value
@@ -174,10 +174,6 @@ rpt_value_cstate::lookup(const rpt_value::pointer &rhs, bool)
         vp2sp->assign(sname, vp3);
     }
 
-    //
-    // clean up and go home
-    //
-    change_free(cp);
     trace(("return %p;\n", result.get()));
     trace(("}\n"));
     return result;
@@ -185,7 +181,7 @@ rpt_value_cstate::lookup(const rpt_value::pointer &rhs, bool)
 
 
 rpt_value::pointer
-rpt_value_cstate::keys()
+rpt_value_cstate::keys(void)
     const
 {
     trace(("rpt_value_cstate::keys(this = %p)\n{\n", this));
@@ -204,7 +200,7 @@ rpt_value_cstate::keys()
 
 
 rpt_value::pointer
-rpt_value_cstate::count()
+rpt_value_cstate::count(void)
     const
 {
     trace(("rpt_value_cstate::count(this = %p)\n{\n", this));
@@ -216,7 +212,7 @@ rpt_value_cstate::count()
 
 
 const char *
-rpt_value_cstate::type_of()
+rpt_value_cstate::type_of(void)
     const
 {
     trace(("rpt_value_cstate::type_of()\n{\n"));
@@ -228,7 +224,7 @@ rpt_value_cstate::type_of()
 
 
 bool
-rpt_value_cstate::is_a_struct()
+rpt_value_cstate::is_a_struct(void)
     const
 {
     return true;
@@ -236,7 +232,7 @@ rpt_value_cstate::is_a_struct()
 
 
 const char *
-rpt_value_cstate::name()
+rpt_value_cstate::name(void)
     const
 {
     return "cstate";

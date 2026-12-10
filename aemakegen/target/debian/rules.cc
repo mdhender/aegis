@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008-2012 Peter Miller
+// Copyright (C) 2008-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -80,6 +80,15 @@ target_debian::gen_rules(void)
         "\n"
         "# Uncomment this to turn on verbose mode.\n"
         "#export DH_VERBOSE=1\n"
+        //
+        // The autorevonf(1) man page says: "The environment variables
+        // AUTOCONF, AUTOHEADER, AUTOMAKE, ACLOCAL, AUTOPOINT,
+        // LIBTOOLIZE are honored."
+        //
+        // "#export AUTOCONF = true\n" // to disable re-running, by run true(1)
+        // "#export AUTOHEADER = true\n" // disable re-running, by run true(1)
+        // "#export AUTOMAKE = true\n" // to disable re-running, by run true(1)
+        // "#export ACLOCAL = true\n" // to disable re-running, by run true(1)
         "\n"
         "CFLAGS = -Wall -g\n"
         "ifneq (,$(findstring noopt,$(DEB_BUILD_OPTIONS)))\n"
@@ -97,6 +106,8 @@ target_debian::gen_rules(void)
         rhs.push_back("configure");
         nstring_list body;
         body.push_back("dh_testdir");
+        body.push_back("dh_autotools-dev_updateconfig");
+        body.push_back("dh_autoreconf");
         nstring command =
             "sh configure"
             " --prefix=/usr"
@@ -171,6 +182,8 @@ target_debian::gen_rules(void)
         body.push_back("dh_testroot");
         body.push_back("rm -f build-stamp");
         body.push_back("test ! -f Makefile || $(MAKE) distclean");
+        body.push_back("dh_autoreconf_clean");
+        body.push_back("dh_autotools-dev_restoreconfig");
         body.push_back("dh_clean");
         location_comment(__FILE__, __LINE__);
         print_rule(lhs, rhs, body);
@@ -190,8 +203,8 @@ target_debian::gen_rules(void)
         nstring_list body;
         body.push_back("dh_testdir");
         body.push_back("dh_testroot");
-        body.push_back("dh_clean -k");
-        body.push_back("dh_installdirs -A --list-missing");
+        body.push_back("dh_prep");
+        body.push_back("dh_installdirs -A");
         body.push_back("mkdir -p $(CURDIR)/debian/tmp/usr/lib");
         body.push_back("mkdir -p $(CURDIR)/debian/tmp/usr/share");
         body.push_back("$(MAKE) DESTDIR=$(CURDIR)/debian/tmp install");

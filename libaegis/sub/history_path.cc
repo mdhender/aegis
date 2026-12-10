@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2005-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2005-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -85,7 +85,7 @@ sub_history_path(sub_context_ty *scp, const wstring_list &arg)
     //
     // Use the source record to find the history path.
     //
-    nstring hfn(project_history_filename_get(cp->pp, src));
+    nstring hfn(project_history_filename_get(cp->project_get(), src));
 
     //
     // build the result

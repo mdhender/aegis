@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -23,27 +23,40 @@
 
 input_crop::~input_crop()
 {
-    trace(("~input_crop()\n{\n"));
+    trace(("%s\n", __PRETTY_FUNCTION__));
     if (pos < maximum)
+    {
+        trace(("deeper->skip(%ld)\n", maximum - pos));
         deeper->skip(maximum - pos);
-    trace(("}\n"));
+    }
 }
 
 
-input_crop::input_crop(input &arg1, size_t arg2) :
-    deeper(arg1),
-    maximum(arg2),
+input_crop::input_crop(const input::pointer &a_deeper, size_t a_maximum) :
+    deeper(a_deeper),
+    maximum(a_maximum),
     pos(0)
 {
-    trace(("input_crop()\n"));
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    trace(("maximum = %ld\n", (long)maximum));
+}
+
+
+input_crop::pointer
+input_crop::create(const input::pointer &a_deeper, size_t a_maximum)
+{
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    return pointer(new input_crop(a_deeper, a_maximum));
 }
 
 
 ssize_t
 input_crop::read_inner(void *data, size_t len)
 {
-    trace(("input_crop::read_inner()\n{\n"));
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
 
+    if (pos >= maximum)
+        return 0;
     if (pos + len > maximum)
     {
         //
@@ -62,41 +75,47 @@ input_crop::read_inner(void *data, size_t len)
 
 
 off_t
-input_crop::ftell_inner()
+input_crop::ftell_inner(void)
 {
-    trace(("input_crop::ftell_inner => %ld\n", (long)pos));
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    trace(("return %ld\n", (long)pos));
     return pos;
 }
 
 
 nstring
-input_crop::name()
+input_crop::name(void)
 {
-    trace(("input_crop::name()\n"));
+    trace(("%s\n", __PRETTY_FUNCTION__));
     if (name_cache.empty())
         name_cache = deeper->name();
+    trace(("  return %s\n", name_cache.quote_c().c_str()));
     return name_cache;
 }
 
 
 off_t
-input_crop::length()
+input_crop::length(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    trace(("return %ld\n", (long)maximum));
     return maximum;
 }
 
 
 void
-input_crop::keepalive()
+input_crop::keepalive(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     deeper->keepalive();
 }
 
 
 bool
-input_crop::is_remote()
+input_crop::is_remote(void)
     const
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     return deeper->is_remote();
 }
 

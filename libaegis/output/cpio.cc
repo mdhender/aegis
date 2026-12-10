@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -30,15 +30,22 @@ output_cpio::~output_cpio()
     // Emit the archive trailer.
     // (An empty file with a magic name.)
     //
-    nstring trailer("TRAILER!!!");
-    output_cpio_child::create(deeper, trailer, 0L, mtime);
+    nstring fn("TRAILER!!!");
+    output_cpio_child::create(deeper, fn, 0L, mtime);
 }
 
 
-output_cpio::output_cpio(const output::pointer &arg1, time_t a_mtime) :
-    deeper(arg1),
+output_cpio::output_cpio(const output::pointer &a_deeper, time_t a_mtime) :
+    deeper(a_deeper),
     mtime(a_mtime)
 {
+}
+
+
+output_cpio::pointer
+output_cpio::create(const output::pointer &a_deeper, time_t a_mtime)
+{
+    return pointer(new output_cpio(a_deeper, a_mtime));
 }
 
 

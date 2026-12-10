@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2004-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2004-2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2007, 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -18,70 +18,68 @@
 //      <http://www.gnu.org/licenses/>.
 //
 
+#include <common/str_list.h>
+#include <common/symtab.h>
 #include <libaegis/change.h>
 #include <libaegis/change/lock_sync.h>
 #include <libaegis/lock.h>
-#include <common/str_list.h>
-#include <common/symtab.h>
 
 
 void
-change_lock_sync(change::pointer cp)
+change::lock_sync(void)
 {
-    if (cp->lock_magic != lock_magic())
-        change_lock_sync_forced(cp);
+    if (lock_magic != ::lock_magic())
+        lock_sync_forced();
 }
 
 
 void
-change_lock_sync_forced(change::pointer cp)
+change::lock_sync_forced(void)
 {
-    size_t          j;
+    lock_magic = ::lock_magic();
 
-    cp->lock_magic = lock_magic();
-
-    if (cp->cstate_data && !cp->cstate_is_a_new_file)
+    if (cstate_data && !cstate_is_a_new_file)
     {
-        cstate_type.free(cp->cstate_data);
-        cp->cstate_data = 0;
+        cstate_type.free(cstate_data);
+        cstate_data = 0;
     }
-    if (cp->fstate_data && !cp->fstate_is_a_new_file)
+    if (fstate_data && !fstate_is_a_new_file)
     {
-        fstate_type.free(cp->fstate_data);
-        cp->fstate_data = 0;
+        fstate_type.free(fstate_data);
+        fstate_data = 0;
     }
-    if (cp->fstate_stp)
+    if (fstate_stp)
     {
-        delete cp->fstate_stp;
-        cp->fstate_stp = 0;
+        delete fstate_stp;
+        fstate_stp = 0;
     }
-    if (cp->fstate_uuid_stp)
+    if (fstate_uuid_stp)
     {
-        delete cp->fstate_uuid_stp;
-        cp->fstate_uuid_stp = 0;
+        delete fstate_uuid_stp;
+        fstate_uuid_stp = 0;
     }
-    if (cp->pfstate_data)
+    if (pfstate_data)
     {
-        fstate_type.free(cp->pfstate_data);
-        cp->pfstate_data = 0;
+        fstate_type.free(pfstate_data);
+        pfstate_data = 0;
     }
-    if (cp->pfstate_stp)
+    if (pfstate_stp)
     {
-        delete cp->pfstate_stp;
-        cp->pfstate_stp = 0;
+        delete pfstate_stp;
+        pfstate_stp = 0;
     }
-    if (cp->pfstate_uuid_stp)
+    if (pfstate_uuid_stp)
     {
-        delete cp->pfstate_uuid_stp;
-        cp->pfstate_uuid_stp = 0;
+        delete pfstate_uuid_stp;
+        pfstate_uuid_stp = 0;
     }
 
-    for (j = 0; j < view_path_MAX; ++j)
+    for (size_t j = 0; j < view_path_MAX; ++j)
     {
-        if (cp->file_list[j])
+        if (file_list[j])
         {
-            delete cp->file_list[j];
-            cp->file_list[j] = 0;
+            delete file_list[j];
+            file_list[j] = 0;
         }
     }
 }

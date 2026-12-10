@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2009, 2010, 2012 Peter Miller
+// Copyright (C) 2009, 2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -107,7 +107,7 @@ validation_debian_copyright::run(change::pointer cp)
     bool copyright_seen = false;
     bool public_domain_seen = false;
     os_become_orig();
-    input ip = input_file_open(path);
+    input::pointer ip = input_file::open(path);
     for (;;)
     {
         nstring line;
@@ -129,7 +129,7 @@ validation_debian_copyright::run(change::pointer cp)
         if (s && strstr(s, who.c_str()))
             public_domain_seen = true;
     }
-    ip.close();
+    ip.reset();
     os_become_undo();
     if (!copyright_seen && !public_domain_seen)
     {

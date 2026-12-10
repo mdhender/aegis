@@ -1,7 +1,7 @@
 //
 //      aegis - project change supervisor
 //      Copyright (C) 2005 Matthew Lee;
-//      Copyright (C) 2006-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 2006-2009, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -42,7 +42,7 @@
 
 
 static void
-postprocess(input &ip)
+postprocess(const input::pointer &ip)
 {
     printf("Content-Type: application/rss+xml\n\n");
     nstring line;
@@ -90,10 +90,10 @@ get_rss(project *pp, string_ty *, string_list_ty *modifier)
     // placeholders with real script names and dumped to stdout.
     //
     change::pointer pcp = pp->change_get();
-    if (pcp->is_a_branch() && modifier->nstrings >= 1)
+    if (pcp->is_a_branch() && modifier->size() >= 1)
     {
         // Read the filename from the second modifier.
-        nstring rss_filename(modifier->string[0]->str_text);
+        nstring rss_filename(modifier->front()->str_text);
 
         // Figure out the full path to the RSS file and check it exists.
         nstring path(project_rss_path_get(pp, 1));
@@ -105,14 +105,9 @@ get_rss(project *pp, string_ty *, string_list_ty *modifier)
         {
             // Read in the file.  Replace the script name placeholders with
             // real script names and write to stdout.
-            input ip = input_file_open(path.get_ref());
-            assert(ip.is_open());
-            if (ip.is_open())
-            {
-                postprocess(ip);
-                ip.close();
-                return;
-            }
+            input::pointer ip = input_file::open(path);
+            postprocess(ip);
+            return;
         }
     }
 
@@ -123,22 +118,22 @@ get_rss(project *pp, string_ty *, string_list_ty *modifier)
     // name.
     //
     fprintf(stderr, "%s: %d\n", __FILE__, __LINE__);
-    rss_feed fake(pp, 0, "");
+    rss_feed fake(pp, change::pointer(), "");
     fprintf(stderr, "%s: %d\n", __FILE__, __LINE__);
     fake.channel_elements_from_project();
-    if (modifier->nstrings >= 1)
-        fake.title_set(nstring(modifier->string[0]));
+    if (modifier->size() >= 1)
+        fake.title_set(nstring(modifier->front()));
     else
         fake.title_set("No Feed Name");
     if (!pcp->is_a_branch())
         fake.description_set("Not an active branch.");
-    else if (modifier->nstrings >= 1)
+    else if (modifier->size() >= 1)
         fake.description_set("No feed of this name.");
     else
         fake.description_set("No feed name specified.");
     output_memory::mpointer op = output_memory::create();
     fake.print(op);
-    input ip = new input_string(op->mkstr());
+    input::pointer ip = input_string::create(op->mkstr());
     postprocess(ip);
 }
 

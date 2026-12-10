@@ -1,7 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2007, 2008 Walter Franzini
-// Copyright (C) 2008, 2011, 2012 Peter Miller
+// Copyright (C) 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -57,11 +57,10 @@ project::change_completion_timestamp(long change_number)
             }
         }
 
-        change::pointer cp = change_alloc(this, change_number);
-        change_bind_existing(cp);
+        change::pointer cp = change::create(this, change_number);
+        cp->bind_existing();
         result = cp->completion_timestamp();
-        itab_assign (change2time_stp, cp->number, (void*)result);
-        change_free(cp);
+        itab_assign(change2time_stp, cp->number_get(), (void*)result);
     }
 
     return result;

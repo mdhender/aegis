@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2009, 2011-2014 Peter Miller
 // Copyright (C) 2006-2008, 2010 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -124,7 +124,7 @@ anticipate(string_ty *project_name, long change_number, const char *branch,
     if (branch)
         pp2 = pp->find_branch(branch);
     else
-        pp2 = project_copy(pp);
+        pp2 = pp->copy();
 
     //
     // locate user data
@@ -136,10 +136,10 @@ anticipate(string_ty *project_name, long change_number, const char *branch,
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
-    acp = change_alloc(pp2, cn2);
-    change_bind_existing(acp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
+    acp = change::create(pp2, cn2);
+    acp->bind_existing();
 
     //
     // It is an error if the change is not in the being_developed state.
@@ -192,7 +192,7 @@ anticipate(string_ty *project_name, long change_number, const char *branch,
     // then diff every file the two changes have in common.
     // Ignore all but the most obvious of combinations.
     //
-    if (!wl->nstrings)
+    if (!wl->size())
     {
         for (j = 0;; ++j)
         {
@@ -236,7 +236,7 @@ anticipate(string_ty *project_name, long change_number, const char *branch,
             }
             wl->push_back(src1_data->file_name);
         }
-        if (!wl->nstrings)
+        if (!wl->size())
             change_fatal(cp, 0, i18n("no suitable files in common"));
     }
     else
@@ -258,17 +258,17 @@ anticipate(string_ty *project_name, long change_number, const char *branch,
         acp->search_path_get(&search_path2, true);
         search_path.push_back_unique(search_path2);
         string_list_ty wl2;
-        for (j = 0; j < wl->nstrings; ++j)
+        for (j = 0; j < wl->size(); ++j)
         {
             string_ty       *s1;
             string_ty       *s2;
 
-            s1 = wl->string[j];
+            s1 = (*wl)[j];
             assert(s1->str_text[0] == '/');
             s2 = 0;
-            for (k = 0; k < search_path.nstrings; ++k)
+            for (k = 0; k < search_path.size(); ++k)
             {
-                s2 = os_below_dir(search_path.string[k], s1);
+                s2 = os_below_dir(search_path[k], s1);
                 if (s2)
                     break;
             }
@@ -291,13 +291,13 @@ anticipate(string_ty *project_name, long change_number, const char *branch,
         // confirm that each file is in both changes
         // and is sensable to compare
         //
-        for (j = 0; j < wl->nstrings; ++j)
+        for (j = 0; j < wl->size(); ++j)
         {
             fstate_src_ty   *src1_data;
             fstate_src_ty   *src2_data;
             string_ty       *s1;
 
-            s1 = wl->string[j];
+            s1 = (*wl)[j];
             src1_data = cp->file_find(nstring(s1), view_path_first);
             if (!src1_data)
             {
@@ -382,9 +382,9 @@ anticipate(string_ty *project_name, long change_number, const char *branch,
     //
     // diff each file
     //
-    log_open(change_logfile_get(cp), up, log_style);
+    log_open(cp->logfile_get(), up, log_style);
     os_throttle();
-    for (j = 0; j < wl->nstrings; ++j)
+    for (j = 0; j < wl->size(); ++j)
     {
         fstate_src_ty   *src1_data;
         string_ty       *original;
@@ -394,7 +394,7 @@ anticipate(string_ty *project_name, long change_number, const char *branch,
         int             original_unlink;
         string_ty       *s1;
 
-        s1 = wl->string[j];
+        s1 = (*wl)[j];
         src1_data = cp->file_find(nstring(s1), view_path_first);
         assert(src1_data);
 #ifdef DEBUG
@@ -508,9 +508,7 @@ anticipate(string_ty *project_name, long change_number, const char *branch,
     // verbose success message
     //
     change_verbose(cp, 0, i18n("anticipated merge complete"));
-    change_free(cp);
-    change_free(acp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 
@@ -769,7 +767,7 @@ difference_main(void)
     if (branch)
         pp2 = pp->find_branch(branch);
     else
-        pp2 = project_copy(pp);
+        pp2 = pp->copy();
 
     //
     // locate user data
@@ -781,8 +779,8 @@ difference_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // Take a lock on the appropriate row of the change table.
@@ -907,7 +905,7 @@ difference_main(void)
     // if no files were named on the command line,
     // then diff every file in the change.
     //
-    if (!wl.nstrings)
+    if (!wl.size())
     {
         if (!change_file_nth(cp, 0, view_path_first))
             change_fatal(cp, 0, i18n("no files"));
@@ -952,14 +950,14 @@ difference_main(void)
         //
         cp->search_path_get(&search_path, true);
         string_list_ty wl2;
-        for (j = 0; j < wl.nstrings; ++j)
+        for (j = 0; j < wl.size(); ++j)
         {
-            s1 = wl.string[j];
+            s1 = wl[j];
             assert(s1->str_text[0] == '/');
             s2 = 0;
-            for (k = 0; k < search_path.nstrings; ++k)
+            for (k = 0; k < search_path.size(); ++k)
             {
-                s2 = os_below_dir(search_path.string[k], s1);
+                s2 = os_below_dir(search_path[k], s1);
                 if (s2)
                     break;
             }
@@ -986,13 +984,13 @@ difference_main(void)
         // and resolve directories into files
         //
         wl2.clear();
-        for (j = 0; j < wl.nstrings; ++j)
+        for (j = 0; j < wl.size(); ++j)
         {
             string_list_ty  wl_in;
 
-            s1 = wl.string[j];
+            s1 = wl[j];
             change_file_directory_query(cp, s1, &wl_in, 0);
-            if (wl_in.nstrings)
+            if (wl_in.size())
                 wl2.push_back_unique(wl_in);
             else if (cp->file_find(nstring(s1), view_path_first))
                 wl2.push_back_unique(s1);
@@ -1026,12 +1024,12 @@ difference_main(void)
     // look for files which need to be merged
     //
     mergable_files = 0;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         //
         // find the relevant change src data
         //
-        s1 = wl.string[j];
+        s1 = wl[j];
         fstate_src_ty *src1_data = cp->file_find(nstring(s1), view_path_first);
         assert(src1_data);
         trace(("src1_data->file_name = \"%s\"\n",
@@ -1133,13 +1131,13 @@ difference_main(void)
     else
         diff_user_p = up;
 
-    log_open(change_logfile_get(cp), diff_user_p, log_style);
+    log_open(cp->logfile_get(), diff_user_p, log_style);
 
     string_ty *dd = 0;
     if (integrating)
-        dd = change_integration_directory_get(cp, 0);
+        dd = cp->integration_directory_get(false);
     else
-        dd = change_development_directory_get(cp, 0);
+        dd = cp->development_directory_get(0);
 
     os_throttle();
 
@@ -1149,7 +1147,7 @@ difference_main(void)
         // merge each file
         //
         trace(("merging...\n"));
-        for (j = 0; j < wl.nstrings; ++j)
+        for (j = 0; j < wl.size(); ++j)
         {
             fstate_src_ty   *src1_data;
             string_ty       *original;
@@ -1162,7 +1160,7 @@ difference_main(void)
             //
             // find the relevant change src data
             //
-            s1 = wl.string[j];
+            s1 = wl[j];
             src1_data = cp->file_find(nstring(s1), view_path_first);
             assert(src1_data);
 
@@ -1304,7 +1302,8 @@ difference_main(void)
             reconstruct->edit = history_version_copy(src1_data->edit_origin);
             change_file_copy_basic_attributes(reconstruct, src1_data);
 
-            p_src_data = cp->pp->file_find(src1_data, view_path_extreme);
+            p_src_data =
+                cp->project_get()->file_find(src1_data, view_path_extreme);
             if (!p_src_data)
             {
                 //
@@ -1325,7 +1324,7 @@ difference_main(void)
                 (p_src_data->edit ?
                     p_src_data->edit->revision->str_text : "")
             ));
-            if (cp->pp != pp2)
+            if (cp->project_get() != pp2)
             {
                 assert
                 (
@@ -1411,7 +1410,7 @@ difference_main(void)
             //
             assert(src2_data->edit);
             assert(src2_data->edit->revision);
-            if (cp->pp == pp2)
+            if (cp->project_get() == pp2)
             {
                 // normal merge
                 if (src1_data->edit_origin)
@@ -1481,12 +1480,12 @@ difference_main(void)
         commit();
         lock_release();
 
-        for (j = 0; j < need_new_build.nstrings; ++j)
+        for (j = 0; j < need_new_build.size(); ++j)
         {
             sub_context_ty  *scp;
 
             scp = sub_context_new();
-            sub_var_set_string(scp, "File_Name", need_new_build.string[j]);
+            sub_var_set_string(scp, "File_Name", need_new_build[j]);
             if (change_has_merge_command(cp))
                 change_error(cp, scp, i18n("$filename merged"));
             else
@@ -1499,7 +1498,7 @@ difference_main(void)
             sub_context_ty  *scp;
 
             scp = sub_context_new();
-            sub_var_set_long(scp, "Number", (long)need_new_build.nstrings);
+            sub_var_set_long(scp, "Number", (long)need_new_build.size());
             sub_var_optional(scp, "Number");
             change_error(cp, scp, i18n("merge complete"));
             sub_context_delete(scp);
@@ -1532,7 +1531,7 @@ difference_main(void)
         //
         // diff each file
         //
-        for (j = 0; j < wl.nstrings; ++j)
+        for (j = 0; j < wl.size(); ++j)
         {
             fstate_src_ty   *src1_data;
             string_ty       *path;
@@ -1543,7 +1542,7 @@ difference_main(void)
             // find the relevant change src data
             //
             trace(("j = %ld\n", (long)j));
-            s1 = wl.string[j];
+            s1 = wl[j];
             trace(("file name \"%s\"\n", s1->str_text));
             src1_data = cp->file_find(nstring(s1), view_path_first);
             if (!src1_data)
@@ -1705,8 +1704,8 @@ difference_main(void)
                 //
                 pseudo_create:
                 {
-                    string_ty *original;
-                    int org_unlink = 0;
+                    string_ty *original = 0;
+                    bool org_unlink = false;
                     if
                     (
                         src1_data->move
@@ -1724,12 +1723,7 @@ difference_main(void)
                         if (!file_exists)
                         {
                             original =
-                                project_file_version_path
-                                (
-                                    pp2bl,
-                                    src1_data,
-                                    &org_unlink
-                                );
+                                pp2bl->file_version_path(src1_data, org_unlink);
                         }
                         assert(original);
                     }
@@ -1801,7 +1795,7 @@ difference_main(void)
                 {
                     string_ty *original;
                     string_ty *input_file_name;
-                    int org_unlink = 0;
+                    bool org_unlink = false;
                     if (src2_data)
                     {
                         trace(("project file path %s\n", s1->str_text));
@@ -1823,18 +1817,13 @@ difference_main(void)
                         // baseline.
                         //
                         os_become_orig();
-                        int file_exists = os_exists(original);
+                        bool file_exists = os_exists(original);
                         os_become_undo();
                         assert(file_exists);
                         if (!file_exists)
                         {
                             original =
-                                project_file_version_path
-                                (
-                                    pp2bl,
-                                    src2_data,
-                                    &org_unlink
-                                );
+                                pp2bl->file_version_path(src2_data, org_unlink);
                         }
                     }
                     else
@@ -1936,7 +1925,7 @@ difference_main(void)
                     }
 
                     trace(("project file path \"%s\"\n", s1->str_text));
-                    int org_unlink = 0;
+                    bool org_unlink = false;
                     string_ty *original = project_file_path(pp2bl, src1_data);
                     trace_string(original->str_text);
 
@@ -1946,18 +1935,13 @@ difference_main(void)
                     // baseline.
                     //
                     os_become_orig();
-                    int file_exists = os_exists(original);
+                    bool file_exists = os_exists(original);
                     os_become_undo();
                     assert(file_exists);
                     if (!file_exists)
                     {
                         original =
-                            project_file_version_path
-                            (
-                                pp2bl,
-                                src2_data,
-                                &org_unlink
-                            );
+                            pp2bl->file_version_path(src2_data, org_unlink);
                         trace_string(original->str_text);
                     }
 
@@ -1999,8 +1983,7 @@ difference_main(void)
         //
         change_verbose(cp, 0, i18n("difference complete"));
     }
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

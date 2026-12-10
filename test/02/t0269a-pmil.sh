@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # aegis - project change supervisor.
-# Copyright (C) 2011, 2012 Peter Miller
+# Copyright (C) 2011-2014 Peter Miller
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -379,6 +379,8 @@ endif
 
 config.status: configure
 {TAB}dh_testdir
+{TAB}dh_autotools-dev_updateconfig
+{TAB}dh_autoreconf
 {TAB}sh configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc \
 {TAB}{TAB}--mandir=/usr/share/man CFLAGS="$(CFLAGS)" LDFLAGS="-Wl,-z,defs"
 
@@ -401,6 +403,8 @@ clean:
 {TAB}dh_testroot
 {TAB}rm -f build-stamp
 {TAB}test ! -f Makefile || $(MAKE) distclean
+{TAB}dh_autoreconf_clean
+{TAB}dh_autotools-dev_restoreconfig
 {TAB}dh_clean
 
 # Install the built tarball into the temporary install tree. It depends on the
@@ -408,8 +412,8 @@ clean:
 install: build
 {TAB}dh_testdir
 {TAB}dh_testroot
-{TAB}dh_clean -k
-{TAB}dh_installdirs -A --list-missing
+{TAB}dh_prep
+{TAB}dh_installdirs -A
 {TAB}mkdir -p $(CURDIR)/debian/tmp/usr/lib
 {TAB}mkdir -p $(CURDIR)/debian/tmp/usr/share
 {TAB}$(MAKE) DESTDIR=$(CURDIR)/debian/tmp install

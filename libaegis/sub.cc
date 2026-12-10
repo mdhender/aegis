@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 1991-2008, 2011, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1991-2008, 2011, 2012, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/assert.h>
@@ -132,13 +131,13 @@ enum getc_type
 };
 
 
-sub_context_ty::sub_context_ty(const char *arg1, int arg2) :
-    cp(0),
+sub_context_ty::sub_context_ty(const char *a__file__, int a__line__) :
+    cp(),
     pp(0),
     suberr(0),
     errno_sequester(errno),
-    file_name(arg1 ? arg1 : __FILE__),
-    line_number(arg1 ? (arg2 > 0 ? arg2 : 1) : __LINE__)
+    file_name(a__file__ ? a__file__ : __FILE__),
+    line_number(a__file__ ? (a__line__ > 0 ? a__line__ : 1) : __LINE__)
 {
 }
 
@@ -157,14 +156,14 @@ sub_context_ty::error_set(const char *s)
 
 
 project *
-sub_context_ty::project_get()
+sub_context_ty::project_get(void)
 {
     return pp;
 }
 
 
 change::pointer
-sub_context_ty::change_get()
+sub_context_ty::change_get(void)
 {
     return cp;
 }
@@ -245,7 +244,7 @@ static sub_functor_list globals;
 
 
 static void
-init_globals()
+init_globals(void)
 {
     if (!globals.empty())
         return;
@@ -610,7 +609,7 @@ sub_context_ty::getc_meta_undo(wchar_t c)
 
 
 wchar_t
-sub_context_ty::dollar()
+sub_context_ty::dollar(void)
 {
     trace(("dollar()\n{\n"));
     collect tmp;
@@ -1001,7 +1000,7 @@ sub_context_ty::subst_intl_project(project *a)
         assert(!pp);
         assert(!cp);
         pp = a;
-        cp = 0;
+        cp.reset();
     }
 }
 
@@ -1011,7 +1010,7 @@ sub_context_ty::subst_intl_change(change::pointer a)
 {
     assert(!pp);
     assert(!cp);
-    pp = a->pp;
+    pp = a->project_get();
     cp = a;
 }
 
@@ -1174,13 +1173,30 @@ sub_context_ty::subst_intl(const char *s)
 string_ty *
 sub_context_ty::substitute(change::pointer acp, string_ty *s)
 {
-    trace(("substitute(acp = %p, s = \"%s\")\n{\n", acp, s->str_text));
+    trace(("substitute(acp = %p, s = \"%s\")\n{\n", acp.get(), s->str_text));
     assert(acp);
     subst_intl_change(acp);
     wstring wis(s->str_text);
     wstring result_wide = subst(wis);
     string_ty *result = wstr_to_str(result_wide.get_ref());
     trace(("return \"%s\";\n", result->str_text));
+    trace(("}\n"));
+    return result;
+}
+
+
+nstring
+sub_context_ty::substitute(change::pointer acp, const nstring &s)
+{
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    trace(("acp = %p;\n", acp.get()));
+    trace_string(s);
+    assert(acp);
+    subst_intl_change(acp);
+    wstring wis(s);
+    wstring result_wide = subst(wis);
+    nstring result = result_wide.to_nstring();
+    trace(("return %s;\n", result.quote_c().c_str()));
     trace(("}\n"));
     return result;
 }
@@ -1201,11 +1217,28 @@ sub_context_ty::substitute_p(project *app, string_ty *s)
 }
 
 
+nstring
+sub_context_ty::substitute_p(project *app, const nstring &s)
+{
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    trace(("pp = %p;\n", app));
+    trace_string(s);
+    assert(app);
+    subst_intl_project(app);
+    wstring wis(s);
+    wstring result_wide = subst(wis);
+    nstring result = result_wide.to_nstring();
+    trace(("return %s;\n", result.quote_c().c_str()));
+    trace(("}\n"));
+    return result;
+}
+
+
 void
-sub_context_ty::clear()
+sub_context_ty::clear(void)
 {
     var_list.clear();
-    cp = 0;
+    cp.reset();
     pp = 0;
     errno_sequester = 0;
 }
@@ -1650,7 +1683,7 @@ sub_context_ty::errno_setx(int x)
 
 
 int
-sub_context_ty::errno_sequester_get()
+sub_context_ty::errno_sequester_get(void)
     const
 {
     return errno_sequester;

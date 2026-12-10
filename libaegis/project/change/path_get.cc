@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2006, 2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -23,19 +23,19 @@
 #include <libaegis/zero.h>
 
 
-string_ty *
+nstring
 project::change_path_get(long n)
 {
     trace(("project::change_path_get(this = %p, n = %ld)\n{\n",
         this, n));
     n = magic_zero_decode(n);
-    string_ty *s = 0;
+    nstring s;
     if (n == TRUNK_CHANGE_NUMBER)
-        s = str_format("%s/trunk", info_path_get()->str_text);
+        s = nstring::format("%s/trunk", info_path_get()->str_text);
     else
     {
         s =
-            str_format
+            nstring::format
             (
                 "%s/%ld/%3.3ld",
                 changes_path_get()->str_text,
@@ -43,7 +43,7 @@ project::change_path_get(long n)
                 n
             );
     }
-    trace(("return \"%s\";\n", s->str_text));
+    trace(("return %s;\n", s.quote_c().c_str()));
     trace(("}\n"));
     return s;
 }

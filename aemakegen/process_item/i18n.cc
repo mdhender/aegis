@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2012 Peter Miller
+// Copyright (C) 2012-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -50,6 +50,19 @@ process_item_i18n::condition(const nstring &filename)
 {
     nstring_list components;
     components.split(filename, "/");
+    // from this: "po/locale.po"
+    //   or this: "po/projectname.locale.po"
+    if
+    (
+        components.size() == 2
+    &&
+        components[0] == "po"
+    &&
+        components[1].ends_with(".po")
+    )
+        return true;
+
+    // fom this: "lib/en/LC_MESSAGES/aegis.po"
     return
         (
             components.size() >= 3
@@ -85,19 +98,70 @@ process_item_i18n::preprocess(const nstring &filename)
     //          NLSDIR ^^^^^^^^^^^^^^^^^
     //  ${datarootdir} ^^^^^^^^^^
     //
+    // The logic here MUST be the same as aemakegen/target/make/makefile.cc
+    //
     nstring_list src_parts;
-    src_parts.split(mo, "/");
-    while (src_parts.size() > 3)
-        src_parts.pop_front();
-    if (!is_a_locale_name(src_parts[0]))
+    src_parts.split(filename, "/");
+
+    nstring locale_name;
+    nstring base;
+    // e.g.: po/fubar.po
+    // NOTE: this test mut be same as
+    // aemakegen/target/make/makefile.cc
+    // target_make_makefile::process_item_i18n
+    if
+    (
+        src_parts.size() == 2
+    &&
+        src_parts[0] == "po"
+    &&
+        src_parts.back().ends_with(".po")
+    )
     {
-        fatal_raw
-        (
-            "%s: does not appear to include a locale name as the "
-                "third-last path component (%s)",
-            filename.c_str(),
-            src_parts[0].c_str()
-        );
+        // e.g.: po/ru.po
+        // e.g.: po/projetname.ru.po
+        nstring_list src_dot_parts;
+        src_dot_parts.split(src_parts[1], ".");
+        assert(src_dot_parts.back() == "po");
+        if (src_dot_parts.size() == 3)
+        {
+            locale_name = src_dot_parts[1];
+            base = src_dot_parts[0];
+        }
+        else if (src_dot_parts.size() == 2)
+        {
+            locale_name = src_dot_parts[0];
+            base = get_project_name();
+        }
+        if (!is_a_locale_name(locale_name))
+        {
+            fatal_raw
+            (
+                "%s: does not appear to include a locale name as the "
+                    "last path component (%s)",
+                filename.c_str(),
+                src_parts.back().c_str()
+            );
+        }
+    }
+    else
+    {
+        // e.g.: datadir/ru/LC_MESSAGES/aegis.po
+        while (src_parts.size() > 3)
+            src_parts.pop_front();
+        // e.g.: ru/LC_MESSAGES/aegis.po
+        locale_name = src_parts[0];
+        if (!is_a_locale_name(locale_name))
+        {
+            fatal_raw
+            (
+                "%s: does not appear to include a locale name as the "
+                    "third-last path component (%s)",
+                filename.c_str(),
+                src_parts[0].c_str()
+            );
+        }
+        base = src_parts[2].trim_extension();
     }
     if (!data.have_nlsdir())
     {
@@ -109,7 +173,12 @@ process_item_i18n::preprocess(const nstring &filename)
             filename.c_str()
         );
     }
-    nstring dst = "$(NLSDIR)/" + src_parts.unsplit("/");
+    //
+    // something like "/usr/share/locale/ru/LC_MESSAGES/aegis.mo"
+    //          NLSDIR ^^^^^^^^^^^^^^^^^
+    //  ${datarootdir} ^^^^^^^^^^
+    //
+    nstring dst = "$(NLSDIR)/" + locale_name + "/LC_MESSAGES/" + base + ".mo";
     data.remember_install_i18n(dst);
     data.set_install_data_macro();
 }

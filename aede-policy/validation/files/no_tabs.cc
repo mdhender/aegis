@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2007, 2008, 2010, 2012 Peter Miller
+// Copyright (C) 2007, 2008, 2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
 #include <libaegis/change/branch.h>
 #include <libaegis/change/file.h>
 #include <libaegis/cstate.fmtgen.h>
-#include <libaegis/input/file_text.h>
+#include <libaegis/input/file.h>
 #include <libaegis/os.h>
 #include <libaegis/sub.h>
 
@@ -112,7 +112,7 @@ validation_files_no_tabs::check(change::pointer cp, fstate_src_ty *src)
 
     os_become_orig();
     bool ok = true;
-    input ip = input_file_text_open(path);
+    input::pointer ip = input_file::open_text(nstring(path));
     for (;;)
     {
         int c = ip->getch();
@@ -129,7 +129,7 @@ validation_files_no_tabs::check(change::pointer cp, fstate_src_ty *src)
             break;
         }
     }
-    ip.close();
+    ip.reset();
     os_become_undo();
     if (!ok)
     {

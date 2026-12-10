@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1997, 1999, 2000, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1997, 1999, 2000, 2002-2008, 2011-2014 Peter Miller
 // Copyright (C) 2007 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -27,22 +27,11 @@
 class string_list_ty; // forward
 class nstring; // forward
 
-/** Deprecated.  Use change::file_path instead. */
-string_ty *change_file_path(change::pointer cp, string_ty *file_name)
-    DEPRECATED;
+DEPRECATED // use change::file_source instead
+string_ty *change_file_source(const change::pointer &cp, string_ty * filename);
 
-/** Deprecated. Use change::file_path_by_uuid instead. */
-string_ty *change_file_path_by_uuid(change::pointer cp, string_ty *uuid)
-    DEPRECATED;
-
-/** Deprecated.  Use change::file_path instead. */
-string_ty *change_file_path(change::pointer cp, fstate_src_ty *src)
-    DEPRECATED;
-
-string_ty *change_file_version_path(change::pointer cp, fstate_src_ty *src,
-    int *unlink_p);
-string_ty *change_file_source(change::pointer , string_ty *);
-void change_file_remove(change::pointer , string_ty *);
+DEPRECATED // use change::file_remove instead
+void change_file_remove(const change::pointer &cp, string_ty *filename);
 
 void change_file_remove_all(change::pointer );
 fstate_src_ty *change_file_nth(change::pointer , size_t, view_path_ty);

@@ -1,81 +1,72 @@
 //
-//	aegis - project change supervisor
-//	Copyright (C) 2001, 2003-2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2001, 2003-2008, 2014 Peter Miller
 //
-//	This program is free software; you can redistribute it and/or modify
-//	it under the terms of the GNU General Public License as published by
-//	the Free Software Foundation; either version 3 of the License, or
-//	(at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or
+// (at your option) any later version.
 //
-//	This program is distributed in the hope that it will be useful,
-//	but WITHOUT ANY WARRANTY; without even the implied warranty of
-//	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//	GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
 //
-//	You should have received a copy of the GNU General Public License
-//	along with this program. If not, see
-//	<http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see
+// <http://www.gnu.org/licenses/>.
 //
 
-#include <aeimport/format/private.h>
+#include <common/nstring/list.h>
+#include <libaegis/os.h>
+
 #include <aeimport/format/rcs.h>
 #include <aeimport/format/rcs/gram.h>
 #include <aeimport/format/version.h>
-#include <common/str_list.h>
-#include <libaegis/os.h>
 
 
-static void
-destructor(format_ty *)
+format_rcs::~format_rcs()
 {
 }
 
 
-static int
-is_a_candidate(format_ty *, string_ty *filename)
+format_rcs::format_rcs()
 {
-    return
-	(
-	    filename->str_length > 2
-	&&
-	    filename->str_text[filename->str_length - 2] == ','
-	&&
-	    filename->str_text[filename->str_length - 1] == 'v'
-	);
 }
 
 
-static string_ty *
-sanitize(format_ty *, string_ty *filename, int last_part)
+format_rcs::pointer
+format_rcs::create(void)
 {
-    static string_ty *rcs =	    0;
-    static string_ty *cvs =	    0;
-    static string_ty *attic =	    0;
+    return pointer(new format_rcs());
+}
 
-    if (!rcs)
-    {
-	rcs = str_from_c("RCS");
-	cvs = str_from_c("CVS");
-	attic = str_from_c("Attic");
-    }
 
+bool
+format_rcs::is_a_candidate(const nstring &filename)
+{
+    return filename.ends_with(",v");
+}
+
+
+nstring
+format_rcs::sanitize(const nstring &filename, bool last_part)
+{
     //
     // Break the filename into path elements.
     //
-    string_list_ty sl;
+    nstring_list sl;
     sl.split(filename, "/");
 
     //
     // Get rid of path elements named "RCS" or "CVS" or "Attic".
     //
-    string_list_ty sl2;
-    for (size_t j = 0; j < sl.nstrings; ++j)
+    nstring_list sl2;
+    for (size_t j = 0; j < sl.size(); ++j)
     {
-	string_ty	*s;
-
-	s = sl.string[j];
-	if (!str_equal(s, rcs) && !str_equal(s, cvs) && !str_equal(s, attic))
-	    sl2.push_back(s);
+        nstring s = sl[j];
+        if (s != "RCS" && s != "CVS" && s != "Attic")
+            sl2.push_back(s);
     }
 
     if (last_part)
@@ -83,23 +74,14 @@ sanitize(format_ty *, string_ty *filename, int last_part)
         //
         // Remove the ",v" from the end of the last path element.
         //
-        if (sl2.nstrings)
+        if (sl2.size())
         {
-            string_ty	*s;
-
-            s = sl2.string[sl2.nstrings - 1];
-            if
-            (
-                s->str_length >= 2
-            &&
-                s->str_text[s->str_length - 2] == ','
-            &&
-                s->str_text[s->str_length - 1] == 'v'
-            )
+            nstring s = sl2.back();
+            if (s.ends_with(",v"))
             {
-                sl2.string[sl2.nstrings - 1] =
-                    str_n_from_c(s->str_text, s->str_length - 2);
-                str_free(s);
+                s = s.substr(0, s.size() - 2);
+                sl2.pop_back();
+                sl2.push_back(s);
             }
         }
     }
@@ -111,93 +93,84 @@ sanitize(format_ty *, string_ty *filename, int last_part)
 }
 
 
-static format_version_ty *
-read_versions(format_ty *, string_ty *physical, string_ty *logical)
+format_version *
+format_rcs::read_versions(const nstring &physical, const nstring &logical)
 {
     return rcs_parse(physical, logical);
 }
 
 
-static string_ty *
-history_put(format_ty *)
+nstring
+format_rcs::history_put(void)
 {
     return
-	str_from_c
-	(
-	    "ci -u -d -M -m${quote ($version) ${change description}} "
-		"-t/dev/null ${quote $input} ${quote $history,v}; "
-	    "rcs -U ${quote $history,v}"
-	);
+        (
+            "ci -u -d -M -m${quote ($version) ${change description}} "
+                "-t/dev/null ${quote $input} ${quote $history,v}; "
+            "rcs -U ${quote $history,v}"
+        );
 }
 
 
-static string_ty *
-history_get(format_ty *)
+nstring
+format_rcs::history_get(void)
 {
     return
-	str_from_c
-	(
-	    "co -r${quote $edit} -p ${quote $history,v} > ${quote $output}"
-	);
+        (
+            "co -r${quote $edit} -p ${quote $history,v} > ${quote $output}"
+        );
 }
 
 
-static string_ty *
-history_query(format_ty	*)
+nstring
+format_rcs::history_query(void)
 {
     return
-	str_from_c
-	(
-	    "rlog -r ${quote $history,v} | awk '/^revision/ {print $$2}'"
-	);
+        (
+            "rlog -r ${quote $history,v} | awk '/^revision/ {print $$2}'"
+        );
 }
 
 
-static string_ty *
-diff(format_ty *)
+nstring
+format_rcs::diff(void)
 {
     //
     // I'd prefer to say "diff -U10", but we can't rely on GNU
-    // Diff being installed everywhere.	 It's a risk even using
+    // Diff being installed everywhere.  It's a risk even using
     // a context diff, because not all non-GNU diff progs have -c.
     //
     return
-	str_from_c
-	(
-	    "set +e; "
-	    CONF_DIFF " "
+        (
+            "set +e; "
+            CONF_DIFF " "
 #ifdef HAVE_GNU_DIFF
-		"-U10 --text "
+                "-U10 --text "
 #else
-		"-c "
+                "-c "
 #endif
-		"${quote $original} ${quote $input} > ${quote $output}; "
-	    "test $? -le 1"
-	);
+                "${quote $original} ${quote $input} > ${quote $output}; "
+            "test $? -le 1"
+        );
 }
 
 
-static string_ty *
-merge(format_ty *)
+nstring
+format_rcs::merge(void)
 {
     return
-	str_from_c
-	(
-	    "set +e; "
-	    "merge -p -L baseline -L C$c ${quote $mostrecent} "
-		"${quote $original} ${quote $input} > ${quote $output}; "
-	    "test $? -le 1"
-	);
+        (
+            "set +e; "
+            "merge -p -L baseline -L C$c ${quote $mostrecent} "
+                "${quote $original} ${quote $input} > ${quote $output}; "
+            "test $? -le 1"
+        );
 }
 
 
-static void
-unlock(format_ty *, string_ty *filename)
+void
+format_rcs::unlock(const nstring &filename)
 {
-    int		    flags;
-    string_ty	    *cmd;
-    string_ty	    *qfn;
-
     //
     // -b   means resume working from the trunk, not a branch
     // -e   means get rid of any access list
@@ -208,33 +181,20 @@ unlock(format_ty *, string_ty *filename)
     //
     // There doesn't seem to be an option to get rid of all locks.
     //
-    qfn = str_quote_shell(filename);
-    cmd = str_format("rcs -b -e -M -q -U %s", qfn->str_text);
-    str_free(qfn);
-    flags = OS_EXEC_FLAG_ERROK;
-    os_execute(cmd, flags, os_curdir());
-    str_free(cmd);
+    nstring qfn = filename.quote_shell();
+    nstring cmd = "rcs -b -e -M -q -U " + qfn;
+    int flags = OS_EXEC_FLAG_ERROK;
+    nstring dir = ".";
+    os_execute(cmd, flags, dir);
 }
 
 
-static format_vtable_ty vtbl =
+bool
+format_rcs::valid(void)
+    const
 {
-    sizeof(format_ty),
-    destructor,
-    is_a_candidate,
-    sanitize,
-    read_versions,
-    history_put,
-    history_get,
-    history_query,
-    diff,
-    merge,
-    unlock,
-};
-
-
-format_ty *
-format_rcs_new()
-{
-    return format_new(&vtbl);
+    return format::valid();
 }
+
+
+// vim: set ts=8 sw=4 et :

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2006, 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -82,13 +82,13 @@ list_change_details_columns::list(change::pointer cp, bool recurse)
     //
     if (cstate_data->branch)
     {
-        if (cp->number == TRUNK_CHANGE_NUMBER)
+        if (cp->is_trunk())
         {
             string_ty *line1 =
                 str_format
                 (
                     "Project \"%s\"",
-                    project_name_get(cp->pp).c_str()
+                    project_name_get(cp->project_get()).c_str()
                 );
             colp->title(line1->str_text, "Project Details");
             str_free(line1);
@@ -99,8 +99,8 @@ list_change_details_columns::list(change::pointer cp, bool recurse)
                 str_format
                 (
                     "Project \"%s.%ld\"",
-                    project_name_get(cp->pp).c_str(),
-                    magic_zero_decode(cp->number)
+                    project_name_get(cp->project_get()).c_str(),
+                    cp->number_get_mzd()
                 );
             colp->title(line1->str_text, "Branch Details");
             str_free(line1);
@@ -112,8 +112,8 @@ list_change_details_columns::list(change::pointer cp, bool recurse)
             str_format
             (
                 "Project \"%s\", Change %ld",
-                project_name_get(cp->pp).c_str(),
-                magic_zero_decode(cp->number)
+                project_name_get(cp->project_get()).c_str(),
+                cp->number_get_mzd()
             );
         colp->title(line1->str_text, "Change Details");
         str_free(line1);
@@ -124,17 +124,18 @@ list_change_details_columns::list(change::pointer cp, bool recurse)
     //
     head_col->fputs("NAME");
     colp->eoln();
-    body_col->fprintf("Project \"%s\"", project_name_get(cp->pp).c_str());
+    body_col->fprintf("Project \"%s\"",
+        project_name_get(cp->project_get()).c_str());
     if (cstate_data->delta_number)
         body_col->fprintf(", Delta %ld", cstate_data->delta_number);
     if
     (
-        cp->number != TRUNK_CHANGE_NUMBER
+        cp->is_trunk()
     &&
         (cstate_data->state < cstate_state_completed || option_verbose_get())
     )
     {
-        body_col->fprintf(", Change %ld", magic_zero_decode(cp->number));
+        body_col->fprintf(", Change %ld", cp->number_get_mzd());
     }
     if (cstate_data->uuid && option_verbose_get())
     {
@@ -249,14 +250,14 @@ list_change_details_columns::list(change::pointer cp, bool recurse)
         //
         // list the sub changes
         //
-        project *sub_pp = cp->pp->bind_branch(cp);
+        project *sub_pp = cp->project_get()->bind_branch(cp);
         for (size_t j = 0;; ++j)
         {
             long sub_cn;
             if (!project_change_nth(sub_pp, j, &sub_cn))
                 break;
-            change::pointer sub_cp = change_alloc(sub_pp, sub_cn);
-            change_bind_existing(sub_cp);
+            change::pointer sub_cp = change::create(sub_pp, sub_cn);
+            sub_cp->bind_existing();
 
             cstate_ty *sub_cstate_data = sub_cp->cstate_get();
             number_col->fprintf("%4ld", magic_zero_decode(sub_cn));
@@ -266,7 +267,6 @@ list_change_details_columns::list(change::pointer cp, bool recurse)
                 description_col->fputs(sub_cstate_data->brief_description);
             }
             colp->eoln();
-            change_free(sub_cp);
         }
 
         colp->forget(number_col);
@@ -493,16 +493,15 @@ list_change_details_columns::list(change::pointer cp, bool recurse)
             (
                 cstate_data->state == cstate_state_being_developed
             &&
-                !change_file_up_to_date(cp->pp, src_data)
+                !change_file_up_to_date(cp->project_get(), src_data)
             )
             {
-                fstate_src_ty   *psrc_data;
-
                 //
                 // The current head revision of the branch may not equal
                 // the version "originally" copied.
                 //
-                psrc_data = cp->pp->file_find(src_data, view_path_extreme);
+                fstate_src_ty *psrc_data =
+                    cp->project_get()->file_find(src_data, view_path_extreme);
                 if (psrc_data && psrc_data->edit)
                 {
                     assert(psrc_data->edit->revision);
@@ -660,18 +659,17 @@ list_change_details_columns::list(change::pointer cp, bool recurse)
     //
     if (cstate_data->branch && recurse)
     {
-        project *sub_pp = cp->pp->bind_branch(cp);
+        project *sub_pp = cp->project_get()->bind_branch(cp);
         for (size_t j = 0;; ++j)
         {
             long sub_cn;
             if (!project_change_nth(sub_pp, j, &sub_cn))
                 break;
 
-            change::pointer sub_cp = change_alloc(sub_pp, sub_cn);
-            change_bind_existing(sub_cp);
+            change::pointer sub_cp = change::create(sub_pp, sub_cn);
+            sub_cp->bind_existing();
             colp->eject();
             list(sub_cp, true);
-            change_free(sub_cp);
         }
     }
     trace(("}\n"));

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2003-2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,18 +24,25 @@
 input_822wrap::~input_822wrap()
 {
     trace(("input_822wrap::~input_822wrap(this = %p)\n{\n", this));
-    pullback_transfer(deeper);
+    deeper->pullback_transfer(this);
     trace(("}\n"));
 }
 
 
-input_822wrap::input_822wrap(input &arg) :
-    deeper(arg),
+input_822wrap::input_822wrap(const input::pointer &a_deeper) :
+    deeper(a_deeper),
     pos(0),
     column(0)
 {
     trace(("input_822wrap::input_822wrap(this = %p)\n{\n", this));
     trace(("}\n"));
+}
+
+
+input_822wrap::pointer
+input_822wrap::create(const input::pointer &a_deeper)
+{
+    return pointer(new input_822wrap(a_deeper));
 }
 
 
@@ -82,35 +89,35 @@ input_822wrap::read_inner(void *data, size_t len)
 
 
 off_t
-input_822wrap::ftell_inner()
+input_822wrap::ftell_inner(void)
 {
     return pos;
 }
 
 
 nstring
-input_822wrap::name()
+input_822wrap::name(void)
 {
     return deeper->name();
 }
 
 
 off_t
-input_822wrap::length()
+input_822wrap::length(void)
 {
     return -1;
 }
 
 
 void
-input_822wrap::keepalive()
+input_822wrap::keepalive(void)
 {
     deeper->keepalive();
 }
 
 
 bool
-input_822wrap::is_remote()
+input_822wrap::is_remote(void)
     const
 {
     return deeper->is_remote();

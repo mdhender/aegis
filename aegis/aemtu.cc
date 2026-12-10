@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2002-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -199,7 +199,7 @@ make_transparent_undo_main(void)
         }
         arglex();
     }
-    if (!wl.nstrings)
+    if (!wl.size())
         fatal_intl(0, i18n("no file names"));
 
     //
@@ -224,8 +224,8 @@ make_transparent_undo_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // lock the change file
@@ -233,7 +233,7 @@ make_transparent_undo_main(void)
     change_cstate_lock_prepare(cp);
     lock_take();
 
-    log_open(change_logfile_get(cp), up, log_style);
+    log_open(cp->logfile_get(), up, log_style);
 
     //
     // It is an error if the change is not in the in_development state.
@@ -264,11 +264,11 @@ make_transparent_undo_main(void)
 
     string_list_ty wl2;
     number_of_errors = 0;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         string_list_ty  wl_in;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         if (s1->str_text[0] == '/')
             s2 = str_copy(s1);
         else
@@ -288,14 +288,14 @@ make_transparent_undo_main(void)
         if (!s2)
         {
             scp = sub_context_new();
-            sub_var_set_string(scp, "File_Name", wl.string[j]);
+            sub_var_set_string(scp, "File_Name", wl[j]);
             change_error(cp, scp, i18n("$filename unrelated"));
             sub_context_delete(scp);
             ++number_of_errors;
             continue;
         }
         change_file_directory_query(cp, s2, &wl_in, 0);
-        if (wl_in.nstrings)
+        if (wl_in.size())
         {
             int             used;
 
@@ -306,12 +306,12 @@ make_transparent_undo_main(void)
             // the aecp command.
             //
             used = 0;
-            for (k = 0; k < wl_in.nstrings; ++k)
+            for (k = 0; k < wl_in.size(); ++k)
             {
                 string_ty       *s3;
                 fstate_src_ty   *src_data;
 
-                s3 = wl_in.string[k];
+                s3 = wl_in[k];
                 src_data = cp->file_find(nstring(s3), view_path_first);
                 assert(src_data);
                 if (src_data)
@@ -349,7 +349,7 @@ make_transparent_undo_main(void)
                     sub_var_set_string(scp, "File_Name", s2);
                 else
                     sub_var_set_charstar(scp, "File_Name", ".");
-                sub_var_set_long(scp, "Number", (long)wl_in.nstrings);
+                sub_var_set_long(scp, "Number", (long)wl_in.size());
                 sub_var_optional(scp, "Number");
                 change_error
                 (
@@ -385,11 +385,11 @@ make_transparent_undo_main(void)
     // 1. is already part of the change
     // 2. is being made transparent by this change
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         fstate_src_ty   *src_data;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         src_data = cp->file_find(nstring(s1), view_path_first);
         if (!src_data)
         {
@@ -429,7 +429,7 @@ make_transparent_undo_main(void)
             src_data->file_fp = 0;
         }
     }
-    if (!wl.nstrings)
+    if (!wl.size())
     {
         error_intl(0, i18n("no file names"));
         ++number_of_errors;
@@ -448,11 +448,11 @@ make_transparent_undo_main(void)
     // if it still exists.
     // Remove the difference file, too.
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         int             exists;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         s2 = cp->file_path(s1);
         assert(s2);
         up->become_begin();
@@ -504,8 +504,8 @@ make_transparent_undo_main(void)
     // Remove each file from the change file,
     // and write it back out.
     //
-    for (j = 0; j < wl.nstrings; ++j)
-        change_file_remove(cp, wl.string[j]);
+    for (j = 0; j < wl.size(); ++j)
+        cp->file_remove(wl[j]);
 
     //
     // the number of files changed,
@@ -549,10 +549,10 @@ make_transparent_undo_main(void)
     //
     // verbose success message
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         scp = sub_context_new();
-        sub_var_set_string(scp, "File_Name", wl.string[j]);
+        sub_var_set_string(scp, "File_Name", wl[j]);
         change_verbose
         (
             cp,
@@ -562,8 +562,7 @@ make_transparent_undo_main(void)
         sub_context_delete(scp);
     }
 
-    project_free(pp);
-    change_free(cp);
+    pp->free();
     trace(("}\n"));
 }
 

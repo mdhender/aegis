@@ -1,20 +1,19 @@
 //
-//	aegis - project change supervisor
-//	Copyright (C) 2004-2006, 2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2004-2006, 2008, 2014 Peter Miller
 //
-//	This program is free software; you can redistribute it and/or modify
-//	it under the terms of the GNU General Public License as published by
-//	the Free Software Foundation; either version 3 of the License, or
-//	(at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//	This program is distributed in the hope that it will be useful,
-//	but WITHOUT ANY WARRANTY; without even the implied warranty of
-//	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//	GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//	You should have received a copy of the GNU General Public License
-//	along with this program. If not, see
-//	<http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef AE_CVS_SERVER_SERVER_H
@@ -81,7 +80,7 @@ int server_file_mode_get(server_ty *);
   * input source suitabl for reading the contents of a file from.
   * Use input_delete when you are done with it.
   */
-input server_file_contents_get(server_ty *);
+input::pointer server_file_contents_get(server_ty *);
 
 /**
   * The server_error function is used to queue an ok response to
@@ -130,11 +129,11 @@ int server_directory_required(server_ty *, const char *caption);
   * an error message will be sent to the client, too.
   *
   * @param sp
-  *	Server context (client in particular) to run the command.
+  *     Server context (client in particular) to run the command.
   * @param cmd
-  *	This is the command to be executed.
+  *     This is the command to be executed.
   * @returns
-  *	This function returns true (non-zero) on success, and false
+  *     This function returns true (non-zero) on success, and false
   *     (zero) on failure.
   */
 int server_execute(server_ty *sp, string_ty *cmd);
@@ -233,3 +232,4 @@ string_ty *server_directory_calc_client_side(server_ty *sp,
     string_ty *server_side);
 
 #endif // AE_CVS_SERVER_SERVER_H
+// vim: set ts=8 sw=4 et :

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -45,7 +45,7 @@ public:
     change_functor_inventory_list(bool incbr, project *pp);
 
     // See base class for documentation.
-    void operator()(change::pointer cp);
+    void operator()(const change::pointer &cp);
 
 private:
     /**
@@ -55,7 +55,7 @@ private:
       * supression of change sets you don't want because another change
       * set has subsumed them.
       */
-    void print_one_line(change::pointer , string_ty *);
+    void print_one_line(const change::pointer &cp, string_ty *);
 
     /**
       * The colp instance variable is used to remember the columnar

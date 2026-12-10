@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,9 +24,10 @@
 
 
 void
-change_reviewer_list(change::pointer cp, string_list_ty &result)
+change_reviewer_list(const change::pointer &cp, string_list_ty &result)
 {
-    trace(("change_reviewer_list(cp = %p, result = &%p)\n{\n", cp, &result));
+    trace(("change_reviewer_list(cp = %p, result = &%p)\n{\n",
+        cp.get(), &result));
     //
     // Recapitulate the change's history, tracking review passes,
     // rescinds and failures.

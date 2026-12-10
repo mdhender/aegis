@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2011, 2012, 2014 Peter Miller
 //      Copyright (C) 2006 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -57,7 +57,7 @@ list_change_files(change_identifier &cid, string_list_ty *)
     col::pointer colp = col::open((string_ty *)0);
     string_ty *line1 =
         (
-            cid.get_cp()->number == TRUNK_CHANGE_NUMBER
+            cid.get_cp()->is_trunk()
         ?
             str_format
             (
@@ -236,7 +236,7 @@ list_change_files(change_identifier &cid, string_list_ty *)
         &&
             psrc_data->locked_by
         &&
-            psrc_data->locked_by != cid.get_cp()->number
+            psrc_data->locked_by != cid.get_cp()->number_get()
         )
         {
             file_name_col->end_of_line();

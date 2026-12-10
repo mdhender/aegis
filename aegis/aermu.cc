@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -117,7 +117,7 @@ remove_file_undo_help(void)
 static void
 remove_file_undo_list(void)
 {
-    trace(("remove_file_undo_list()\n{\n"));
+    trace(("%s\n{\n"s, __PRETTY_FUNCTION__));
     arglex();
     change_identifier cid;
     cid.command_line_parse_rest(remove_file_undo_usage);
@@ -163,21 +163,18 @@ candidate(fstate_src_ty *src)
 static void
 remove_file_undo_main(void)
 {
+    trace(("%s\n{\n"s, __PRETTY_FUNCTION__));
+    change_identifier cid;
     string_ty       *s1;
     string_ty       *s2;
     size_t          j;
     size_t          k;
-    project      *pp;
-    change::pointer cp;
-    user_ty::pointer up;
     string_ty       *dd;
     int             number_of_errors;
     string_list_ty  search_path;
 
     trace(("remove_file_undo_main()\n{\n"));
     arglex();
-    string_ty *project_name = 0;
-    long change_number = 0;
     string_list_ty wl;
     log_style_ty log_style = log_style_append_default;
     while (arglex_token != arglex_token_eoln)
@@ -200,22 +197,18 @@ remove_file_undo_main(void)
             str_free(s2);
             break;
 
+        case arglex_token_baseline:
+        case arglex_token_branch:
         case arglex_token_change:
-            arglex();
-            // fall through...
-
+        case arglex_token_delta:
+        case arglex_token_delta_date:
+        case arglex_token_delta_from_change:
+        case arglex_token_development_directory:
+        case arglex_token_grandparent:
         case arglex_token_number:
-            arglex_parse_change
-            (
-                &project_name,
-                &change_number,
-                remove_file_undo_usage
-            );
-            continue;
-
         case arglex_token_project:
-            arglex();
-            arglex_parse_project(&project_name, remove_file_undo_usage);
+        case arglex_token_trunk:
+            cid.command_line_parse(remove_file_undo_usage);
             continue;
 
         case arglex_token_nolog:
@@ -244,65 +237,42 @@ remove_file_undo_main(void)
         }
         arglex();
     }
-    if (!wl.nstrings)
+    cid.command_line_check(remove_file_undo_usage);
+    if (!wl.size())
     {
         error_intl(0, i18n("no file names"));
         remove_file_undo_usage();
     }
 
     //
-    // locate project data
-    //
-    if (!project_name)
-    {
-        nstring n = user_ty::create()->default_project();
-        project_name = str_copy(n.get_ref());
-    }
-    pp = project_alloc(project_name);
-    str_free(project_name);
-    pp->bind_existing();
-
-    //
-    // locate user data
-    //
-    up = user_ty::create();
-
-    //
-    // locate change data
-    //
-    if (!change_number)
-        change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
-
-    //
     // take the locks and read the change state
     //
-    change_cstate_lock_prepare(cp);
+    change_cstate_lock_prepare(cid.get_cp());
     lock_take();
 
-    log_open(change_logfile_get(cp), up, log_style);
+    log_open(cid.get_cp()->logfile_get(), cid.get_up(), log_style);
 
     //
     // It is an error if the change is not in the in_development state.
     // It is an error if the change is not assigned to the current user.
     //
-    if (!cp->is_being_developed())
-        change_fatal(cp, 0, i18n("bad rmu state"));
-    if (cp->is_a_branch())
-        change_fatal(cp, 0, i18n("bad cp undo branch"));
-    if (nstring(cp->developer_name()) != up->name())
-        change_fatal(cp, 0, i18n("not developer"));
+    if (!cid.get_cp()->is_being_developed())
+        change_fatal(cid.get_cp(), 0, i18n("bad rmu state"));
+    if (cid.get_cp()->is_a_branch())
+        change_fatal(cid.get_cp(), 0, i18n("bad cp undo branch"));
+    if (nstring(cid.get_cp()->developer_name()) != cid.get_up()->name())
+        change_fatal(cid.get_cp(), 0, i18n("not developer"));
 
     //
     // Search path for resolving filenames.
     //
-    cp->search_path_get(&search_path, true);
+    cid.get_cp()->search_path_get(&search_path, true);
 
     //
     // Find the base for relative filenames.
     //
-    nstring base(search_path_base_get(search_path, up));
+    nstring_list n_search_path(search_path);
+    nstring base(search_path_base_get(n_search_path, cid.get_up()));
 
     //
     // resolve the path of each file
@@ -313,23 +283,23 @@ remove_file_undo_main(void)
     //
     string_list_ty wl2;
     number_of_errors = 0;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         string_list_ty  wl_in;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         if (s1->str_text[0] == '/')
             s2 = str_copy(s1);
         else
             s2 = os_path_join(base.get_ref(), s1);
-        up->become_begin();
+        cid.get_up()->become_begin();
         s1 = os_pathname(s2, 1);
-        up->become_end();
+        cid.get_up()->become_end();
         str_free(s2);
         s2 = 0;
-        for (k = 0; k < search_path.nstrings; ++k)
+        for (k = 0; k < search_path.size(); ++k)
         {
-            s2 = os_below_dir(search_path.string[k], s1);
+            s2 = os_below_dir(search_path[k], s1);
             if (s2)
                 break;
         }
@@ -339,14 +309,14 @@ remove_file_undo_main(void)
             sub_context_ty  *scp;
 
             scp = sub_context_new();
-            sub_var_set_string(scp, "File_Name", wl.string[j]);
-            change_error(cp, scp, i18n("$filename unrelated"));
+            sub_var_set_string(scp, "File_Name", wl[j]);
+            change_error(cid.get_cp(), scp, i18n("$filename unrelated"));
             sub_context_delete(scp);
             ++number_of_errors;
             continue;
         }
-        change_file_directory_query(cp, s2, &wl_in, 0);
-        if (wl_in.nstrings)
+        change_file_directory_query(cid.get_cp(), s2, &wl_in, 0);
+        if (wl_in.size())
         {
             int             used;
 
@@ -356,13 +326,14 @@ remove_file_undo_main(void)
             // are not already in the change.
             //
             used = 0;
-            for (k = 0; k < wl_in.nstrings; ++k)
+            for (k = 0; k < wl_in.size(); ++k)
             {
                 fstate_src_ty   *src_data;
                 string_ty       *s3;
 
-                s3 = wl_in.string[k];
-                src_data = cp->file_find(nstring(s3), view_path_first);
+                s3 = wl_in[k];
+                src_data =
+                    cid.get_cp()->file_find(nstring(s3), view_path_first);
                 assert(src_data);
                 if (src_data && candidate(src_data))
                 {
@@ -372,7 +343,12 @@ remove_file_undo_main(void)
 
                         scp = sub_context_new();
                         sub_var_set_string(scp, "File_Name", s3);
-                        change_error(cp, scp, i18n("too many $filename"));
+                        change_error
+                        (
+                            cid.get_cp(),
+                            scp,
+                            i18n("too many $filename")
+                        );
                         sub_context_delete(scp);
                         ++number_of_errors;
                     }
@@ -390,11 +366,11 @@ remove_file_undo_main(void)
                     sub_var_set_string(scp, "File_Name", s2);
                 else
                     sub_var_set_charstar(scp, "File_Name", ".");
-                sub_var_set_long(scp, "Number", (long)wl_in.nstrings);
+                sub_var_set_long(scp, "Number", (long)wl_in.size());
                 sub_var_optional(scp, "Number");
                 change_error
                 (
-                    cp,
+                    cid.get_cp(),
                     scp,
                     i18n("directory $filename contains no relevant files")
                 );
@@ -410,7 +386,7 @@ remove_file_undo_main(void)
 
                 scp = sub_context_new();
                 sub_var_set_string(scp, "File_Name", s2);
-                change_error(cp, scp, i18n("too many $filename"));
+                change_error(cid.get_cp(), scp, i18n("too many $filename"));
                 sub_context_delete(scp);
                 ++number_of_errors;
             }
@@ -424,15 +400,16 @@ remove_file_undo_main(void)
     //
     // ensure that each file is part of the change
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         fstate_src_ty   *c_src_data;
 
-        s1 = wl.string[j];
-        c_src_data = cp->file_find(nstring(s1), view_path_first);
+        s1 = wl[j];
+        c_src_data = cid.get_cp()->file_find(nstring(s1), view_path_first);
         if (!c_src_data)
         {
-            c_src_data = cp->file_find_fuzzy(nstring(s1), view_path_first);
+            c_src_data =
+                cid.get_cp()->file_find_fuzzy(nstring(s1), view_path_first);
             if (c_src_data)
             {
                 sub_context_ty  *scp;
@@ -440,7 +417,12 @@ remove_file_undo_main(void)
                 scp = sub_context_new();
                 sub_var_set_string(scp, "File_Name", s1);
                 sub_var_set_string(scp, "Guess", c_src_data->file_name);
-                change_error(cp, scp, i18n("no $filename, closest is $guess"));
+                change_error
+                (
+                    cid.get_cp(),
+                    scp,
+                    i18n("no $filename, closest is $guess")
+                );
                 sub_context_delete(scp);
             }
             else
@@ -449,7 +431,7 @@ remove_file_undo_main(void)
 
                 scp = sub_context_new();
                 sub_var_set_string(scp, "File_Name", s1);
-                change_error(cp, scp, i18n("no $filename"));
+                change_error(cid.get_cp(), scp, i18n("no $filename"));
                 sub_context_delete(scp);
             }
             ++number_of_errors;
@@ -461,12 +443,12 @@ remove_file_undo_main(void)
 
             scp = sub_context_new();
             sub_var_set_string(scp, "File_Name", s1);
-            change_error(cp, scp, i18n("bad rm undo $filename"));
+            change_error(cid.get_cp(), scp, i18n("bad rm undo $filename"));
             sub_context_delete(scp);
             ++number_of_errors;
             continue;
         }
-        change_file_remove(cp, s1);
+        cid.get_cp()->file_remove(s1);
     }
     if (number_of_errors)
     {
@@ -475,7 +457,7 @@ remove_file_undo_main(void)
         scp = sub_context_new();
         sub_var_set_long(scp, "Number", number_of_errors);
         sub_var_optional(scp, "Number");
-        change_fatal(cp, scp, i18n("remove file undo fail"));
+        change_fatal(cid.get_cp(), scp, i18n("remove file undo fail"));
         // NOTREACHED
         sub_context_delete(scp);
     }
@@ -485,11 +467,11 @@ remove_file_undo_main(void)
     // and the dummy files,
     // if they exist.
     //
-    dd = change_development_directory_get(cp, 0);
-    up->become_begin();
-    for (j = 0; j < wl.nstrings; ++j)
+    dd = cid.get_cp()->development_directory_get(0);
+    cid.get_up()->become_begin();
+    for (j = 0; j < wl.size(); ++j)
     {
-        s1 = wl.string[j];
+        s1 = wl[j];
         s2 = os_path_join(dd, s1);
 
         //
@@ -523,13 +505,13 @@ remove_file_undo_main(void)
             commit_unlink_errok(s2);
         str_free(s2);
     }
-    up->become_end();
+    cid.get_up()->become_end();
 
     //
     // the number of files changed, or the version did,
     // so stomp on the validation fields.
     //
-    change_build_times_clear(cp);
+    change_build_times_clear(cid.get_cp());
 
     //
     // If the file manifest of the change is altered (e.g. by aenf, aenfu,
@@ -537,22 +519,22 @@ remove_file_undo_main(void)
     // UUID is cleared.  This is because it is no longer the same change
     // as was received by aedist or aepatch, and the UUID is invalidated.
     //
-    change_uuid_clear(cp);
+    change_uuid_clear(cid.get_cp());
 
     //
     // Maintain the symlinks (etc) to the baseline.
     //
-    change_maintain_symlinks_to_baseline(cp, up);
+    change_maintain_symlinks_to_baseline(cid.get_cp(), cid.get_up());
 
     // remember we are about to
-    bool recent_integration = cp->run_project_file_command_needed();
+    bool recent_integration = cid.get_cp()->run_project_file_command_needed();
     if (recent_integration)
-        cp->run_project_file_command_done();
+        cid.get_cp()->run_project_file_command_done();
 
     //
     // write the data and release the lock
     //
-    cp->cstate_write();
+    cid.get_cp()->cstate_write();
     commit();
     lock_release();
 
@@ -560,24 +542,27 @@ remove_file_undo_main(void)
     // run the change file command
     // and the project file command if necessary
     //
-    cp->run_remove_file_undo_command(&wl, up);
+    cid.get_cp()->run_remove_file_undo_command(&wl, cid.get_up());
     if (recent_integration)
-        cp->run_project_file_command(up);
+        cid.get_cp()->run_project_file_command(cid.get_up());
 
     //
     // verbose success message
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         sub_context_ty  *scp;
 
         scp = sub_context_new();
-        sub_var_set_string(scp, "File_Name", wl.string[j]);
-        change_verbose(cp, scp, i18n("remove file undo $filename complete"));
+        sub_var_set_string(scp, "File_Name", wl[j]);
+        change_verbose
+        (
+            cid.get_cp(),
+            scp,
+            i18n("remove file undo $filename complete")
+        );
         sub_context_delete(scp);
     }
-    change_free(cp);
-    project_free(pp);
     trace(("}\n"));
 }
 

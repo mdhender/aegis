@@ -1,20 +1,20 @@
 //
-//	aegis - project change supervisor
-//	Copyright (C) 2002-2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2002-2008, 2014 Peter Miller
 //
-//	This program is free software; you can redistribute it and/or modify
-//	it under the terms of the GNU General Public License as published by
-//	the Free Software Foundation; either version 3 of the License, or
-//	(at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or
+// (at your option) any later version.
 //
-//	This program is distributed in the hope that it will be useful,
-//	but WITHOUT ANY WARRANTY; without even the implied warranty of
-//	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//	GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
 //
-//	You should have received a copy of the GNU General Public License
-//	along with this program. If not, see
-//	<http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see
+// <http://www.gnu.org/licenses/>.
 //
 
 #include <aecomplete/complete/private.h>
@@ -43,10 +43,10 @@ perform(complete_ty *, shell_ty *sh)
     gonzo_alias_list(&list2);
     list.push_back_unique(list2);
     prefix = shell_prefix_get(sh);
-    for (j = 0; j < list.nstrings; ++j)
+    for (j = 0; j < list.size(); ++j)
     {
-	if (str_leading_prefix(list.string[j], prefix))
-	    shell_emit(sh, list.string[j]);
+        if (str_leading_prefix(list[j], prefix))
+            shell_emit(sh, list[j]);
     }
 }
 
@@ -65,3 +65,6 @@ complete_project_name(void)
 {
     return complete_new(&vtbl);
 }
+
+
+// vim: set ts=8 sw=4 et :

@@ -54,9 +54,11 @@ Note that the \f[I]aede\fP(1) command sets the appropriate environment
 variables, so the \fB\-Project\fP and \fB\-Change\fP options are rarely
 necessary.
 .PP
-If no policies appear on the command line, the \f[I]aede\[hy]policy\fP project
-specific attribute will be checked.  If it exists, it contains a list of
-space separated policy names.
+If no policy names appear on the command line, the
+\f[CW]aede\-policy\fP project specific attribute will be checked (see
+the \f[I]project_specific\fP field in the \f[I]aepa\fP(5) man page).  If
+the attribute exists, it contains a comma separated list of policy names
+(for backwards compatibility, it can also be a space separated list).
 .PP
 The \f[I]aede\[hy]policy\fP(1) command expects to be invoked on changes in
 the \f[CW]being_\%developed\fP state.

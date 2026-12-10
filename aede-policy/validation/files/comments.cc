@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008, 2010, 2012 Peter Miller
+// Copyright (C) 2008, 2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -19,7 +19,7 @@
 #include <common/ac/assert.h>
 
 #include <libaegis/change/file.h>
-#include <libaegis/input/file_text.h>
+#include <libaegis/input/file.h>
 #include <libaegis/os.h>
 #include <libaegis/sub.h>
 
@@ -44,7 +44,7 @@ validation_files_comments::create(void)
 
 
 bool
-validation_files_comments::check_branches()
+validation_files_comments::check_branches(void)
     const
 {
     return false;
@@ -52,7 +52,7 @@ validation_files_comments::check_branches()
 
 
 bool
-validation_files_comments::check_downloaded()
+validation_files_comments::check_downloaded(void)
     const
 {
     return false;
@@ -60,7 +60,7 @@ validation_files_comments::check_downloaded()
 
 
 bool
-validation_files_comments::check_foreign_copyright()
+validation_files_comments::check_foreign_copyright(void)
     const
 {
     return false;
@@ -68,7 +68,7 @@ validation_files_comments::check_foreign_copyright()
 
 
 bool
-validation_files_comments::check_binaries()
+validation_files_comments::check_binaries(void)
     const
 {
     return false;
@@ -107,7 +107,7 @@ validation_files_comments::check(change::pointer cp, fstate_src_ty *src)
 
     os_become_orig();
     bool ok = true;
-    input ip = input_file_text_open(path);
+    input::pointer ip = input_file::open_text(path);
 
     enum state_t
     {
@@ -407,7 +407,7 @@ validation_files_comments::check(change::pointer cp, fstate_src_ty *src)
         }
     }
 
-    ip.close();
+    ip.reset();
     os_become_undo();
     return ok;
 }

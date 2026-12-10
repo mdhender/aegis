@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001, 2002, 2004-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 2001, 2002, 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,45 +24,40 @@
 #include <aeimport/change_set.h>
 
 
-change_set_ty::change_set_ty()
+change_set_ty::change_set_ty() :
+    when(0)
 {
-    who = 0;
-    when = 0;
-    description = 0;
-    change_set_file_list_constructor(&file);
 }
 
 
 change_set_ty::~change_set_ty()
 {
-    if (who)
-    {
-        str_free(who);
-        who = 0;
-    }
-    when = 0;
-    if (description)
-    {
-        str_free(description);
-        description = 0;
-    }
-    change_set_file_list_destructor(&file);
 }
 
 
-#ifdef DEBUG
-
-void
-change_set_ty::validate()
+bool
+change_set_ty::valid(void)
     const
 {
-    assert(!who || str_validate(who));
-    assert(!description || str_validate(description));
-    file.validate();
-    assert(tag.validate());
+    return
+        (
+            who.valid()
+        &&
+            description.valid()
+        &&
+            file.valid()
+        &&
+            tag.valid()
+        );
 }
 
-#endif
+
+void
+change_set_ty::validate(void)
+    const
+{
+    assert(valid());
+}
 
 
 // vim: set ts=8 sw=4 et :

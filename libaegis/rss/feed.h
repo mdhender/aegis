@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2006-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 2006-2009, 2011, 2012, 2014 Peter Miller
 //      Copyright (C) 2005 Matthew Lee;
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -51,7 +51,7 @@ public:
       * @param the_file
       *   A pointer to the filename associated with this feed.
       */
-    rss_feed(project *the_project, change::pointer the_change,
+    rss_feed(project *the_project, const change::pointer &the_change,
         const nstring &the_file);
 
     /**

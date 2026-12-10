@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2002-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 1999, 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -28,10 +28,20 @@
 string_ty *
 project_file_path(project *pp, string_ty *file_name)
 {
+    nstring result =  project_file_path(pp, nstring(file_name));
+    if (result.empty())
+        return NULL;
+    return result.get_ref_copy();
+}
+
+
+nstring
+project_file_path(project *pp, const nstring &file_name)
+{
     project      *ppp;
 
     trace(("project_file_path(pp = %p, file_name = \"%s\")\n{\n",
-        pp, file_name->str_text));
+        pp, file_name.c_str()));
     for (ppp = pp; ppp; ppp = (ppp->is_a_trunk() ? 0 : ppp->parent_get()))
     {
         trace(("ppp = %p\n", ppp));
@@ -71,17 +81,17 @@ project_file_path(project *pp, string_ty *file_name)
                 continue;
             break;
         }
-        string_ty *result = cp->file_path(file_name);
-        assert(result);
-        assert(result->str_text[0] == '/');
-        trace(("return \"%s\";\n", result->str_text));
+        nstring result = cp->file_path(file_name);
+        assert(!result.empty());
+        assert(result[0] == '/');
+        trace(("return \"%s\";\n", result.c_str()));
         trace(("}\n"));
         return result;
     }
     this_is_a_bug();
     trace(("return NULL;\n"));
     trace(("}\n"));
-    return 0;
+    return nstring();
 }
 
 

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -109,23 +109,18 @@ import_help(void)
 }
 
 
-static string_ty *
-work_out_config_name(format_search_list_ty *fslp)
+static nstring
+work_out_config_name(format_search_list *fslp)
 {
-    string_ty       *s;
-    int             j;
-
-    s = str_from_c(THE_CONFIG_FILE_NEW);
-    if (!format_search_list_query(fslp, s))
+    nstring s = THE_CONFIG_FILE_NEW;
+    if (!fslp->query(s))
         return s;
-    str_free(s);
 
-    for (j = 1; ; ++j)
+    for (int j = 1; ; ++j)
     {
-        s = str_format("aegis.%d.conf", j);
-        if (!format_search_list_query(fslp, s))
+        s = nstring::format("aegis.%d.conf", j);
+        if (!fslp->query(s))
             return s;
-        str_free(s);
     }
 }
 
@@ -147,33 +142,22 @@ static void
 import_main(void)
 {
     sub_context_ty  *scp;
-    string_ty       *project_name;
     project         *pp;
     user_ty::pointer up;
-    string_ty       *bl;
-    string_ty       *hp;
-    string_ty       *ip;
     long            version_number[10];
-    int             version_number_length;
     project         *version_pp[SIZEOF(version_number)];
-    string_ty       *version_string;
-    size_t          j;
     pattr_ty        *pattr_data;
     const char      *format_name =  0;
-    format_ty       *format;
-    format_search_list_ty *fslp;
-    string_ty       *source_directory;
     change_set_list_ty *cslp;
     project         *ppp;
     int             mode;
-    string_ty       *cfg;
 
     trace(("import_main()\n{\n"));
-    project_name = 0;
+    nstring project_name;
     nstring home;
-    version_number_length = 0;
-    version_string = 0;
-    source_directory = 0;
+    size_t version_number_length = 0;
+    nstring version_string;
+    nstring source_directory;
     while (arglex_token != arglex_token_eoln)
     {
         switch (arglex_token)
@@ -184,7 +168,7 @@ import_main(void)
 
         case arglex_token_project:
             arglex();
-            arglex_parse_project(&project_name, import_usage);
+            arglex_parse_project(project_name, import_usage);
             continue;
 
         case arglex_token_directory:
@@ -215,11 +199,11 @@ import_main(void)
 
             case arglex_token_number:
             case arglex_token_string:
-                version_string = str_from_c(arglex_value.alv_string);
+                version_string = arglex_value.alv_string;
                 break;
 
             case arglex_token_stdio:
-                version_string = str_from_c("");
+                version_string.clear();
                 break;
             }
             break;
@@ -227,7 +211,7 @@ import_main(void)
         case arglex_token_string:
             if (source_directory)
                 fatal_too_many_files();
-            source_directory = str_from_c(arglex_value.alv_string);
+            source_directory = arglex_value.alv_string;
             break;
 
         case arglex_token_format:
@@ -247,38 +231,37 @@ import_main(void)
         error_intl(0, i18n("no project name"));
         import_usage();
     }
+
     extract_version_from_project_name
     (
-        &project_name,
+        project_name,
         version_number,
-        (int)SIZEOF(version_number),
-        &version_number_length
+        SIZEOF(version_number),
+        version_number_length
     );
-    if (!project_name_ok(project_name))
-        fatal_bad_project_name(project_name);
+
+    if (!project_name_ok(project_name.get_ref()))
+        fatal_bad_project_name(project_name.get_ref());
     if (version_string)
     {
-        if (version_string->str_length)
-        {
-            int             err;
+        int             err;
 
-            err =
-                break_up_version_string
-                (
-                    version_string->str_text,
-                    version_number,
-                    (int)SIZEOF(version_number),
-                    &version_number_length,
-                    0
-                );
-            if (err)
-            {
-                scp = sub_context_new();
-                sub_var_set_string(scp, "Number", version_string);
-                fatal_intl(scp, i18n("bad version $number"));
-                // NOTREACHED
-                sub_context_delete(scp);
-            }
+        err =
+            break_up_version_string
+            (
+                version_string.c_str(),
+                version_number,
+                SIZEOF(version_number),
+                version_number_length,
+                false
+            );
+        if (err)
+        {
+            scp = sub_context_new();
+            sub_var_set_string(scp, "Number", version_string);
+            fatal_intl(scp, i18n("bad version $number"));
+            // NOTREACHED
+            sub_context_delete(scp);
         }
     }
     else if (!version_number_length)
@@ -291,7 +274,7 @@ import_main(void)
     //
     // Make sure we understand the file format specified.
     //
-    format = format_find(format_name);
+    format::pointer fmt = format::factory(format_name);
 
     // --------------------------------------------------------------
 
@@ -300,9 +283,9 @@ import_main(void)
     //
     error_intl(0, i18n("read history files"));
     if (!source_directory)
-        source_directory = str_from_c(".");
+        source_directory = ".";
     os_become_orig();
-    fslp = format_search(format, source_directory);
+    format_search_list *fslp = fmt->search(source_directory);
     os_become_undo();
 
     //
@@ -317,13 +300,13 @@ import_main(void)
     // This is used to populate the developer, reviewer and integrator
     // lists for the project.
     //
-    string_list_ty staff;
-    format_search_list_staff(fslp, &staff);
+    nstring_list staff;
+    fslp->staff(staff);
 
     //
     // Work out the name to use for the project configuration file.
     //
-    cfg = work_out_config_name(fslp);
+    nstring cfg = work_out_config_name(fslp);
 
     // --------------------------------------------------------------
 
@@ -351,12 +334,12 @@ import_main(void)
     //
     pattr_data = (pattr_ty *)pattr_type.alloc();
     pattr_data->description =
-        str_format("The \"%s\" program.", project_name->str_text);
+        str_format("The \"%s\" program.", project_name.c_str());
     pattr_data->reuse_change_numbers = true;
     pattr_data->mask |= pattr_reuse_change_numbers_mask;
     pattr_data->developers_may_create_changes = true;
     pattr_data->mask |= pattr_developers_may_create_changes_mask;
-    pattr_data->developer_may_review = (staff.nstrings == 1);
+    pattr_data->developer_may_review = (staff.size() == 1);
     pattr_data->mask |= pattr_developer_may_review_mask;
     pattr_data->developer_may_integrate = true;
     pattr_data->mask |= pattr_developer_may_integrate_mask;
@@ -393,10 +376,9 @@ import_main(void)
     //
     // it is an error if the name is already in use
     //
-    if (gonzo_alias_to_actual(project_name))
-        fatal_project_alias_exists(project_name);
-    pp = project_alloc(project_name);
-    str_free(project_name);
+    if (gonzo_alias_to_actual(project_name.get_ref()))
+        fatal_project_alias_exists(project_name.get_ref());
+    pp = project_alloc(project_name.get_ref());
     pp->bind_new();
 
     //
@@ -414,13 +396,13 @@ import_main(void)
     // case where exactly one staff member is found, when it's pretty
     // clear who should be an administrator.
     //
-    if (staff.nstrings == 1 && nstring(staff.string[0]) != up->name())
-        project_administrator_add(pp, nstring(staff.string[0]));
-    for (j = 0; j < staff.nstrings; ++j)
+    if (staff.size() == 1 && nstring(staff.front()) != up->name())
+        project_administrator_add(pp, nstring(staff.front()));
+    for (size_t j = 0; j < staff.size(); ++j)
     {
-        project_developer_add(pp, nstring(staff.string[j]));
-        project_reviewer_add(pp, nstring(staff.string[j]));
-        project_integrator_add(pp, nstring(staff.string[j]));
+        project_developer_add(pp, nstring(staff[j]));
+        project_reviewer_add(pp, nstring(staff[j]));
+        project_integrator_add(pp, nstring(staff[j]));
     }
 
     //
@@ -451,9 +433,9 @@ import_main(void)
     // It is an error if the directories can't be created.
     //
     home = nstring(pp->home_path_get());
-    bl = pp->baseline_path_get();
-    hp = pp->history_path_get();
-    ip = pp->info_path_get();
+    nstring bl(pp->baseline_path_get());
+    nstring hp(pp->history_path_get());
+    nstring ip(pp->info_path_get());
 
     project_become(pp);
     os_mkdir(home, 02755);
@@ -481,7 +463,7 @@ import_main(void)
     // create each of the branches
     //
     ppp = pp;
-    for (j = 0; j < (size_t)version_number_length; ++j)
+    for (size_t j = 0; j < version_number_length; ++j)
     {
         long            change_number;
 
@@ -501,7 +483,7 @@ import_main(void)
     // pstate.
     //
     pp->pstate_write();
-    for (j = 0; j < (size_t)version_number_length; ++j)
+    for (size_t j = 0; j < version_number_length; ++j)
         version_pp[j]->pstate_write();
     gonzo_gstate_write();
 
@@ -515,7 +497,7 @@ import_main(void)
     // verbose success message
     //
     project_verbose_new_project_complete(pp);
-    for (j = 0; j < (size_t)version_number_length; ++j)
+    for (size_t j = 0; j < version_number_length; ++j)
         project_verbose_new_branch_complete(version_pp[j]);
 
     // --------------------------------------------------------------
@@ -526,34 +508,32 @@ import_main(void)
     project_error(pp, 0, i18n("copy history files"));
     project_become(pp);
     mode = 0755 & ~project_umask_get(pp);
-    for (j = 0; j < fslp->length; ++j)
+    for (size_t j = 0; j < fslp->length; ++j)
     {
-        format_search_ty *fsp;
-        string_ty       *tail;
-        string_ty       *dst;
-
-        fsp = fslp->item[j];
-        tail = os_below_dir(source_directory, fsp->filename_physical);
-        string_ty *sanitized_tail = format_sanitize(format, tail, 0);
-        dst = os_path_cat(hp, sanitized_tail);
-        os_mkdir_between(hp, sanitized_tail, mode);
-        str_free(tail);
-        str_free(sanitized_tail);
-        copy_whole_file(fsp->filename_physical, dst, 1);
+        format_search_ty *fsp = fslp->item[j];
+        nstring tail =
+            os_below_dir
+            (
+                source_directory,
+                nstring(fsp->filename_physical)
+            );
+        nstring sanitized_tail = fmt->sanitize(tail, false);
+        nstring dst = os_path_cat(nstring(hp), sanitized_tail);
+        os_mkdir_between(nstring(hp), sanitized_tail, mode);
+        copy_whole_file(nstring(fsp->filename_physical), dst, true);
 
         //
         // Also need to make sure the copied file is unlocked,
         // if this format supports the concept of locking.
         //
-        format_unlock(format, dst);
-        str_free(dst);
+        fmt->unlock(dst);
     }
     project_become_undo(pp);
 
     //
     // after this point, we do not use fslp any more
     //
-    format_search_list_delete(fslp);
+    delete fslp;
     fslp = 0;
 
     //
@@ -563,15 +543,15 @@ import_main(void)
     if (version_number_length)
     {
         ppp = version_pp[version_number_length - 1];
-        project_free(pp);
+        pp->free();
         pp = 0;
-        for (j = 0; j < (size_t)version_number_length - 1; j++)
+        for (size_t j = 0; j < version_number_length - 1; j++)
         {
-            project_free(version_pp[j]);
+            version_pp[j]->free();
             version_pp[j] = 0;
         }
     }
-    project_name = project_name_get(ppp).get_ref_copy();
+    project_name = project_name_get(ppp);
     //    ppp = 0;
 
     // --------------------------------------------------------------
@@ -581,15 +561,15 @@ import_main(void)
     // necessary so that we can do all of the commits and produce
     // a complete project at the end of the process.
     //
-    config_file(project_name, format, now(), cfg);
+    config_file(project_name, fmt, now(), cfg);
 
     // experimental
-    project_free(ppp);
+    ppp->free();
     ppp = 0;
     //
     // Create a change for each change set
     //
-    for (j = 0; j < cslp->length; ++j)
+    for (size_t j = 0; j < cslp->length; ++j)
         synthesize(project_name, cslp->item[j]);
 
     // the change set list will not be used below this point, so free
@@ -605,7 +585,6 @@ import_main(void)
     trace(("mark\n"));
     reconstruct(project_name);
     trace(("}\n"));
-    str_free(project_name);
 }
 
 

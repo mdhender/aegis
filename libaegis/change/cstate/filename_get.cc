@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -22,8 +22,8 @@
 #include <libaegis/project.h>
 
 
-string_ty *
-change::cstate_filename_get()
+nstring
+change::cstate_filename_get(void)
 {
     if (!cstate_filename)
         cstate_filename = pp->change_path_get(number);

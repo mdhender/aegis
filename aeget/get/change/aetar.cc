@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2009, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -77,9 +77,9 @@ get_change_aetar(change::pointer cp, string_ty *, string_list_ty *modifier)
     bool noprefix = false;
     nstring prefix;
     nstring compatibility;
-    for (size_t j = 0; j < modifier->nstrings; ++j)
+    for (size_t j = 0; j < modifier->size(); ++j)
     {
-        const char *s = modifier->string[j]->str_text;
+        const char *s = (*modifier)[j]->str_text;
         if (0 == strcasecmp(s, "es"))
             entire_source = true;
         if (0 == strcasecmp(s, "noprefix"))
@@ -103,7 +103,7 @@ get_change_aetar(change::pointer cp, string_ty *, string_list_ty *modifier)
         //
         // default the prefix
         //
-        project *pp = cp->pp->trunk_get();
+        project *pp = cp->project_get()->trunk_get();
         nstring proj = fixup(project_name_get(pp).c_str());
         nstring rev = cp->version_get();
         prefix = proj + "." + rev;
@@ -114,7 +114,7 @@ get_change_aetar(change::pointer cp, string_ty *, string_list_ty *modifier)
     //
     if (!prefix.empty())
         prefix = " -add-path-prefix=" + prefix;
-    nstring quoted_project(project_name_get(cp->pp).quote_shell());
+    nstring quoted_project(project_name_get(cp->project_get()).quote_shell());
     nstring command =
         nstring::format
         (
@@ -123,7 +123,7 @@ get_change_aetar(change::pointer cp, string_ty *, string_list_ty *modifier)
             (entire_source ? "-es" : ""),
             prefix.c_str(),
             quoted_project.c_str(),
-            magic_zero_decode(cp->number),
+            cp->number_get_mzd(),
             compatibility.c_str()
         );
 
@@ -132,10 +132,10 @@ get_change_aetar(change::pointer cp, string_ty *, string_list_ty *modifier)
     //
     printf("MIME-Version: 1.0\n");
     printf("Content-Type: application/x-tar\n");
-    nstring s1 = project_name_get(cp->pp);
+    nstring s1 = project_name_get(cp->project_get());
     nstring s2;
     if (entire_source)
-        s2 = project_description_get(cp->pp);
+        s2 = project_description_get(cp->project_get());
     else
         s2 = cp->brief_description_get();
     printf
@@ -151,14 +151,14 @@ get_change_aetar(change::pointer cp, string_ty *, string_list_ty *modifier)
         printf
         (
             "Content-Name: %s.C%3.3ld.tar.gz\n",
-            project_name_get(cp->pp).c_str(),
-            magic_zero_decode(cp->number)
+            project_name_get(cp->project_get()).c_str(),
+            cp->number_get_mzd()
         );
         printf
         (
             "Content-Disposition: attachment; filename=%s.C%3.3ld.tar.gz\n",
-            project_name_get(cp->pp).c_str(),
-            magic_zero_decode(cp->number)
+            project_name_get(cp->project_get()).c_str(),
+            cp->number_get_mzd()
         );
     }
     else
@@ -166,12 +166,12 @@ get_change_aetar(change::pointer cp, string_ty *, string_list_ty *modifier)
         printf
         (
             "Content-Name: %s.tar.gz\n",
-            project_name_get(cp->pp).c_str()
+            project_name_get(cp->project_get()).c_str()
         );
         printf
         (
             "Content-Disposition: attachment; filename=%s.tar.gz\n",
-            project_name_get(cp->pp).c_str()
+            project_name_get(cp->project_get()).c_str()
         );
     }
     printf("\n");

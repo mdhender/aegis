@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2009, 2011-2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -228,7 +228,7 @@ develop_end_undo_main(void)
     // Add to the change's history.
     //
     cstate_data->state = cstate_state_being_developed;
-    cstate_history_ty *history_data = change_history_new(cid.get_cp(), up);
+    cstate_history_ty *history_data = cid.get_cp()->history_new(up);
     history_data->what = cstate_history_what_develop_end_undo;
     if (up_admin)
     {
@@ -253,7 +253,7 @@ develop_end_undo_main(void)
     //
     // add it back into the user's change list
     //
-    up->own_add(cid.get_pp(), cid.get_cp()->number);
+    up->own_add(cid.get_pp(), cid.get_cp()->number_get());
 
     //
     // go through the files in the change and unlock them
@@ -288,9 +288,11 @@ develop_end_undo_main(void)
         )
         {
             assert(!p_src_data->about_to_be_created_by ||
-                p_src_data->about_to_be_created_by==change_number);
+                p_src_data->about_to_be_created_by ==
+                    cid.get_cp()->number_get());
             assert(!p_src_data->about_to_be_copied_by ||
-                p_src_data->about_to_be_copied_by==change_number);
+                p_src_data->about_to_be_copied_by ==
+                    cid.get_cp()->number_get());
             if (p_src_data->deleted_by)
             {
                 assert(!p_src_data->about_to_be_copied_by);

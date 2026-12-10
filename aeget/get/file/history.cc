@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2003-2009, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -47,9 +47,9 @@ get_file_history(change::pointer master_cp, string_ty *a_filename,
     bool all = false;
     if (filename == ".")
         all = true;
-    for (size_t k = 0; k < modifier->nstrings; ++k)
+    for (size_t k = 0; k < modifier->size(); ++k)
     {
-        if (0 == strcasecmp(modifier->string[k]->str_text, "detailed"))
+        if (0 == strcasecmp((*modifier)[k]->str_text, "detailed"))
         {
             detailed = true;
             break;
@@ -60,7 +60,7 @@ get_file_history(change::pointer master_cp, string_ty *a_filename,
     // Reconstruct the project file history.
     //
     time_t when = master_cp->completion_timestamp();
-    project *pp = master_cp->pp;
+    project *pp = master_cp->project_get();
     project_file_roll_forward historian(pp, when, detailed);
     nstring_list key;
     historian.keys(key);
@@ -78,12 +78,12 @@ get_file_history(change::pointer master_cp, string_ty *a_filename,
     printf("There is also a ");
     if (detailed)
     {
-        emit_file_href(master_cp, filename, "file+history");
+        emit_file_href(master_cp, filename, "file+history", false);
         printf("less");
     }
     else
     {
-        emit_file_href(master_cp, filename, "file+history+detailed");
+        emit_file_href(master_cp, filename, "file+history+detailed", false);
         printf("more");
     }
     printf("</a> detailed version of this listing available.\n");
@@ -104,7 +104,7 @@ get_file_history(change::pointer master_cp, string_ty *a_filename,
             continue;
         if
         (
-            !master_cp->bogus
+            !master_cp->is_bogus()
         &&
             !master_cp->file_find(the_file_name, view_path_first)
         )
@@ -136,7 +136,7 @@ get_file_history(change::pointer master_cp, string_ty *a_filename,
                     printf("<tr class=\"%s\">", html_class);
 
                     printf("<td colspan=8>\n");
-                    emit_file_href(master_cp, file_name_track, "menu");
+                    emit_file_href(master_cp, file_name_track, "menu", false);
                     html_encode_string(file_name_track);
                     printf("</a>");
                     if (k > 0)
@@ -185,7 +185,13 @@ get_file_history(change::pointer master_cp, string_ty *a_filename,
 
                 // change column
                 printf("<td valign=\"top\" align=\"right\">");
-                emit_file_href(fep->get_change(), fep->get_src()->file_name, 0);
+                emit_file_href
+                (
+                    fep->get_change(),
+                    fep->get_src()->file_name,
+                    NULL,
+                    false
+                );
                 emit_edit_number(fep->get_change(), fep->get_src(), &historian);
                 printf("</a></td>\n");
 
@@ -209,7 +215,7 @@ get_file_history(change::pointer master_cp, string_ty *a_filename,
         // Now output details of this change, as the "end"
         // of the history.
         //
-        if (!master_cp->bogus && !master_cp->is_completed())
+        if (!master_cp->is_bogus() && !master_cp->is_completed())
         {
             fstate_src_ty   *src_data;
 
@@ -248,7 +254,7 @@ get_file_history(change::pointer master_cp, string_ty *a_filename,
                 // change column
                 printf("<td valign=\"top\" align=\"right\">\n");
                 emit_change_href(master_cp, "menu");
-                printf("%ld", magic_zero_decode(master_cp->number));
+                printf("%ld", master_cp->number_get_mzd());
                 printf("</a></td>\n");
 
                 // description column
@@ -276,12 +282,12 @@ get_file_history(change::pointer master_cp, string_ty *a_filename,
     printf("There is also a ");
     if (detailed)
     {
-        emit_file_href(master_cp, filename, "file+history");
+        emit_file_href(master_cp, filename, "file+history", false);
         printf("less");
     }
     else
     {
-        emit_file_href(master_cp, filename, "file+history+detailed");
+        emit_file_href(master_cp, filename, "file+history+detailed", false);
         printf("more");
     }
     printf("</a> detailed version of this listing available.\n");

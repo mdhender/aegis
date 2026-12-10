@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2008, 2010, 2012 Peter Miller
+// Copyright (C) 2005-2008, 2010, 2012, 2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -271,7 +271,7 @@ main(int argc, char **argv)
         // Note: this particular logic must be identical to the logic
         // used in the libaegis/ael/project/files.cc file, since this is
         // simply meant to be a more efficient version of that code.
-        if (cid.set() && cid.get_cp()->file_find(src, view_path_first))
+        if (cid.is_set() && cid.get_cp()->file_find(src, view_path_first))
             continue;
 
         if ((action & (1 << src->action)) && (usage & (1 << src->usage)))

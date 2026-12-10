@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2009, 2011-2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -50,16 +50,15 @@
 
 module_change::~module_change()
 {
-    change_free(cp);
-    cp = 0;
-    project_free(pp);
+    cp.reset();
+    pp->free();
     pp = 0;
 }
 
 
-module_change::module_change(change::pointer arg) :
+module_change::module_change(const change::pointer &arg) :
     cp(arg),
-    pp(arg->pp),
+    pp(project_copy(arg->project_get())),
     up(user_ty::create())
 {
 }
@@ -67,7 +66,7 @@ module_change::module_change(change::pointer arg) :
 
 void
 module_change::modified(server_ty *sp, string_ty *file_name, file_info_ty *fip,
-    input &contents)
+    const input::pointer &contents)
 {
     //
     // It is an error if the change is not in the "being developed" state.
@@ -80,7 +79,7 @@ module_change::modified(server_ty *sp, string_ty *file_name, file_info_ty *fip,
             "Modified: project \"%s\": change %ld: this change  must be "
                 "in the \"being_developed\" state for this to work",
             project_name_get(pp).c_str(),
-            cp->number
+            cp->number_get()
         );
         return;
     }
@@ -96,7 +95,7 @@ module_change::modified(server_ty *sp, string_ty *file_name, file_info_ty *fip,
             "Modified: project \"%s\": change %ld: is a branch; to modify "
                 "files you must use a change on the branch",
             project_name_get(pp).c_str(),
-            cp->number
+            cp->number_get()
         );
         return;
     }
@@ -112,7 +111,7 @@ module_change::modified(server_ty *sp, string_ty *file_name, file_info_ty *fip,
             "Modified: project \"%s\": change %ld: is owned by user \"%s\", "
                 "but it must be owned by user \"%s\" for this to work",
             project_name_get(pp).c_str(),
-            cp->number,
+            cp->number_get(),
             cp->developer_name()->str_text,
             up->name().c_str()
         );
@@ -150,7 +149,7 @@ module_change::modified(server_ty *sp, string_ty *file_name, file_info_ty *fip,
                 "aegis %s -project=%s -change=%ld -base-relative -v %s",
                 verb,
                 qp.c_str(),
-                cp->number,
+                cp->number_get(),
                 qf->str_text
             );
         str_free(qf);
@@ -167,7 +166,7 @@ module_change::modified(server_ty *sp, string_ty *file_name, file_info_ty *fip,
         // Change objects can be very long lived in the aecvsserver,
         // so make sure that we re-read the meta data soon.
         //
-        change_lock_sync_forced(cp);
+        cp->lock_sync_forced();
 
         //
         // Now re-get the file information.
@@ -183,7 +182,7 @@ module_change::modified(server_ty *sp, string_ty *file_name, file_info_ty *fip,
             "Modified: project \"%s\": change %ld: file \"%s\" is being "
                 "removed, it makes no sense to say it's been modified",
             project_name_get(pp).c_str(),
-            cp->number,
+            cp->number_get(),
             file_name->str_text
         );
         return;
@@ -192,7 +191,7 @@ module_change::modified(server_ty *sp, string_ty *file_name, file_info_ty *fip,
     //
     // Figure the path of the file to be written.
     //
-    string_ty *dd = change_development_directory_get(cp, 0);
+    string_ty *dd = cp->development_directory_get(0);
     string_ty *abs_file_name = os_path_cat(dd, file_name);
 
     //
@@ -232,7 +231,7 @@ module_change::calculate_canonical_name()
         (
             "%s.C%3.3ld",
             project_name_get(pp).c_str(),
-            cp->number
+            cp->number_get()
         );
 }
 
@@ -262,7 +261,7 @@ module_change::update(server_ty *sp, string_ty *, string_ty *server_side_0,
             "project \"%s\": change %ld: this change must be in the "
                 "\"being_developed\" state for this to work",
             project_name_get(pp).c_str(),
-            cp->number
+            cp->number_get()
         );
         return false;
     }
@@ -280,7 +279,6 @@ module_change::update(server_ty *sp, string_ty *, string_ty *server_side_0,
         string_ty       *client_side;
         string_ty       *server_side;
         string_ty       *path;
-        int             need_to_unlink;
         int             mode;
         string_ty       *version;
         int             is_local;
@@ -322,10 +320,11 @@ module_change::update(server_ty *sp, string_ty *, string_ty *server_side_0,
         // Determine where to get the file from.
         //
         version = 0;
-        path = change_file_version_path(cp, src, &need_to_unlink);
+        bool need_to_unlink = false;
+        path = cp->file_version_path(src, need_to_unlink);
         is_local = !!cp->file_find(nstring(src->file_name), view_path_first);
         os_become_orig();
-        input ip = input_file_open(path, need_to_unlink);
+        input::pointer ip = input_file::open(nstring(path), need_to_unlink);
         if (is_local && os_executable(path))
             src->executable = true;
         if (is_local)
@@ -535,7 +534,7 @@ module_change::update(server_ty *sp, string_ty *, string_ty *server_side_0,
         str_free(version);
 
         os_become_orig();
-        ip.close();
+        ip.reset();
         os_become_undo();
     }
     return true;
@@ -580,7 +579,7 @@ module_change::checkin(server_ty *sp, string_ty *client_side,
             "ci: project \"%s\": change %ld: this change must be "
                 "in the \"being_developed\" state for this to work",
             project_name_get(pp).c_str(),
-            cp->number
+            cp->number_get()
         );
         return false;
     }
@@ -614,7 +613,7 @@ module_change::checkin(server_ty *sp, string_ty *client_side,
                 (
           "aegis --remove-file --project=%s --change=%ld --base-relative -v %s",
                     qp.c_str(),
-                    cp->number,
+                    cp->number_get(),
                     qf->str_text
                 );
             str_free(qf);
@@ -632,7 +631,7 @@ module_change::checkin(server_ty *sp, string_ty *client_side,
             // Change objects can be very long lived in the aecvsserver,
             // so make sure that we re-read the meta data soon.
             //
-            change_lock_sync_forced(cp);
+            cp->lock_sync_forced();
 
             //
             // Let the client know the file is well and truly gone.
@@ -656,7 +655,7 @@ module_change::checkin(server_ty *sp, string_ty *client_side,
             sp,
             "ci: project \"%s\": change %ld: file \"%s\" unknown",
             project_name_get(pp).c_str(),
-            cp->number,
+            cp->number_get(),
             filename->str_text
         );
         return false;
@@ -751,7 +750,7 @@ module_change::add(server_ty *sp, string_ty *client_side,
             "add: project \"%s\": change %ld: this change must be "
                 "in the \"being_developed\" state for this to work",
             project_name_get(pp).c_str(),
-            cp->number
+            cp->number_get()
         );
         return false;
     }
@@ -792,7 +791,7 @@ module_change::add(server_ty *sp, string_ty *client_side,
                 (
                     "aegis -rmu -project=%s -change=%ld -base-relative -v %s",
                     qp.c_str(),
-                    cp->number,
+                    cp->number_get(),
                     qf->str_text
                 );
 
@@ -812,7 +811,7 @@ module_change::add(server_ty *sp, string_ty *client_side,
             // Change objects can be very long lived in the aecvsserver,
             // so make sure that we re-read the meta data soon.
             //
-            change_lock_sync_forced(cp);
+            cp->lock_sync_forced();
 
             //
             // Now re-get the file information.
@@ -825,7 +824,7 @@ module_change::add(server_ty *sp, string_ty *client_side,
                     (
                 "aegis -copy-file -project=%s -change=%ld -base-relative -v %s",
                         qp.c_str(),
-                        cp->number,
+                        cp->number_get(),
                         qf->str_text
                     );
 
@@ -845,7 +844,7 @@ module_change::add(server_ty *sp, string_ty *client_side,
                 // Change objects can be very long lived in the aecvsserver,
                 // so make sure that we re-read the meta data soon.
                 //
-                change_lock_sync_forced(cp);
+                cp->lock_sync_forced();
 
                 //
                 // Now re-get the file information.
@@ -971,7 +970,7 @@ module_change::remove(server_ty *sp, string_ty *client_side,
             "remove: project \"%s\": change %ld: this change must be "
                 "in the \"being_developed\" state for this to work",
             project_name_get(pp).c_str(),
-            cp->number
+            cp->number_get()
         );
         return false;
     }
@@ -1039,7 +1038,7 @@ module_change::remove(server_ty *sp, string_ty *client_side,
                 "aegis %s -project=%s -change=%ld -base-relative -v %s",
                 verb,
                 qp.c_str(),
-                cp->number,
+                cp->number_get(),
                 qf->str_text
             );
         str_free(qf);
@@ -1057,7 +1056,7 @@ module_change::remove(server_ty *sp, string_ty *client_side,
         // Change objects can be very long lived in the aecvsserver,
         // so make sure that we re-read the meta data soon.
         //
-        change_lock_sync_forced(cp);
+        cp->lock_sync_forced();
 
         switch (src->action)
         {
@@ -1087,7 +1086,7 @@ module_change::remove(server_ty *sp, string_ty *client_side,
             "project \"%s\": change %ld: file \"%s\" cannot be removed "
                 "because it does not exist in the project",
             project_name_get(pp).c_str(),
-            cp->number,
+            cp->number_get(),
             filename->str_text
         );
         return false;
@@ -1133,18 +1132,17 @@ module_change_new(string_ty *project_name, long change_number)
     project *pp = project_alloc(project_name);
     if (!pp->bind_existing_errok())
     {
-        project_free(pp);
+        pp->free();
         return new module_project_bogus(project_name);
     }
 
     //
     // Make sure the change makes sense.
     //
-    change::pointer cp = change_alloc(pp, change_number);
-    if (!change_bind_existing_errok(cp))
+    change::pointer cp = change::create(pp, change_number);
+    if (!cp->bind_existing_errok())
     {
-        change_free(cp);
-        project_free(pp);
+        pp->free();
         return new module_change_bogus(project_name, change_number);
     }
 

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1995, 1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1995, 1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -103,9 +103,9 @@ branch_changes_path_get(change::pointer cp)
     string_ty       *result;
 
     assert(cp->is_a_branch());
-    pp = cp->pp->bind_branch(change_copy(cp));
+    pp = cp->project_get()->bind_branch(cp);
     result = str_copy(pp->changes_path_get());
-    project_free(pp);
+    pp->free();
     return result;
 }
 
@@ -192,8 +192,8 @@ new_branch_undo_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // Make sure we are talking about a branch.
@@ -241,7 +241,7 @@ new_branch_undo_main(void)
     //
     // remove the development directory
     //
-    nstring dd(change_top_path_get(cp, 1));
+    nstring dd(cp->top_path_get(true));
     if (up->delete_file_query(dd, true, true))
     {
         change_verbose(cp, 0, i18n("remove development directory"));
@@ -260,7 +260,7 @@ new_branch_undo_main(void)
     //
     project_become(pp);
     commit_unlink_errok(cp->cstate_filename_get());
-    commit_unlink_errok(change_fstate_filename_get(cp));
+    commit_unlink_errok(cp->fstate_filename_get());
     commit_rmdir_tree_errok(branch_changes_path_get(cp));
     project_become_undo(pp);
 
@@ -286,8 +286,7 @@ new_branch_undo_main(void)
     // verbose success message
     //
     change_verbose(cp, 0, i18n("new branch undo complete"));
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

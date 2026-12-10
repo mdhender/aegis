@@ -1,21 +1,20 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 1995-1998, 2001-2003, 2005-2008, 2011, 2012 Peter Miller
-//      Copyright (C) 2008 Walter Franzini
+// aegis - project change supervisor
+// Copyright (C) 1995-2014 Peter Miller
+// Copyright (C) 2008 Walter Franzini
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef AEGIS_PROJECT_HISTORY_H
@@ -97,7 +96,7 @@ string_ty *project_integrator_nth(project *, long);
 void project_change_add(project *, long, int);
 void project_change_remove(project *, long);
 int project_change_nth(project *, long, long *);
-long project_next_change_number(project *pp, int skip);
+long project_next_change_number(project *pp, bool is_a_change);
 
 void project_description_set(project *, string_ty *);
 nstring project_description_get(project *);

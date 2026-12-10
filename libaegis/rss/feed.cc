@@ -1,7 +1,7 @@
 //
 //      aegis - project change supervisor
 //      Copyright (C) 2005 Matthew Lee;
-//      Copyright (C) 2006-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2006-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -45,7 +45,7 @@ rss_feed::~rss_feed()
 {
     trace(("rss_feed::~rss_feed()\n{\n"));
     pp = 0;
-    cp = 0;
+    cp.reset();
 
     while (size())
         delete pop_back();
@@ -58,7 +58,7 @@ rss_feed::~rss_feed()
 
 rss_feed::rss_feed(
     project *the_project,
-    change::pointer the_change,
+    const change::pointer &the_change,
     const nstring &the_file
 ) :
     pp(the_project),
@@ -108,7 +108,7 @@ private:
 
 
 void
-rss_feed::handle_item()
+rss_feed::handle_item(void)
 {
     trace(("rss_feed::handle_item()\n{\n"));
     push_back(new rss_item());
@@ -117,7 +117,7 @@ rss_feed::handle_item()
 
 
 rss_item *
-rss_feed::back()
+rss_feed::back(void)
     const
 {
     assert(item_count > 0);
@@ -126,7 +126,7 @@ rss_feed::back()
 
 
 rss_item *
-rss_feed::pop_back()
+rss_feed::pop_back(void)
 {
     assert(item_count > 0);
     --item_count;
@@ -352,7 +352,7 @@ rss_feed::push_back(rss_item *rip)
 
 
 void
-rss_feed::parse()
+rss_feed::parse(void)
 {
     trace(("rss_feed::parse()\n{\n"));
     user_ty::become scoped(pp->get_user());
@@ -361,7 +361,7 @@ rss_feed::parse()
         trace(("}\n"));
         return;
     }
-    input ip = new input_file(filename);
+    input::pointer ip = input_file::open(filename);
 
     //
     // Create the XML file reader, but don't read the file yet.
@@ -403,13 +403,13 @@ rss_feed::parse()
     // the rest.
     //
     reader.parse();
-    ip.close();
+    ip.reset();
     trace(("}\n"));
 }
 
 
 void
-rss_feed::print()
+rss_feed::print(void)
     const
 {
     trace(("rss_feed::print()\n{\n"));
@@ -472,7 +472,7 @@ rss_feed::print(output::pointer op)
 
 
 void
-rss_feed::channel_elements_from_project()
+rss_feed::channel_elements_from_project(void)
 {
     trace(("rss_feed::channel_elements_from_project()\n{\n"));
     title = rss_feed_attribute(pp, filename, rss_feed_title);
@@ -482,7 +482,7 @@ rss_feed::channel_elements_from_project()
             nstring::format
             (
                 "Changes in state %s",
-                cstate_state_ename(cp->cstate_data->state)
+                cstate_state_ename(cp->cstate_get()->state)
             );
     }
     nstring projname(project_name_get(pp));
@@ -519,7 +519,7 @@ rss_feed::channel_elements_from_project()
 }
 
 void
-rss_feed::channel_elements_from_change()
+rss_feed::channel_elements_from_change(void)
 {
     rss_item *rip = new rss_item();
     rip->handle_change(cp);

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -33,8 +33,8 @@ get_change_menu(change::pointer cp, string_ty *, string_list_ty *)
 {
     html_header(0, cp);
     printf("<title>Project\n");
-    html_encode_string(project_name_get(cp->pp));
-    printf(", Change %ld\n", magic_zero_decode(cp->number));
+    html_encode_string(project_name_get(cp->project_get()));
+    printf(", Change %ld\n", cp->number_get_mzd());
     printf("</title></head><body>\n");
     html_header_ps(0, cp);
     printf("<h1 align=center>\n");
@@ -103,14 +103,14 @@ get_change_menu(change::pointer cp, string_ty *, string_list_ty *)
     if (cstate_data->branch)
     {
         printf("<dt><a href=\"%s/", http_script_name());
-        html_escape_string(project_name_get(cp->pp));
-        printf(".%ld/?menu\">Branch</a><dd>\n", magic_zero_decode(cp->number));
+        html_escape_string(project_name_get(cp->project_get()));
+        printf(".%ld/?menu\">Branch</a><dd>\n", cp->number_get_mzd());
         printf("This change is a branch of the &ldquo;");
-        html_encode_string(project_name_get(cp->pp));
+        html_encode_string(project_name_get(cp->project_get()));
         printf("&rdquo; project.\n");
         printf("This item takes you to a project menu for the\n&ldquo;");
-        html_encode_string(project_name_get(cp->pp));
-        printf(".%ld&rdquo; branch.\n", magic_zero_decode(cp->number));
+        html_encode_string(project_name_get(cp->project_get()));
+        printf(".%ld&rdquo; branch.\n", cp->number_get_mzd());
         printf("<p>\n");
     }
 
@@ -225,9 +225,9 @@ get_change_menu(change::pointer cp, string_ty *, string_list_ty *)
     printf("<hr>\n");
     printf("<p align=center class=\"navbar\">[\n");
     printf("<a href=\"%s/\">Project List</a> |\n", http_script_name());
-    emit_project_href(cp->pp, "menu");
+    emit_project_href(cp->project_get(), "menu");
     printf("Project Menu</a> |\n");
-    emit_project_href(cp->pp, "changes");
+    emit_project_href(cp->project_get(), "changes");
     printf("Change List</a>\n");
     printf("]</p>\n");
 

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2006-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2006-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -35,8 +35,8 @@ project::baseline_path_get(bool resolve)
     trace(("project_baseline_path_get(this = %p)\n{\n", this));
     if (!baseline_path_unresolved)
     {
-        string_ty *dd = project_top_path_get(this, 0);
-        baseline_path_unresolved = str_format("%s/baseline", dd->str_text);
+        nstring dd = top_path_get(false);
+        baseline_path_unresolved = str_format("%s/baseline", dd.c_str());
     }
     string_ty *result = 0;
     if (!resolve)

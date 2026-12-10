@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2005, 2006, 2008, 2009, 2012 Peter Miller
+//      Copyright (C) 2005, 2006, 2008, 2009, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -23,9 +23,9 @@
 #include <common/ac/sys/types.h>
 
 #include <common/symtab/template.h>
+#include <libaegis/input.h>
 #include <libaegis/output.h>
 
-class input; // forward
 
 /**
   * The rfc822 class is used to represent a database of name and values
@@ -213,7 +213,6 @@ public:
       */
     off_t get_off_t(const nstring &name);
 
-
     /**
       * The load method is used to load the database contents by reading
       * the given input for and RFC 822 formatted header.  It stops
@@ -225,7 +224,7 @@ public:
       *     false if a header <i>must</i> be present,
       *     true if it is acceptable for the header to be absent.
       */
-    void load(input &src, bool maybe_not = false);
+    void load(const input::pointer &src, bool maybe_not = false);
 
     /**
       * The load_from_file method is used to load the database contents

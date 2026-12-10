@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2000-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2000-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -56,7 +56,7 @@ change_test_batch(change::pointer cp, string_list_ty *wlp, user_ty::pointer up,
     string_ty       *dir;
 
     trace(("change_test_batch(cp = %p, wlp = %p, up = %p, "
-        "baseline_flag = %d, current = %d, total = %d)\n{\n", cp,
+        "baseline_flag = %d, current = %d, total = %d)\n{\n", cp.get(),
         wlp, up.get(), baseline_flag, current, total));
     pconf_data = change_pconf_get(cp, 1);
     the_command = pconf_data->batch_test_command;
@@ -66,13 +66,13 @@ change_test_batch(change::pointer cp, string_list_ty *wlp, user_ty::pointer up,
     // resolve the file names
     //
     string_list_ty wl2;
-    for (j = 0; j < wlp->nstrings; ++j)
+    for (j = 0; j < wlp->size(); ++j)
     {
         string_ty       *fn;
         string_ty       *fn_abs;
         fstate_src_ty   *src_data;
 
-        fn = wlp->string[j];
+        fn = (*wlp)[j];
         src_data = cp->file_find(nstring(fn), view_path_first);
         if (src_data)
         {
@@ -80,26 +80,26 @@ change_test_batch(change::pointer cp, string_list_ty *wlp, user_ty::pointer up,
         }
         else
         {
-            src_data = cp->pp->file_find(fn, view_path_simple);
+            src_data = cp->project_get()->file_find(fn, view_path_simple);
             assert(src_data);
-            fn_abs = project_file_path(cp->pp, fn);
+            fn_abs = project_file_path(cp->project_get(), fn);
         }
         assert(fn_abs);
         wl2.push_back(fn_abs);
         str_free(fn_abs);
     }
 
-    assert(cp->reference_count>=1);
+    assert(cp->valid());
     s = wl2.unsplit();
     sub_context_ty sc;
     sc.var_set_string("File_Names", s);
     str_free(s);
     output_file_name = os_edit_filename(0);
     sc.var_set_string("Output", output_file_name);
-    if (baseline_flag && !cp->bogus)
+    if (baseline_flag && !cp->is_bogus())
     {
         nstring_list spbl;
-        cp->pp->search_path_get(spbl, false);
+        cp->project_get()->search_path_get(spbl, false);
         nstring s2 = spbl.unsplit(":");
         sc.var_set_string("Search_Path_Executable", s2);
         sc.var_override("Search_Path_Executable");
@@ -128,15 +128,18 @@ change_test_batch(change::pointer cp, string_list_ty *wlp, user_ty::pointer up,
     // we need input if any of the tests are manual
     //
     flags = OS_EXEC_FLAG_NO_INPUT;
-    for (j = 0; j < wlp->nstrings; ++j)
+    for (j = 0; j < wlp->size(); ++j)
     {
         string_ty       *file_name;
         fstate_src_ty   *src_data;
 
-        file_name = wlp->string[j];
+        file_name = (*wlp)[j];
         src_data = cp->file_find(nstring(file_name), view_path_first);
         if (!src_data)
-            src_data = cp->pp->file_find(file_name, view_path_simple);
+        {
+            src_data =
+                cp->project_get()->file_find(file_name, view_path_simple);
+        }
         assert(src_data);
         if (!src_data)
             continue;
@@ -166,9 +169,9 @@ change_test_batch(change::pointer cp, string_list_ty *wlp, user_ty::pointer up,
     // To minimize this, it is essential that they are
     // unresolved, and thus always trigger the automounter.
     //
-    dir = cp->pp->baseline_path_get();
-    trace(("dir = \"%s\";\n", dir->str_text));
-    if (!baseline_flag && !cp->bogus)
+    dir = cp->project_get()->baseline_path_get();
+    trace_string(dir);
+    if (!baseline_flag && !cp->is_bogus())
     {
         cstate_ty       *cstate_data;
 
@@ -182,16 +185,16 @@ change_test_batch(change::pointer cp, string_list_ty *wlp, user_ty::pointer up,
             break;
 
         case cstate_state_being_integrated:
-            dir = change_integration_directory_get(cp, 0);
-            trace(("dir = \"%s\";\n", dir->str_text));
+            dir = cp->integration_directory_get(false);
+            trace_string(dir);
             break;
 
         case cstate_state_being_developed:
         case cstate_state_awaiting_review:
         case cstate_state_being_reviewed:
         case cstate_state_awaiting_integration:
-            dir = change_development_directory_get(cp, 0);
-            trace(("dir = \"%s\";\n", dir->str_text));
+            dir = cp->development_directory_get(0);
+            trace_string(dir);
             break;
         }
     }
@@ -203,11 +206,11 @@ change_test_batch(change::pointer cp, string_list_ty *wlp, user_ty::pointer up,
     {
         sc.var_set_long("Current", current + 1);
         sc.var_set_long("Total", total);
-        if (wlp->nstrings == 1)
+        if (wlp->size() == 1)
             change_error(cp, &sc, i18n("test $current of $total"));
         else
         {
-            sc.var_set_long("Last", current + wlp->nstrings);
+            sc.var_set_long("Last", current + wlp->size());
             change_error
             (
                 cp,
@@ -230,7 +233,7 @@ change_test_batch(change::pointer cp, string_list_ty *wlp, user_ty::pointer up,
     double t_end = dtime();
     str_free(the_command);
     double elapsed = t_end - t_begin;
-    elapsed /= wlp->nstrings;
+    elapsed /= wlp->size();
     trace(("elapsed = %g\n", elapsed));
 
     //
@@ -272,15 +275,15 @@ change_test_batch(change::pointer cp, string_list_ty *wlp, user_ty::pointer up,
             );
             // NOTREACHED
         }
-        for (k = 0; k < wlp->nstrings; ++k)
+        for (k = 0; k < wlp->size(); ++k)
         {
-            if (str_equal(p->file_name, wl2.string[k]))
+            if (str_equal(p->file_name, wl2[k]))
             {
                 //
                 // map abs name to relative name
                 //
                 str_free(p->file_name);
-                p->file_name = str_copy(wlp->string[k]);
+                p->file_name = str_copy((*wlp)[k]);
                 break;
             }
         }

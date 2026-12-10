@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008, 2009, 2011, 2012 Peter Miller
+// Copyright (C) 2008, 2009, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -23,6 +23,7 @@
 #include <common/ac/unistd.h>
 
 #include <common/nstring/list.h>
+#include <common/str_list.h>
 #include <libaegis/change/branch.h>
 #include <libaegis/change/file.h>
 #include <libaegis/os.h>
@@ -53,10 +54,10 @@ validation_version_info::create()
 static nstring
 resolve(const nstring &filename, const string_list_ty &search_path)
 {
-    for (size_t j = 0; j < search_path.nstrings; ++j)
+    for (size_t j = 0; j < search_path.size(); ++j)
     {
         struct stat st;
-        nstring path = nstring(search_path.string[j]) + "/" + filename;
+        nstring path = nstring(search_path[j]) + "/" + filename;
         if (stat(path.c_str(), &st) == 0)
             return path;
     }
@@ -215,7 +216,7 @@ validation_version_info::run(change::pointer cp)
         cp->pconf_attributes_find("aede-policy:version-info:library");
     if (library_filename.empty())
     {
-        nstring name(cp->pp->trunk_get()->name_get());
+        nstring name(cp->project_get()->trunk_get()->name_get());
         library_filename = "lib" + name + "/lib" + name + ".la";
     }
 
@@ -234,7 +235,7 @@ validation_version_info::run(change::pointer cp)
     // It is not an error if the libraries do not exist yet.
     //
 
-    project *ancestor = cp->pp;
+    project *ancestor = cp->project_get();
     if (cp->is_being_developed() && !ancestor->is_a_trunk())
         ancestor = ancestor->parent_get();
     string_list_ty old_search_path;
@@ -353,4 +354,4 @@ validation_version_info::run(change::pointer cp)
 }
 
 
-// vim: set sw=4 ts=8 et :
+// vim: set ts=8 sw=4 et :

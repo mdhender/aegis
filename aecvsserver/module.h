@@ -1,20 +1,19 @@
 //
-//	aegis - project change supervisor
-//	Copyright (C) 2004-2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2004-2008, 2014 Peter Miller
 //
-//	This program is free software; you can redistribute it and/or modify
-//	it under the terms of the GNU General Public License as published by
-//	the Free Software Foundation; either version 3 of the License, or
-//	(at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//	This program is distributed in the hope that it will be useful,
-//	but WITHOUT ANY WARRANTY; without even the implied warranty of
-//	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//	GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//	You should have received a copy of the GNU General Public License
-//	along with this program. If not, see
-//	<http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef AECVSSERVER_MODULE_H
@@ -71,7 +70,7 @@ public:
     inline module_ty *
     operator->()
     {
-	return ref;
+        return ref;
     }
 
     /**
@@ -80,9 +79,9 @@ public:
       */
     inline const module_ty *
     operator->()
-	const
+        const
     {
-	return ref;
+        return ref;
     }
 
     /**
@@ -165,19 +164,19 @@ public:
       *     contents, what you don't read will be thrown away.)
       */
     virtual void modified(server_ty *sp, string_ty *file_name,
-	file_info_ty *fip, input &contents) = 0;
+        file_info_ty *fip, const input::pointer &contents) = 0;
 
     /**
       * The is_bogus method is used to ask a module if it feels that it is
       * bogus.  Such modules return errors for all methods.
       */
-    virtual bool is_bogus() const;
+    virtual bool is_bogus(void) const;
 
     /**
       * The name method is used to get the canonical name of the given
       * module.  DO NOT str_free() the results.
       */
-    string_ty *name();
+    string_ty *name(void);
 
     void reference_count_up();
 
@@ -208,34 +207,34 @@ public:
       *     bool; false if unsuccessful, true if successful.
       */
     virtual bool checkin(server_ty *sp, string_ty *client_side,
-	string_ty *server_side) = 0;
+        string_ty *server_side) = 0;
 
     struct options
     {
-	~options();
-	options();
-	options(const options &);
-	options &operator=(const options &);
+        ~options();
+        options();
+        options(const options &);
+        options &operator=(const options &);
 
-	int             A;   // Reset any sticky tags/date/kopts.
-	int             C;   // Overwrite locally modified files with clean
-			     // repository copies.
-	string_ty       *D;  // Set date to update from (is sticky).
-	int             d;   // Build directories, like checkout does.
-	int             f;   // Force a head revision match if tag/date not
-			     // found.
-	string_ty       *I;  // More files to ignore (! to reset).
-	string_ty       *j;  // Merge in changes made between current revision
-			     // and rev.
-	string_ty       *k;  // Use RCS kopt -k option on checkout. (is sticky)
-	int             l;   // Local directory only, no recursion.
-	string_ty       *m;  // Message to add to file or transction.
-	int             P;   // Prune empty directories.
-	int             p;   // Send updates to standard output (avoids
-			     // stickiness).
-	int             R;   // Process directories recursively.
-	string_ty       *r;  // Update using specified revision/tag (is sticky).
-	string_ty       *W;  // Wrappers specification line.
+        int             A;   // Reset any sticky tags/date/kopts.
+        int             C;   // Overwrite locally modified files with clean
+                             // repository copies.
+        string_ty       *D;  // Set date to update from (is sticky).
+        int             d;   // Build directories, like checkout does.
+        int             f;   // Force a head revision match if tag/date not
+                             // found.
+        string_ty       *I;  // More files to ignore (! to reset).
+        string_ty       *j;  // Merge in changes made between current revision
+                             // and rev.
+        string_ty       *k;  // Use RCS kopt -k option on checkout. (is sticky)
+        int             l;   // Local directory only, no recursion.
+        string_ty       *m;  // Message to add to file or transction.
+        int             P;   // Prune empty directories.
+        int             p;   // Send updates to standard output (avoids
+                             // stickiness).
+        int             R;   // Process directories recursively.
+        string_ty       *r;  // Update using specified revision/tag (is sticky).
+        string_ty       *W;  // Wrappers specification line.
     };
 
     /**
@@ -254,7 +253,7 @@ public:
       *     bool; false if unsuccessful, true if successful.
       */
     virtual bool update(server_ty *sp, string_ty *client_side,
-	string_ty *server_side, const options &opt) = 0;
+        string_ty *server_side, const options &opt) = 0;
 
     /**
       * The add method is used to ask the module to perform the
@@ -272,7 +271,7 @@ public:
       *     bool; false if unsuccessful, true is successful.
       */
     virtual bool add(server_ty *sp, string_ty *client_side,
-	string_ty *server_side, const options &opt) = 0;
+        string_ty *server_side, const options &opt) = 0;
 
     /**
       * The remove method is used to ask the module to perform the
@@ -290,7 +289,7 @@ public:
       *     zero (false) if unsuccessful, non-zero (true) is successful.
       */
     virtual bool remove(server_ty *sp, string_ty *client_side,
-	string_ty *server_side, const options &opt) = 0;
+        string_ty *server_side, const options &opt) = 0;
 
 protected:
     /**
@@ -340,3 +339,4 @@ private:
 bool is_update_prefix(string_ty *above, string_ty *below, bool deep);
 
 #endif // AECVSSERVER_MODULE_H
+// vim: set ts=8 sw=4 et :

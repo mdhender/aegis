@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2006-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2006-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2006, 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -26,7 +26,7 @@
 #include <common/progname.h>
 #include <common/trace.h>
 #include <libaegis/arglex2.h>
-#include <libaegis/change/architecture/find_variant.h>
+#include <libaegis/change.h>
 #include <libaegis/change/branch.h>
 #include <libaegis/change/file.h>
 #include <libaegis/change/identifier.h>
@@ -137,7 +137,7 @@ finish_merge(change_identifier &cid)
             + " --verbose";
         command += nstring(trace_args());
         int flags = 0;
-        nstring dd = nstring(change_development_directory_get(cp, 0));
+        nstring dd = nstring(cp->development_directory_get(0));
         os_become_orig();
         os_execute(command, flags, dd);
         os_become_undo();
@@ -354,7 +354,7 @@ finish_diff(change_identifier &cid)
             + " --verbose";
         command += nstring(trace_args());
         int flags = 0;
-        nstring dd = nstring(change_development_directory_get(cp, 0));
+        nstring dd = nstring(cp->development_directory_get(0));
         os_become_orig();
         os_execute(command, flags, dd);
         os_become_undo();
@@ -470,7 +470,7 @@ finish_build(change_identifier &cid, time_t youngest)
             command += " --minimum";
         command += nstring(trace_args());
         int flags = 0;
-        nstring dd = nstring(change_development_directory_get(cp, 0));
+        nstring dd = nstring(cp->development_directory_get(0));
         os_become_orig();
         os_execute(command, flags, dd);
         os_become_undo();
@@ -513,7 +513,7 @@ finish_test(change_identifier &cid, time_t youngest)
             + " --verbose" + progress_option;
         command += nstring(trace_args());
         int flags = 0;
-        nstring dd = nstring(change_development_directory_get(cp, 0));
+        nstring dd = nstring(cp->development_directory_get(0));
         os_become_orig();
         os_execute(command, flags, dd);
         os_become_undo();
@@ -556,7 +556,7 @@ finish_test_baseline(change_identifier &cid, time_t youngest)
             + " --verbose" + progress_option;
         command += nstring(trace_args());
         int flags = 0;
-        nstring dd = nstring(change_development_directory_get(cp, 0));
+        nstring dd = nstring(cp->development_directory_get(0));
         os_become_orig();
         os_execute(command, flags, dd);
         os_become_undo();
@@ -599,7 +599,7 @@ finish_test_regression(change_identifier &cid, time_t youngest)
             + " --verbose" + progress_option;
         command += nstring(trace_args());
         int flags = 0;
-        nstring dd = nstring(change_development_directory_get(cp, 0));
+        nstring dd = nstring(cp->development_directory_get(0));
         os_become_orig();
         os_execute(command, flags, dd);
         os_become_undo();
@@ -659,7 +659,7 @@ finish_development(change_identifier &cid)
 
     project *pp = cid.get_pp();
     change::pointer cp = cid.get_cp();
-    nstring dd = nstring(change_development_directory_get(cp, 0));
+    nstring dd = nstring(cp->development_directory_get(0));
     nstring command = "aegis --develop-end --project="
         + nstring(project_name_get(pp)).quote_shell() + " --change="
         + nstring::format("%ld", cid.get_change_number())

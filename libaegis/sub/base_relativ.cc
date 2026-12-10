@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -18,6 +18,7 @@
 
 #include <common/arglex.h>
 #include <common/nstring/list.h>
+#include <common/str_list.h>
 #include <common/trace.h>
 #include <common/wstring/list.h>
 #include <libaegis/change/file.h>
@@ -100,7 +101,7 @@ sub_base_relative(sub_context_ty *scp, const wstring_list &arg)
     //
     string_list_ty search_path;
     if (cstate_data->state == cstate_state_completed)
-        cp->pp->search_path_get(&search_path, false);
+        cp->project_get()->search_path_get(&search_path, false);
     else
         cp->search_path_get(&search_path, false);
 
@@ -120,9 +121,9 @@ sub_base_relative(sub_context_ty *scp, const wstring_list &arg)
         // Hunt down the search list, to see if the file is in any of those
         // directories.
         //
-        for (size_t j = 0; j < search_path.nstrings; ++j)
+        for (size_t j = 0; j < search_path.size(); ++j)
         {
-            s = os_below_dir(nstring(search_path.string[j]), fn);
+            s = os_below_dir(nstring(search_path[j]), fn);
             if (!s.empty())
             {
                 fn = s;

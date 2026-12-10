@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2006, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -314,10 +314,9 @@ operator<<(output::pointer &os, const nstring &s)
     return os;
 }
 
+#include <libaegis/input.h>
 
-class input; // forward
-
-output::pointer &operator<<(output::pointer &os, input &is);
+void operator<<(const output::pointer &os, const input::pointer &is);
 
 #endif // LIBAEGIS_OUTPUT_H
 // vim: set ts=8 sw=4 et :

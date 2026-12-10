@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -25,52 +25,85 @@
 #include <common/trace.h>
 #include <libaegis/input/cpio.h>
 #include <libaegis/input/crop.h>
+#include <libaegis/input/undo_all.h>
 
 
 input_cpio::~input_cpio()
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
 }
 
 
-input_cpio::input_cpio(input &arg) :
-    deeper(arg)
+input_cpio::input_cpio(const input::pointer &a_deeper) :
+    deeper(a_deeper)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    assert(deeper && "deeper should never be the NULL pointer");
+}
+
+
+input_cpio::pointer
+input_cpio::create(const input::pointer &a_deeper)
+{
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    trace(("a_deeper = %p\n", a_deeper.get()));
+    return pointer(new input_cpio(a_deeper));
+}
+
+
+bool
+input_cpio::candidate(const input::pointer &ip)
+{
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    input::pointer iup = input_undo_all::create(ip);
+    for (const char *magic = "070701"; *magic; ++magic)
+    {
+        int c = iup->getch();
+        if (c != *magic)
+            return false;
+    }
+    return true;
 }
 
 
 ssize_t
 input_cpio::read_inner(void *, size_t)
 {
-    assert(0);
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    assert(!"don't access directly, use input_cpio::child() instead");
     return -1;
 }
 
 
 off_t
-input_cpio::ftell_inner()
+input_cpio::ftell_inner(void)
 {
-    assert(0);
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    assert(!"don't access directly, use child() instead");
     return 0;
 }
 
 
 nstring
-input_cpio::name()
+input_cpio::name(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     return deeper->name();
 }
 
 
 off_t
-input_cpio::length()
+input_cpio::length(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     return deeper->length();
 }
 
 
-input
+input::pointer
 input_cpio::child(nstring &archive_name)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     //
     // Return a closed input at end-of-file
     //
@@ -79,8 +112,9 @@ input_cpio::child(nstring &archive_name)
     {
         trace(("return NULL\n"));
         trace(("}\n"));
-        return 0;
+        return input::pointer();
     }
+    trace(("position = 0x%lX\n", (long)deeper->ftell()));
 
     //
     // read the file header
@@ -88,26 +122,28 @@ input_cpio::child(nstring &archive_name)
     for (const char *magic = "070701"; *magic; ++magic)
     {
         int c = deeper->getch();
+        trace(("c = %s\n", unctrl(c)));
         if (c != *magic)
             deeper->fatal_error("cpio: wrong magic number");
     }
+    trace(("mark\n"));
     hex8();     // inode
     hex8();     // mode
     hex8();     // uid
     hex8();     // gid
     hex8();     // nlinks
     hex8();     // mtime
-    long hlength = hex8();
+    long hlength = hex8(); // content length
     trace_long(hlength);
     hex8();     // dev_major
     hex8();     // dev_minor
     hex8();     // rdev_major
     hex8();     // rdev_minor
     long namlen = hex8();
-    trace(("namlen = %ld\n", namlen));
+    trace_long(namlen);
     hex8();     // no checksum
-    trace(("archive_name = \"%s\"\n", archive_name.c_str()));
     archive_name = get_name(namlen);
+    trace(("archive_name = %s\n", archive_name.quote_c().c_str()));
     padding();
 
     //
@@ -117,7 +153,7 @@ input_cpio::child(nstring &archive_name)
     {
         trace(("NULL\n"));
         trace(("}\n"));
-        return 0;
+        return input::pointer();
     }
 
     //
@@ -126,36 +162,36 @@ input_cpio::child(nstring &archive_name)
     //
     long alength = (hlength + 3) & ~3;
     trace_long(alength);
-    input_crop *icp = 0;
+    input_crop::pointer icp;
     if (alength == hlength)
     {
-        icp = new input_crop(deeper, hlength);
+        icp = input_crop::create(deeper, hlength);
     }
     else
     {
-        input temp(new input_crop(deeper, alength));
-        icp = new input_crop(temp, hlength);
+        input::pointer temp = input_crop::create(deeper, alength);
+        icp = input_crop::create(temp, hlength);
     }
 
     //
     // Set the name of the child, so we get nice error messages.
     //
-    nstring filename =
-        nstring::format("%s(%s)", deeper->name().c_str(), archive_name.c_str());
+    nstring filename = deeper->name() + "(" + archive_name + ")";
     icp->set_name(filename);
 
     //
     // Report success.
     //
-    trace(("return %p\n", icp));
+    trace(("return %p\n", icp.get()));
     trace(("}\n"));
     return icp;
 }
 
 
 void
-input_cpio::padding()
+input_cpio::padding(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     //
     // The following cast is safe since the result of the % operation
     // will be a small number (between 0 and 3).
@@ -199,7 +235,7 @@ input_cpio::hex_digit(bool &first)
 
 
 long
-input_cpio::hex8()
+input_cpio::hex8(void)
 {
     long result = 0;
     bool first = true;
@@ -217,6 +253,7 @@ input_cpio::hex8()
 nstring
 input_cpio::get_name(long namlen)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     trace(("input_cpio::get_name(namelen = %ld)\n", namlen));
     static nstring_accumulator name_buffer;
 
@@ -252,16 +289,17 @@ input_cpio::get_name(long namlen)
     //
     // Build the result and return.
     //
-trace(("name_buffer = \"%.*s\"\n", (int)name_buffer.size(),
-name_buffer.get_data()));
+    trace(("name_buffer = \"%.*s\"\n", (int)name_buffer.size(),
+        name_buffer.get_data()));
     return name_buffer.mkstr();
 }
 
 
 bool
-input_cpio::is_remote()
+input_cpio::is_remote(void)
     const
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     return deeper->is_remote();
 }
 

@@ -1,7 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2007 Walter Franzini
-// Copyright (C) 2008, 2011, 2012 Peter Miller
+// Copyright (C) 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
 #include <libaegis/view_path/next_change.h>
 
 change::pointer
-view_path_next_change(change::pointer cp, time_t limit)
+view_path_next_change(const change::pointer &cp, time_t limit)
 {
     //
     // Select the next change to consult:
@@ -37,31 +37,30 @@ view_path_next_change(change::pointer cp, time_t limit)
     //    be missing.
     //
     if (limit == TIME_NOT_SET)
-        return change_copy(cp->pp->change_get());
+        return cp->project_get()->change_get();
 
     project *pp;
-    if (cp->pfstate_get() && !cp->pp->is_a_trunk())
-        pp = cp->pp->parent_get();
+    if (cp->pfstate_get() && !cp->project_get()->is_a_trunk())
+        pp = cp->project_get()->parent_get();
     else
-        pp = cp->pp;
+        pp = cp->project_get();
 
     long change_number =
         change_history_change_by_timestamp(pp, limit);
 
     if (!change_number)
-        return change_copy(pp->change_get());
+        return pp->change_get();
 
     change::pointer result;
-    change::pointer cp_tmp = change_alloc(pp, change_number);
-    change_bind_existing(cp_tmp);
+    change::pointer cp_tmp = change::create(pp, change_number);
+    cp_tmp->bind_existing();
     if (cp_tmp->pfstate_get())
     {
         result = cp_tmp;
     }
     else
     {
-        change_free(cp_tmp);
-        result = change_copy(pp->change_get());
+        result = pp->change_get();
     }
 
     return result;

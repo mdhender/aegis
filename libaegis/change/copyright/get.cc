@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2003-2008, 2012 Peter Miller
+// Copyright (C) 2001, 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -24,7 +24,8 @@
 
 
 void
-change_copyright_years_slurp(change::pointer cp, int *a, int amax, int *alen_p)
+change_copyright_years_slurp(const change::pointer &cp, int *a, int amax,
+    int *alen_p)
 {
     size_t          j, k;
     int             n;
@@ -65,7 +66,8 @@ change_copyright_years_cmp(const void *va, const void *vb)
 
 
 void
-change_copyright_years_get(change::pointer cp, int *a, int amax, int *alen_p)
+change_copyright_years_get(const change::pointer &cp, int *a, int amax,
+    int *alen_p)
 {
     //
     // Get the years specific to this change.
@@ -78,7 +80,7 @@ change_copyright_years_get(change::pointer cp, int *a, int amax, int *alen_p)
     // Walk up the list of ancestors until we get to the trunk
     // extracting the years specific to each branch.
     //
-    cp->pp->copyright_years_slurp(a, amax, alen_p);
+    cp->project_get()->copyright_years_slurp(a, amax, alen_p);
 
     //
     // sort the years into ascending order

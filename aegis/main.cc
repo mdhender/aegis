@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2008, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2008, 2012, 2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -22,6 +22,19 @@
 #include <common/ac/signal.h>
 
 #include <common/sizeof.h>
+
+#include <common/env.h>
+#include <common/language.h>
+#include <common/progname.h>
+#include <common/quit.h>
+#include <common/rsrc_limits.h>
+#include <common/trace.h>
+#include <libaegis/arglex2.h>
+#include <libaegis/help.h>
+#include <libaegis/log.h>
+#include <libaegis/os.h>
+#include <libaegis/undo.h>
+#include <libaegis/version.h>
 
 #include <aegis/aeb.h>
 #include <aegis/aeca.h>
@@ -78,27 +91,13 @@
 #include <aegis/aerpu.h>
 #include <aegis/aerrv.h>
 #include <aegis/aet.h>
-#include <libaegis/arglex2.h>
 #include <aegis/configured.h>
-#include <common/env.h>
-#include <libaegis/help.h>
-#include <common/language.h>
-#include <libaegis/log.h>
-#include <libaegis/os.h>
-#include <common/progname.h>
-#include <common/quit.h>
-#include <common/rsrc_limits.h>
-#include <common/trace.h>
-#include <libaegis/undo.h>
-#include <libaegis/version.h>
 
 
 static void
 usage(void)
 {
-    const char      *progname;
-
-    progname = progname_get();
+    const char *progname = progname_get();
     fprintf(stderr, "usage: %s <function> [ <option>... ]\n", progname);
     fprintf(stderr, "       %s -Help\n", progname);
     quit(1);
@@ -117,7 +116,7 @@ main_help(void)
 int
 main(int argc, char **argv)
 {
-    static arglex_dispatch_ty dispatch[] =
+    static const arglex_dispatch_ty dispatch[] =
     {
         { arglex_token_build, build, 0 },
         { arglex_token_change_attributes, change_attributes, 0 },

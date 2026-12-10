@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -42,7 +42,7 @@ destructor(complete_ty *cp)
     complete_project_file_ty *this_thing;
 
     this_thing = (complete_project_file_ty *)cp;
-    change_free(this_thing->cp);
+    this_thing->cp.reset();
 }
 
 
@@ -75,9 +75,9 @@ perform(complete_ty *cp, shell_ty *sh)
         cwd = os_curdir();
         os_become_undo();
 
-        for (j = 0; j < search_path.nstrings; ++j)
+        for (j = 0; j < search_path.size(); ++j)
         {
-            tmp = os_below_dir(search_path.string[j], cwd);
+            tmp = os_below_dir(search_path[j], cwd);
             if (tmp)
             {
                 if (tmp->str_length)
@@ -90,7 +90,7 @@ perform(complete_ty *cp, shell_ty *sh)
                 break;
             }
         }
-        if (j >= search_path.nstrings)
+        if (j >= search_path.size())
         {
             //
             // They are in a weird place, assume base relative.
@@ -104,7 +104,7 @@ perform(complete_ty *cp, shell_ty *sh)
     // Troll the list of project files in the immediate branch.
     // I.e. the branch change files.
     //
-    pcp = this_thing->cp->pp->change_get();
+    pcp = this_thing->cp->project_get()->change_get();
     string_list_ty candidate;
     prefix = str_catenate(base, shell_prefix_get(sh));
     for (j = 0; ; ++j)

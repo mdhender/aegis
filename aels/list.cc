@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -123,7 +123,7 @@ stat_stack(const nstring &path, struct stat &st)
     sc.var_set_string("File_Name", path);
     sc.fatal_intl(i18n("stat $filename: $errno"));
     // NOTREACHED
-    return 0;
+    return nstring();
 }
 
 
@@ -639,7 +639,7 @@ list(const nstring_list &paths, project *a_pp, const change::pointer &a_cp)
     name_col = col_ptr->create(column, 0, "File Name\n-----------");
     nstring t1 = "Project " + nstring(pp->name_get()).quote_c();
     if (cp)
-        t1 += nstring::format(", Change %ld", magic_zero_decode(cp->number));
+        t1 += nstring::format(", Change %ld", cp->number_get_mzd());
     nstring t2 = "Annotated Listing";
     col_ptr->title(t1, t2);
 

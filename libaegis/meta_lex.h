@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1995, 1999, 2001, 2002, 2004-2006, 2008, 2012 Peter Miller
+// Copyright (C) 1991-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -19,15 +19,16 @@
 #ifndef LIBAEGIS_META_LEX_H
 #define LIBAEGIS_META_LEX_H
 
+#include <libaegis/input.h>
 
 class sub_context_ty; // forward
 class input; // forward
 class nstring; // forward
 class string_ty; // forward
 
-input lex_iopen_file(const nstring &filename);
-input lex_iopen_env(const nstring &name);
-void lex_open_input(input &);
+input::pointer lex_iopen_file(const nstring &filename);
+input::pointer lex_iopen_env(const nstring &name);
+void lex_open_input(const input::pointer &ip);
 void lex_close(void);
 void lex_error(struct sub_context_ty *, const char *);
 void gram_error(const char *);
@@ -37,7 +38,7 @@ int gram_lex(void);
   * The lex_position function is used to get the current lexer position.
   * If no file is open at present, it returns "end of input".
   */
-string_ty *lex_position(void);
+nstring lex_position(void);
 
 #endif // LIBAEGIS_META_LEX_H
 // vim: set ts=8 sw=4 et :

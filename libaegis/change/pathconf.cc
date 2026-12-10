@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2004-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2004-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -24,11 +24,11 @@
 
 
 int
-change_pathconf_name_max(change::pointer cp)
+change_pathconf_name_max(const change::pointer &cp)
 {
-    assert(cp->reference_count >= 1);
-    string_ty *bl = cp->pp->baseline_path_get();
-    string_ty *dd = change_development_directory_get(cp, 0);
+    assert(cp->valid());
+    string_ty *bl = cp->project_get()->baseline_path_get();
+    string_ty *dd = cp->development_directory_get(0);
     os_become_orig();
     int bl_max = os_pathconf_name_max(bl);
     int dd_max = os_pathconf_name_max(dd);

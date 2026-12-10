@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2006-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 2006-2009, 2011, 2012, 2014 Peter Miller
 //      Copyright (C) 2005, 2008 Walter Franzini;
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -30,7 +30,7 @@
 change_functor_pending_printer::~change_functor_pending_printer()
 {
     if (pp)
-        project_free(pp);
+        pp->free();
     size_t sz = remote_inventory->size();
     uuid_col->fprintf("Remote change set%s: %d.", sz == 1 ? "" : "s", (int) sz);
     colp->eoln();
@@ -75,7 +75,7 @@ change_functor_pending_printer::change_functor_pending_printer(bool arg1,
 
 
 void
-change_functor_pending_printer::operator()(change::pointer cp)
+change_functor_pending_printer::operator()(const change::pointer &cp)
 {
     cstate_ty *cstate_data = cp->cstate_get();
 

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2002, 2004-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2001, 2002, 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -23,55 +23,80 @@
 #include <aeimport/change_set/file.h>
 
 
-change_set_file_ty::change_set_file_ty(
-    string_ty *arg1,
-    string_ty *arg2,
-    change_set_file_action_ty arg3,
-    string_list_ty *arg4
+change_set_file::change_set_file(
+    const nstring &arg1,
+    const nstring &arg2,
+    action_t arg3,
+    const nstring_list &arg4
 ) :
-    filename(str_copy(arg1)),
-    edit(str_copy(arg2)),
+    filename(arg1),
+    edit(arg2),
     action(arg3),
-    tag(*arg4)
+    tag(arg4)
 {
 }
 
 
-change_set_file_ty::~change_set_file_ty()
+change_set_file::~change_set_file()
 {
-    str_free(filename);
-    filename = 0;
-    str_free(edit);
-    edit = 0;
 }
 
 
-#ifdef DEBUG
+change_set_file::change_set_file(const change_set_file &rhs) :
+    filename(rhs.filename),
+    edit(rhs.edit),
+    action(rhs.action),
+    tag(rhs.tag)
+{
+}
+
 
 void
-change_set_file_ty::validate()
-    const
+change_set_file::swap(change_set_file &rhs)
 {
-    assert(str_validate(filename));
-    assert(str_validate(edit));
-    assert(tag.validate());
+    filename.swap(rhs.filename);
+    edit.swap(rhs.edit);
+    std::swap(action, rhs.action);
+    tag.swap(rhs.tag);
 }
 
-#endif
+
+change_set_file &
+change_set_file::operator=(const change_set_file &rhs)
+{
+    change_set_file(rhs).swap(*this);
+    return *this;
+}
+
+
+void
+change_set_file::validate(void)
+    const
+{
+    assert(valid());
+}
+
+
+bool
+change_set_file::valid(void)
+    const
+{
+    return (filename.valid() && edit.valid() && tag.valid());
+}
 
 
 const char *
-change_set_file_action_name(change_set_file_action_ty n)
+change_set_file::action_name(action_t n)
 {
     switch (n)
     {
-    case change_set_file_action_create:
+    case action_create:
         return "create";
 
-    case change_set_file_action_modify:
+    case action_modify:
         return "modify";
 
-    case change_set_file_action_remove:
+    case action_remove:
         return "remove";
     }
     return "unknown";
@@ -79,12 +104,11 @@ change_set_file_action_name(change_set_file_action_ty n)
 
 
 void
-change_set_file_ty::merge(const change_set_file_ty &arg)
+change_set_file::merge(const change_set_file &from)
 {
-    str_free(edit);
-    edit = str_copy(arg.edit);
-    action = arg.action;
-    tag.push_back_unique(arg.tag);
+    assert(filename == from.filename);
+    edit = from.edit;
+    tag.push_back_unique(from.tag);
 }
 
 

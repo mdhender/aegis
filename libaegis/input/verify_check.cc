@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2005, 2006, 2008, 2012 Peter Miller
+//      Copyright (C) 2005, 2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -28,12 +28,22 @@ input_verify_checksum::~input_verify_checksum()
 }
 
 
-input_verify_checksum::input_verify_checksum(input &arg1, unsigned long arg2) :
+input_verify_checksum::input_verify_checksum(
+    const input::pointer &arg1,
+    unsigned long arg2
+) :
     deeper(arg1),
     checksum_given(arg2),
     checksum_calculated(adler32(0L, Z_NULL, 0)),
     pos(0)
 {
+}
+
+
+input_verify_checksum::pointer
+input_verify_checksum::create(const input::pointer &arg1, unsigned long arg2)
+{
+    return pointer(new input_verify_checksum(arg1, arg2));
 }
 
 
@@ -72,28 +82,28 @@ input_verify_checksum::read_inner(void *data, size_t nbytes)
 
 
 nstring
-input_verify_checksum::name()
+input_verify_checksum::name(void)
 {
     return deeper->name();
 }
 
 
 off_t
-input_verify_checksum::length()
+input_verify_checksum::length(void)
 {
     return deeper->length();
 }
 
 
 off_t
-input_verify_checksum::ftell_inner()
+input_verify_checksum::ftell_inner(void)
 {
     return pos;
 }
 
 
 bool
-input_verify_checksum::is_remote()
+input_verify_checksum::is_remote(void)
     const
 {
     return deeper->is_remote();

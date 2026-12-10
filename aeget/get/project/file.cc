@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
 //      <http://www.gnu.org/licenses/>.
 //
 
-#include <common/ac/stdio.h> // HACK
+#include <common/ac/stdio.h>
 
 #include <libaegis/change.h>
 #include <aeget/get/file.h>
@@ -30,9 +30,8 @@ void
 get_project_file(project *pp, string_ty *filename, string_list_ty *modifier)
 {
     fprintf(stderr, "%s: %d: get_project_file {\n", __FILE__, __LINE__);
-    change::pointer cp = change_bogus(pp);
+    change::pointer cp = change::create_bogus(pp);
     get_file(cp, filename, modifier);
-    change_free(cp);
     fprintf(stderr, "%s: %d: get_project_file }\n", __FILE__, __LINE__);
 }
 

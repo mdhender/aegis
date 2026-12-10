@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2008, 2012 Peter Miller
+// Copyright (C) 2005-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -29,7 +29,10 @@ xml_text_reader_by_node::~xml_text_reader_by_node()
 }
 
 
-xml_text_reader_by_node::xml_text_reader_by_node(input &arg1, bool arg2) :
+xml_text_reader_by_node::xml_text_reader_by_node(
+    const input::pointer &arg1,
+    bool arg2
+) :
     xml_text_reader(arg1, arg2),
     current_node(0)
 {

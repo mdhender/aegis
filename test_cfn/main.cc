@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -232,8 +232,8 @@ main(int argc, char **argv)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     for (j = 0; ; ++j)
     {

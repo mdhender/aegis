@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2011-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -32,7 +32,7 @@ void
 list_default_change(change_identifier &cid, string_list_ty *args)
 {
     trace(("list_default_change()\n{\n"));
-    if (cid.set())
+    if (cid.is_set())
     {
         //
         // we don't want them specifying it on the command line.  We
@@ -41,9 +41,9 @@ list_default_change(change_identifier &cid, string_list_ty *args)
         list_change_inappropriate();
     }
 
-    if (args && args->nstrings)
+    if (args && args->size())
     {
-        nstring login(args->string[0]);
+        nstring login(args->front());
         cid.set_user_by_name(login);
     }
 

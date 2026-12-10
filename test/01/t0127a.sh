@@ -1,34 +1,25 @@
 #!/bin/sh
 #
-#       aegis - project change supervisor
-#       Copyright (C) 2001-2008, 2012 Peter Miller
-#       Copyright (C) 2008 Walter Franzini
+# aegis - project change supervisor
+# Copyright (C) 2001-2008, 2012, 2014 Peter Miller
+# Copyright (C) 2008 Walter Franzini
 #
-#       This program is free software; you can redistribute it and/or modify
-#       it under the terms of the GNU General Public License as published by
-#       the Free Software Foundation; either version 3 of the License, or
-#       (at your option) any later version.
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or (at
+# your option) any later version.
 #
-#       This program is distributed in the hope that it will be useful,
-#       but WITHOUT ANY WARRANTY; without even the implied warranty of
-#       MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#       GNU General Public License for more details.
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# General Public License for more details.
 #
-#       You should have received a copy of the GNU General Public License
-#       along with this program. If not, see
-#       <http://www.gnu.org/licenses/>.
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 
-unset AEGIS_PROJECT
-unset AEGIS_CHANGE
-unset AEGIS_PATH
-unset AEGIS
-umask 022
-
-LINES=24
-export LINES
-COLS=80
-export COLS
+TEST_SUBJECT="aeimport sccs"
+. test_funcs
 
 if sccs -V > /dev/null 2>&1
 then
@@ -41,41 +32,12 @@ else
         exit 0
 fi
 
-USER=${USER:-${LOGNAME:-`whoami`}}
-
-work=${AEGIS_TMP:-/tmp}/$$
-PAGER=cat
-export PAGER
-AEGIS_FLAGS="delete_file_preference = no_keep; \
-        lock_wait_preference = always; \
-        diff_preference = automatic_merge; \
-        pager_preference = never; \
-        persevere_preference = all; \
-        log_file_preference = never;"
-export AEGIS_FLAGS
 AEGIS_THROTTLE=-1
 export AEGIS_THROTTLE
 
 here=`pwd`
 if test $? -ne 0 ; then exit 2; fi
 
-bin=$here/${1-.}/bin
-
-#
-# Make sure the command search path includes the bin directory
-# from the development directory and all parent and ancestor branches.
-# (Must find ae-sccs-put on the path somewhere.)
-#
-BIN=
-IFSold="$IFS"
-IFS=":$IFS"
-for d in ${AEGIS_SEARCH_PATH:-$here}
-do
-        BIN="${BIN}$d/${1-.}/bin:"
-done
-IFS="$IFSold"
-PATH=${BIN}$PATH
-export PATH
 
 check_it()
 {
@@ -94,37 +56,8 @@ check_it()
     if test $? -ne 0; then fail; fi
 }
 
-pass()
-{
-    set +x
-    echo PASSED 1>&2
-    cd $here
-    find $work -type d -user $USER -exec chmod u+w {} \;
-    rm -rf $work
-    exit 0
-}
-fail()
-{
-    set +x
-    echo "FAILED test of the aeimport sccs functionality ($activity)" 1>&2
-    cd $here
-    find $work -type d -user $USER -exec chmod u+w {} \;
-    rm -rf $work
-    exit 1
-}
-no_result()
-{
-    set +x
-    echo "NO RESULT when testing the aeimport sccs functionality " \
-        "($activity)" 1>&2
-    cd $here
-    find $work -type d -user $USER -exec chmod u+w {} \;
-    rm -rf $work
-    exit 2
-}
-trap \"no_result\" 1 2 3 15
 
-mkdir $work $work/lib
+mkdir -p $work $work/lib
 if test $? -ne 0 ; then no_result; fi
 chmod 777 $work/lib
 if test $? -ne 0 ; then no_result; fi
@@ -152,7 +85,7 @@ mkdir src src/sub
 if test $? -ne 0 ; then no_result; fi
 
 activity="create sccs file 153"
-$bin/test_base64 -qp -nh -i - src/s.file1 << 'fubar'
+test_base64 -qp -nh -i - src/s.file1 << 'fubar'
 =01h10874
 =01s 00001/00000/00001
 =01d D 1.2 99/03/12 06:17:16 bogus2 2 1
@@ -177,7 +110,7 @@ fubar
 if test $? -ne 0 ; then no_result; fi
 
 activity="create sccs file 178"
-$bin/test_base64 -qp -nh -i - src/sub/s.file2 << 'fubar'
+test_base64 -qp -nh -i - src/sub/s.file2 << 'fubar'
 =01h11284
 =01s 00001/00000/00001
 =01d D 1.2 99/03/12 07:00:00 bogus1 2 1
@@ -205,7 +138,7 @@ if test $? -ne 0 ; then no_result; fi
 # now that all the SCCS files exist, read it all in and fake the changes
 #
 activity="import 206"
-$bin/aeimport --format=sccs src -p example -dir $workproj -lib $worklib -v > LOG 2>&1
+aeimport --format=sccs src -p example -dir $workproj -lib $worklib -v > LOG 2>&1
 if test $? -ne 0 ; then cat LOG; fail; fi
 
 #

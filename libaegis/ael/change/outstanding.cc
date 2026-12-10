@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2012-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -30,13 +30,13 @@ void
 list_outstanding_changes(change_identifier &cid, string_list_ty *args)
 {
     trace(("list_outstanding_changes()\n{\n"));
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
     list_changes_in_state_mask_by_user
     (
         cid,
         ~(1 << cstate_state_completed),
-        (args->nstrings ? args->string[0] : 0)
+        (args->size() ? args->front() : 0)
     );
     trace(("}\n"));
 }

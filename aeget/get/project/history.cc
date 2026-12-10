@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -36,11 +36,11 @@ get_project_history(project *pp, string_ty *, string_list_ty *)
     //
     // Emit the title portion.
     //
-    html_header(pp, 0);
+    html_header(pp, change::pointer());
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
     printf(" History</title></head><body>\n");
-    html_header_ps(pp, 0);
+    html_header_ps(pp, change::pointer());
 
     //
     // Emit the heading portion.
@@ -74,8 +74,8 @@ get_project_history(project *pp, string_ty *, string_list_ty *)
     {
         cstate_branch_history_ty *hp =
             proj_cstate_data->branch->history->list[j];
-        change::pointer cp = change_alloc(pp, hp->change_number);
-        change_bind_existing(cp);
+        change::pointer cp = change::create(pp, hp->change_number);
+        cp->bind_existing();
         assert(cp->is_completed());
 
         const char *html_class = (((rownum++ / 3) & 1) ?  "even" : "odd");
@@ -137,7 +137,7 @@ get_project_history(project *pp, string_ty *, string_list_ty *)
     emit_project_href(pp, "menu");
     printf("Project Menu</a>\n]</p>\n");
 
-    html_footer(pp, 0);
+    html_footer(pp, change::pointer());
 }
 
 

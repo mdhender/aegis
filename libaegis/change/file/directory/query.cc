@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -33,7 +33,7 @@ change_file_directory_query(change::pointer cp, string_ty *file_name,
     fstate_src_ty   *src_data;
 
     trace(("change_file_dir(cp = %p, file_name = \"%s\")\n{\n",
-        cp, file_name->str_text));
+        cp.get(), file_name->str_text));
     assert(result_in);
     result_in->clear();
     if (result_out)

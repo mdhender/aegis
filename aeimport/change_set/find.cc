@@ -1,29 +1,29 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 2001, 2002, 2004-2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2001, 2002, 2004-2008, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
+
+#include <common/error.h>
+#include <common/symtab.h>
+#include <common/trace.h>
 
 #include <aeimport/change_set/find.h>
 #include <aeimport/change_set/list.h>
-#include <common/error.h>
 #include <aeimport/format/search_list.h>
 #include <aeimport/format/version_list.h>
-#include <common/symtab.h>
-#include <common/trace.h>
 
 
 static symtab_ty *stp;
@@ -32,27 +32,25 @@ static symtab_ty *stp;
 static void
 reaper(void *p)
 {
-    format_version_list_ty *fvlp;
-
-    fvlp = (format_version_list_ty *)p;
-    format_version_list_delete(fvlp, 0);
+    format_version_list *fvlp = (format_version_list *)p;
+    delete fvlp;
 }
 
 
-static format_version_list_ty *
-find_user(string_ty *name)
+static format_version_list *
+find_user(const nstring &name)
 {
-    format_version_list_ty *fvlp;
+    format_version_list *fvlp;
 
     if (!stp)
     {
         stp = new symtab_ty(5);
         stp->set_reap(reaper);
     }
-    fvlp = (format_version_list_ty *)stp->query(name);
+    fvlp = (format_version_list *)stp->query(name);
     if (!fvlp)
     {
-        fvlp = format_version_list_new();
+        fvlp = new format_version_list();
         stp->assign(name, fvlp);
     }
     return fvlp;
@@ -62,25 +60,22 @@ find_user(string_ty *name)
 static void
 walker(const symtab_ty *, const nstring &, void *data, void *aux)
 {
-    format_version_list_ty *fvlp =  (format_version_list_ty *)data;
-    change_set_list_ty *cslp =      (change_set_list_ty *)aux;
-    long            window;
-    size_t          j;
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    format_version_list *fvlp = (format_version_list *)data;
+    change_set_list_ty *cslp = (change_set_list_ty *)aux;
 
     //
     // Sort each version list by date.
     //
-    trace(("walker()\n{\n"));
-    format_version_list_sort_by_date(fvlp);
+    fvlp->sort_by_date();
 
     //
     // Now walk down the list, looking for clumps.
     //
-    window = 300;
-    for (j = 0; j < fvlp->length;)
+    long window = 300;
+    for (size_t j = 0; j < fvlp->length;)
     {
-        size_t          k;
-        change_set_ty   *csp;
+        size_t k;
 
         //
         // Find the end of this clump.
@@ -101,49 +96,49 @@ walker(const symtab_ty *, const nstring &, void *data, void *aux)
         //
         // Turn the clump into a change set.
         //
-        string_list_ty sl;
-        csp = new change_set_ty();
-        csp->who = str_copy(fvlp->item[j]->who);
+        nstring_list sl;
+        change_set_ty *csp = new change_set_ty();
+        csp->who.push_back_unique(fvlp->item[j]->who);
         csp->when = fvlp->item[k - 1]->when;
-        trace(("when = %ld\n", (long)csp->when));
+        trace_time(csp->when);
         for (; j < k; ++j)
         {
-            format_version_ty *fvp;
-            change_set_file_action_ty action;
-            string_ty       *edit;
-
-            fvp = fvlp->item[j];
-            if (fvp->description && fvp->description->str_length)
+            format_version *fvp = fvlp->item[j];
+            if (fvp->description.size())
                 sl.push_back_unique(fvp->description);
+            fvp->who.push_back_unique(fvp->who);
 
             //
             // Figure out what the file action is.
             //
-            edit = fvp->edit;
+            change_set_file::action_t action = change_set_file::action_modify;
+            nstring edit = fvp->edit.front();
             if (fvp->dead)
             {
-                action = change_set_file_action_remove;
-                if (fvp->before && fvp->before->edit)
-                    edit = fvp->before->edit;
+                action = change_set_file::action_remove;
+                if (fvp->before && fvp->before->edit.front())
+                    edit = fvp->before->edit.front();
             }
             else
             {
                 if (!fvp->before || fvp->before->dead)
-                    action = change_set_file_action_create;
+                    action = change_set_file::action_create;
                 else
-                    action = change_set_file_action_modify;
+                    action = change_set_file::action_modify;
             }
 
-            change_set_file_list_append
+            csp->file.push_back
             (
-                &csp->file,
-                fvp->filename_logical,
-                edit,
-                action,
-                &fvp->tag
+                change_set_file
+                (
+                    nstring(fvp->filename_logical),
+                    edit,
+                    action,
+                    nstring_list(fvp->tag)
+                )
             );
         }
-        csp->description = sl.unsplit("\n");
+        csp->description.push_back_unique(sl);
 
         //
         // Append the change set to the list.
@@ -155,11 +150,8 @@ walker(const symtab_ty *, const nstring &, void *data, void *aux)
 
 
 change_set_list_ty *
-change_set_find(format_search_list_ty *fslp)
+change_set_find(format_search_list *fslp)
 {
-    size_t          j;
-    change_set_list_ty *result;
-
     //
     // Sort the file versions into separate buckets for each user.
     //
@@ -167,19 +159,14 @@ change_set_find(format_search_list_ty *fslp)
     // to associate across files to divine where the branbches are.
     //
     trace(("change_set_find()\n{\n"));
-    for (j = 0; j < fslp->length; ++j)
+    for (size_t j = 0; j < fslp->length; ++j)
     {
-        format_search_ty *fsp;
-        format_version_ty *fvp;
-
-        fsp = fslp->item[j];
-        fvp = fsp->root;
+        format_search_ty *fsp = fslp->item[j];
+        format_version *fvp = fsp->root;
         while (fvp)
         {
-            format_version_list_ty *fvlp;
-
-            fvlp = find_user(fvp->who);
-            format_version_list_append(fvlp, fvp);
+            format_version_list *fvlp = find_user(fvp->who.front());
+            fvlp->append(fvp);
             fvp = fvp->after;
         }
     }
@@ -188,7 +175,7 @@ change_set_find(format_search_list_ty *fslp)
     // Process each bucket.
     //
     trace(("mark\n"));
-    result = change_set_list_new();
+    change_set_list_ty *result = change_set_list_new();
     stp->walk(walker, result);
     change_set_list_sort_by_date(result);
     delete stp;
@@ -211,20 +198,16 @@ change_set_find(format_search_list_ty *fslp)
     // Tags are used for other things too.  This is simply a guess,
     // but it's a fairly reasonable one.
     //
-    string_list_ty occupied;
-    for (j = result->length; j > 0; --j)
+    nstring_list occupied;
+    for (int j = result->length; j > 0; --j)
     {
         change_set_ty *csp = result->item[j - 1];
         for (size_t k = 0; k < csp->file.size(); ++k)
         {
-            size_t          m;
-
-            change_set_file_ty *csfp = csp->file[k];
-            for (m = 0; m < csfp->tag.nstrings; ++m)
+            change_set_file &csf = csp->file[k];
+            for (size_t m = 0; m < csf.tag.size(); ++m)
             {
-                string_ty       *tag;
-
-                tag = csfp->tag.string[m];
+                nstring tag(csf.tag[m]);
                 if (occupied.member(tag))
                     continue;
                 csp->tag.push_back_unique(tag);
@@ -235,3 +218,6 @@ change_set_find(format_search_list_ty *fslp)
     trace(("}\n"));
     return result;
 }
+
+
+// vim: set ts=8 sw=4 et :

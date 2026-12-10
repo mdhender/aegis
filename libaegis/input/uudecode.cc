@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2008, 2012 Peter Miller
+// Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -41,14 +41,33 @@ input_uudecode::~input_uudecode()
 }
 
 
-input_uudecode::input_uudecode(input &arg) :
-    deeper(arg),
+input_uudecode::input_uudecode(
+    const input::pointer &a_deeper
+) :
+    deeper(a_deeper),
     pos(0),
     state(0),
     checksum(-1),
     padding(-1)
 {
 }
+
+
+input_uudecode::pointer
+input_uudecode::create(const input::pointer &a_deeper)
+{
+    return pointer(new input_uudecode(a_deeper));
+}
+
+
+input_uudecode::pointer
+input_uudecode::create_if_candidate(const input::pointer &ip)
+{
+    if (!candidate(ip))
+        return ip;
+    return create(ip);
+}
+
 
 
 ssize_t
@@ -138,9 +157,8 @@ input_uudecode::read_inner(void *data, size_t len)
                 }
 
                 //
-                // Hack to cope with common encoding
-                // extension (because many e-mail
-                // forwarders rip of trailing spaces).
+                // Hack to cope with common encoding extension (because
+                // many e-mail forwarders rip off trailing spaces).
                 //
                 if (etab[0] == ' ' && itab[(unsigned char)'`'] == NOT_DECODABLE)
                     itab[(unsigned char)'`'] = 0;
@@ -387,39 +405,39 @@ input_uudecode::read_inner(void *data, size_t len)
 
 
 off_t
-input_uudecode::ftell_inner()
+input_uudecode::ftell_inner(void)
 {
     return pos;
 }
 
 
 nstring
-input_uudecode::name()
+input_uudecode::name(void)
 {
     return deeper->name();
 }
 
 
 off_t
-input_uudecode::length()
+input_uudecode::length(void)
 {
     return -1;
 }
 
 
 void
-input_uudecode::keepalive()
+input_uudecode::keepalive(void)
 {
     deeper->keepalive();
 }
 
 
 bool
-input_uudecode::candidate(input &ifp)
+input_uudecode::candidate(const input::pointer &ifp)
 {
     trace(("input_uudecode_recognise()\n{\n"));
     static char magic[] = "begin ";
-    bool result = 0;
+    bool result = false;
     nstring_accumulator sac;
     int char_state = 0;
     while (sac.size() < 8000)
@@ -435,7 +453,7 @@ input_uudecode::candidate(input &ifp)
             ++char_state;
             if (!magic[char_state])
             {
-                result = 1;
+                result = true;
                 break;
             }
         }
@@ -450,7 +468,7 @@ input_uudecode::candidate(input &ifp)
 
 
 bool
-input_uudecode::is_remote()
+input_uudecode::is_remote(void)
     const
 {
     return deeper->is_remote();

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -66,8 +66,13 @@ response_update_existing::~response_update_existing()
 }
 
 
-response_update_existing::response_update_existing(string_ty *arg1,
-        string_ty *arg2, input &arg3, int arg4, string_ty *arg5) :
+response_update_existing::response_update_existing(
+    string_ty *arg1,
+    string_ty *arg2,
+    const input::pointer &arg3,
+    int arg4,
+    string_ty *arg5
+) :
     client_side(str_copy(arg1)),
     server_side(str_copy(arg2)),
     source(arg3),
@@ -127,7 +132,7 @@ response_update_existing::write(output::pointer op)
 
 
 response_code_ty
-response_update_existing::code_get()
+response_update_existing::code_get(void)
     const
 {
     return response_code_Update_existing;
@@ -135,7 +140,7 @@ response_update_existing::code_get()
 
 
 bool
-response_update_existing::flushable()
+response_update_existing::flushable(void)
     const
 {
     return true;

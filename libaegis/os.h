@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1997, 1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1997, 1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -707,7 +707,7 @@ void os_setuid(int id);
 void os_setgid(int id);
 
 /**
-  * The os_execute function i sused to execute a command.  It is
+  * The os_execute function is used to execute a command.  It is
   * expected that you have already called os_become to set the user the
   * command is to be executed as.
   *
@@ -724,7 +724,7 @@ void os_setgid(int id);
 void os_execute(string_ty *cmd, int flags, string_ty *dir);
 
 /**
-  * The os_execute function i sused to execute a command.  It is
+  * The os_execute function is used to execute a command.  It is
   * expected that you have already called os_become to set the user the
   * command is to be executed as.
   *
@@ -1250,6 +1250,15 @@ nstring os_canonify_dirname(const nstring &dirname);
   *     it prints a fatal error message and exits.
   */
 void os_check_path_traversable(string_ty *path);
+
+
+class os_become_guard_orig
+{
+public:
+    os_become_guard_orig() { os_become_orig(); }
+    ~os_become_guard_orig() { os_become_undo(); }
+};
+
 
 /** @} */
 #endif // OS_H

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2007-2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -50,14 +50,14 @@
 
 
 void
-project::convert_to_new_format()
+project::convert_to_new_format(void)
 {
     trace(("project::convert_to_new_format(this = %p)\n{\n", this));
     // Don't worry about is not being NULL, it won't contain much,
     // and it will only be a memory leak when the project is first
     // converted, and will never happen again.
-    pcp = change_alloc(this, TRUNK_CHANGE_NUMBER);
-    change_bind_new(pcp);
+    pcp = change::create(this, TRUNK_CHANGE_NUMBER);
+    pcp->bind_new();
     change_branch_new(pcp);
 
     //
@@ -65,16 +65,16 @@ project::convert_to_new_format()
     // state, and will be forever.
     //
     assert(up);
-    cstate_history_ty *h = change_history_new(pcp, up);
+    cstate_history_ty *h = pcp->history_new(up);
     h->what = cstate_history_what_new_change;
-    h = change_history_new(pcp, up);
+    h = pcp->history_new(up);
     h->what = cstate_history_what_develop_begin;
-    pcp->cstate_data->state = cstate_state_being_developed;
+    pcp->cstate_get()->state = cstate_state_being_developed;
 
     //
     // set the development directory
     //
-    change_development_directory_set(pcp, home_path_get());
+    pcp->development_directory_set(home_path_get());
 
     //
     // Copy the information from the old format of project state
@@ -416,7 +416,7 @@ project::convert_to_new_format()
 
     if (pstate_data->version_previous)
     {
-        pcp->cstate_data->version_previous = pstate_data->version_previous;
+        pcp->cstate_get()->version_previous = pstate_data->version_previous;
         pstate_data->version_previous = 0;
     }
 
@@ -437,7 +437,7 @@ project::~project()
 {
     trace(("project::~project(this = %p)\n{\n", this));
     if (pcp)
-        change_free(pcp);
+        pcp.reset();
     assert(name);
     str_free(name);
     if (home_path)
@@ -459,7 +459,7 @@ project::~project()
     if (pstate_data)
         pstate_type.free(pstate_data);
     if (parent)
-        project_free(parent);
+        parent->free();
     file_list_invalidate();
     trace(("}\n"));
 }
@@ -478,7 +478,7 @@ project::project(string_ty *s) :
     pstate_data(0),
     is_a_new_file(false),
     lock_magic(0),
-    pcp(0),
+    pcp(),
     uid(-1),
     gid(-1),
     parent(0),
@@ -507,42 +507,58 @@ project_alloc(string_ty *s)
 project *
 project_copy(project *pp)
 {
-    trace(("project_copy(pp = %p)\n{\n", pp));
-    assert(pp->reference_count >= 1);
-    pp->reference_count++;
-    trace(("return %p;\n", pp));
+    trace(("project_copy(pp = %p)\n", pp));
+    return pp->copy();
+}
+
+
+project *
+project::copy(void)
+{
+    trace(("project::copy(this = %p)\n{\n", this));
+    assert(this->reference_count >= 1);
+    ++reference_count;
+    trace(("return %p;\n", this));
     trace(("}\n"));
-    return pp;
+    return this;
 }
 
 
 void
 project_free(project *pp)
 {
-    trace(("project_free(pp = %p)\n{\n", pp));
-    assert(pp->reference_count >= 1);
-    pp->reference_count--;
+    trace(("project_free(pp = %p)\nn", pp));
+    pp->free();
+}
+
+
+void
+project::free()
+{
+    trace(("project::free(this = %p)\n{\n", this));
+    assert(reference_count >= 1);
+    reference_count--;
 
     //
     // The root project's pcp references the root project (project
     // data structure). Thus even as all other references go away, the
     // reference count of the root project remains at 1 and its memory
     // is not released. In the special case where reference_count is
-    // one in project_free() we should test whether we're the root
+    // one in project::free() we should test whether we're the root
     // project and the only thing holding on to us is the pcp. In that
     // case we should untie the loop and do a free on the pcp (which
     // will cascade to free us).
     //
-    if (pp->reference_count == 1)
+    if (reference_count == 1)
     {
-        change::pointer tmp = pp->change_get_raw();
+        change::pointer tmp = change_get_raw();
 
-        if (tmp && tmp->pp == pp && pp->is_a_trunk())
-            pp->change_reset();
+        if (tmp && tmp->project_get() == this && is_a_trunk())
+            change_reset();
     }
-    else if (pp->reference_count <= 0)
+    else if (this->reference_count <= 0)
     {
-        delete pp;
+        delete this;
     }
     trace(("}\n"));
 }
@@ -653,15 +669,11 @@ project_history_lock_prepare(project *pp)
 
 
 int
-break_up_version_string(const char *sp, long *buf, int buflen_max,
-    int *buflen_p, int leading_punct)
+break_up_version_string(const char *sp, long *buf, size_t buflen_max,
+    size_t &buflen, bool leading_punct)
 {
-    int             buflen;
-    long            n;
-
-    if (*sp == 0)
+    if (!sp || *sp == 0)
         return -1;
-    buflen = *buflen_p;
     for (;;)
     {
         //
@@ -676,7 +688,7 @@ break_up_version_string(const char *sp, long *buf, int buflen_max,
             ++sp;
         }
         else
-            leading_punct = 1;
+            leading_punct = true;
 
         //
         // the next one must be a digit
@@ -695,7 +707,7 @@ break_up_version_string(const char *sp, long *buf, int buflen_max,
         //
         // collect the number
         //
-        n = 0;
+        long n = 0;
         for (;;)
         {
             n = n * 10 + *sp++ - '0';
@@ -711,14 +723,13 @@ break_up_version_string(const char *sp, long *buf, int buflen_max,
         if (!*sp)
             break;
     }
-    *buflen_p = buflen;
     return 0;
 }
 
 
 void
-extract_version_from_project_name(string_ty **name_p, long *buf, int buflen_max,
-    int *buflen_p)
+extract_version_from_project_name(string_ty **name_p, long *buf,
+    size_t buflen_max, size_t &buflen)
 {
     string_ty       *name;
     char            *sp;
@@ -754,7 +765,7 @@ extract_version_from_project_name(string_ty **name_p, long *buf, int buflen_max,
         //
         // attempt to break up the rest of the string
         //
-        err = break_up_version_string(sp, buf, buflen_max, buflen_p, 1);
+        err = break_up_version_string(sp, buf, buflen_max, buflen, true);
 
         //
         // if there was an error, try again further down
@@ -773,13 +784,59 @@ extract_version_from_project_name(string_ty **name_p, long *buf, int buflen_max,
 }
 
 
+void
+extract_version_from_project_name(nstring &name, long *buf, size_t buflen_max,
+    size_t &buflen)
+{
+    //
+    // if the project name does not end in a digit,
+    // it can't end in a version string
+    //
+    if
+    (
+        name.size() < 3
+    ||
+        // C locale
+        !isdigit((unsigned char)name.back())
+    )
+        return;
+
+    //
+    // move down the name, looking for a trailing version number
+    //
+    for (const char *sp = name.c_str(); *sp; ++sp)
+    {
+        //
+        // skip over leading non-punctuation
+        // {C locale}
+        //
+        if (!ispunct((unsigned char)*sp))
+            continue;
+
+        //
+        // attempt to break up the rest of the string
+        //
+        int err = break_up_version_string(sp, buf, buflen_max, buflen, true);
+
+        //
+        // if there was an error, try again further down
+        //
+        if (err)
+            continue;
+
+        //
+        // the version number is now in the buffer,
+        // so shorten the name to match
+        //
+        name = name.substr(0, sp - name.c_str());
+        return;
+    }
+}
+
+
 project *
 project::find_branch(const char *version_string)
 {
-    long            version[20];
-    int             version_length;
-    int             j;
-
     if (parent)
     {
         //
@@ -799,7 +856,8 @@ project::find_branch(const char *version_string)
     //
     // break the version string
     //
-    version_length = 0;
+    long version[20];
+    size_t version_length = 0;
     if
     (
         *version_string
@@ -808,9 +866,9 @@ project::find_branch(const char *version_string)
         (
             version_string,
             version,
-            (int)sizeof(version),
-            &version_length,
-            0
+            SIZEOF(version),
+            version_length,
+            false
         )
     )
     {
@@ -829,14 +887,11 @@ project::find_branch(const char *version_string)
     // follow the branches down
     //
     project *pp = this;
-    for (j = 0; j < version_length; ++j)
+    for (size_t j = 0; j < version_length; ++j)
     {
-        long            cn;
-        change::pointer cp;
-
-        cn = version[j];
-        cp = change_alloc(pp, cn);
-        change_bind_existing(cp);
+        long cn = version[j];
+        change::pointer cp = change::create(pp, cn);
+        cp->bind_existing();
         if (!cp->was_a_branch())
         {
             sub_context_ty  *scp;
@@ -858,7 +913,7 @@ project::find_branch(const char *version_string)
 
 
 void
-project::pstate_write()
+project::pstate_write(void)
 {
     string_ty       *filename;
     string_ty       *filename_new;
@@ -931,19 +986,17 @@ project_Home_path_get(project *pp)
 }
 
 
-string_ty *
-project_top_path_get(project *pp, int resolve)
+nstring
+project::top_path_get(bool resolve)
 {
-    change::pointer cp = pp->change_get();
-    return change_top_path_get(cp, resolve);
+    return change_get()->top_path_get(resolve);
 }
 
 
 nstring
 project_rss_path_get(project *pp, bool resolve)
 {
-    string_ty *project_top_path = project_top_path_get(pp, resolve);
-    return os_path_cat(nstring(project_top_path), "rss");
+    return os_path_cat(pp->top_path_get(resolve), "rss");
 }
 
 
@@ -1156,7 +1209,7 @@ project_user(project *pp)
 
 
 user_ty::pointer
-project::get_user()
+project::get_user(void)
     const
 {
     trace(("project::get_user(this = %p)\n{\n", this));
@@ -1294,20 +1347,18 @@ project_skip_unlucky_set(project *pp, bool n)
 }
 
 
-int
-project_name_ok(string_ty *s)
+static bool
+project_name_ok(const char *sp)
 {
-    const char      *sp;
-
     //
     // The horrible characters are file separators in a variety of
     // operating systems (unix, dos, mac, primos).
     //
-    static char     horrible[] =    "/\\:>";
+    static char horrible[] = "/\\:>";
 
-    if (s->str_length == 0)
+    if (!*sp)
         return 0;
-    for (sp = s->str_text; *sp; ++sp)
+    for (; *sp; ++sp)
     {
         // C locale
         if
@@ -1318,9 +1369,23 @@ project_name_ok(string_ty *s)
         ||
             strchr(horrible, *sp)
         )
-            return 0;
+            return false;
     }
-    return 1;
+    return true;
+}
+
+
+int
+project_name_ok(string_ty *s)
+{
+    return project_name_ok(s->str_text);
+}
+
+
+bool
+project_name_ok(const nstring &s)
+{
+    return project_name_ok(s.c_str());
 }
 
 

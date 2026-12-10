@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2006, 2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -44,7 +44,7 @@ public:
 
     // See base class for documentation.
     void modified(server_ty *sp, string_ty *file_name, file_info_ty *fip,
-        input &contents);
+        const input::pointer &contents);
 
     // See base class for documentation.
     bool checkin(server_ty *sp, string_ty *client_side,

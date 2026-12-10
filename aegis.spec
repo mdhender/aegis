@@ -16,7 +16,7 @@
 #
 Summary: aegis
 Name: aegis
-Version: 4.25.D510
+Version: 4.25.D615
 Release: 1
 License: GPL
 Group: Development/Tools
@@ -85,6 +85,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_localedir}/ro/LC_MESSAGES/aegis.mo
 %{_localedir}/ru/LC_MESSAGES/aegis.mo
 %{_localedir}/vi/LC_MESSAGES/aegis.mo
+%{_bindir}/ae
 %{_bindir}/ae-cvs-ci
 %{_bindir}/ae-repo-ci
 %{_bindir}/ae-sccs-put
@@ -99,12 +100,14 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/aediff
 %{_bindir}/aedist
 %{_bindir}/aeedit
+%{_bindir}/aeexport
 %{_bindir}/aefind
 %{_bindir}/aefinish
 %{_bindir}/aefp
 %{_bindir}/aeget
 %{_bindir}/aeget.instal
 %{_bindir}/aegis
+%{_bindir}/aegource
 %{_bindir}/aegrep
 %{_bindir}/aeimport
 %{_bindir}/aeintegratq
@@ -251,6 +254,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man1/ae-cvs-ci.1
 %{_mandir}/man1/ae-repo-ci.1
 %{_mandir}/man1/ae-sccs-put.1
+%{_mandir}/man1/ae.1
 %{_mandir}/man1/ae_c.1
 %{_mandir}/man1/ae_diff2htm.1
 %{_mandir}/man1/ae_p.1
@@ -278,6 +282,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man1/aedist.1
 %{_mandir}/man1/aedn.1
 %{_mandir}/man1/aeedit.1
+%{_mandir}/man1/aeexport.1
 %{_mandir}/man1/aefa.1
 %{_mandir}/man1/aefind.1
 %{_mandir}/man1/aefinish.1
@@ -285,6 +290,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man1/aeget.1
 %{_mandir}/man1/aegis.1
 %{_mandir}/man1/aegis.cgi.1
+%{_mandir}/man1/aegource.1
 %{_mandir}/man1/aegrep.1
 %{_mandir}/man1/aeib.1
 %{_mandir}/man1/aeibu.1
@@ -323,12 +329,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man1/aepa.1
 %{_mandir}/man1/aepatch.1
 %{_mandir}/man1/aepromptcmd.1
-%{_mandir}/man1/aer.1
 %{_mandir}/man1/aera.1
 %{_mandir}/man1/aerb.1
 %{_mandir}/man1/aerbu.1
 %{_mandir}/man1/aerd.1
 %{_mandir}/man1/aerect.1
+%{_mandir}/man1/aereport.1
 %{_mandir}/man1/aerevml.1
 %{_mandir}/man1/aerfail.1
 %{_mandir}/man1/aeri.1

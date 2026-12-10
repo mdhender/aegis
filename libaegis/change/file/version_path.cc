@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2012, 2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -22,14 +22,13 @@
 
 
 string_ty *
-change_file_version_path(change::pointer cp, fstate_src_ty *src,  int *unlink_p)
+change::file_version_path(fstate_src_ty *src, bool &unlink_flag)
 {
-    trace(("change_file_version_path(cp = %p, src = %p)\n{\n", cp, src));
+    trace(("change::file_version_path(this = %p, src = %p)\n{\n", this, src));
     fstate_src_trace(src);
-    if (!cp->bogus)
+    if (!bogus)
     {
-        cstate_ty *cstate_data = cp->cstate_get();
-        switch (cstate_data->state)
+        switch (cstate_get()->state)
         {
         case cstate_state_awaiting_development:
             break;
@@ -40,13 +39,13 @@ change_file_version_path(change::pointer cp, fstate_src_ty *src,  int *unlink_p)
         case cstate_state_awaiting_integration:
         case cstate_state_being_integrated:
             trace(("looking in change...\n"));
-            if (cp->file_find(nstring(src->file_name), view_path_first))
+            if (file_find(nstring(src->file_name), view_path_first))
             {
                 // Note: it could be transparent.
-                string_ty *rslt = cp->file_path(src->file_name);
+                string_ty *rslt = file_path(src->file_name);
                 if (rslt)
                 {
-                    *unlink_p = 0;
+                    unlink_flag = false;
                     trace(("return %p;\n", rslt));
                     trace(("}\n"));
                     return rslt;
@@ -59,7 +58,7 @@ change_file_version_path(change::pointer cp, fstate_src_ty *src,  int *unlink_p)
         }
     }
     trace(("looking in project...\n"));
-    string_ty *rslt = project_file_version_path(cp->pp, src, unlink_p);
+    string_ty *rslt = pp->file_version_path(src, unlink_flag);
     trace(("return %p;\n", rslt));
     trace(("}\n"));
     return rslt;

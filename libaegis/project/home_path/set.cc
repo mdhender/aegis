@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2006-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2006-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -58,7 +58,7 @@ project::home_path_set(string_ty *s)
     //
     // set it in the trunk change, too
     //
-    change_development_directory_set(change_get(), s);
+    change_get()->development_directory_set(s);
     trace(("}\n"));
 }
 

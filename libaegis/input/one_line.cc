@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2006, 2008, 2009, 2012 Peter Miller
+//      Copyright (C) 1999, 2003-2006, 2008, 2009, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -22,10 +22,9 @@
 
 
 bool
-input_ty::one_line(nstring &result)
+input::one_line(nstring &result)
 {
     nstring_accumulator line_buffer;
-    line_buffer.clear();
     for (;;)
     {
         int c = getch();

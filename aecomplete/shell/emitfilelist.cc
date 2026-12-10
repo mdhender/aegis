@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2002-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -66,18 +66,18 @@ shell_emit_file_list(shell_ty *sh, string_list_ty *slp)
     //
     // Give up if nothing matches.
     //
-    if (slp->nstrings == 0)
+    if (slp->size() == 0)
         return;
 
     //
     // Look for longest common prefix.
     //
-    longest = slp->string[0]->str_length;
-    for (j = 1; j < slp->nstrings; ++j)
+    longest = slp->front()->str_length;
+    for (j = 1; j < slp->size(); ++j)
     {
         size_t          n;
 
-        n = how_much_in_common(slp->string[0], slp->string[j]);
+        n = how_much_in_common(slp->front(), (*slp)[j]);
         if (n < longest)
             longest = n;
     }
@@ -87,12 +87,12 @@ shell_emit_file_list(shell_ty *sh, string_list_ty *slp)
     // to the following slash (or end of string if no slash).
     // Use the symtab to make it an O(n) operation.
     //
-    stp = new symtab_ty(slp->nstrings);
-    for (j = 0; j < slp->nstrings; ++j)
+    stp = new symtab_ty(slp->size());
+    for (j = 0; j < slp->size(); ++j)
     {
         string_ty       *s;
 
-        s = following_slash(slp->string[j], longest);
+        s = following_slash((*slp)[j], longest);
         if (stp->query(s))
         {
             str_free(s);

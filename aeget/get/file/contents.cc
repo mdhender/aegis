@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2003-2009, 2011-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -95,14 +95,11 @@ emit_path(fstate_src_ty *src, string_ty *from)
 
 
 static string_ty *
-hunt(string_list_ty *gizzards, const char *name)
+hunt(const string_list_ty &gizzards, const char *name)
 {
-    size_t          j;
-    string_ty       *s;
-
-    for (j = 0; j < gizzards->nstrings; ++j)
+    for (size_t j = 0; j < gizzards.size(); ++j)
     {
-        s = gizzards->string[j];
+        string_ty *s = gizzards[j];
         if (0 == strcasecmp(s->str_text, name))
             return s;
     }
@@ -159,11 +156,11 @@ hunt_tristate(const string_list_ty *modifier, const char *s)
     no = str_format("no%s", s);
     no_ = str_format("no-%s", s);
     result = -1;
-    for (j = 0; j < modifier->nstrings; ++j)
+    for (j = 0; j < modifier->size(); ++j)
     {
         string_ty       *tmp;
 
-        tmp = modifier->string[j];
+        tmp = (*modifier)[j];
         if (str_equal(tmp, yes))
         {
             result = 1;
@@ -210,13 +207,13 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
     idx = 0;
     if (hunt_tristate(modifier, "index"))
     {
-        idx = hunt(&gizzards, "index.html");
+        idx = hunt(gizzards, "index.html");
         if (!idx)
-            idx = hunt(&gizzards, "index.htm");
+            idx = hunt(gizzards, "index.htm");
         if (!idx)
-            idx = hunt(&gizzards, "welcome.html");
+            idx = hunt(gizzards, "welcome.html");
         if (!idx)
-            idx = hunt(&gizzards, "welcome.htm");
+            idx = hunt(gizzards, "welcome.htm");
     }
     if (idx)
     {
@@ -231,12 +228,12 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
         str_free(path);
         if (abs_path)
         {
-            if (cp->bogus)
+            if (cp->is_bogus())
             {
                 idx =
                     path_cat_3
                     (
-                        project_name_get(cp->pp).get_ref(),
+                        project_name_get(cp->project_get()).get_ref(),
                         filename,
                         idx
                     );
@@ -249,8 +246,8 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
                     str_format
                     (
                         "%s.C%ld",
-                        project_name_get(cp->pp).c_str(),
-                        magic_zero_decode(cp->number)
+                        project_name_get(cp->project_get()).c_str(),
+                        cp->number_get_mzd()
                     );
                 idx = path_cat_3(s, filename, idx);
                 str_free(s);
@@ -284,9 +281,9 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
     //
     html_header(0, cp);
     printf("<title>Project ");
-    html_encode_string(project_name_get(cp->pp));
-    if (!cp->bogus)
-        printf(",\nChange %ld", magic_zero_decode(cp->number));
+    html_encode_string(project_name_get(cp->project_get()));
+    if (!cp->is_bogus())
+        printf(",\nChange %ld", cp->number_get_mzd());
     printf(",\nDirectory ");
     html_encode_string(filename);
     printf("</title></head><body>\n");
@@ -297,9 +294,9 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
     else
     {
         printf("Project ");
-        html_encode_string(project_name_get(cp->pp));
-        if (!cp->bogus)
-            printf(",\nChange %ld", magic_zero_decode(cp->number));
+        html_encode_string(project_name_get(cp->project_get()));
+        if (!cp->is_bogus())
+            printf(",\nChange %ld", cp->number_get_mzd());
     }
     printf(",<br>\nDirectory &ldquo;");
     string_list_ty dirs;
@@ -313,7 +310,7 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
         if (s->str_length)
         {
             string_ty *s2 = dirs.unsplit(0, dn, "/");
-            emit_file_href(cp, s2, 0);
+            emit_file_href(cp, s2, 0, false);
             str_free(s2);
             html_encode_string(s);
             printf("</a\n>");
@@ -336,7 +333,7 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
     time_split = now() - 6*30*24*60*60;
     nfiles = 0;
     int rownum = 0;
-    for (j = 0; j < gizzards.nstrings; ++j)
+    for (j = 0; j < gizzards.size(); ++j)
     {
         string_ty       *deeper;
         string_ty       *ref;
@@ -347,7 +344,7 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
         int             is_a_project_file;
         int             is_a_directory;
 
-        deeper = os_path_cat(filename, gizzards.string[j]);
+        deeper = os_path_cat(filename, gizzards[j]);
         os_become_orig();
         abs_path = dir_stack_find(search_path, 0, deeper, &st, 0, 1);
         os_become_undo();
@@ -362,11 +359,11 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
         is_a_project_file = 0;
         is_a_directory = 0;
         bool is_a_file = false;
-        s = os_path_cat(filename, gizzards.string[j]);
+        s = os_path_cat(filename, gizzards[j]);
         fstate_src_ty *src = 0;
         if
         (
-            !cp->bogus
+            !cp->is_bogus()
         &&
             0 != (src = cp->file_find(nstring(s), view_path_first))
         )
@@ -374,7 +371,7 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
             is_a_change_file = 1;
             is_a_file = true;
         }
-        else if (0 != (src = cp->pp->file_find(s, view_path_simple)))
+        else if (0 != (src = cp->project_get()->file_find(s, view_path_simple)))
         {
             is_a_project_file = 1;
             is_a_file = true;
@@ -452,14 +449,14 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
         if (is_a_directory || (is_a_file && !has_been_removed))
         {
             printf("<a href=\"%s/", http_script_name());
-            if (cp->bogus)
+            if (cp->is_bogus())
             {
                 ref =
                     path_cat_3
                     (
-                        project_name_get(cp->pp).get_ref(),
+                        project_name_get(cp->project_get()).get_ref(),
                         filename,
-                        gizzards.string[j]
+                        gizzards[j]
                     );
             }
             else
@@ -468,10 +465,10 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
                     str_format
                     (
                         "%s.C%ld",
-                        project_name_get(cp->pp).c_str(),
-                        magic_zero_decode(cp->number)
+                        project_name_get(cp->project_get()).c_str(),
+                        cp->number_get_mzd()
                     );
-                ref = path_cat_3(s, filename, gizzards.string[j]);
+                ref = path_cat_3(s, filename, gizzards[j]);
                 str_free(s);
             }
             html_escape_string(ref);
@@ -480,7 +477,7 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
                 printf("/?%s", modbuf);
             printf("\">\n");
         }
-        html_encode_string(gizzards.string[j]);
+        html_encode_string(gizzards[j]);
         if (is_a_directory || (is_a_file && !has_been_removed))
             printf("</a>");
         if (is_a_directory)
@@ -491,23 +488,18 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
         {
             if (is_a_change_file)
             {
-                s = os_path_cat(filename, gizzards.string[j]);
+                s = os_path_cat(filename, gizzards[j]);
                 printf("<td valign=\"top\">(");
-                emit_file_href(cp, s, "file+menu");
+                emit_file_href(cp, s, "file+menu", false);
                 printf("Menu</a>)</td>\n");
                 str_free(s);
             }
             else if (is_a_project_file)
             {
-                int             hold_bogus;
-
-                s = os_path_cat(filename, gizzards.string[j]);
-                hold_bogus = cp->bogus;
-                cp->bogus = 1;
+                s = os_path_cat(filename, gizzards[j]);
                 printf("<td valign=\"top\">(");
-                emit_file_href(cp, s, "file+menu");
+                emit_file_href(cp, s, "file+menu", true);
                 printf("Menu</a>)</td>\n");
-                cp->bogus = hold_bogus;
                 str_free(s);
             }
             else
@@ -529,9 +521,9 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
         printf("<hr>A similar listing may be obtained from the command\n");
         printf("line with the following command:\n<blockquote><pre>");
         printf("aels -p ");
-        html_encode_string(project_name_get(cp->pp));
-        if (!cp->bogus)
-            printf(" -c %ld", magic_zero_decode(cp->number));
+        html_encode_string(project_name_get(cp->project_get()));
+        if (!cp->is_bogus())
+            printf(" -c %ld", cp->number_get_mzd());
         if (long_flag)
             printf(" --long");
         printf(" ");
@@ -541,11 +533,11 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
         printf("<hr>\n");
         printf("<p align=center class=\"navbar\">[\n");
         printf("<a href=\"%s/\">Project List</a> |\n", http_script_name());
-        emit_project_href(cp->pp, "menu");
+        emit_project_href(cp->project_get(), "menu");
         printf("Project Menu</a> |\n");
-        emit_project_href(cp->pp, "changes");
+        emit_project_href(cp->project_get(), "changes");
         printf("Change List</a>\n");
-        if (!cp->bogus)
+        if (!cp->is_bogus())
         {
             printf("| ");
             emit_change_href(cp, "menu");
@@ -561,7 +553,7 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
             (links_flag ? "links" : "nolinks"),
             (derived_flag ? "derived" : "noderived")
         );
-        emit_file_href(cp, filename, modbuf);
+        emit_file_href(cp, filename, modbuf, false);
         printf("%s Details</a> |\n", (long_flag ? "Short" : "Long"));
         snprintf
         (
@@ -572,7 +564,7 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
             (links_flag ? "nolinks" : "links"),
             (derived_flag ? "derived" : "noderived")
         );
-        emit_file_href(cp, filename, modbuf);
+        emit_file_href(cp, filename, modbuf, false);
         printf("%s Navigation Links</a> |\n", (links_flag ? "No" : ""));
         snprintf
         (
@@ -583,7 +575,7 @@ emit_dir(change::pointer cp, string_list_ty *search_path, string_ty *filename,
             (links_flag ? "links" : "nolinks"),
             (derived_flag ? "noderived" : "derived")
         );
-        emit_file_href(cp, filename, modbuf);
+        emit_file_href(cp, filename, modbuf, false);
         printf("%s Derived Files</a>\n", (derived_flag ? "No" : "Include"));
         printf("]</p>\n");
     }
@@ -605,7 +597,7 @@ get_file_contents(change::pointer cp, string_ty *filename,
     // (project) that you fetch the appropriate historical version,
     // not necessarily the one in the file system.
     //
-    if (!cp->bogus)
+    if (!cp->is_bogus())
     {
         src = cp->file_find(nstring(filename), view_path_first);
         if (src)
@@ -625,7 +617,6 @@ get_file_contents(change::pointer cp, string_ty *filename,
 #endif
                 if (cp->is_completed())
                 {
-                    int             delete_me;
                     string_ty       *s;
 
                     //
@@ -633,7 +624,8 @@ get_file_contents(change::pointer cp, string_ty *filename,
                     // it could be in the baseline or one of the ancestor
                     // baselines.
                     //
-                    s = project_file_version_path(cp->pp, src, &delete_me);
+                    bool delete_me = false;
+                    s = cp->project_get()->file_version_path(src, delete_me);
                     assert(s);
                     if (!s)
                     {
@@ -673,15 +665,14 @@ get_file_contents(change::pointer cp, string_ty *filename,
         (
             cp->is_completed()
         &&
-            cp->pp->file_find(filename, view_path_simple)
+            cp->project_get()->file_find(filename, view_path_simple)
         )
         {
             file_event   *fep;
             string_ty       *s;
-            int             delete_me;
 
             time_t when = cp->completion_timestamp();
-            project_file_roll_forward historian(cp->pp, when, 0);
+            project_file_roll_forward historian(cp->project_get(), when, 0);
             fep = historian.get_last(filename);
             if (!fep)
             {
@@ -694,7 +685,8 @@ get_file_contents(change::pointer cp, string_ty *filename,
             }
             assert(fep->get_src());
 
-            s = project_file_version_path(cp->pp, fep->get_src(), &delete_me);
+            bool delete_me = false;
+            s = cp->project_get()->file_version_path(fep->get_src(), delete_me);
             assert(s);
             if (!s)
             {
@@ -712,7 +704,7 @@ get_file_contents(change::pointer cp, string_ty *filename,
             return;
         }
     }
-    src = cp->pp->file_find(filename, view_path_simple);
+    src = cp->project_get()->file_find(filename, view_path_simple);
     if (src)
     {
         switch (src->action)
@@ -729,10 +721,9 @@ get_file_contents(change::pointer cp, string_ty *filename,
         default:
 #endif
             {
-                int             delete_me;
-                string_ty       *s;
-
-                s = project_file_version_path(cp->pp, src, &delete_me);
+                bool delete_me = false;
+                string_ty *s =
+                    cp->project_get()->file_version_path(src, delete_me);
                 assert(s);
                 emit_path(src, s);
                 if (delete_me)
@@ -752,9 +743,9 @@ get_file_contents(change::pointer cp, string_ty *filename,
     // Build the search path.
     //
     string_list_ty search_path;
-    if (cp->bogus)
+    if (cp->is_bogus())
     {
-        cp->pp->search_path_get(&search_path, false);
+        cp->project_get()->search_path_get(&search_path, false);
     }
     else
     {

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2002-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2002-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,14 +24,20 @@
 
 
 change::pointer
-change_copy(change::pointer cp)
+change_copy(const change::pointer &cp)
 {
-    trace(("change_copy(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
-    cp->reference_count++;
-    trace(("return %p;\n", cp));
+    return change::pointer(cp);
+}
+
+
+void
+change::reference_count_up(void)
+{
+    trace(("change::reference_count_up(this = %p)\n{\n", this));
+    assert(reference_count >= 1);
+    ++reference_count;
+    trace(("return %p;\n", this));
     trace(("}\n"));
-    return cp;
 }
 
 

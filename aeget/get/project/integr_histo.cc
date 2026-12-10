@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -120,7 +120,7 @@ get_project_integration_histogram(project *pp, string_ty *,
     //
     // Emit the title portion
     //
-    html_header(pp, 0);
+    html_header(pp, change::pointer());
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
     printf(" Integration Histogram");
@@ -134,7 +134,7 @@ get_project_integration_histogram(project *pp, string_ty *,
         printf("%d", year);
     }
     printf("</title></head><body>\n");
-    html_header_ps(pp, 0);
+    html_header_ps(pp, change::pointer());
 
     //
     // emit the heading portion
@@ -229,7 +229,7 @@ get_project_integration_histogram(project *pp, string_ty *,
     }
     printf("\n]</p>\n");
 
-    html_footer(pp, 0);
+    html_footer(pp, change::pointer());
 }
 
 

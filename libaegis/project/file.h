@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1995-1997, 2002, 2003, 2005-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1995-1997, 2002, 2003, 2005-2008, 2011-2014 Peter Miller
 // Copyright (C) 2006 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -42,6 +42,23 @@ struct cstate_src_ty; // forward
   *     file.
   */
 string_ty *project_file_path(project *pp, string_ty *file_name);
+
+/**
+  * The project_file_path function is used to obtain the absolute path
+  * to the given project file.
+  *
+  * @param pp
+  *     The project in question.
+  * @param file_name
+  *     The name of the file in question.
+  * @returns
+  *     string containing absolute path of file
+  * @note
+  *     It is a bug to callthis function for a file which does not
+  *     exist, or is not a project source file, or is a removed source
+  *     file.
+  */
+nstring project_file_path(project *pp, const nstring &file_name);
 
 /**
   * The project_file_path function is used to obtain the absolute path
@@ -100,7 +117,6 @@ void project_file_remove(project *, string_ty *);
 
 void project_file_shallow(project *, string_ty *, long);
 int project_file_shallow_check(project *, string_ty *);
-string_ty *project_file_version_path(project *, fstate_src_ty *, int *);
 
 #endif // AEGIS_PROJECT_FILE_H
 // vim: set ts=8 sw=4 et :

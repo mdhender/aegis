@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -55,11 +55,11 @@ get_project_statistics(project *pp, string_ty *, string_list_ty *)
     size_t          n;
     cstate_ty       *cstate_data;
 
-    html_header(pp, 0);
+    html_header(pp, change::pointer());
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
     printf(" Statistics</title></head><body>\n");
-    html_header_ps(pp, 0);
+    html_header_ps(pp, change::pointer());
     printf("<h1 align=center>\n");
     emit_project(pp);
     printf(",<br>\nStatistics</h1>\n");
@@ -105,8 +105,8 @@ get_project_statistics(project *pp, string_ty *, string_list_ty *)
         double          hist_chan[cstate_state_max];
 
         change_number = bp->change->list[n];
-        cp = change_alloc(pp, change_number);
-        change_bind_existing(cp);
+        cp = change::create(pp, change_number);
+        cp->bind_existing();
         cstate_data = cp->cstate_get();
         cause_stats[cstate_data->cause]++;
         number_of_changes++;
@@ -447,7 +447,7 @@ get_project_statistics(project *pp, string_ty *, string_list_ty *)
     printf("Project Menu</a>\n");
     printf("]</p>\n");
 
-    html_footer(pp, 0);
+    html_footer(pp, change::pointer());
 }
 
 

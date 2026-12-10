@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1995-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1995-2009, 2011-2014 Peter Miller
 // Copyright (C) 2007, 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -20,6 +20,7 @@
 #ifndef LIBAEGIS_CHANGE_H
 #define LIBAEGIS_CHANGE_H
 
+#include <libaegis/change/pointer.h>
 #include <libaegis/cstate.fmtgen.h>
 #include <libaegis/fstate.fmtgen.h>
 #include <libaegis/pconf.fmtgen.h>
@@ -51,6 +52,10 @@ struct sub_context_ty; // forward
 struct symtab_ty; // forward
 class project; // forward
 
+/**
+  * The change class is used to represent the internal state of a
+  * change set.
+  */
 class change
 {
 public:
@@ -58,38 +63,29 @@ public:
       * The pointer typedef is provided so that clients of this
       * interface may use change::pointer everywhere they need to point
       * at a change instance, and only this typedef needs to be edited
-      * to use a variety of smart pointer instead.
+      * to use some variety of smart pointer instead.
       */
-    typedef change *pointer;
+    typedef change_pointer pointer;
 
-    long                reference_count;
-    project          *pp;
-    long                number;
-    cstate_ty           *cstate_data;
-    string_ty           *cstate_filename;
-    int                 cstate_is_a_new_file;
-    fstate_ty           *fstate_data;
-    symtab_ty           *fstate_stp;
-    symtab_ty           *fstate_uuid_stp;
-    string_ty           *fstate_filename;
-    fstate_ty           *pfstate_data;
-    symtab_ty           *pfstate_stp;
-    symtab_ty           *pfstate_uuid_stp;
-    string_ty           *pfstate_filename;
-    int                 fstate_is_a_new_file;
-    string_ty           *top_path_unresolved;
-    string_ty           *top_path_resolved;
-    string_ty           *development_directory_unresolved;
-    string_ty           *development_directory_resolved;
-    string_ty           *integration_directory_unresolved;
-    string_ty           *integration_directory_resolved;
-    string_ty           *logfile;
-    pconf_ty            *pconf_data;
-    long                lock_magic;
-    int                 bogus;
-    string_ty           *architecture_name;
-    string_list_ty      *file_list[view_path_MAX];
-    bool                project_specific_setenv_performed;
+private:
+    /**
+      * The destructor do not use directly.  Use the
+      * #reference_count_down method instead, it takes care of all the
+      * reference counting.
+      */
+    ~change();
+
+private:
+    /**
+      * The constructor.
+      * It is private on purpose, use the #change::create method instead.
+      *
+      * @param pp
+      *     The project that this change set isd a part of.
+      * @param number
+      *     The number of the new hange set.
+      */
+    change(project *pp, long number);
 
     // NOTE: methods are sorted alphabetically.  To have methods
     // grouped, make sure they change their suffix rather than their
@@ -97,6 +93,13 @@ public:
     // get_thingumy and set_thingumy.
 
     // ----------  A  ------------------------------------------------------
+
+public:
+    /**
+      * The architecture_name instance variable is used to remember
+      * FIXME: fill me in
+      */
+    string_ty *architecture_name;
 
     /**
       * The attributes_get method is used to obtain the value of an
@@ -128,6 +131,33 @@ public:
 
     // ----------  B  ------------------------------------------------------
 
+public:
+    void bind_existing(void);
+
+    bool bind_existing_errok(void);
+
+private:
+    bool bind_existing_inner(bool errok);
+
+public:
+    /**
+      * The bind_new method during cvhange set vonstruvtion, where a new
+      * change set is being created for he first time.
+      */
+    void bind_new(void);
+
+private:
+    /**
+      * The bogus instance variable is used to remember whether or not
+      * this change set is a fake.
+      *
+      * @sa
+      *     #create_bogus class method,
+      *     #is_bogus method
+      */
+    bool bogus;
+
+public:
     /**
       * The brief_description_get method is used to obtain the brief
       * description of this change set.
@@ -151,6 +181,31 @@ public:
     time_t completion_timestamp(void);
 
     /**
+      * The create class method is used to create new dynamically
+      * allocated instances of this class
+      *
+      * @param pp
+      *     A pointer to the project to which the new change set belongs.
+      * @param number
+      *     The number of the new hange set.
+      */
+    static pointer create(project *pp, long number);
+
+    /**
+      * The create_bogus class method is used to crete new change set
+      * instances (similar to the #create class method).  But the
+      * change set is bogus / pretend for situations that need such a
+      * beast.
+      *
+      * @param pp
+      *     A pointer to the project to which the new change set belongs.
+      * @sa
+      *     #bogus instance variable,
+      *     #is_bogus method
+      */
+    static pointer create_bogus(project *pp);
+
+    /**
       * The creator_name method is used to obtain the Unix name of the
       * user that created this change.
       *
@@ -160,6 +215,28 @@ public:
       */
     string_ty *creator_name(void);
 
+private:
+    /**
+      * The cstate_data instance variable is used to remember thye
+      * change set's meta-data in memory (write back to disk using the
+      * #cstate_write method).
+      */
+    cstate_ty *cstate_data;
+
+    /**
+      * The cstate_filename instance variable is used to remember the
+      * absolute path of the file holding he vhange-set's mta-data,
+      * except the meta-data for files.
+      */
+    nstring cstate_filename;
+
+    /**
+      * The cstate_to_fstate method is used to migrate a cvhange set on
+      * an old project, to use the more recent fstate.
+      */
+    void cstate_to_fstate(void);
+
+public:
     /**
       * The cstate_filename_get method is used to obtain the name of
       * the file containing cstate meta-data of this change.
@@ -168,8 +245,24 @@ public:
       *     a string.  DO NOT str_free it when you are done with it,
       *     it is cached.
       */
-    string_ty *cstate_filename_get(void);
+    nstring cstate_filename_get(void);
 
+private:
+    /**
+      * The cstate_data method is used to improve a vhange set's meta
+      * data, thi is usually after a tranition from the old style of
+      * cstate and the news style, using fstate to split the files out.
+      */
+    static void cstate_improve(cstate_ty *d);
+
+    /**
+      * The cstate_is_a_new_file instance variable is used to remember
+      * $whether or not the change-set meta-data file is being created
+      * the firsdt time.
+      */
+    bool cstate_is_a_new_file;
+
+public:
     /**
       * The cstate_get method may be used to obtain the cstate meta-data
       * of this change.
@@ -214,6 +307,45 @@ public:
       */
     user_ty::pointer developer_user_get(void);
 
+public:
+    void development_directory_clear(void);
+
+    /**
+      * The development_directory_get method is used to obtain the
+      * absolute path of he development directory of this change set.
+      */
+    string_ty *development_directory_get(bool resolved);
+
+public:
+    /**
+      * The development_directory_resolved instance variable is used to
+      * remember
+      * FIXME: fill me in
+      */
+    nstring development_directory_resolved;
+
+    void development_directory_set(string_ty *path);
+
+    void development_directory_set(const nstring &path);
+
+public:
+    /**
+      * The development_directory_unresolved instance variable is used
+      * to remember
+      * FIXME: fill me in
+      */
+    nstring development_directory_unresolved;
+
+public:
+    /**
+      * The download_files_acessable method may be used to to determine
+      * whether or not the calling user has permission to access the
+      * change set's download files.  This usually means read and search
+      * premission on the development directory and/or the integration
+      * director, unless the change set is in the completed state.
+      */
+    bool download_files_accessable(void);
+
     // ----------  E  ------------------------------------------------------
 
     // ----------  F  ------------------------------------------------------
@@ -227,6 +359,75 @@ public:
       */
     bool file_exists(const nstring &filename);
 
+public:
+    /**
+      * The file_list instance variable is used to remember
+      * FIXME: fill me in
+      */
+    string_list_ty *file_list[view_path_MAX];
+
+private:
+    /**
+      * The fstate_data instance variable is used to remember the file
+      * meta-data read from th chnage set's file state file.
+      */
+    fstate_ty *fstate_data;
+
+private:
+    /**
+      * The fstate_filename instance variable is used to remeber the
+      * absolute path of the change-files state file.  This is the meta
+      * data about files, as opposed to the meta-data about the cvhnage
+      * set.
+      */
+    nstring fstate_filename;
+
+public:
+    /**
+      * The fstate_filename_get function is used to obtain the absolute
+      * path of the file which holds the change's file state.
+      *
+      * @returns
+      *     a string.  DO NOT str_free it when you are done with it,
+      *     it is cached.
+      */
+    nstring fstate_filename_get(void);
+
+public:
+    /**
+      * The fstate_get method is used to obtain a current value for the
+      * change file state symbol table.
+      *
+      * @note
+      *     This would be static to aegis/change_file.c if only
+      *     aegis/aer/value/fstate.c did not need it.  No other place
+      *     should access this directly.
+      */
+    fstate_ty *fstate_get(void);
+
+private:
+    /**
+      * The fstate_is_a_new_file instance variable is used to remember
+      * whether or not the fstate meta-data is a new fstte file, or not.
+      * The way the file is written differs the first time.
+      */
+    bool fstate_is_a_new_file;
+
+public: // FIXME: not for much longer
+    /**
+      * The fstate_stp instance variable is used to remember indivdual
+      * file state meta-data, indexed by file name.
+      */
+    symtab_ty *fstate_stp;
+
+public: // FIXME: not for much longer
+    /**
+      * The fstate_uuid_stp instance variable is used to remember
+      * individual fle state meta-data, indexed by UUID.
+      */
+    symtab_ty *fstate_uuid_stp;
+
+public:
     /**
       * The file_find method is used to locate a change file similar to
       * the file named.
@@ -312,6 +513,28 @@ public:
     fstate_src_ty *file_find_uuid(const nstring &uuid, view_path_ty view_path);
 
     /**
+      * The file_is_config method is used to determine whether or not
+      * the named file is a configuration file.
+      *
+      * @param name
+      *     The name of the file of interest
+      * @returns
+      *     true if it is a config file, false if not.
+      */
+    bool file_is_config(string_ty *name);
+
+    /**
+      * The file_is_config method is used to determine whether or not
+      * the named file is a configuration file.
+      *
+      * @param name
+      *     The name of the file of interest
+      * @returns
+      *     true if it is a config file, false if not.
+      */
+    bool file_is_config(const nstring &name);
+
+    /**
       * The file_new method is used to add a new file to a change set's
       * file manifest.  No checking is poerformed, it is up to the caller
       * to ensure that the name is unique.
@@ -323,6 +546,19 @@ public:
       *     else blank.
       */
     fstate_src_ty *file_new(string_ty *file_name);
+
+    /**
+      * The file_new method is used to add a new file to a change set's
+      * file manifest.  No checking is poerformed, it is up to the caller
+      * to ensure that the name is unique.
+      *
+      * @param file_name
+      *     The name of the file to be created.
+      * @returns
+      *     A newly allocated file, with the name set, and everything
+      *     else blank.
+      */
+    fstate_src_ty *file_new(const nstring &file_name);
 
     /**
       * The file_new method is used to add a new file to a change
@@ -420,6 +656,31 @@ public:
     bool file_promote(void);
 
     /**
+      * The file_remove method is used to remove the named file from the
+      * change-set meta-data.  Including the symtab indexing.
+      *
+      * @param file_name
+      *     The name of the file to be removed.
+      */
+    void file_remove(const nstring &file_name);
+
+    /**
+      * The file_remove method is used to remove the named file from the
+      * change-set meta-data.  Including the symtab indexing.
+      *
+      * @param file_name
+      *     The name of the file to be removed.
+      */
+    // DEPRECATED // ... later
+    void file_remove(string_ty *file_name);
+
+    /**
+      * The file_remove_all method is used to remove all of the files from the
+      * change-set meta-data.  Including the symtab indexing.
+      */
+    void file_remove_all(void);
+
+    /**
       * The file_resolve_name method is used to resolve an arbitrary
       * UNIX pathname (relative or absolute) into a base relative path
       * within a change set's search path.
@@ -463,6 +724,19 @@ public:
     void file_resolve_names(user_ty::pointer up, string_list_ty &file_names);
 
     /**
+      * The file_source method is used to abtain a pathname or the given
+      * file.  If the does not exist (orhas been removed) the empty
+      * string is returned.
+      *
+      * @param name
+      *     The name of the file to look for.
+      * @returns
+      *     String containing the path, or the empty string if not found.
+      */
+    nstring file_source(const nstring &name);
+
+public:
+    /**
       * The file_unchanged method is used to determine whether a source
       * file is unchanged compared to the file in the baseline.
       *
@@ -476,25 +750,19 @@ public:
       */
     bool file_unchanged(fstate_src_ty *src_data, user_ty::pointer up);
 
+public:
     /**
-      * The file_is_config method is used to determine whether or not
-      * the named file is a configuration file.
+      * The file_version_path method is used to obtain a file path
+      * that contains the source of the file referenced by the given
+      * meta-data.
       *
-      * @param name
-      *     The name of the file of interest
-      * @returns
-      *     true if it is a config file, false if not.
+      * @param src
+      *     Meta data of the file in question.  Contains uuid and version info.
+      * @param need_to_unlink
+      *     This is set to true on return for files that need to be
+      *     unlinked when done with (i.e. historical versions).
       */
-    bool file_is_config(string_ty *name);
-
-    /**
-      * The download_files_acessable method may be used to to determine
-      * whether or not the calling user has permission to access the
-      * change set's download files.  This usually means read and search
-      * premission on the development directory and/or the integration
-      * director, unless the change set is in the completed state.
-      */
-    bool download_files_accessable(void);
+    string_ty *file_version_path(fstate_src_ty *src, bool &need_to_unlink);
 
 private:
     /**
@@ -503,33 +771,26 @@ private:
       * expectations.
       *
       * @param fstate_data
-      *     The file meta data to be massaged.
+      *     The file meta-data to be massaged.
       */
     void fimprove(fstate_ty *fstate_data);
 
 public:
-    /**
-      * The fstate_get method is used to obtain a current value for the
-      * change file state symbol table.
-      *
-      * @note
-      *     This would be static to aegis/change_file.c if only
-      *     aegis/aer/value/fstate.c did not need it.  No other place
-      *     should access this directly.
-      */
-    fstate_ty *fstate_get(void);
-
     // ----------  G  ------------------------------------------------------
 
     /**
       * The gid_get method is used to obtain the Unix group id of the
       * change owner.
       */
-    int gid_get() const;
+    int gid_get(void) const;
 
     // ----------  H  ------------------------------------------------------
 
+    cstate_history_ty *history_new(const user_ty::pointer &up);
+
     // ----------  I  ------------------------------------------------------
+
+    void integration_directory_clear();
 
     /**
       * The integration_directory_get method may be used to obtain the
@@ -539,8 +800,30 @@ public:
       * @param resolve
       *     whether or not to resolve symlinks in the path.
       */
-    nstring integration_directory_get(bool resolve);
+    string_ty *integration_directory_get(bool resolve);
 
+public: // not for much longer
+    /**
+      * The integration_directory_resolved instance variable is used to
+      * remember
+      * FIXME: fill me in
+      */
+    nstring integration_directory_resolved;
+
+public:
+    void integration_directory_set(string_ty *path);
+
+    void integration_directory_set(const nstring &path);
+
+private:
+    /**
+      * The integration_directory_unresolved instance variable is used
+      * to remember
+      * FIXME: fill me in
+      */
+    nstring integration_directory_unresolved;
+
+public:
     /**
       * The integrator_name method is used to obtain the Unix group
       * name of the integrator.
@@ -584,10 +867,22 @@ public:
     bool is_being_integrated(void);
 
     /**
+      * The is_bogus method may be used to determine whether or not a
+      * change set is bogus.
+      */
+    bool is_bogus(void) const { return bogus; }
+
+    /**
       * The change_is_completed function returns true (non-zero) if this
       * change is in the completed state, and false (zero) if it is not.
       */
     bool is_completed(void);
+
+    /**
+      * The is_trunk method is to determine whether or not this hange
+      * set is a project trunk.
+      */
+    bool is_trunk(void) const { return (number == TRUNK_CHANGE_NUMBER); }
 
     // ----------  J  ------------------------------------------------------
 
@@ -595,9 +890,79 @@ public:
 
     // ----------  L  ------------------------------------------------------
 
+public:
+    /**
+      * The FUBAR instance variable is used to remember
+      * FIXME: fill me in
+      */
+    long lock_magic;
+
+    /**
+      * The lock_sync method is used to sync the locks if they have
+      * become out of date.  The lock_sync method is used to invalidate
+      * the project state data if the lock has been released and taken
+      * again.
+      */
+    void lock_sync(void);
+
+    /**
+      * The lock_sync_forced method is used to sync the locks if they
+      * have not become out of date.  The lock_sync_forced method is
+      * used to invalidate the vhnage set state meta data if the lock
+      * has been released and taken again.
+      */
+    void lock_sync_forced(void);
+
+public:
+    static nstring logfile_basename(void);
+
+public:
+    /**
+      *  We are abput to start logging, into the returned filename.
+      *
+      *  The log_open function is used to start sending stdout
+      *  and stderr to a logs-file.  If necessary it creates the log
+      *  file before returning.
+      */
+    nstring logfile_get(void);
+
+private:
+    /**
+      * The logfile instance variable is used to remember
+      * FIXME: fill me in
+      */
+    nstring logfile;
+
     // ----------  M  ------------------------------------------------------
 
     // ----------  N  ------------------------------------------------------
+
+private:
+    /**
+      * The number instance variable is used to remeber the number
+      * of the the change.  The change number is relative to the
+      * branch/project it forms part of.  Use the #number-get method to
+      * obtain thi value.
+      *
+      * @sa
+      *     #magic_zero_encode, #magic_zero_decode, #pp
+      */
+    long number;
+
+public:
+    /**
+      * The number_get method is used to obtain the hange number of
+      * this change set.  The number is relative to the containing
+      * branch/projet.
+      */
+    long number_get(void) const { return number; }
+
+    /**
+      * The number_get_mzd method is used to obtain the hange number of
+      * this change set, after passing it through #magic_zero_decode.
+      * The number is relative to the containing branch/project.
+      */
+    long number_get_mzd(void) const;
 
     // ----------  O  ------------------------------------------------------
 
@@ -641,6 +1006,36 @@ public:
       */
     nstring pconf_copyright_owner_get(void);
 
+public:
+    /**
+      * The pconf_data instance variable is used to remember
+      * FIXME: fill me in
+      */
+    pconf_ty *pconf_data;
+
+public:
+    /**
+      * The pfstate_data instance variable is used to remember
+      * FIXME: fill me in
+      */
+    fstate_ty *pfstate_data;
+
+private:
+    /**
+      * The pfstate_filename instance variable is used to remeber the
+      * looks of the project/branch file state file.
+      */
+    nstring pfstate_filename;
+
+public:
+    /**
+      * The pfstate_filename_get method is used to obtain the absolute
+      * path of the file which holds the delta's cache of the project
+      * file state.
+      */
+    nstring pfstate_filename_get(void);
+
+public:
     /**
       * The pfstate_get method is used to obtain the project file state
       * information for a change set.  This is all of the project files,
@@ -648,6 +1043,54 @@ public:
       */
     fstate_ty *pfstate_get(void);
 
+public:
+    /**
+      * The pfstate_stp instance variable is used to remember
+      * FIXME: fill me in
+      */
+    symtab_ty *pfstate_stp;
+
+public:
+    /**
+      * The pfstate_uuid_stp instance variable is used to remember
+      * FIXME: fill me in
+      */
+    symtab_ty *pfstate_uuid_stp;
+
+public: // FIXME: not for much longer
+    /**
+      * The pp instance variable is used to remember the parent project
+      * of this change set.
+      *
+      * Use the #project_get method to obtain access.
+      *
+      * @note:
+      *     Care mut be taken to avoid infinite reference loops with
+      *     change sets, particularly the trunk change set.  This is why
+      *     we use a simple pointer, rather than a "smart" reference
+      *     counted pointer.
+      */
+    project *pp;
+
+public:
+    /**
+      * The project_get method may be used to abtain a pointer to the
+      * parent project of this change set.
+      *
+      * @sa
+      *     See note attached to #pp instance variable.
+      */
+    project *project_get(void) const { return pp; }
+
+public:
+    /**
+      * The project_specific_setenv_performed instance variable is used
+      * to remember
+      * FIXME: fill me in
+      */
+    bool project_specific_setenv_performed;
+
+public:
     /**
       * The project_specific_setenv_performed_set method is used to
       * remember if the environment variable(s), specified as
@@ -667,11 +1110,39 @@ public:
       *     True if the variables has been already exported, false
       *     otherwise.
       */
-    bool project_specific_setenv_performed_get() const;
+    bool project_specific_setenv_performed_get(void) const;
 
     // ----------  Q  ------------------------------------------------------
 
     // ----------  R  ------------------------------------------------------
+
+private:
+    /**
+      * The reference_count instance variable is used to remember how
+      * many references exist to this instance.  This permits resource
+      * tracking and clean-up in the absence of garbage collection.
+      *
+      * It is managed via the #reference_count_up and
+      * #reference_count_down methods.
+      */
+    long reference_count;
+
+public:
+    /**
+      * The reference_count_down method is used to destrory the objet,
+      * but only after the last reference has been destroyed.
+      */
+    void reference_count_down(void);
+
+    /**
+      * The reference_count_up method is used to obtain a copy of the
+      * change set state.
+      *
+      * @note
+      *     however this is simply reference counted, and does not
+      *     involve an expensive deep copy.
+      */
+    void reference_count_up(void);
 
     /**
       * The reviewer_name method is used to determine the Unix name of
@@ -752,6 +1223,18 @@ public:
         const user_ty::pointer &up);
 
     /**
+      * The run_new_test_command method is used to run the command in
+      * the new_test_command field of the aegis.conf file.
+      *
+      * @param file_names
+      *     The list of filenames affected.
+      * @param up
+      *     the user to run the program as
+      */
+    void run_new_test_command(const nstring_list &file_names,
+        const user_ty::pointer &up);
+
+    /**
       * The run_new_test_undo_command method is used to run the command
       * in the new_test_undo_command field of the aegis.conf file.
       *
@@ -784,6 +1267,8 @@ public:
       *     the user to run the program as
       */
     void run_copy_file_undo_command(string_list_ty *slp,
+        const user_ty::pointer &up);
+    void run_copy_file_undo_command(const nstring_list &slp,
         const user_ty::pointer &up);
 
     /**
@@ -963,14 +1448,57 @@ public:
     time_t time_limit_get(void);
 
     /**
+      * The change_top_path_set method is used to set the change set top
+      * directory.  This is done foe new branches.
+      *
+      * @param path
+      *     The absolute path of the top_path, if relative, relative to
+      *     trunk_top_path.
+      */
+    void top_path_set(string_ty *path);
+
+    /**
+      * The change_top_path_set method is used to set the change set top
+      * directory.  This is done foe new branches.
+      *
+      * @param path
+      *     The absolute path of the top_path, if relative, relative to
+      *     trunk_top_path.
+      */
+    void top_path_set(const nstring &path);
+
+    /**
+      * The change_top_path_get method is used to obtain th top path of
+      * a psroject trunk or a branch.
+      *
+      * @param resolve
+      *     if true, resolve all symboliclinks in the path.
+      */
+    nstring top_path_get(bool resolve);
+
+public:
+    /**
+      * The top_path_resolved instance variable is used to remember
+      * FIXME: fill me in
+      */
+    string_ty *top_path_resolved;
+
+public:
+    /**
+      * The top_path_unresolved instance variable is used to remember
+      * FIXME: fill me in
+      */
+    string_ty *top_path_unresolved;
+
+    // ----------  U  ------------------------------------------------------
+
+    /**
       * The umask method is used to obtain the umask for this change.
       *
       * @returns
       *     An int representing the umask value.
       */
-    int umask_get() const;
-
-    // ----------  U  ------------------------------------------------------
+    int umask_get(void) const;
 
     /**
      * The uuid_get method is used to obtain the UUID of this change set.
@@ -992,6 +1520,13 @@ public:
     void uuid_get_list(nstring_list &uuids);
 
     // ----------  V  ------------------------------------------------------
+
+    /**
+      * The valid method is intended for use with assert statements,
+      * to ensure the change meta-data is in a valid state.
+      * For example, it checks the reference count.
+      */
+    bool valid(void) const;
 
     /**
       * The version_debian_get method is used to get the version
@@ -1035,39 +1570,69 @@ public:
     // ----------  Z  ------------------------------------------------------
 
     // ---------------------------------------------------------------------
-    // PLEASE keep the above method declarations in alphabetical order.
+    // PLEASE keep the above method and instance variable declarations
+    // in strcmp(3) alphabetical order.
+    //
 
     //
     // If you add instance variables to this class, don't forget to update
-    // change_alloc()     in libaegis/change/alloc.cc
-    // change_free()      in libaegis/change/free.cc
+    // change::change()     in libaegis/change/alloc.cc
+    // change::~change()  in libaegis/change/free.cc
     // change_lock_sync() in libaegis/change/lock_sync.cc
     //
+
+private:
+    /**
+      * The default constructor.
+      * Do not use.
+      * Use the #change::create class method instead.
+      */
+    change();
 };
 
-change::pointer change_alloc(project *, long);
-void change_free(change::pointer );
-change::pointer change_copy(change::pointer );
-void change_bind_existing(change::pointer );
-int change_bind_existing_errok(change::pointer );
-void change_bind_new(change::pointer );
+
+DEPRECATED // use change::bind_existing instead
+void change_bind_existing(const change::pointer &cp);
+
+DEPRECATED // use change::bind_existing_errok instead
+bool change_bind_existing_errok(const change::pointer &cp);
+
+DEPRECATED // use chnage::bind_new() instead
+void change_bind_new(const change::pointer &cp);
+
+DEPRECATED // use #change::bogus instead
 change::pointer change_bogus(project *);
 
-cstate_history_ty *change_history_new(change::pointer , user_ty::pointer );
+DEPRECATED// use vhange::history_new instead`
+cstate_history_ty *change_history_new(const change::pointer &cp,
+    const user_ty::pointer &up);
 
-void change_top_path_set(change::pointer , string_ty *);
-void change_top_path_set(change::pointer , const nstring &);
-void change_development_directory_set(change::pointer , string_ty *);
-void change_integration_directory_set(change::pointer , string_ty *);
-string_ty *change_top_path_get(change::pointer , int);
-string_ty *change_development_directory_get(change::pointer , int);
-string_ty *change_integration_directory_get(change::pointer , int);
-string_ty *change_logfile_basename(void);
-string_ty *change_logfile_get(change::pointer );
-void change_cstate_lock_prepare(change::pointer );
-void change_error(change::pointer , sub_context_ty *, const char *);
-void change_fatal(change::pointer , sub_context_ty *, const char *) NORETURN;
-void change_verbose(change::pointer , sub_context_ty *, const char *);
+DEPRECATED // use change::development_directory_set instead
+void change_development_directory_set(string_ty *path);
+
+DEPRECATED // use change::development_directory_set instead
+void change_integration_directory_set(const change::pointer &cp,
+    const nstring &path);
+
+DEPRECATED // use change::development_directory_get instead.
+string_ty *change_development_directory_get(const change::pointer &cp,
+    bool resolve);
+
+DEPRECATED // use change::integration_directory_get instead.
+string_ty *change_integration_directory_get(const change::pointer &cp,
+    bool resolve);
+
+DEPRECATED // use change::logfile_basename instead
+nstring change_logfile_basename(void);
+
+DEPRECATED // use change::logfile_get instead
+string_ty *change_logfile_get(const change::pointer &cp);
+
+void change_cstate_lock_prepare(const change::pointer &cp);
+void change_error(const change::pointer &cp, sub_context_ty *, const char *);
+void change_fatal(const change::pointer &cp, sub_context_ty *, const char *)
+    NORETURN;
+void change_verbose(const change::pointer &cp, sub_context_ty *, const char *);
 
 /**
  * The change_warning function is used to issue a warning message
@@ -1075,7 +1640,7 @@ void change_verbose(change::pointer , sub_context_ty *, const char *);
  * to aesub(5) and any additional substitutions provided in the
  * substitution context.
  */
-void change_warning(change::pointer , sub_context_ty *, const char *);
+void change_warning(const change::pointer &cp, sub_context_ty *, const char *);
 
 /**
  * The change_warning_obsolete_field function is used to warn about the
@@ -1085,7 +1650,7 @@ void change_warning(change::pointer , sub_context_ty *, const char *);
 void change_warning_obsolete_field(change::pointer cp, string_ty *errpos,
     const char *old_field, const char *new_field);
 
-pconf_ty *change_pconf_get(change::pointer , int);
+pconf_ty *change_pconf_get(const change::pointer &cp, bool);
 
 // use cp->run_new_file_command instead
 void change_run_new_file_command(change::pointer cp, string_list_ty *slp,
@@ -1127,7 +1692,7 @@ void change_run_make_transparent_command(change::pointer cp,
 void change_run_make_transparent_undo_command(change::pointer cp,
     string_list_ty *slp, user_ty::pointer up) DEPRECATED;
 
-// use vp->run_project_file_command_needed() instead
+// use cp->run_project_file_command_needed() instead
 int change_run_project_file_command_needed(change::pointer cp) DEPRECATED;
 
 // use cp->run_project_file_command(up) instead
@@ -1221,7 +1786,8 @@ void change_run_history_transaction_end_command(change::pointer cp);
  */
 void change_run_history_transaction_abort_command(change::pointer cp);
 
-void change_history_trashed_fingerprints(change::pointer , string_list_ty *);
+void change_history_trashed_fingerprints(const change::pointer &cp,
+    string_list_ty *);
 void change_run_diff_command(change::pointer cp, user_ty::pointer up,
     string_ty *original, string_ty *input, string_ty *output);
 void change_run_diff3_command(change::pointer cp, user_ty::pointer up,
@@ -1236,9 +1802,9 @@ void change_run_patch_diff_command(change::pointer cp, user_ty::pointer up,
 void change_run_annotate_diff_command(change::pointer cp, user_ty::pointer up,
     string_ty *original, string_ty *input, string_ty *output,
     string_ty *index_name, const char *diff_option);
-int change_has_merge_command(change::pointer );
-void change_run_integrate_begin_command(change::pointer );
-void change_run_integrate_begin_undo_command(change::pointer );
+bool change_has_merge_command(const change::pointer &cp);
+void change_run_integrate_begin_command(const change::pointer &cp);
+void change_run_integrate_begin_undo_command(const change::pointer &cp);
 
 void change_run_develop_begin_command(change::pointer cp, user_ty::pointer up)
     DEPRECATED;
@@ -1251,10 +1817,10 @@ int change_run_test_command(change::pointer cp, user_ty::pointer up,
 int change_run_development_test_command(change::pointer cp, user_ty::pointer up,
     string_ty *, string_ty *, int, int,
     const nstring_list &variable_assignments);
-void change_run_build_command(change::pointer );
-void change_run_build_time_adjust_notify_command(change::pointer );
-void change_run_development_build_command(change::pointer , user_ty::pointer ,
-    string_list_ty *);
+void change_run_build_command(const change::pointer &cp);
+void change_run_build_time_adjust_notify_command(const change::pointer &cp);
+void change_run_development_build_command(const change::pointer &cp,
+    user_ty::pointer up, string_list_ty *);
 
 /**
  * The change_run_develop_end_policy_command function is used to
@@ -1272,24 +1838,26 @@ void change_run_development_build_command(change::pointer , user_ty::pointer ,
 void change_run_develop_end_policy_command(change::pointer cp,
     user_ty::pointer up);
 
-string_ty *change_file_whiteout(change::pointer , string_ty *);
+string_ty *change_file_whiteout(const change::pointer &cp, string_ty *filename);
 void change_file_whiteout_write(change::pointer cp, string_ty *path,
     user_ty::pointer up);
-void change_become(change::pointer );
-void change_become_undo(change::pointer cp);
-void change_developer_become(change::pointer );
+void change_become(const change::pointer &cp);
+void change_become_undo(const change::pointer &cp);
+void change_developer_become(const change::pointer &cp);
 void change_developer_become_undo(change::pointer cp);
 
-void change_development_directory_clear(change::pointer );
-void change_integration_directory_clear(change::pointer );
-void change_architecture_clear(change::pointer );
-void change_architecture_add(change::pointer , string_ty *);
-void change_architecture_query(change::pointer );
-string_ty *change_architecture_name(change::pointer , int);
+DEPRECATED // use change::development_directory_clear instead
+void change_development_directory_clear(const change::pointer &cp);
+
+void change_integration_directory_clear(const change::pointer &cp);
+void change_architecture_clear(const change::pointer &cp);
+void change_architecture_add(const change::pointer &cp, string_ty *);
+void change_architecture_query(const change::pointer &cp);
+string_ty *change_architecture_name(const change::pointer &cp, int);
 string_ty *change_run_architecture_discriminator_command(change::pointer cp);
-cstate_architecture_times_ty *change_architecture_times_find(change::pointer ,
-                                                             string_ty *);
-void change_build_time_set(change::pointer );
+cstate_architecture_times_ty *change_architecture_times_find(
+    const change::pointer &cp, string_ty *name);
+void change_build_time_set(const change::pointer &cp);
 
 /**
  * The change_test_time_set function is used to set the test time for a
@@ -1356,20 +1924,22 @@ void change_test_baseline_time_set(change::pointer cp, string_ty *variant,
 void change_regression_test_time_set(change::pointer cp, time_t when,
     string_ty *arch_name = 0);
 
-void change_test_times_clear(change::pointer );
-void change_build_times_clear(change::pointer );
-void change_architecture_from_pconf(change::pointer );
+void change_test_times_clear(const change::pointer &cp);
+void change_build_times_clear(const change::pointer &cp);
+void change_architecture_from_pconf(const change::pointer &cp);
 
-const char *change_outstanding_builds(change::pointer , time_t);
-const char *change_outstanding_tests(change::pointer , time_t);
-const char *change_outstanding_tests_baseline(change::pointer , time_t);
-const char *change_outstanding_tests_regression(change::pointer , time_t);
+const char *change_outstanding_builds(const change::pointer &cp, time_t);
+const char *change_outstanding_tests(const change::pointer &cp, time_t);
+const char *change_outstanding_tests_baseline(const change::pointer &cp,
+    time_t when);
+const char *change_outstanding_tests_regression(const change::pointer &cp,
+    time_t when);
 
-int change_pathconf_name_max(change::pointer );
-string_ty *change_filename_check(change::pointer , string_ty *);
+int change_pathconf_name_max(const change::pointer &cp);
+string_ty *change_filename_check(const change::pointer &cp, string_ty *);
 
-void change_create_symlinks_to_baseline(change::pointer , user_ty::pointer ,
-    const work_area_style_ty &);
+void change_create_symlinks_to_baseline(const change::pointer &cp,
+    user_ty::pointer up, const work_area_style_ty &);
 
 /**
  * The change_maintain_symlinks_to_baseline is used to repair the
@@ -1398,57 +1968,42 @@ void change_create_symlinks_to_baseline(change::pointer , user_ty::pointer ,
 void change_maintain_symlinks_to_baseline(change::pointer cp,
     user_ty::pointer up, bool undoing = false);
 
-void change_remove_symlinks_to_baseline(change::pointer , user_ty::pointer ,
-    const work_area_style_ty &);
+void change_remove_symlinks_to_baseline(const change::pointer &cp,
+    user_ty::pointer up, const work_area_style_ty &);
 
-void change_rescind_test_exemption(change::pointer );
+void change_rescind_test_exemption(const change::pointer &cp);
 
-/**
- * The change_fstate_filename_get function is used to obtain the
- * absolute path of the file which holds the change's file state.
- *
- * @param cp
- *     The change being operated on.
- * @returns
- *     a string.  DO NOT str_free it when you are done with it,
- *     it is cached.
- */
-string_ty *change_fstate_filename_get(change::pointer cp);
+DEPRECATED inline
+nstring change_fstate_filename_get(change::pointer cp)
+{
+    return cp->fstate_filename_get();
+}
 
-/**
- * The change_pfstate_filename_get function is used to obtain the
- * absolute path of the file which holds the delta's cache of the
- * project file state.
- *
- * @param cp
- *     The change being operated on.
- * @returns
- *     a string.  DO NOT str_free it when you are done with it,
- *     it is cached.
- */
+DEPRECATED
 string_ty *change_pfstate_filename_get(change::pointer cp);
 
-void change_rescind_test_exemption_undo(change::pointer );
-void change_force_regression_test_exemption(change::pointer );
-void change_force_regression_test_exemption_undo(change::pointer );
+void change_rescind_test_exemption_undo(const change::pointer &cp);
+void change_force_regression_test_exemption(const change::pointer &cp);
+void change_force_regression_test_exemption_undo(const change::pointer &cp);
 
-void change_check_architectures(change::pointer );
-string_ty *change_new_test_filename_get(change::pointer , long, int);
-string_ty *change_development_directory_template(change::pointer ,
-                                                 user_ty::pointer );
-string_ty *change_metrics_filename_pattern_get(change::pointer );
+void change_check_architectures(const change::pointer &cp);
+string_ty *change_new_test_filename_get(const change::pointer &cp, long n,
+    bool is_auto);
+string_ty *change_development_directory_template(const change::pointer &cp,
+    user_ty::pointer up);
+string_ty *change_metrics_filename_pattern_get(const change::pointer &cp);
 
 /**
  * The change_uuid_set function is used to set a change's UUID,
  * if it has not been set already.
  */
-void change_uuid_set(change::pointer cp);
+void change_uuid_set(const change::pointer &cp);
 
 /**
  * The change_uuid_clear function is used to clear a change's UUID,
  * if it has been set in the past.
  */
-void change_uuid_clear(change::pointer cp);
+void change_uuid_clear(const change::pointer &cp);
 
 /**
  * The change_reviewer_list function is used to get the list of
@@ -1461,7 +2016,7 @@ void change_uuid_clear(change::pointer cp);
  * @param result
  *     where to put the answers.
  */
-void change_reviewer_list(change::pointer cp, string_list_ty &result);
+void change_reviewer_list(const change::pointer &cp, string_list_ty &result);
 
 /**
   * The change_reviewer_already function is used to determine if a user
@@ -1474,7 +2029,7 @@ void change_reviewer_list(change::pointer cp, string_list_ty &result);
   * @returns
   *     bool; true if the user has reviewed already, false if not.
   */
-bool change_reviewer_already(change::pointer cp, string_ty *login);
+bool change_reviewer_already(const change::pointer &cp, string_ty *login);
 
 /**
   * The change_reviewer_already function is used to determine if a user
@@ -1487,7 +2042,7 @@ bool change_reviewer_already(change::pointer cp, string_ty *login);
   * @returns
   *     bool; true if the user has reviewed already, false if not.
   */
-bool change_reviewer_already(change::pointer cp, const nstring &login);
+bool change_reviewer_already(const change::pointer &cp, const nstring &login);
 
 /**
  * The change_when_get function is used to obtain the last (most
@@ -1500,7 +2055,7 @@ bool change_reviewer_already(change::pointer cp, const nstring &login);
  * @returns
  *     time_t; the time of the event, or 0 if not found.
  */
-time_t change_when_get(change::pointer cp, cstate_history_what_ty what);
+time_t change_when_get(const change::pointer &cp, cstate_history_what_ty what);
 
 /**
  * The change_diff_required function is used to see of the project (and
@@ -1526,6 +2081,34 @@ bool change_diff_required(change::pointer cp);
  *     bool; true if build command needs to be run, false if not.
  */
 bool change_build_required(change::pointer cp, bool conf_exists = true);
+
+/**
+  * The change_find_architecture_variant function is used to obtain a
+  * pointer to the architecture variant data for the currently executing
+  * architecture.
+  *
+  * @param cp
+  *     The change in question.
+  * @returns
+  *     a pointer to the desired data structure.  It is never NULL.
+  */
+cstate_architecture_times_ty *change_find_architecture_variant(
+    const change::pointer &cp);
+
+/**
+  * The change_find_architecture_variant function is used to obtain a
+  * pointer to the architecture variant data for the currently executing
+  * architecture.
+  *
+  * @param cp
+  *     The change in question.
+  * @param variant
+  *     The name of the architecture of interest.
+  * @returns
+  *     a pointer to the desired data structure.  It is never NULL.
+  */
+cstate_architecture_times_ty *change_find_architecture_variant(
+    const change::pointer &cp, string_ty *variant);
 
 // vim: set ts=8 sw=4 et :
 #endif // LIBAEGIS_CHANGE_H

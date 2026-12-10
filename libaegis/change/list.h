@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -21,9 +21,8 @@
 
 class change_list_ty
 {
-public:
-    size_t          length;
 private:
+    size_t          length;
     size_t          maximum;
 public:
     change::pointer *item;
@@ -42,24 +41,24 @@ public:
       * The change_list_append function is used to append a change to a
       * change list.
       */
-    void append(change::pointer cp);
+    void append(const change::pointer &cp);
 
     /**
       * The change_list_member_p function is used to determine if a
       * given change is a member of the given change list.
       */
-    bool member_p(change::pointer cp) const;
+    bool member_p(const change::pointer &cp) const;
 
     /**
       * Empty the list of members.
       */
-    void clear();
+    void clear(void);
 
     /**
       * The size method is used to obtain the number of changes in the
       * change list.
       */
-    size_t size() const { return length; }
+    size_t size(void) const { return length; }
 
     /**
       * The empty method is used to determine whether or not the list is
@@ -68,7 +67,7 @@ public:
       * @returns
       *     bool; true if not elements in list, false if there are.
       */
-    bool empty() const { return (length == 0); }
+    bool empty(void) const { return (length == 0); }
 
     /**
       * The get method is used to obtain an element of the

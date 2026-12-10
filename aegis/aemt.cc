@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2002-2009, 2011-2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -24,6 +24,7 @@
 #include <common/quit.h>
 #include <common/sizeof.h>
 #include <common/str_list.h>
+#include <common/nstring/list.h>
 #include <common/trace.h>
 #include <libaegis/ael/project/files.h>
 #include <libaegis/arglex/change.h>
@@ -242,7 +243,7 @@ make_transparent_main(void)
         }
         arglex();
     }
-    if (!unchanged && !wl.nstrings)
+    if (!unchanged && !wl.size())
     {
         error_intl(0, i18n("no file names"));
         make_transparent_usage();
@@ -270,8 +271,8 @@ make_transparent_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // take the locks and read the change state
@@ -279,7 +280,7 @@ make_transparent_main(void)
     change_cstate_lock_prepare(cp);
     lock_take();
 
-    log_open(change_logfile_get(cp), up, log_style);
+    log_open(cp->logfile_get(), up, log_style);
 
     //
     // It is an error if the change is not in the in_development state.
@@ -297,8 +298,8 @@ make_transparent_main(void)
     // add all of the project's unchanged files in the change.
     // It is an error if there are none.
     //
-    if (!wl.nstrings)
-        wl.push_back(change_development_directory_get(cp, 1));
+    if (!wl.size())
+        wl.push_back(cp->development_directory_get(1));
 
     //
     // Where to search to resolve file names.
@@ -308,7 +309,8 @@ make_transparent_main(void)
     //
     // Find the base for relative filenames.
     //
-    nstring base(search_path_base_get(search_path, up));
+    nstring_list n_search_path(search_path);
+    nstring base = search_path_base_get(n_search_path, up);
 
     //
     // resolve the path of each file
@@ -320,9 +322,9 @@ make_transparent_main(void)
     bcp = pp->change_get();
     number_of_errors = 0;
     string_list_ty wl2;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
-        s1 = wl.string[j];
+        s1 = wl[j];
         if (s1->str_text[0] == '/')
             s2 = str_copy(s1);
         else
@@ -332,9 +334,9 @@ make_transparent_main(void)
         up->become_end();
         str_free(s2);
         s2 = 0;
-        for (k = 0; k < search_path.nstrings; ++k)
+        for (k = 0; k < search_path.size(); ++k)
         {
-            s2 = os_below_dir(search_path.string[k], s1);
+            s2 = os_below_dir(search_path[k], s1);
             if (s2)
                 break;
         }
@@ -342,7 +344,7 @@ make_transparent_main(void)
         if (!s2)
         {
             scp = sub_context_new();
-            sub_var_set_string(scp, "File_Name", wl.string[j]);
+            sub_var_set_string(scp, "File_Name", wl[j]);
             change_error(cp, scp, i18n("$filename unrelated"));
             sub_context_delete(scp);
             ++number_of_errors;
@@ -350,7 +352,7 @@ make_transparent_main(void)
         }
         string_list_ty wl_in;
         change_file_directory_query(bcp, s2, &wl_in, 0);
-        if (wl_in.nstrings)
+        if (wl_in.size())
         {
             int             used;
 
@@ -360,11 +362,11 @@ make_transparent_main(void)
             // are not already in the change.
             //
             used = 0;
-            for (k = 0; k < wl_in.nstrings; ++k)
+            for (k = 0; k < wl_in.size(); ++k)
             {
                 string_ty       *s3;
 
-                s3 = wl_in.string[k];
+                s3 = wl_in[k];
                 if (!cp->file_find(nstring(s3), view_path_first))
                 {
                     if (wl2.member(s3))
@@ -387,7 +389,7 @@ make_transparent_main(void)
                     sub_var_set_string(scp, "File_Name", s2);
                 else
                     sub_var_set_charstar(scp, "File_Name", ".");
-                sub_var_set_long(scp, "Number", (long)wl_in.nstrings);
+                sub_var_set_long(scp, "Number", (long)wl_in.size());
                 sub_var_optional(scp, "Number");
                 change_error
                 (
@@ -422,11 +424,11 @@ make_transparent_main(void)
     // 2. is being modified or removed by the branch
     // add it to the change
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         fstate_src_ty   *pp_src_data;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         trace(("s1 = \"%s\"\n", s1->str_text));
         if (cp->file_find(nstring(s1), view_path_first))
         {
@@ -549,23 +551,14 @@ make_transparent_main(void)
             // unnecessary checkins.  We have to actually compare the
             // two files.
             //
-            string_ty       *f1_path;
-            int             f1_unlink;
-            string_ty       *f2_path;
-            int             f2_unlink;
-            int             different;
-
             trace(("mark\n"));
-            f1_path = project_file_version_path(pp, b_src_data, &f1_unlink);
-            f2_path =
-                project_file_version_path
-                (
-                    pp->parent_get(),
-                    pp_src_data,
-                    &f2_unlink
-                );
+            bool f1_unlink = false;
+            string_ty *f1_path = pp->file_version_path(b_src_data, f1_unlink);
+            bool f2_unlink = false;
+            string_ty *f2_path =
+                pp->parent_get()->file_version_path(pp_src_data, f2_unlink);
             up->become_begin();
-            different = files_are_different(f1_path, f2_path);
+            bool different = files_are_different(f1_path, f2_path);
             if (f1_unlink)
                 os_unlink(f1_path);
             if (f2_unlink)
@@ -618,7 +611,7 @@ make_transparent_main(void)
     // a whiteout file there.  Create any necessary directories along
     // the way.
     //
-    dd = change_development_directory_get(cp, 0);
+    dd = cp->development_directory_get(0);
     for (j = 0; ; ++j)
     {
         fstate_src_ty   *pp_src_data;
@@ -715,13 +708,12 @@ make_transparent_main(void)
     // verbose success message
     //
     scp = sub_context_new();
-    sub_var_set_long(scp, "Number", (long)wl.nstrings);
+    sub_var_set_long(scp, "Number", (long)wl.size());
     sub_var_optional(scp, "Number");
     change_verbose(cp, scp, i18n("make transparent complete"));
     sub_context_delete(scp);
 
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

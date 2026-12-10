@@ -25,14 +25,14 @@
 <html><head>
 <link rel="icon" href="favicon.ico" type="image/x-icon">
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-<title>Aegis Template projects</title></head>
+<title>Aegis project templates</title></head>
 <body bgcolor="#ffffff">
 <h1 align="center" >
 <img src="aegis.png" align="left" alt="" />
 <img src="missiku/usr_dir_2.png" align="right" alt="" />
-Aegis \*(v)<br>Template Projects
+Aegis \*(v)<br>Project Templates
 </h1>
-These template projects provide a simple but flexible skeletons
+These project templates provide simple but flexible skeletons
 around which you can build many different projects.  The projects are
 &ldquo;seeded&rdquo; by creating a new project, and then applying
 a pre-packaged change set (part of Aegis' distributed development
@@ -139,7 +139,55 @@ download the change set and apply it.
         </ul><br><p>
     </td>
 </tr>
+.\" ------------------------------------------------------------------------
+<tr>
+    <td valign=top align=center>
+        <img src="missiku/usr_doc_2.png" alt="*" /><br><p>
+    </td>
+    <td valign=top>
+        <h2>
+        <tt><a href="example-minimum-make.ae"
+            >example-minimum-make</a></tt></h2>
+        This project template provides the minimum required to kick-off an Aegis
+        project, assuming the project uses <i>make</i>(1) as its build system,
+        and the project doesn't use GNU Autoconf.
+        <ul><li>
+            This example is so small it doesn't even have a
+            <tt>README.html</tt> file.
+        <li>
+            The process is much like the above projects: commit <a
+            href="example-minimum-make.ae" >this change set</a>, and
+            then commit your project sources (\f[I]e.g.\fP from a
+            tarball) as a second change set.
+        <li>
+            It uses <a href="http://fhist.sourceforge.net/" >FHist</a>
+            for its <i>fmerge</i>(1) three-way merge tool.  You can easily
+            change this to RCS's <i>merge</i>(1) three-way merge tool.
+        <li>
+            It uses <i>aesvt</i>(1) for its history tool.
+            The <i>aesvt</i>(1) program is distributed with Aegis.
+        </ul><br><p>
+    </td>
+</tr>
+.\" ------------------------------------------------------------------------
+<tr>
+    <td valign=top align=center>
+        <img src="missiku/usr_doc_2.png" alt="*" /><br><p>
+    </td>
+    <td valign=top>
+        <h2>
+        <tt><a href="example-minimum.ae" >example-minimum</a></tt></h2>
+        This project template provides the absolute minimum required to kick-off
+        an Aegis project.  It doesn't even have a <tt>README.html</tt> file.
+        <ul><li>
+            It uses <a href="http://fhist.sourceforge.net/" >FHist</a>
+            for its <i>fmerge</i>(1) three-way merge tool.  You can easily
+            change this to RCS's <i>merge</i>(1) three-way merge tool.
+        </ul><br><p>
+    </td>
+</tr>
 </table>
+.\" ------------------------------------------------------------------------
 .so web/footer.so
 </body></html>
 .\" vim: set ts=8 sw=4 et :

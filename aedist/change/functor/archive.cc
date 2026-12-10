@@ -1,7 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2007 Walter Franzini
-// Copyright (C) 2008, 2009, 2011, 2012 Peter Miller
+// Copyright (C) 2008, 2009, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -51,7 +51,7 @@ change_functor_archive::change_functor_archive(bool arg1, project *arg2,
 }
 
 void
-change_functor_archive::operator()(change::pointer cp)
+change_functor_archive::operator()(const change::pointer &cp)
 {
     assert(cp->is_completed());
     if (!cp->is_completed())
@@ -90,7 +90,7 @@ change_functor_archive::operator()(change::pointer cp)
     nstring fp_file_name = uuid_path + fingerprint_suffix;
     trace_nstring(fp_file_name);
 
-    nstring qp(project_name_get(cp->pp));
+    nstring qp(project_name_get(cp->project_get()));
     bool generate_flag = true;
     os_become_orig();
     bool check = os_exists(fp_file_name) && os_exists(archive_name);
@@ -98,11 +98,10 @@ change_functor_archive::operator()(change::pointer cp)
 
     if (check)
     {
-        nstring stored_fp;
-
         os_become_orig();
-        input_file fp_file(fp_file_name);
-        fp_file.one_line(stored_fp);
+        input::pointer fpp = input_file::open(fp_file_name);
+        nstring stored_fp;
+        fpp->one_line(stored_fp);
         nstring actual_fp(os_fingerprint(archive_name.get_ref()));
         os_become_undo();
         generate_flag = (stored_fp != actual_fp);
@@ -113,10 +112,11 @@ change_functor_archive::operator()(change::pointer cp)
         nstring cmd =
             nstring::format
             (
-                "aedist -send -p %s -change %ld -output %s "
+                "aedist%s -send -p %s -change %ld -output %s "
                 "-ndh -nmh -cte=none -comp-alg=gzip",
+                trace_args(),
                 qp.quote_shell().c_str(),
-                cp->number,
+                cp->number_get(),
                 archive_name.c_str()
             );
 

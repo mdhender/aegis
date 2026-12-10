@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -26,13 +26,29 @@ input_base64::~input_base64()
 }
 
 
-input_base64::input_base64(input &arg) :
-    deeper(arg),
+input_base64::input_base64(const input::pointer &a_deeper) :
+    deeper(a_deeper),
     pos(0),
     residual_bits(0),
     residual_value(0),
     eof(false)
 {
+}
+
+
+input_base64::pointer
+input_base64::create(const input::pointer &a_deeper)
+{
+    return pointer(new input_base64(a_deeper));
+}
+
+
+input_base64::pointer
+input_base64::create_if_candidate(const input::pointer &a_deeper)
+{
+    if (!candidate(a_deeper))
+        return a_deeper;
+    return create(a_deeper);
 }
 
 
@@ -184,35 +200,35 @@ input_base64::read_inner(void *data, size_t len)
 
 
 off_t
-input_base64::ftell_inner()
+input_base64::ftell_inner(void)
 {
     return pos;
 }
 
 
 nstring
-input_base64::name()
+input_base64::name(void)
 {
     return deeper->name();
 }
 
 
 off_t
-input_base64::length()
+input_base64::length(void)
 {
     return -1;
 }
 
 
 void
-input_base64::keepalive()
+input_base64::keepalive(void)
 {
     deeper->keepalive();
 }
 
 
 bool
-input_base64::recognise(input &ifp)
+input_base64::candidate(const input::pointer &ifp)
 {
     //
     // There are only a few characters which are acceptable to
@@ -312,7 +328,7 @@ input_base64::recognise(input &ifp)
 
 
 bool
-input_base64::is_remote()
+input_base64::is_remote(void)
     const
 {
     return deeper->is_remote();

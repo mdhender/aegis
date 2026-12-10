@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 2002-2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -174,18 +174,18 @@ diff_header(patch_context_ty *context)
         size_t          j;
 
         wl.split(line, 0, true);
-        for (j = 1; j < wl.nstrings; ++j)
-            if (wl.string[j]->str_text[0] != '-')
+        for (j = 1; j < wl.size(); ++j)
+            if (wl[j]->str_text[0] != '-')
                 break;
-        if (j + 2 == wl.nstrings)
+        if (j + 2 == wl.size())
         {
             static string_ty *dev_null;
             if (!dev_null)
                 dev_null = str_from_c("/dev/null");
-            s = wl.string[j];
+            s = wl[j];
             if (!str_equal(s, dev_null))
                 result->name.push_back(s);
-            s = wl.string[j + 1];
+            s = wl[j + 1];
             if (!str_equal(s, dev_null))
                 result->name.push_back(s);
 
@@ -204,7 +204,8 @@ diff_header(patch_context_ty *context)
     // have zero filenames.  This happens to aeannotate in particular.
     //
     // So you can't say
-    //     if (result->name.nstrings == 0) goto oops;
+    //     if (result->name.empty())
+    //         goto oops;
     // at this point, HOWEVER other code needs at least one filename.
     //
     if (result->name.empty())

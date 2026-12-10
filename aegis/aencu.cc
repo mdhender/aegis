@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -162,8 +162,8 @@ new_change_undo_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // Take an advisory write lock on the project state
@@ -199,7 +199,7 @@ new_change_undo_main(void)
     //
     project_become(pp);
     commit_unlink_errok(cp->cstate_filename_get());
-    commit_unlink_errok(change_fstate_filename_get(cp));
+    commit_unlink_errok(cp->fstate_filename_get());
     project_become_undo(pp);
 
     //
@@ -215,8 +215,7 @@ new_change_undo_main(void)
     // verbose success message
     //
     change_verbose(cp, 0, i18n("new change undo complete"));
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

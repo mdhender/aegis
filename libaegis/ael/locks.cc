@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2009, 2011-2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -122,9 +122,9 @@ list_locks_callback(lock_walk_found *found)
     case lock_walk_name_baseline:
     case lock_walk_name_baseline_priority:
     case lock_walk_name_history:
-        for (j = 0; j < list_locks_pnames.nstrings; ++j)
+        for (j = 0; j < list_locks_pnames.size(); ++j)
         {
-            s = list_locks_pnames.string[j];
+            s = list_locks_pnames[j];
             trace(("project %s (0x%04x)\n", s->str_text,
                 (unsigned)s->str_hash));
             if ((s->str_hash & 0xFFFF) == (unsigned)found->subset)
@@ -138,13 +138,13 @@ list_locks_callback(lock_walk_found *found)
         break;
 
     case lock_walk_name_cstate:
-        for (j = 0; j < list_locks_pnames.nstrings && !change_number; ++j)
+        for (j = 0; j < list_locks_pnames.size() && !change_number; ++j)
         {
-            s = list_locks_pnames.string[j];
+            s = list_locks_pnames[j];
             project *pp = project_alloc(s);
             if (!pp->bind_existing_errok())
             {
-                project_free(pp);
+                pp->free();
                 continue;
             }
 
@@ -158,9 +158,8 @@ list_locks_callback(lock_walk_found *found)
             long cn = (found->subset - s->str_hash) & 0xFFFF;
             trace(("project %s (0x%04x), change %ld (0x%04x)\n", s->str_text,
                 (unsigned)s->str_hash, cn, (unsigned)cn));
-            change::pointer cp = change_alloc(pp, cn);
-            bool exists = change_bind_existing_errok(cp);
-            change_free(cp);
+            change::pointer cp = change::create(pp, cn);
+            bool exists = cp->bind_existing_errok();
             if (exists)
             {
                 // A change with this change number exists in the
@@ -171,7 +170,7 @@ list_locks_callback(lock_walk_found *found)
                 project_str = s->str_text;
                 change_number = magic_zero_encode(cn);
             }
-            project_free(pp);
+            pp->free();
         }
         if (!project_str)
             project_str = "unknown";
@@ -237,9 +236,9 @@ list_locks(change_identifier &cid, string_list_ty *)
     // check for silly arguments
     //
     trace(("list_locks()\n{\n"));
-    if (cid.project_set())
+    if (cid.project_is_set())
         list_project_inappropriate();
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //

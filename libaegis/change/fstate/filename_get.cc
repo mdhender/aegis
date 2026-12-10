@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2004-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2004-2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -23,29 +23,25 @@
 #include <libaegis/change.h>
 
 
-string_ty *
-change_fstate_filename_get(change::pointer cp)
+nstring
+change::fstate_filename_get(void)
 {
-    assert(cp->reference_count >= 1);
-    if (!cp->fstate_filename)
+    if (fstate_filename.empty())
     {
-        cp->fstate_filename =
-            str_format("%s.fs", cp->cstate_filename_get()->str_text);
+        fstate_filename = cstate_filename_get() + ".fs";
     }
-    return cp->fstate_filename;
+    return fstate_filename;
 }
 
 
-string_ty *
-change_pfstate_filename_get(change::pointer cp)
+nstring
+change::pfstate_filename_get(void)
 {
-    assert(cp->reference_count >= 1);
-    if (!cp->pfstate_filename)
+    if (!pfstate_filename)
     {
-        cp->pfstate_filename =
-            str_format("%s.pfs", cp->cstate_filename_get()->str_text);
+        pfstate_filename = cstate_filename_get() + ".pfs";
     }
-    return cp->pfstate_filename;
+    return pfstate_filename;
 }
 
 

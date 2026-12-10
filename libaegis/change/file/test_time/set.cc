@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -37,7 +37,7 @@ change_file_test_time_set(change::pointer cp, fstate_src_ty *src_data,
     // create a new one if necessary.
     //
     trace(("change_file_test_time_set(cp = %p, src_data = %p, "
-        "when = %ld)\n{\n", cp, src_data, (long)when));
+        "when = %ld)\n{\n", cp.get(), src_data, (long)when));
     if (!variant)
         variant = change_architecture_name(cp, 1);
     trace(("variant = \"%s\"\n", variant->str_text));

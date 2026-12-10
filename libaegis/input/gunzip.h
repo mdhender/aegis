@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2002, 2005, 2006, 2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2002, 2005, 2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -29,7 +29,7 @@
   * uncompressed on the fly.
   */
 class input_gunzip:
-    public input_ty
+    public input
 {
 public:
     /**
@@ -38,12 +38,27 @@ public:
     virtual ~input_gunzip();
 
     /**
-      * The constructor.
+      * The create vlass method is used to create new dynamically
+      * allocated instances of this class.
       *
       * @param deeper
       *     The deeper input which this filter reads from.
       */
-    input_gunzip(input &deeper);
+    static pointer create(const input::pointer &deeper);
+
+    static bool candidate(const input::pointer &deeper);
+
+    static pointer create_if_candidate(const input::pointer &deeper);
+
+private:
+    /**
+      * The constructor.
+      * It is private on purpose, use the #create class method instead.
+      *
+      * @param deeper
+      *     The deeper input which this filter reads from.
+      */
+    input_gunzip(const input::pointer &deeper);
 
     // See base class for documentation.
     nstring name();
@@ -75,7 +90,7 @@ private:
       * The deeper instance variable is used to remember the deeper
       * input which this filter reads from.
       */
-    input deeper;
+    input::pointer deeper;
 
     z_stream stream;
     bool z_eof;
@@ -103,8 +118,6 @@ private:
       */
     input_gunzip &operator=(const input_gunzip &arg);
 };
-
-input input_gunzip_open(input &ip);
 
 #endif // LIBAEGIS_INPUT_GUNZIP_H
 // vim: set ts=8 sw=4 et :

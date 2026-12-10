@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2007, 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -307,8 +307,8 @@ change::fimprove(fstate_ty *fsd)
                 project_version_get(ppp).c_str()));
             if (src2->deleted_by == src3->deleted_by)
             {
-                change::pointer cp2 = change_alloc(ppp, src2->deleted_by);
-                change_bind_existing(cp2);
+                change::pointer cp2 = change::create(ppp, src2->deleted_by);
+                cp2->bind_existing();
 
                 cp2->fstate_get();
                 assert(cp2->fstate_stp);
@@ -376,7 +376,7 @@ change::fimprove(fstate_ty *fsd)
                     remove_half.remove(candidate[i]);
                 }
             }
-            // project_free(ppp);
+            // ppp->free();
         }
     }
 
@@ -399,7 +399,7 @@ change::fstate_get()
 
     if (!fstate_data)
     {
-        string_ty *fn = change_fstate_filename_get(this);
+        nstring fn = fstate_filename_get();
         change_become(this);
         fstate_data = fstate_read_file(fn);
         change_become_undo(this);

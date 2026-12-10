@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -41,8 +41,8 @@ get_change_files(change::pointer cp, string_ty *, string_list_ty *)
     {
         fstate_src_ty   *src;
 
-        if (cp->bogus)
-            src = cp->pp->file_nth(j, view_path_simple);
+        if (cp->is_bogus())
+            src = cp->project_get()->file_nth(j, view_path_simple);
         else
             src = change_file_nth(cp, j, view_path_first);
         if (!src)
@@ -70,9 +70,9 @@ get_change_files(change::pointer cp, string_ty *, string_list_ty *)
 
     html_header(0, cp);
     printf("<title>Project\n");
-    html_encode_string(project_name_get(cp->pp));
-    if (!cp->bogus)
-        printf(", Change %ld", magic_zero_decode(cp->number));
+    html_encode_string(project_name_get(cp->project_get()));
+    if (!cp->is_bogus())
+        printf(", Change %ld", cp->number_get_mzd());
     printf(", Files\n");
     printf("</title></head><body>\n");
     html_header_ps(0, cp);
@@ -84,10 +84,10 @@ get_change_files(change::pointer cp, string_ty *, string_list_ty *)
     printf("<table align=center>\n");
     printf("<tr class=\"even-group\"><th>Type</th><th>Action</th>");
     printf("<th>Edit</th>\n");
-    for (size_t j2 = 0; j2 < attr_name.nstrings; ++j2)
+    for (size_t j2 = 0; j2 < attr_name.size(); ++j2)
     {
         printf("<th>");
-        html_encode_string(attr_name.string[j2]);
+        html_encode_string(attr_name[j2]);
         printf("</th>\n");
     }
     printf("<th>File Name</th></tr>\n");
@@ -97,8 +97,8 @@ get_change_files(change::pointer cp, string_ty *, string_list_ty *)
     {
         fstate_src_ty   *src;
 
-        if (cp->bogus)
-            src = cp->pp->file_nth(file_num, view_path_simple);
+        if (cp->is_bogus())
+            src = cp->project_get()->file_nth(file_num, view_path_simple);
         else
             src = change_file_nth(cp, file_num, view_path_first);
         if (!src)
@@ -115,9 +115,9 @@ get_change_files(change::pointer cp, string_ty *, string_list_ty *)
         printf("<td valign=top align=right>\n");
         emit_edit_number(cp, src, 0);
         printf("</td>\n");
-        for (size_t k = 0; k < attr_name.nstrings; ++k)
+        for (size_t k = 0; k < attr_name.size(); ++k)
         {
-            const char *aname = attr_name.string[k]->str_text;
+            const char *aname = attr_name[k]->str_text;
             printf("<td valign=top>");
             attributes_ty *ap = attributes_list_find(src->attribute, aname);
             if (ap)
@@ -125,32 +125,34 @@ get_change_files(change::pointer cp, string_ty *, string_list_ty *)
             printf("</td>\n");
         }
         printf("<td valign=top>\n");
-        emit_file_href(cp, src->file_name, "menu");
+        emit_file_href(cp, src->file_name, "menu", false);
         printf("<span class=\"filename\">");
         html_encode_string(src->file_name);
         printf("</span></a>");
         if (src->deleted_by)
         {
             printf("<br>\nDeleted by change ");
-            emit_change_href_n(cp->pp, src->deleted_by, "menu");
+            emit_change_href_n(cp->project_get(), src->deleted_by, "menu");
             printf("%ld</a>.", src->deleted_by);
         }
         if (src->about_to_be_created_by)
         {
             printf("<br>\nAbout to be created by change ");
-            emit_change_href_n(cp->pp, src->about_to_be_created_by, "menu");
+            emit_change_href_n(cp->project_get(), src->about_to_be_created_by,
+                "menu");
             printf("%ld</a>.", src->about_to_be_created_by);
         }
         if (src->locked_by)
         {
             printf("<br>\nLocked by change ");
-            emit_change_href_n(cp->pp, src->locked_by, "menu");
+            emit_change_href_n(cp->project_get(), src->locked_by, "menu");
             printf("%ld</a>.", src->locked_by);
         }
         if (src->about_to_be_copied_by)
         {
             printf("<br>\nAbout to be copied by change ");
-            emit_change_href_n(cp->pp, src->about_to_be_copied_by, "menu");
+            emit_change_href_n(cp->project_get(), src->about_to_be_copied_by,
+                "menu");
             printf("%ld</a>.", src->about_to_be_copied_by);
         }
         if (src->move)
@@ -159,7 +161,7 @@ get_change_files(change::pointer cp, string_ty *, string_list_ty *)
             {
             case file_action_create:
                 printf("<br>\nMoved from ");
-                emit_file_href(cp, src->move, "menu");
+                emit_file_href(cp, src->move, "menu", false);
                 printf("<span class=\"filename\">");
                 html_encode_string(src->move);
                 printf("</span></a>");
@@ -167,7 +169,7 @@ get_change_files(change::pointer cp, string_ty *, string_list_ty *)
 
             case file_action_remove:
                 printf("<br>\nMoved to ");
-                emit_file_href(cp, src->move, "menu");
+                emit_file_href(cp, src->move, "menu", false);
                 printf("<span class=\"filename\">");
                 html_encode_string(src->move);
                 printf("</span></a>");
@@ -187,7 +189,7 @@ get_change_files(change::pointer cp, string_ty *, string_list_ty *)
     printf("</td></tr>\n");
     printf("</table>\n");
 
-    if (!cp->bogus)
+    if (!cp->is_bogus())
     {
         cstate_ty *cstate_data = cp->cstate_get();
         if (cstate_data->state >= cstate_state_being_developed)
@@ -202,32 +204,32 @@ get_change_files(change::pointer cp, string_ty *, string_list_ty *)
 
     printf("<hr>A similar report may be obtained from the command line,\n");
     printf("with one of\n<blockquote><pre>");
-    if (!cp->bogus)
+    if (!cp->is_bogus())
     {
         printf("ael cf -p ");
-        html_encode_string(project_name_get(cp->pp));
-        printf(" -c %ld\n", magic_zero_decode(cp->number));
+        html_encode_string(project_name_get(cp->project_get()));
+        printf(" -c %ld\n", cp->number_get_mzd());
         printf("aer cf -p ");
-        html_encode_string(project_name_get(cp->pp));
-        printf(" -c %ld", magic_zero_decode(cp->number));
+        html_encode_string(project_name_get(cp->project_get()));
+        printf(" -c %ld", cp->number_get_mzd());
     }
     else
     {
         printf("ael pf -p ");
-        html_encode_string(project_name_get(cp->pp));
+        html_encode_string(project_name_get(cp->project_get()));
         printf("\naer proj_files -p ");
-        html_encode_string(project_name_get(cp->pp));
+        html_encode_string(project_name_get(cp->project_get()));
     }
     printf("</pre></blockquote>\n");
 
     printf("<hr>\n");
     printf("<p align=center class=\"navbar\">[\n");
     printf("<a href=\"%s/\">Project List</a> |\n", http_script_name());
-    emit_project_href(cp->pp, "menu");
+    emit_project_href(cp->project_get(), "menu");
     printf("Project Menu</a> |\n");
-    emit_project_href(cp->pp, "changes");
+    emit_project_href(cp->project_get(), "changes");
     printf("Change List</a>\n");
-    if (!cp->bogus)
+    if (!cp->is_bogus())
     {
         printf("| ");
         emit_change_href(cp, "menu");

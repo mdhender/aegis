@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2010, 2012 Peter Miller
+// Copyright (C) 2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -22,7 +22,6 @@
 #include <common/nstring/list.h>
 #include <libaegis/attribute.h>
 #include <libaegis/change/file.h>
-#include <libaegis/input/crlf.h>
 #include <libaegis/input/file.h>
 #include <libaegis/os.h>
 #include <libaegis/sub.h>
@@ -87,8 +86,7 @@ validation_files_escape_hyphen::check(change::pointer cp, fstate_src_ty *src)
     bool notice_problems = true;
     os_become_orig();
     bool result = true;
-    input ip = input_file_open(path);
-    ip = input_crlf::create(ip);
+    input::pointer ip = input_file::open_text(path);
     int state = '\n';
     int line_number = 1;
     for (;;)
@@ -211,7 +209,7 @@ validation_files_escape_hyphen::check(change::pointer cp, fstate_src_ty *src)
         }
         state = c;
     }
-    ip.close();
+    ip.reset();
     os_become_undo();
     return result;
 }

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2005-2008, 2010 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -135,10 +135,10 @@ move_xargs(const nstring &project_name, long change_number,
     nstring command =
         nstring::format
         (
-            "aegis --move-file --project=%s --change=%ld%s --verbose",
+            "aegis%s --move-file --project=%s --change=%ld --verbose",
+            trace_options.c_str(),
             project_name.c_str(),
-            magic_zero_decode(change_number),
-            trace_options.c_str()
+            magic_zero_decode(change_number)
         );
 
     //
@@ -157,11 +157,11 @@ change_uuid_set(const nstring &project_name, long change_number,
     nstring s =
         nstring::format
         (
-            "aegis --change-attr --uuid %s -change=%ld --project=%s%s",
+            "aegis%s --change-attr --uuid %s -change=%ld --project=%s",
+            trace_options.c_str(),
             uuid.quote_shell().c_str(),
             magic_zero_decode(change_number),
-            project_name.c_str(),
-            trace_options.c_str()
+            project_name.c_str()
         );
     os_become_orig();
     int err = os_execute_retcode(s, OS_EXEC_FLAG_INPUT, dd);
@@ -178,11 +178,11 @@ change_uuid_set(const nstring &project_name, long change_number,
         nstring s2 =
             nstring::format
             (
-                "aegis -change-attr %s -change=%ld -project=%s%s",
+                "aegis%s -change-attr %s -change=%ld -project=%s",
+                trace_options.c_str(),
                 at.quote_shell().c_str(),
                 magic_zero_decode(change_number),
-                project_name.c_str(),
-                trace_options.c_str()
+                project_name.c_str()
             );
         os_become_orig();
         os_execute(s2, OS_EXEC_FLAG_INPUT | OS_EXEC_FLAG_ERROK, dd);
@@ -195,16 +195,14 @@ static long
 number_of_files(string_ty *project_name, long change_number)
 {
     project      *pp;
-    change::pointer cp;
     long            result;
 
     pp = project_alloc(project_name);
     pp->bind_existing();
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    change::pointer cp = change::create(pp, change_number);
+    cp->bind_existing();
     result = change_file_count(cp);
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     return result;
 }
 
@@ -316,7 +314,7 @@ find_src(cstate_ty *cs, string_ty *filename)
 
 
 static void
-wrong_file(input &ifp, const nstring &expected)
+wrong_file(const input::pointer &ifp, const nstring &expected)
 {
     nstring message =
         nstring::format
@@ -331,7 +329,7 @@ wrong_file(input &ifp, const nstring &expected)
 
 
 static void
-missing_file(input_cpio *ifp, const nstring &expected)
+missing_file(const input_cpio::pointer &ifp, const nstring &expected)
 {
     nstring message =
         nstring::format
@@ -401,7 +399,7 @@ nothing_has_changed(change::pointer cp, user_ty::pointer up)
 
         nstring path1(cp->file_path(src));
         assert(!path1.empty());
-        nstring path2(project_file_path(cp->pp, src));
+        nstring path2(project_file_path(cp->project_get(), src));
         assert(!path2.empty());
 
         up->become_begin();
@@ -421,11 +419,11 @@ nothing_has_changed(change::pointer cp, user_ty::pointer up)
 void
 receive_main(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     int             use_patch;
     string_ty       *project_name;
     long            change_number;
     project      *pp;
-    change::pointer cp;
     size_t          j;
     cattr_ty        *cattr_data;
     string_ty       *attribute_file_name;
@@ -449,8 +447,10 @@ receive_main(void)
     nstring ifn;
     nstring output_filename;
     arglex();
+    nstring iformat_name;
     while (arglex_token != arglex_token_eoln)
     {
+    trace(("mark\n"));
         switch (arglex_token)
         {
         default:
@@ -610,9 +610,21 @@ receive_main(void)
             }
             output_filename = nstring(arglex_value.alv_string);
             break;
+
+        case arglex_token_input_format:
+            if (!iformat_name.empty())
+                duplicate_option(usage);
+            if (arglex() != arglex_token_string)
+            {
+                option_needs_string(arglex_token_input_format, usage);
+                // NOTREACHED
+            }
+            iformat_name = arglex_value.alv_string;
+            break;
         }
         arglex();
     }
+    trace(("mark\n"));
     if (change_number && !output_filename.empty())
     {
         mutually_exclusive_options
@@ -626,8 +638,12 @@ receive_main(void)
     //
     // Open the input file and verify the format.
     //
-    input_cpio *cpio_p = aedist_open(ifn);
+    trace(("mark\n"));
+    os_become_orig();
+    nstring subject;
+    input_cpio::pointer cpio_p = aedist_open(ifn, subject);
     assert(cpio_p);
+    os_become_undo();
 
     //
     // Calculate the --reason option to use with the
@@ -646,22 +662,23 @@ receive_main(void)
     // read the project name from the archive,
     // and use it to default the project if not given
     //
+    trace(("mark\n"));
     os_become_orig();
     nstring archive_name;
-    input ifp = cpio_p->child(archive_name);
-    if (!ifp.is_open())
+    input::pointer ifp = cpio_p->child(archive_name);
+    if (!ifp)
         missing_file(cpio_p, "etc/project-name");
     assert(!archive_name.empty());
     if (archive_name != "etc/project-name")
         wrong_file(ifp, "etc/project-name");
     {
-    nstring s;
-    if (!ifp->one_line(s) || s.empty())
-        ifp->fatal_error("short file");
-    if (!project_name)
-        project_name = s.get_ref_copy();
+        nstring s;
+        if (!ifp->one_line(s) || s.empty())
+            ifp->fatal_error("short file");
+        if (!project_name)
+            project_name = s.get_ref_copy();
     }
-    ifp.close();
+    ifp.reset();
     os_become_undo();
 
     //
@@ -669,6 +686,7 @@ receive_main(void)
     //      (Even of we don't use it, this confirms it is a valid
     //      project name.)
     //
+    trace(("mark\n"));
     pp = project_alloc(project_name);
     pp->bind_existing();
 
@@ -680,16 +698,17 @@ receive_main(void)
     os_become_orig();
     archive_name.clear();
     ifp = cpio_p->child(archive_name);
-    if (!ifp.is_open())
+    if (!ifp)
         missing_file(cpio_p, "etc/change-set");
     assert(archive_name);
     if (archive_name == "etc/change-number")
     {
+        trace(("mark\n"));
         nstring s;
         if (!ifp->one_line(s) || s.empty())
             ifp->fatal_error("short file");
         long proposed_change_number = s.to_long();
-        ifp.close();
+        ifp.reset();
         os_become_undo();
 
         //
@@ -712,7 +731,7 @@ receive_main(void)
         archive_name.clear();
         os_become_orig();
         ifp = cpio_p->child(archive_name);
-        if (!ifp.is_open())
+        if (!ifp)
             missing_file(cpio_p, "etc/change-set");
     }
     os_become_undo();
@@ -727,6 +746,7 @@ receive_main(void)
     // If the user asked for it, write the change number in the output
     // file.
     //
+    trace(("mark\n"));
     if (!output_filename.empty())
     {
         os_become_orig();
@@ -743,7 +763,7 @@ receive_main(void)
     if (archive_name != "etc/change-set")
         wrong_file(ifp, "etc/change-set");
     cstate_ty *change_set = (cstate_ty *)parse_input(ifp, &cstate_type);
-    ifp.close();
+    ifp.reset();
     os_become_undo();
 
     nstring_list incoming_uuids;
@@ -788,6 +808,7 @@ receive_main(void)
     // source will be used, thus successive changes will be removed.
     // The -ignore-uuid option is here to handle UUID clash, if any.
     //
+    trace(("mark\n"));
     nstring branch;
     nstring original_uuid;
     time_t original_ipass_when = 0;
@@ -795,8 +816,10 @@ receive_main(void)
     bool include_branches = true;
     bool all_changes = false;
     bool ignore_original_uuid = true;
+    trace(("mark\n"));
     change_functor_inventory_builder cf(include_branches, all_changes,
         ignore_original_uuid, pp, &local_inventory);
+    trace(("mark\n"));
     project_inventory_walk(pp, cf);
     if (ignore_uuid <= 0)
     {
@@ -804,11 +827,12 @@ receive_main(void)
         {
             assert(universal_unique_identifier_valid(change_set->uuid));
             change::pointer c = local_inventory.query(change_set->uuid);
+            trace(("c = %p\n", c.get()));
             if (c)
             {
-                assert(c->cstate_data->uuid);
-                assert(universal_unique_identifier_valid(c->cstate_data->uuid));
-                assert(str_equal(change_set->uuid, c->cstate_data->uuid));
+                assert(c->cstate_get()->uuid);
+               assert(universal_unique_identifier_valid(c->cstate_get()->uuid));
+                assert(str_equal(change_set->uuid, c->cstate_get()->uuid));
 
                 //
                 // run away, run away!
@@ -821,9 +845,11 @@ receive_main(void)
         //
         // We now add to the local inventory also the original-UUIDs.
         //
+        trace(("mark\n"));
         ignore_original_uuid = false;
         change_functor_inventory_builder cf2(include_branches, all_changes,
             ignore_original_uuid, pp, &local_inventory);
+        trace(("mark\n"));
         project_inventory_walk(pp, cf2);
 
         //
@@ -831,6 +857,7 @@ receive_main(void)
         // try to guess using the original-UUID attribute of the
         // change, if any.
         //
+    trace(("mark\n"));
         if (delta.empty() && change_set->attribute)
         {
             //
@@ -878,8 +905,14 @@ receive_main(void)
                     );
                 trace_string(delta.c_str());
 
-                if (ancestor->pp)
-                    branch = nstring(project_version_short_get(ancestor->pp));
+                if (ancestor->project_get())
+                {
+                    branch =
+                        nstring
+                        (
+                            project_version_short_get(ancestor->project_get())
+                        );
+                }
                 if (!branch.empty())
                     branch = " --branch=" + branch;
                 else
@@ -895,6 +928,7 @@ receive_main(void)
     // us pass the testing atrributes through literally, rather than
     // modulo the defaults.
     //
+    trace(("mark\n"));
     user_ty::pointer up = user_ty::create();
     bool am_admin = project_administrator_query(pp, up->name());
 
@@ -904,6 +938,7 @@ receive_main(void)
     // Be careful when copying across the testing exemptions, to
     // make sure we don't ask for an exemption we can't have.
     //
+    trace(("mark\n"));
     os_become_orig();
     attribute_file_name = os_edit_filename(0);
     undo_unlink_errok(attribute_file_name);
@@ -945,6 +980,7 @@ receive_main(void)
         cattr_data->attribute = attributes_list_copy(change_set->attribute);
     if (remote)
     {
+    trace(("mark\n"));
         if (!cattr_data->attribute)
             cattr_data->attribute =
                 (attributes_list_ty *)attributes_list_type.alloc();
@@ -956,29 +992,31 @@ receive_main(void)
         );
     }
 
+    trace(("mark\n"));
     os_become_orig();
     cattr_write_file(attribute_file_name, cattr_data, 0);
     os_become_undo();
     cattr_type.free(cattr_data);
     cattr_data = 0;
-    project_free(pp);
+    pp->free();
     pp = 0;
 
     //
     // create the new change
     //
+    trace(("mark\n"));
     nstring trace_options(trace_args());
     os_become_orig();
     nstring dot(os_curdir());
     nstring new_change_command =
         nstring::format
         (
-            "aegis --new-change %ld --project=%s --file=%s --verbose%s%s",
+            "aegis%s --new-change %ld --project=%s --file=%s --verbose%s",
+            trace_options.c_str(),
             magic_zero_decode(change_number),
             project_name->str_text,
             attribute_file_name->str_text,
-            reason.c_str(),
-            trace_options.c_str()
+            reason.c_str()
         );
     os_execute(new_change_command, OS_EXEC_FLAG_INPUT, dot);
     os_unlink_errok(attribute_file_name);
@@ -986,14 +1024,15 @@ receive_main(void)
     //
     // Begin development of the new change.
     //
+    trace(("mark\n"));
     nstring develop_begin_command =
         nstring::format
         (
-            "aegis --develop-begin %ld --project %s --verbose%s%s",
+            "aegis%s --develop-begin %ld --project %s --verbose%s",
+            trace_options.c_str(),
             magic_zero_decode(change_number),
             project_name->str_text,
-            (devdir ? devdir->str_text : ""),
-            trace_options.c_str()
+            (devdir ? devdir->str_text : "")
         );
     os_execute(develop_begin_command, OS_EXEC_FLAG_INPUT, dot);
     os_become_undo();
@@ -1002,13 +1041,13 @@ receive_main(void)
     // Change to the development directory, so that we can use
     // relative filenames.  It makes things easier to read.
     //
+    trace(("mark\n"));
     pp = project_alloc(project_name);
     pp->bind_existing();
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
-    nstring dd(change_development_directory_get(cp, 0));
-    change_free(cp);
-    cp = 0;
+    change::pointer cp = change::create(pp, change_number);
+    cp->bind_existing();
+    nstring dd(cp->development_directory_get(0));
+    cp.reset();
 
     os_chdir(dd);
 
@@ -1544,10 +1583,10 @@ receive_main(void)
         nstring s =
             nstring::format
             (
-                "aegis --remove-file --project=%s --change=%ld%s --verbose",
+                "aegis%s --remove-file --project=%s --change=%ld --verbose",
+                trace_options.c_str(),
                 project_name->str_text,
-                magic_zero_decode(change_number),
-                trace_options.c_str()
+                magic_zero_decode(change_number)
             );
         os_xargs(s, files_source, dd);
     }
@@ -1662,7 +1701,10 @@ receive_main(void)
                                 nstring ancestor_branch =
                                     nstring
                                     (
-                                        project_version_short_get(ancestor->pp)
+                                        project_version_short_get
+                                        (
+                                            ancestor->project_get()
+                                        )
                                     );
                                 if (!ancestor_branch.empty())
                                     ancestor_branch =
@@ -1732,11 +1774,11 @@ receive_main(void)
             nstring s =
                 nstring::format
                 (
-                    "aegis --copy-file --project=%s --change=%ld%s "
+                    "aegis%s --copy-file --project=%s --change=%ld "
                         "--verbose%s",
+                    trace_options.c_str(),
                     project_name->str_text,
                     magic_zero_decode(change_number),
-                    trace_options.c_str(),
                     origin[c].c_str()
                 );
             os_xargs(s, *files_list, dd);
@@ -1836,11 +1878,11 @@ receive_main(void)
         nstring s =
             nstring::format
             (
-                "aegis --new-file --build --project=%s --change=%ld%s "
-                    "--verbose --no-template ",
+                "aegis%s --new-file --build --project=%s --change=%ld "
+                    "--verbose --no-template",
+                trace_options.c_str(),
                 project_name->str_text,
-                magic_zero_decode(change_number),
-                trace_options.c_str()
+                magic_zero_decode(change_number)
             );
         create_files(s, files_build, dd, ignore_uuid <= 0);
     }
@@ -1849,11 +1891,11 @@ receive_main(void)
         nstring s =
             nstring::format
             (
-                "aegis --new-test --automatic --project=%s --change=%ld%s "
+                "aegis%s --new-test --automatic --project=%s --change=%ld "
                     "--verbose --no-template",
+                trace_options.c_str(),
                 project_name->str_text,
-                magic_zero_decode(change_number),
-                trace_options.c_str()
+                magic_zero_decode(change_number)
             );
 
         create_files(s, files_test_auto, dd, ignore_uuid <= 0);
@@ -1863,11 +1905,11 @@ receive_main(void)
         nstring s =
             nstring::format
             (
-                "aegis --new-test --manual --project=%s --change=%ld%s "
+                "aegis%s --new-test --manual --project=%s --change=%ld "
                     "--verbose --no-template",
+                trace_options.c_str(),
                 project_name->str_text,
-                magic_zero_decode(change_number),
-                trace_options.c_str()
+                magic_zero_decode(change_number)
             );
         create_files(s, files_test_manual, dd, ignore_uuid <= 0);
     }
@@ -1876,11 +1918,11 @@ receive_main(void)
         nstring new_file_command =
             nstring::format
             (
-                "aegis --new-file --project=%s --change=%ld%s --verbose "
+                "aegis%s --new-file --project=%s --change=%ld --verbose "
                     "--no-template",
+                trace_options.c_str(),
                 project_name->str_text,
-                magic_zero_decode(change_number),
-                trace_options.c_str()
+                magic_zero_decode(change_number)
             );
         create_files(new_file_command, files_source2, dd, ignore_uuid <= 0);
     }
@@ -1897,11 +1939,11 @@ receive_main(void)
         nstring s =
             nstring::format
             (
-                "aegis --new-file --config --project=%s --change=%ld%s "
+                "aegis%s --new-file --config --project=%s --change=%ld "
                     "--verbose --no-template",
+                trace_options.c_str(),
                 project_name->str_text,
-                magic_zero_decode(change_number),
-                trace_options.c_str()
+                magic_zero_decode(change_number)
             );
         create_files(s, files_config, dd, ignore_uuid <= 0);
     }
@@ -1939,8 +1981,9 @@ receive_main(void)
     // now extract each file from the input
     //
     trace(("extract each file\n"));
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    assert(cp->valid());
+    cp->bind_existing();
     os_become_orig();
     for (j = 0; j < change_set->src->length; ++j)
     {
@@ -1950,6 +1993,7 @@ receive_main(void)
 
         // verbose progress message here?
         src_data = change_set->src->list[j];
+        trace(("src \"%s\"\n", src_data->file_name->str_text));
         trace_string(src_data->file_name->str_text);
         switch (src_data->action)
         {
@@ -1990,7 +2034,7 @@ receive_main(void)
         }
         archive_name.clear();
         ifp = cpio_p->child(archive_name);
-        if (!ifp.is_open())
+        if (!ifp)
         {
             missing_file
             (
@@ -2032,7 +2076,7 @@ receive_main(void)
                 output::pointer os = output_file::binary_open(patch_file_name);
                 os << ifp;
             }
-            ifp.close();
+            ifp.reset();
 
             //
             // We have a patch file, but we also know that a
@@ -2107,7 +2151,7 @@ receive_main(void)
             //
             archive_name.clear();
             ifp = cpio_p->child(archive_name);
-            if (!ifp.is_open())
+            if (!ifp)
             {
                 missing_file
                 (
@@ -2139,7 +2183,8 @@ receive_main(void)
         else
             os = output_bit_bucket::create();
         os << ifp;
-        ifp.close();
+        ifp.reset();
+        trace(("mark\n"));
     }
 
     //
@@ -2147,16 +2192,16 @@ receive_main(void)
     //
     archive_name.clear();
     ifp = cpio_p->child(archive_name);
-    if (ifp.is_open())
+    if (ifp)
         cpio_p->fatal_error("archive too long");
-    delete cpio_p;
-    cpio_p = 0;
+    cpio_p.reset();
     os_become_undo();
 
     //
     // Now chmod the executable files,
     // and set the file attributes.
     //
+    trace(("mark\n"));
     exec_mode = 0755 & ~cp->umask_get();
     non_exec_mode = exec_mode & ~0111;
     os_become_orig();
@@ -2184,13 +2229,13 @@ receive_main(void)
             nstring s =
                 nstring::format
                 (
-                    "aegis --file-attributes --change=%ld --project=%s "
-                        "--file=%s --verbose %s --base-rel%s",
+                    "aegis%s --file-attributes --change=%ld --project=%s "
+                        "--file=%s --verbose --base-rel %s",
+                    trace_options.c_str(),
                     magic_zero_decode(change_number),
                     project_name->str_text,
                     attribute_file_name->str_text,
-                    s2->str_text,
-                    trace_options.c_str()
+                    s2->str_text
                 );
             str_free(s2);
             os_execute(s, OS_EXEC_FLAG_INPUT, dd);
@@ -2238,12 +2283,14 @@ receive_main(void)
     // Now check to see if any of them were config files.  We couldn't do
     // it before now, in case we got an inconsistent config combination.
     //
+    trace(("mark\n"));
     config_seen = 0;
     for (j = 0; j < change_set->src->length; ++j)
     {
         cstate_src_ty   *src_data;
 
         src_data = change_set->src->list[j];
+        trace(("src = \"%s\"\n", src_data->file_name->str_text));
         switch (src_data->action)
         {
         case file_action_create:
@@ -2283,13 +2330,13 @@ receive_main(void)
             break;
         }
     }
-    change_free(cp);
-    cp = 0;
+    cp.reset();
 
     //
     // If the change could have a trojan horse in it, stop here with
     // a warning.  The user needs to look at it and check.
     //
+    trace(("mark\n"));
     if (trojan > 0)
         could_have_a_trojan = 1;
     else if (trojan == 0)
@@ -2312,13 +2359,14 @@ receive_main(void)
         //
         // before we bail, see if we can throw everything away.
         //
+        trace(("mark\n"));
         if (ignore_uuid <= 0)
         {
             change::pointer other_cp = local_inventory.query(incoming_uuids);
             if (other_cp)
             {
-                cp = change_alloc(pp, change_number);
-                change_bind_existing(cp);
+                cp = change::create(pp, change_number);
+                cp->bind_existing();
                 if (nothing_has_changed(cp, up))
                 {
                     nstring attr =
@@ -2331,11 +2379,11 @@ receive_main(void)
                     nstring s2 =
                         nstring::format
                         (
-                            "aegis -change-attr %s -change=%ld -project=%s%s",
+                            "aegis%s -change-attr %s -change=%ld -project=%s",
+                            trace_options.c_str(),
                             attr.quote_shell().c_str(),
-                            magic_zero_decode(other_cp->number),
-                            project_name_get(other_cp->pp).c_str(),
-                            trace_options.c_str()
+                            other_cp->number_get_mzd(),
+                            project_name_get(other_cp->project_get()).c_str()
                         );
                     os_become_orig();
                     os_execute(s2, OS_EXEC_FLAG_INPUT | OS_EXEC_FLAG_ERROK, dd);
@@ -2343,8 +2391,6 @@ receive_main(void)
 
                     goto cancel_the_change;
                 }
-                change_free(cp);
-                cp = 0;
             }
         }
 
@@ -2373,16 +2419,18 @@ receive_main(void)
         nstring s =
             nstring::format
             (
-                "aegis --change-attr --fix-arch --change=%ld --project=%s%s",
+                "aegis%s --change-attr --fix-arch --change=%ld --project=%s",
+                trace_options.c_str(),
                 magic_zero_decode(change_number),
-                project_name->str_text,
-                trace_options.c_str()
+                project_name->str_text
             );
         os_become_orig();
         os_execute(s, OS_EXEC_FLAG_INPUT, dd);
         os_become_undo();
+        trace(("mark\n"));
         return;
     }
+    trace(("mark\n"));
 
     //
     // now merge the change
@@ -2391,7 +2439,9 @@ receive_main(void)
         nstring merge_command =
             nstring::format
             (
-                "aegis --diff --only-merge --change=%ld --project=%s --verbose",
+                "aegis%s --diff --only-merge --change=%ld --project=%s "
+                    "--verbose",
+                trace_options.c_str(),
                 magic_zero_decode(change_number),
                 project_name->str_text
             );
@@ -2449,11 +2499,11 @@ receive_main(void)
             nstring copy_file_undo_cmd =
                 nstring::format
                 (
-                    "aegis --copy-file-undo --unchanged --change=%ld "
-                        "--project=%s --verbose%s",
+                    "aegis%s --copy-file-undo --unchanged --change=%ld "
+                        "--project=%s --verbose",
+                    trace_options.c_str(),
                     magic_zero_decode(change_number),
-                    project_name->str_text,
-                    trace_options.c_str()
+                    project_name->str_text
                 );
             os_become_orig();
             os_execute(copy_file_undo_cmd, OS_EXEC_FLAG_INPUT, dd);
@@ -2479,11 +2529,11 @@ receive_main(void)
             nstring s =
                 nstring::format
                 (
-                    "aegis --develop-begin-undo --change=%ld --project=%s "
-                        "--verbose%s --new-change-undo",
+                    "aegis%s --develop-begin-undo --change=%ld --project=%s "
+                        "--verbose --new-change-undo",
+                    trace_options.c_str(),
                     magic_zero_decode(change_number),
-                    project_name->str_text,
-                    trace_options.c_str()
+                    project_name->str_text
                 );
             os_become_orig();
             os_execute(s, OS_EXEC_FLAG_INPUT, dot);
@@ -2506,8 +2556,8 @@ receive_main(void)
         change::pointer other_cp = local_inventory.query(incoming_uuids);
         if (other_cp)
         {
-            cp = change_alloc(pp, change_number);
-            change_bind_existing(cp);
+            cp = change::create(pp, change_number);
+            cp->bind_existing();
             if (nothing_has_changed(cp, up))
             {
                 nstring attr =
@@ -2520,11 +2570,11 @@ receive_main(void)
                 nstring s2 =
                     nstring::format
                     (
-                        "aegis -change-attr %s -change=%ld -project=%s%s",
+                        "aegis%s -change-attr %s -change=%ld -project=%s",
+                        trace_options.c_str(),
                         attr.quote_shell().c_str(),
-                        magic_zero_decode(other_cp->number),
-                        project_name_get(other_cp->pp).c_str(),
-                        trace_options.c_str()
+                        other_cp->number_get_mzd(),
+                        project_name_get(other_cp->project_get()).c_str()
                     );
                 os_become_orig();
                 os_execute(s2, OS_EXEC_FLAG_INPUT | OS_EXEC_FLAG_ERROK, dd);
@@ -2532,8 +2582,6 @@ receive_main(void)
 
                 goto cancel_the_change;
             }
-            change_free(cp);
-            cp = 0;
         }
     }
 
@@ -2544,10 +2592,10 @@ receive_main(void)
         nstring diff_command =
             nstring::format
             (
-                "aegis --diff --no-merge --change=%ld --project=%s --verbose%s",
+                "aegis%s --diff --no-merge --change=%ld --project=%s --verbose",
+                trace_options.c_str(),
                 magic_zero_decode(change_number),
-                project_name->str_text,
-                trace_options.c_str()
+                project_name->str_text
             );
         os_become_orig();
         os_execute(diff_command, OS_EXEC_FLAG_INPUT, dd);
@@ -2583,10 +2631,10 @@ receive_main(void)
         nstring build_command =
             nstring::format
             (
-                "aegis --build --change=%ld --project=%s --verbose%s",
+                "aegis%s --build --change=%ld --project=%s --verbose",
+                trace_options.c_str(),
                 magic_zero_decode(change_number),
-                project_name->str_text,
-                trace_options.c_str()
+                project_name->str_text
             );
         os_become_orig();
         os_execute(build_command, OS_EXEC_FLAG_INPUT, dd);
@@ -2602,8 +2650,8 @@ receive_main(void)
     //
     // re-read the change state data.
     //
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
     cstate_ty *cstate_data = cp->cstate_get();
 
     //
@@ -2614,10 +2662,10 @@ receive_main(void)
         nstring s =
             nstring::format
             (
-                "aegis --test --change=%ld --project=%s --verbose%s",
+                "aegis%s --test --change=%ld --project=%s --verbose",
+                trace_options.c_str(),
                 magic_zero_decode(change_number),
-                project_name->str_text,
-                trace_options.c_str()
+                project_name->str_text
             );
         os_become_orig();
         os_execute(s, OS_EXEC_FLAG_INPUT, dd);
@@ -2628,11 +2676,11 @@ receive_main(void)
         nstring s =
             nstring::format
             (
-                "aegis --test --baseline --change=%ld --project=%s "
-                    "--verbose%s",
+                "aegis%s --test --baseline --change=%ld --project=%s "
+                    "--verbose",
+                trace_options.c_str(),
                 magic_zero_decode(change_number),
-                project_name->str_text,
-                trace_options.c_str()
+                project_name->str_text
             );
         os_become_orig();
         os_execute(s, OS_EXEC_FLAG_INPUT, dd);
@@ -2645,20 +2693,19 @@ receive_main(void)
         nstring s =
             nstring::format
             (
-                "aegis --test --regression --change=%ld --project=%s "
-                    "--verbose%s",
+                "aegis%s --test --regression --change=%ld --project=%s "
+                    "--verbose",
+                trace_options.c_str(),
                 magic_zero_decode(change_number),
-                project_name->str_text,
-                trace_options.c_str()
+                project_name->str_text
             );
         os_become_orig();
         os_execute(s, OS_EXEC_FLAG_INPUT, dd);
         os_become_undo();
     }
 
-    change_free(cp);
-    cp = 0;
-    project_free(pp);
+    cp.reset();
+    pp->free();
     pp = 0;
 
     //
@@ -2667,16 +2714,17 @@ receive_main(void)
     nstring s =
         nstring::format
         (
-            "aegis --develop-end --change=%ld --project=%s --verbose%s",
+            "aegis%s --develop-end --change=%ld --project=%s --verbose",
+            trace_options.c_str(),
             magic_zero_decode(change_number),
-            project_name->str_text,
-            trace_options.c_str()
+            project_name->str_text
         );
     os_become_orig();
     os_execute(s, OS_EXEC_FLAG_INPUT, dd);
     os_become_undo();
 
     // verbose success message here?
+    trace(("done\n"));
 }
 
 

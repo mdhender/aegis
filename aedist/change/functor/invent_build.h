@@ -1,7 +1,7 @@
 //
 //      aegis - project change supervisor
 //      Copyright (C) 2004, 2005 Walter Franzini
-//      Copyright (C) 2007, 2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2007, 2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -38,6 +38,8 @@ public:
       */
     virtual ~change_functor_inventory_builder();
 
+    typedef symtab<change> symtab_t;
+
     /**
       * The constructor.
       *
@@ -55,14 +57,20 @@ public:
       *     The symbol table to populate.
       */
     change_functor_inventory_builder(bool incbr, bool all_changes, bool inou,
-        project *pp, symtab<change> *stp);
+        project *pp, symtab_t *stp);
 
     // See base class for documentation.
-    void operator()(change::pointer cp);
+    void operator()(const change::pointer &cp);
 
 private:
-    bool inou;                  // ignore original-UUID fields
-    symtab<change> *stp;
+    /**
+      * The inou instance variable is to remember whether or not,
+      * to ignore original-UUID fields.
+      */
+    bool inou;
+
+    symtab_t *stp;
+
     project *pp;
 
     /**

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -253,7 +253,7 @@ remove_file_main(void)
         }
         arglex();
     }
-    if (!wl.nstrings)
+    if (!wl.size())
     {
         error_intl(0, i18n("no file names"));
         remove_file_usage();
@@ -281,8 +281,8 @@ remove_file_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // take the locks and read the change state
@@ -290,7 +290,7 @@ remove_file_main(void)
     change_cstate_lock_prepare(cp);
     lock_take();
 
-    log_open(change_logfile_get(cp), up, log_style);
+    log_open(cp->logfile_get(), up, log_style);
 
     if (cp->file_promote())
     {
@@ -328,7 +328,8 @@ remove_file_main(void)
     //
     // Find the base for relative filenames.
     //
-    nstring base(search_path_base_get(search_path, up));
+    nstring_list n_search_path(search_path);
+    nstring base = search_path_base_get(n_search_path, up);
 
     //
     // resolve the path of each file
@@ -341,9 +342,9 @@ remove_file_main(void)
     string_list_ty wl2;
     config_seen = 0;
     configuration_filename = 0;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
-        s1 = wl.string[j];
+        s1 = wl[j];
         if (s1->str_text[0] == '/')
             s2 = str_copy(s1);
         else
@@ -353,9 +354,9 @@ remove_file_main(void)
         up->become_end();
         str_free(s2);
         s2 = 0;
-        for (k = 0; k < search_path.nstrings; ++k)
+        for (k = 0; k < search_path.size(); ++k)
         {
-            s2 = os_below_dir(search_path.string[k], s1);
+            s2 = os_below_dir(search_path[k], s1);
             if (s2)
                 break;
         }
@@ -365,7 +366,7 @@ remove_file_main(void)
             sub_context_ty  *scp;
 
             scp = sub_context_new();
-            sub_var_set_string(scp, "File_Name", wl.string[j]);
+            sub_var_set_string(scp, "File_Name", wl[j]);
             change_error(cp, scp, i18n("$filename unrelated"));
             sub_context_delete(scp);
             ++number_of_errors;
@@ -373,7 +374,7 @@ remove_file_main(void)
         }
         string_list_ty wl_in;
         pp->file_directory_query(s2, &wl_in, 0, view_path_simple);
-        if (wl_in.nstrings)
+        if (wl_in.size())
         {
             int             used;
 
@@ -383,11 +384,11 @@ remove_file_main(void)
             // are not already in the change.
             //
             used = 0;
-            for (k = 0; k < wl_in.nstrings; ++k)
+            for (k = 0; k < wl_in.size(); ++k)
             {
                 string_ty       *s3;
 
-                s3 = wl_in.string[k];
+                s3 = wl_in[k];
                 if (!cp->file_find(nstring(s3), view_path_first))
                 {
                     if (wl2.member(s3))
@@ -420,7 +421,7 @@ remove_file_main(void)
                     sub_var_set_string(scp, "File_Name", s2);
                 else
                     sub_var_set_charstar(scp, "File_Name", ".");
-                sub_var_set_long(scp, "Number", (long)wl_in.nstrings);
+                sub_var_set_long(scp, "Number", (long)wl_in.size());
                 sub_var_optional(scp, "Number");
                 change_error
                 (
@@ -505,9 +506,9 @@ remove_file_main(void)
     // 2. is in the baseline
     // add it to the change
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
-        s1 = wl.string[j];
+        s1 = wl[j];
         if (cp->file_find(nstring(s1), view_path_first))
         {
             sub_context_ty  *scp;
@@ -583,12 +584,12 @@ remove_file_main(void)
     // and make it be gibberish, to generate syntax errors if it is used.
     // Create any necessary directories along the way.
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         //
         // Find the mod-time of the file in the project
         //
-        s1 = wl.string[j];
+        s1 = wl[j];
 
         //
         // Remove any existing file (this cleans up junk, and
@@ -634,17 +635,16 @@ remove_file_main(void)
     //
     // verbose success message
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         sub_context_ty  *scp;
 
         scp = sub_context_new();
-        sub_var_set_string(scp, "File_Name", wl.string[j]);
+        sub_var_set_string(scp, "File_Name", wl[j]);
         change_verbose(cp, scp, i18n("remove file $filename complete"));
         sub_context_delete(scp);
     }
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

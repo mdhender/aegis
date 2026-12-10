@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001-2006, 2008-2012 Peter Miller
+// Copyright (C) 1999, 2001-2006, 2008-2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -25,6 +25,7 @@
 #include <common/quit.h>
 #include <libaegis/help.h>
 #include <libaegis/input/base64.h>
+#include <libaegis/input/base85.h>
 #include <libaegis/input/bunzip2.h>
 #include <libaegis/input/crlf.h>
 #include <libaegis/input/file.h>
@@ -33,6 +34,7 @@
 #include <libaegis/os.h>
 #include <libaegis/output/file.h>
 #include <libaegis/output/filter/base64.h>
+#include <libaegis/output/filter/base85.h>
 #include <libaegis/output/filter/bzip2.h>
 #include <libaegis/output/filter/quoted_print.h>
 #include <libaegis/output/filter/uuencode.h>
@@ -40,17 +42,21 @@
 
 enum
 {
+    arglex_token_base64,
+    arglex_token_base85,
     arglex_token_bzip,
+    arglex_token_header_not,
     arglex_token_input,
     arglex_token_output,
     arglex_token_quoted_printable,
     arglex_token_unix_to_unix,
-    arglex_token_header_not
 };
 
 
 static arglex_table_ty argtab[] =
 {
+    { "-Base64", arglex_token_base64, },
+    { "-Base85", arglex_token_base85, },
     { "-BZip", arglex_token_bzip, },
     { "-Quoted_Printable", arglex_token_quoted_printable, },
     { "-Input", arglex_token_input, },
@@ -83,7 +89,7 @@ usage(void)
 
 
 static void
-skip_header(input &ifp)
+skip_header(const input::pointer &ifp)
 {
     if (has_header)
     {
@@ -104,9 +110,9 @@ skip_header(input &ifp)
 
 
 static void
-test_input_bunzip(string_ty *ifn, string_ty *ofn)
+test_input_bunzip(const nstring &ifn, const nstring &ofn)
 {
-    input ifp = input_file_open(ifn);
+    input::pointer ifp = input_file::open(ifn);
     output::pointer ofp = output_file::text_open(ofn);
 
     skip_header(ifp);
@@ -114,15 +120,15 @@ test_input_bunzip(string_ty *ifn, string_ty *ofn)
     //
     // filter the rest
     //
-    ifp = new input_bunzip2(ifp);
+    ifp = input_bunzip2::create_if_candidate(ifp);
     ofp << ifp;
 }
 
 
 static void
-test_input_base64(string_ty *ifn, string_ty *ofn)
+test_input_base64(const nstring &ifn, const nstring &ofn)
 {
-    input ifp = input_file_open(ifn);
+    input::pointer ifp = input_file::open(ifn);
     output::pointer ofp = output_file::text_open(ofn);
 
     skip_header(ifp);
@@ -130,15 +136,31 @@ test_input_base64(string_ty *ifn, string_ty *ofn)
     //
     // filter the rest
     //
-    ifp = new input_base64(ifp);
+    ifp = input_base64::create_if_candidate(ifp);
     ofp << ifp;
 }
 
 
 static void
-test_input_qp(string_ty *ifn, string_ty *ofn)
+test_input_base85(const nstring &ifn, const nstring &ofn)
 {
-    input ifp = input_file_open(ifn);
+    input::pointer ifp = input_file::open(ifn);
+    output::pointer ofp = output_file::text_open(ofn);
+
+    skip_header(ifp);
+
+    //
+    // filter the rest
+    //
+    ifp = input_base85::create_if_candidate(ifp);
+    ofp << ifp;
+}
+
+
+static void
+test_input_qp(const nstring &ifn, const nstring &ofn)
+{
+    input::pointer ifp = input_file::open(ifn);
     output::pointer ofp = output_file::text_open(ofn);
 
     skip_header(ifp);
@@ -149,23 +171,22 @@ test_input_qp(string_ty *ifn, string_ty *ofn)
 
 
 static void
-test_input_uu(string_ty *ifn, string_ty *ofn)
+test_input_uu(const nstring &ifn, const nstring &ofn)
 {
-    input ifp = input_file_open(ifn);
+    input::pointer ifp = input_file::open(ifn);
     output::pointer ofp = output_file::text_open(ofn);
 
     skip_header(ifp);
 
-    ifp = new input_uudecode(ifp);
+    ifp = input_uudecode::create(ifp);
     ofp << ifp;
 }
 
 
 static void
-test_output_base64(string_ty *ifn, string_ty *ofn)
+test_output_base64(const nstring &ifn, const nstring &ofn)
 {
-    input ifp = input_file_open(ifn);
-    ifp = input_crlf::create(ifp);
+    input::pointer ifp = input_file::open_text(ifn);
     output::pointer ofp = output_file::text_open(ofn);
     if (has_header)
     {
@@ -179,10 +200,25 @@ test_output_base64(string_ty *ifn, string_ty *ofn)
 
 
 static void
-test_output_bzip(string_ty *ifn, string_ty *ofn)
+test_output_base85(const nstring &ifn, const nstring &ofn)
 {
-    input ifp = input_file_open(ifn);
-    ifp = input_crlf::create(ifp);
+    input::pointer ifp = input_file::open_text(ifn);
+    output::pointer ofp = output_file::text_open(ofn);
+    if (has_header)
+    {
+        ofp->fputs("Content-Type: application/x-aegis-test\n");
+        ofp->fputs("Content-Transfer-Encoding: base85\n");
+        ofp->fputs("\n");
+    }
+    ofp = output_filter_base85::create(ofp);
+    ofp << ifp;
+}
+
+
+static void
+test_output_bzip(const nstring &ifn, const nstring &ofn)
+{
+    input::pointer ifp = input_file::open_text(ifn);
     output::pointer ofp = output_file::text_open(ofn);
     if (has_header)
     {
@@ -196,10 +232,9 @@ test_output_bzip(string_ty *ifn, string_ty *ofn)
 
 
 static void
-test_output_qp(string_ty *ifn, string_ty *ofn)
+test_output_qp(const nstring &ifn, const nstring &ofn)
 {
-    input ifp = input_file_open(ifn);
-    ifp = input_crlf::create(ifp);
+    input::pointer ifp = input_file::open_text(ifn);
     output::pointer ofp = output_file::text_open(ofn);
     if (has_header)
     {
@@ -213,10 +248,9 @@ test_output_qp(string_ty *ifn, string_ty *ofn)
 
 
 static void
-test_output_uu(string_ty *ifn, string_ty *ofn)
+test_output_uu(const nstring &ifn, const nstring &ofn)
 {
-    input ifp = input_file_open(ifn);
-    ifp = input_crlf::create(ifp);
+    input::pointer ifp = input_file::open_text(ifn);
     output::pointer ofp = output_file::text_open(ofn);
     if (has_header)
     {
@@ -232,9 +266,9 @@ test_output_uu(string_ty *ifn, string_ty *ofn)
 int
 main(int argc, char **argv)
 {
-    void (*ifunc)(string_ty *, string_ty *);
-    void (*ofunc)(string_ty *, string_ty *);
-    void (*func)(string_ty *, string_ty *);
+    void (*ifunc)(const nstring &ifn, const nstring &ofn);
+    void (*ofunc)(const nstring &ifn, const nstring &ofn);
+    void (*func)(const nstring &ifn, const nstring &ofn);
 
     ifunc = test_input_base64;
     ofunc = test_output_base64;
@@ -242,8 +276,8 @@ main(int argc, char **argv)
     arglex();
     os_become_init_mortal();
 
-    string_ty *ifn = 0;
-    string_ty *ofn = 0;
+    nstring ifn;
+    nstring ofn;
     func = 0;
     while (arglex_token != arglex_token_eoln)
     {
@@ -267,6 +301,20 @@ main(int argc, char **argv)
             ofunc = test_output_uu;
             break;
 
+        case arglex_token_base85:
+            if (func)
+                usage();
+            ifunc = test_input_base85;
+            ofunc = test_output_base85;
+            break;
+
+        case arglex_token_base64:
+            if (func)
+                usage();
+            ifunc = test_input_base64;
+            ofunc = test_output_base64;
+            break;
+
         case arglex_token_bzip:
             if (func)
                 usage();
@@ -276,18 +324,18 @@ main(int argc, char **argv)
 
         case arglex_token_stdio:
             if (!ifn)
-                ifn = str_from_c("");
+                ifn = "-";
             else if (!ofn)
-                ofn = str_from_c("");
+                ofn = "-";
             else
                 usage();
             break;
 
         case arglex_token_string:
-            if (!ifn)
-                ifn = str_from_c(arglex_value.alv_string);
-            else if (!ofn)
-                ofn = str_from_c(arglex_value.alv_string);
+            if (ifn.empty())
+                ifn = arglex_value.alv_string;
+            else if (ofn.empty())
+                ofn = arglex_value.alv_string;
             else
                 usage();
             break;

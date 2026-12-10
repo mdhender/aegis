@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -32,9 +32,7 @@ project_uuid_find(project *pp, string_ty *uuid)
     change_branch_uuid_find(pp->change_get(), uuid, result);
     if (result.size() == 1)
         return result[0];
-    for (size_t j = 0; j < result.size(); ++j)
-         change_free(result[j]);
-    return 0;
+    return change::pointer();
 }
 
 

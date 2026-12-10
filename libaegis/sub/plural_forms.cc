@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2008, 2012 Peter Miller
+// Copyright (C) 2002-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -83,11 +83,16 @@ header_get_line(void)
 static nstring
 find_plural_forms(void)
 {
+    // To silence an xgettext(1) warning.
+    static const char the_empty_string[1] = { '\0' };
+
     //
     // Find the relevant transaltion information.
     //
     language_human();
-    header_pos = gettext("");
+    header_pos = gettext(the_empty_string);
+    // Empty msgid.  It is reserved by GNU gettext: gettext("") returns
+    // the header entry with meta information, not the empty string.
     language_C();
     header_begin = header_pos;
 

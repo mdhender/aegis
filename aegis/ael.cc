@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2008, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2008, 2012-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -357,7 +357,7 @@ list_main(void)
                 args_list.push_back(s);
                 str_free(s);
 
-                if (args_list.nstrings > (size_t)max_num_table_args())
+                if (args_list.size() > (size_t)max_num_table_args())
                 {
                     fatal_intl(0, i18n("too many lists"));
                 }
@@ -447,9 +447,9 @@ static void
 list_list_list(change_identifier &cid, string_list_ty *)
 {
     trace(("list_list_list()\n{\n"));
-    if (cid.project_set())
+    if (cid.project_is_set())
         list_project_inappropriate();
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //

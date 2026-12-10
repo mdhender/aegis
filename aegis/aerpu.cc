@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -202,7 +202,7 @@ review_pass_undo_main(void)
     // add to the change's history
     //
     cstate_data->state = cstate_state_being_reviewed;
-    cstate_history_ty *history_data = change_history_new(cp, up);
+    cstate_history_ty *history_data = cp->history_new(up);
     history_data->what = cstate_history_what_review_pass_undo;
     history_data->why = reason;
 

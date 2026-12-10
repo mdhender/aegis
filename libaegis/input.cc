@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2006, 2008, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1999, 2003-2006, 2008, 2012, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/assert.h>
@@ -26,13 +25,11 @@
 #include <libaegis/input.h>
 
 
-input_ty::~input_ty()
+input::~input()
 {
-    trace(("input_ty::~input_ty(this = %p)\n{\n", this));
-    assert(reference_count_valid());
-    reference_count = -666;
+    trace(("input::~input(this = %p)\n{\n", this));
     assert(buffer);
-    mem_free(buffer);
+    delete [] buffer;
     buffer = 0;
     buffer_position = 0;
     buffer_end = 0;
@@ -41,49 +38,37 @@ input_ty::~input_ty()
 }
 
 
-input_ty::input_ty() :
-    reference_count(1),
+input::input() :
     buffer(0),
     buffer_size(0),
     buffer_position(0),
     buffer_end(0)
 {
-    trace(("input_ty::input_ty(this = %p)\n{\n", this));
+    trace(("input::input(this = %p)\n{\n", this));
     buffer_size = (size_t)1 << 14;
-    buffer = (unsigned char *)mem_alloc(buffer_size);
+    buffer = new unsigned char [buffer_size];
     buffer_position = buffer;
     buffer_end = buffer;
     trace(("}\n"));
 }
 
 
-void
-input_ty::reference_count_up()
+#if 0
+
+input::input(const input &rhs) :
+    buffer(0),
+    buffer_size(0),
+    buffer_position(0),
+    buffer_end(0)
 {
-    trace(("input_ty::reference_count_up(this = %p)\n{\n", this));
-    assert(reference_count_valid());
-    reference_count++;
-    trace(("count = %ld after\n", reference_count));
-    trace(("}\n"));
+    unread(buffer_position, rhs.buffer_end - rhs.buffer_position);
 }
 
-
-void
-input_ty::reference_count_down()
-{
-    trace(("input_ty::reference_count_down(this = %p)\n{\n", this));
-    trace(("count = %ld before\n", reference_count));
-    assert(reference_count_valid());
-    if (reference_count <= 1)
-        delete this;
-    else
-        reference_count--;
-    trace(("}\n"));
-}
+#endif
 
 
 ssize_t
-input_ty::read(void *data, size_t len)
+input::read(void *data, size_t len)
 {
     //
     // If they asked for nothing, give them nothing.
@@ -114,7 +99,7 @@ input_ty::read(void *data, size_t len)
 
 
 int
-input_ty::getc_complicated()
+input::getc_complicated(void)
 {
     //
     // If there is anything in the buffer, return the first byte of the
@@ -141,7 +126,7 @@ input_ty::getc_complicated()
 
 
 void
-input_ty::ungetc_complicated(int c)
+input::ungetc_complicated(int c)
 {
     if (c < 0)
     {
@@ -181,10 +166,10 @@ input_ty::ungetc_complicated(int c)
         // overall.
         //
         buffer_size *= 2;
-        unsigned char *tmp = (unsigned char *)mem_alloc(buffer_size);
+        unsigned char *tmp = new unsigned char [buffer_size];
         size_t nbytes = buffer_end - buffer_position;
         memcpy(tmp + buffer_size - nbytes, buffer_position, nbytes);
-        mem_free(buffer);
+        delete [] buffer;
         buffer = tmp;
         buffer_end = buffer + buffer_size;
         buffer_position = buffer_end - nbytes;
@@ -199,8 +184,10 @@ input_ty::ungetc_complicated(int c)
 
 
 void
-input_ty::unread(const void *data, size_t len)
+input::unread(const void *data, size_t len)
 {
+    if (len == 0)
+        return;
     if (buffer_position >= buffer_end)
     {
         //
@@ -229,10 +216,10 @@ input_ty::unread(const void *data, size_t len)
         // overall.
         //
         buffer_size *= 2;
-        unsigned char *tmp = (unsigned char *)mem_alloc(buffer_size);
+        unsigned char *tmp = new unsigned char [buffer_size];
         size_t nbytes = buffer_end - buffer_position;
         memcpy(tmp + buffer_size - nbytes, buffer_position, nbytes);
-        mem_free(buffer);
+        delete [] buffer;
         buffer = tmp;
         buffer_end = buffer + buffer_size;
         buffer_position = buffer_end - nbytes;
@@ -247,7 +234,7 @@ input_ty::unread(const void *data, size_t len)
 
 
 off_t
-input_ty::ftell()
+input::ftell(void)
 {
     //
     // The underlying file is going to thinks we are further along
@@ -262,24 +249,36 @@ input_ty::ftell()
 
 
 void
-input_ty::keepalive()
+input::keepalive(void)
 {
 }
 
 
 bool
-input_ty::at_end()
+input::at_end(void)
 {
     return (peek() < 0);
 }
 
 
 bool
-input_ty::is_remote()
+input::is_remote(void)
     const
 {
     return false;
 }
+
+
+#if 0
+
+input &
+input::operator=(const input &rhs)
+{
+    input(rhs).swap(*this);
+    return *this;
+}
+
+#endif
 
 
 // vim: set ts=8 sw=4 et :

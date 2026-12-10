@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -25,19 +25,19 @@
 
 
 project *
-project::bind_branch(change::pointer cp)
+project::bind_branch(const change::pointer &cp)
 {
-    assert(cp->pp == this);
+    assert(cp->project_get() == this);
     project *pp = 0;
     trace(("project::bind_branch(this = %p, cp = %p)\n{\n",
-        this, cp));
+        this, cp.get()));
     trace(("name = \"%s\"\n", name->str_text));
-    trace(("cp->number = %ld\n", cp->number));
-    if (cp->number == TRUNK_CHANGE_NUMBER)
+    trace(("cp->number = %ld\n", cp->number_get()));
+    if (cp->is_trunk())
     {
         trace(("no need to be clever\n"));
         assert(!parent);
-        pp = project_copy(this);
+        pp = copy();
     }
     else
     {
@@ -47,23 +47,23 @@ project::bind_branch(change::pointer cp)
             (
                 "%s.%ld",
                 name->str_text,
-                magic_zero_decode(cp->number)
+                cp->number_get_mzd()
             );
         trace(("name = \"%s\"\n", project_name->str_text));
         pp = project_alloc(project_name);
         //
-        // FIXME: this method has the WRONG name - it sould be
+        // FIXME: this method has the WRONG name - it should be
         // project::create_branch so that project::bind_branch can
         // be used for this else clause.
         //
         pp->up = get_user();
         pp->uid = uid;
         pp->gid = gid;
-        pp->parent = project_copy(this);
-        pp->parent_bn = cp->number;
-        pp->pcp = change_copy(cp);
+        pp->parent = copy();
+        pp->parent_bn = cp->number_get();
+        pp->pcp = cp;
         pp->changes_path =
-            str_format("%s.branch", change_path_get(cp->number)->str_text);
+            str_format("%s.branch", change_path_get(cp->number_get()).c_str());
         trace(("change path = \"%s\"\n", pp->changes_path->str_text));
     }
     trace(("return %p;\n", pp));

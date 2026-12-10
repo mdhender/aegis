@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2001-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -38,7 +38,7 @@ static patch_format_ty *format[] =
 };
 
 patch_list_ty *
-patch_read(input &ip, int required)
+patch_read(const input::pointer &ip, bool required)
 {
     patch_list_ty   *result;
     patch_context_ty *context;
@@ -92,7 +92,7 @@ patch_read(input &ip, int required)
             continue;
         }
         trace(("found header, type %s\n", fp->name));
-        assert(pp->name.nstrings);
+        assert(pp->name.size());
 
         //
         // The first lot of "garbage" is kept as the change
@@ -154,11 +154,11 @@ patch_read(input &ip, int required)
         pp->usage = file_usage_source;
         if
         (
-            pp->name.nstrings
+            pp->name.size()
         &&
-            strstr(pp->name.string[0]->str_text, "test/")
+            strstr(pp->name.front()->str_text, "test/")
         &&
-            strstr(pp->name.string[0]->str_text, ".sh")
+            strstr(pp->name.front()->str_text, ".sh")
         )
             pp->usage = file_usage_test;
     }

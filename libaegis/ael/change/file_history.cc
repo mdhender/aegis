@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2009, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -165,7 +165,7 @@ list_change_file_history(change_identifier &cid, string_list_ty *)
 
                 nstring s = fep->get_change()->version_get();
                 delta_col->fputs(s.c_str());
-                change_col->fprintf("%4ld", fep->get_change()->number);
+                change_col->fprintf("%4ld", fep->get_change()->number_get());
 
                 if (usage_track != fep->get_src()->usage)
                 {

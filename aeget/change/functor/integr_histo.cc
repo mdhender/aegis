@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2005-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -85,7 +85,7 @@ change_functor_integration_histogram::recurse_branches()
 
 
 void
-change_functor_integration_histogram::operator()(change::pointer cp)
+change_functor_integration_histogram::operator()(const change::pointer &cp)
 {
     //
     // We are only interested in completed change sets.

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1995, 1996, 1999, 2002-2008, 2012 Peter Miller
+// Copyright (C) 1995, 1996, 1999, 2002-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -38,14 +38,14 @@ rpt_func_substr::rpt_func_substr()
 
 
 rpt_func::pointer
-rpt_func_substr::create()
+rpt_func_substr::create(void)
 {
     return pointer(new rpt_func_substr());
 }
 
 
 const char *
-rpt_func_substr::name()
+rpt_func_substr::name(void)
     const
 {
     return "substr";
@@ -53,7 +53,7 @@ rpt_func_substr::name()
 
 
 bool
-rpt_func_substr::optimizable()
+rpt_func_substr::optimizable(void)
     const
 {
     return true;

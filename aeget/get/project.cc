@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -88,19 +88,19 @@ static const table_ty table[] =
 static void
 whine(project *pp, string_list_ty *modifier)
 {
-    html_header(pp, 0);
+    html_header(pp, change::pointer());
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
     printf(",\nPuzzlement</title></head><body>\n");
-    html_header_ps(pp, 0);
+    html_header_ps(pp, change::pointer());
     printf("<h1 align=center>");
     emit_project(pp);
     printf(",<br>\nPuzzlement</h1>\n");
     printf("Project information selector ");
-    if (modifier->nstrings)
+    if (modifier->size())
     {
         printf("&ldquo;<tt>");
-        html_encode_string(modifier->string[0]);
+        html_encode_string(modifier->front());
         printf("</tt>&rdquo; ");
     }
     printf("not recognised.\n");
@@ -123,7 +123,7 @@ whine(project *pp, string_list_ty *modifier)
     printf("Project Menu</a>\n");
     printf("]</p>\n");
 
-    html_footer(pp, 0);
+    html_footer(pp, change::pointer());
 }
 
 
@@ -134,7 +134,7 @@ get_project(project *pp, string_ty *filename, string_list_ty *modifier)
     //
     // Look for the project modifier to report.
     //
-    if (modifier->nstrings && 0 == strcmp(filename->str_text, "."))
+    if (modifier->size() && 0 == strcmp(filename->str_text, "."))
     {
         for (const table_ty *tp = table; tp < ENDOF(table); ++tp)
         {

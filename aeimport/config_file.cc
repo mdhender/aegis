@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2011, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -43,8 +43,8 @@
 
 
 void
-config_file(string_ty *project_name, format_ty *format, time_t when,
-    string_ty *the_config_file)
+config_file(const nstring &project_name, const format::pointer &fmt,
+    time_t when, const nstring &the_config_file)
 {
     project      *pp;
     long            change_number;
@@ -52,21 +52,16 @@ config_file(string_ty *project_name, format_ty *format, time_t when,
     fstate_src_ty   *p_src_data;
     change::pointer cp;
     pconf_ty        *pconf_data;
-    string_ty       *bl;
-    string_ty       *pconf_file_name;
     cstate_history_ty *history_data;
     user_ty::pointer up;
     cstate_ty       *cstate_data;
     cstate_ty       *p_cstate_data;
-    string_ty       *path;
-    string_ty       *path_d;
-    string_ty       *original;
 
     //
     // Take some locks.
     //
     trace(("config_file()\n{\n"));
-    pp = project_alloc(project_name);
+    pp = project_alloc(project_name.get_ref());
     pp->bind_existing();
     pp->pstate_lock_prepare();
     project_baseline_write_lock_prepare(pp);
@@ -83,42 +78,41 @@ config_file(string_ty *project_name, format_ty *format, time_t when,
     pconf_data->development_directory_style->source_file_symlink = true;
     pconf_data->development_directory_style->source_file_copy = true;
     pconf_data->build_command = str_from_c("exit 0");
-    pconf_data->history_put_command = format_history_put(format);
+    pconf_data->history_put_command = fmt->history_put().get_ref_copy();
     pconf_data->history_create_command =
         str_copy(pconf_data->history_put_command);
-    pconf_data->history_get_command = format_history_get(format);
-    pconf_data->history_query_command = format_history_query(format);
-    pconf_data->diff_command = format_diff(format);
-    pconf_data->merge_command = format_merge(format);
+    pconf_data->history_get_command = fmt->history_get().get_ref_copy();
+    pconf_data->history_query_command = fmt->history_query().get_ref_copy();
+    pconf_data->diff_command = fmt->diff().get_ref_copy();
+    pconf_data->merge_command = fmt->merge().get_ref_copy();
     pconf_data->history_put_trashes_file = pconf_history_put_trashes_file_warn;
 
     //
     // Write the file directly into the baseline.
     //
-    bl = pp->baseline_path_get();
-    pconf_file_name = os_path_join(bl, the_config_file);
+    nstring bl(pp->baseline_path_get());
+    nstring pconf_file_name = os_path_join(bl, the_config_file);
     io_comment_append(0, i18n("configuration file hint"));
     project_become(pp);
     pconf_write_file(pconf_file_name, pconf_data, 0);
     project_become_undo(pp);
-    str_free(pconf_file_name);
 
     //
     // Now create a change so we can pretend we created the config
     // file the same as any other file in any other change.
     //
     change_number = project_next_change_number(pp, 1);
-    cp = change_alloc(pp, change_number);
-    change_bind_new(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_new();
     cstate_data = cp->cstate_get();
 
     //
     // Set change attributes.
     //
     cstate_data->description =
-        str_format("Initial project `%s' file.", the_config_file->str_text);
+        str_format("Initial project `%s' file.", the_config_file.c_str());
     cstate_data->brief_description =
-        str_format("%s file", the_config_file->str_text);
+        str_format("%s file", the_config_file.c_str());
     cstate_data->cause = change_cause_internal_enhancement;
     cstate_data->test_exempt = true;
     cstate_data->test_baseline_exempt = true;
@@ -130,7 +124,7 @@ config_file(string_ty *project_name, format_ty *format, time_t when,
     //
     up = project_user(pp);
     cstate_data->state = cstate_state_awaiting_development;
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_new_change;
     history_data->when = when;
 
@@ -143,14 +137,14 @@ config_file(string_ty *project_name, format_ty *format, time_t when,
     // add to history for develop begin
     //
     cstate_data->state = cstate_state_being_developed;
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_develop_begin;
     history_data->when = when + 1;
 
     //
     // Add the file to the change.
     //
-    c_src_data = cp->file_new(the_config_file);
+    c_src_data = cp->file_new(the_config_file.get_ref());
     c_src_data->action = file_action_create;
     c_src_data->usage = file_usage_config;
 
@@ -158,21 +152,21 @@ config_file(string_ty *project_name, format_ty *format, time_t when,
     // add to history for develop end
     //
     cstate_data->state = cstate_state_being_reviewed;
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_develop_end;
     history_data->when = when + 2;
 
     //
     // create the project file
     //
-    p_src_data = pp->file_new(the_config_file);
+    p_src_data = pp->file_new(the_config_file.get_ref());
     p_src_data->usage = c_src_data->usage;
 
     //
     // add to history for review pass
     //
     cstate_data->state = cstate_state_awaiting_integration;
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_review_pass;
     history_data->when = when + 3;
 
@@ -180,32 +174,38 @@ config_file(string_ty *project_name, format_ty *format, time_t when,
     // add to history for integrate begin
     //
     cstate_data->state = cstate_state_being_integrated;
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_integrate_begin;
     history_data->when = when + 4;
 
     cstate_data->delta_number = project_next_delta_number(pp);
     cstate_data->delta_uuid = universal_unique_identifier();
-    change_integration_directory_set(cp, bl);
+    cp->integration_directory_set(bl);
 
     //
     // Difference the file.
     //
-    path = cp->file_path(the_config_file);
+    nstring path = cp->file_path(the_config_file);
     assert(path);
-    trace_string(path->str_text);
-    path_d = str_format("%s,D", path->str_text);
-    trace_string(path_d->str_text);
-    original = str_from_c("/dev/null");
-    change_run_diff_command(cp, up, original, path, path_d);
-    str_free(original);
+    trace_nstring(path);
+    nstring path_d = path + ",D";
+    trace_nstring(path_d);
+    nstring original = "/dev/null";
+    change_run_diff_command
+    (
+        cp,
+        up,
+        original.get_ref(),
+        path.get_ref(),
+        path_d.get_ref()
+    );
 
     //
     // Fingerprint the difference file.
     //
     p_src_data->diff_file_fp = (fingerprint_ty *)fingerprint_type.alloc();
     project_become(pp);
-    change_fingerprint_same(p_src_data->diff_file_fp, path_d, 0);
+    change_fingerprint_same(p_src_data->diff_file_fp, path_d.get_ref(), 0);
     project_become_undo(pp);
 
     //
@@ -219,10 +219,8 @@ config_file(string_ty *project_name, format_ty *format, time_t when,
     //
     p_src_data->file_fp = (fingerprint_ty *)fingerprint_type.alloc();
     project_become(pp);
-    change_fingerprint_same(p_src_data->file_fp, path, 0);
+    change_fingerprint_same(p_src_data->file_fp, path.get_ref(), 0);
     project_become_undo(pp);
-    str_free(path);
-    str_free(path_d);
 
     //
     // Update the head revision number.
@@ -236,7 +234,7 @@ config_file(string_ty *project_name, format_ty *format, time_t when,
     // add to history for integrate pass
     //
     cstate_data->state = cstate_state_completed;
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_integrate_pass;
     history_data->when = when + 5;
 
@@ -282,9 +280,8 @@ config_file(string_ty *project_name, format_ty *format, time_t when,
     // Release resources.
     //
     change_verbose_new_change_complete(cp);
-    change_free(cp);
     pconf_type.free(pconf_data);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

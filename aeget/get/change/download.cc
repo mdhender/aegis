@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2009, 2012 Peter Miller
+//      Copyright (C) 2003-2009, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -45,9 +45,9 @@ get_change_download(change::pointer cp, string_ty *, string_list_ty *)
 {
     html_header(0, cp);
     printf("<title>Project\n");
-    html_encode_string(project_name_get(cp->pp));
-    if (!cp->bogus)
-        printf(", Change %ld\n", magic_zero_decode(cp->number));
+    html_encode_string(project_name_get(cp->project_get()));
+    if (!cp->is_bogus())
+        printf(", Change %ld\n", cp->number_get_mzd());
     printf("</title></head><body>\n");
     html_header_ps(0, cp);
     printf("<h1 align=center>\n");

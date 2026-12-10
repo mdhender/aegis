@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -43,7 +43,7 @@ change::file_resolve_names(user_ty::pointer up, string_list_ty &names)
     //
     bool based =
         (
-            search_path.nstrings >= 1
+            search_path.size() >= 1
         &&
             (
                 up->relative_filename_preference
@@ -59,7 +59,7 @@ change::file_resolve_names(user_ty::pointer up, string_list_ty &names)
     // Now we are finally in a position to figure out the directory to
     // use to turn relative file names into absolute file names.
     //
-    string_ty *base = search_path.string[0];
+    string_ty *base = search_path.front();
     if (!based)
     {
         os_become_orig();
@@ -70,12 +70,12 @@ change::file_resolve_names(user_ty::pointer up, string_list_ty &names)
     //
     // Work over each of the file names in the given list of names.
     //
-    for (size_t j = 0; j < names.nstrings; ++j)
+    for (size_t j = 0; j < names.size(); ++j)
     {
         //
         // Make the file name absolute, if it isn't already.
         //
-        string_ty *filename = names.string[j];
+        string_ty *filename = names[j];
         string_ty *s2 = 0;
         if (filename->str_text[0] == '/')
             s2 = str_copy(filename);
@@ -98,9 +98,9 @@ change::file_resolve_names(user_ty::pointer up, string_list_ty &names)
         // the directories in the search path.  It is an error if the
         // file is not in one of them.
         //
-        for (size_t k = 0; k < search_path.nstrings; ++k)
+        for (size_t k = 0; k < search_path.size(); ++k)
         {
-            s2 = os_below_dir(search_path.string[k], s1);
+            s2 = os_below_dir(search_path[k], s1);
             if (s2)
                 break;
         }
@@ -116,8 +116,10 @@ change::file_resolve_names(user_ty::pointer up, string_list_ty &names)
         // Replace the filename in the list with the resolved path,
         // relative to the base of the dev dir (or baseline).
         //
-        str_free(names.string[j]);
-        names.string[j] = s2;
+        // FIXME: is this a memory leak?
+        //
+        str_free(names[j]);
+        names[j] = s2;
     }
     trace(("}\n"));
 }
@@ -134,7 +136,7 @@ change::file_resolve_name(user_ty::pointer up, string_ty *filename)
     string_list_ty name_list;
     name_list.push_back(filename);
     file_resolve_names(up, name_list);
-    return str_copy(name_list.string[0]);
+    return str_copy(name_list.front());
 }
 
 

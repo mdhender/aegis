@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2005-2009, 2012 Peter Miller
+//      Copyright (C) 2005-2009, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -18,6 +18,7 @@
 //
 
 #include <common/ac/assert.h>
+#include <common/ac/string.h>
 
 #include <common/nstring/list.h>
 #include <common/quit.h>
@@ -42,7 +43,7 @@ project_specific_find(change_identifier &cid, const char *name)
     attributes_ty *psp =
         attributes_list_find(pconf_data->project_specific, name);
     if (!psp)
-        return 0;
+        return nstring();
     assert(psp->value);
     return nstring(psp->value);
 }
@@ -91,14 +92,19 @@ policy()
     if (to_do.empty())
     {
         nstring s = project_specific_find(chg, "aede-policy");
+        s = s.trim();
         if (!s.empty())
         {
             nstring_list names;
-            names.split(s.trim(), " ");
+            if (strchr(s.c_str(), ','))
+                names.split(s, ",", true);
+            else
+                names.split(s, " ");
             for (size_t j = 0; j < names.size(); ++j)
             {
                 nstring name = names[j];
-                to_do.push_back(validation::factory(name.c_str()));
+                if (!name.empty())
+                    to_do.push_back(validation::factory(name.c_str()));
             }
         }
     }

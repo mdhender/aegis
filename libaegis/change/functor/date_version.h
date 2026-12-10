@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2011 Peter Miller
+// Copyright (C) 2011, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -43,7 +43,7 @@ public:
 
 protected:
     // See base class for documentation.
-    void operator()(change::pointer cp);
+    void operator()(const change::pointer &cp);
 
 private:
     nstring_list &versions;

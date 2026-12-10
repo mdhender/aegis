@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -21,6 +21,7 @@
 #include <common/ac/string.h>
 
 #include <common/mem.h>
+#include <common/trace.h>
 #include <libaegis/input/gunzip.h>
 #include <libaegis/sub.h>
 
@@ -60,6 +61,7 @@ input_gunzip::zlib_fatal_error(int err)
 
 input_gunzip::~input_gunzip()
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     int err = inflateEnd(&stream);
     if (err < 0)
         zlib_fatal_error(err);
@@ -68,13 +70,14 @@ input_gunzip::~input_gunzip()
 }
 
 
-input_gunzip::input_gunzip(input &arg) :
+input_gunzip::input_gunzip(const input::pointer &arg) :
     deeper(arg),
     z_eof(false),
     crc(crc32(0L, Z_NULL, 0)),
     pos(0),
     buf(new Byte [Z_BUFSIZE])
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     stream.zalloc = (alloc_func)0;
     stream.zfree = (free_func)0;
     stream.opaque = (voidpf)0;
@@ -101,9 +104,35 @@ input_gunzip::input_gunzip(input &arg) :
 }
 
 
-long
-input_gunzip::getLong()
+input_gunzip::pointer
+input_gunzip::create(const input::pointer &a_deeper)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    return pointer(new input_gunzip(a_deeper));
+}
+
+
+input::pointer
+input_gunzip::create_if_candidate(const input::pointer &deeper)
+{
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    if (!input_gunzip::candidate(deeper))
+    {
+        //
+        // If it is not actually a compressed file,
+        // simply return the deeper file.  This will
+        // give much better performance.
+        //
+        return deeper;
+    }
+    return create(deeper);
+}
+
+
+long
+input_gunzip::getLong(void)
+{
+    trace(("%s\n", __PRETTY_FUNCTION__));
     long result = 0;
     for (int j = 0; j < 4; ++j)
     {
@@ -112,6 +141,7 @@ input_gunzip::getLong()
             fatal_error("gunzip: premature end of file");
         result += c << (j * 8);
     }
+    trace(("return %ld\n", result));
     return result;
 }
 
@@ -119,6 +149,7 @@ input_gunzip::getLong()
 ssize_t
 input_gunzip::read_inner(void *data, size_t len)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     if (z_eof)
         return 0;
 
@@ -212,15 +243,17 @@ input_gunzip::read_inner(void *data, size_t len)
 
 
 off_t
-input_gunzip::ftell_inner()
+input_gunzip::ftell_inner(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     return pos;
 }
 
 
 nstring
-input_gunzip::name()
+input_gunzip::name(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     if (filename.empty())
     {
         nstring s = deeper->name();
@@ -241,8 +274,9 @@ input_gunzip::name()
 
 
 off_t
-input_gunzip::length()
+input_gunzip::length(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     //
     // We have no idea how long the decompressed stream will be.
     //
@@ -263,8 +297,9 @@ input_gunzip::length()
 static int gz_magic[2] = {0x1f, 0x8b}; // gzip magic header
 
 bool
-input_gunzip::candidate(input &ip)
+input_gunzip::candidate(const input::pointer &ip)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     //
     // Check for the magic number.
     // If it isn't present, assume transparent mode.
@@ -296,8 +331,9 @@ input_gunzip::candidate(input &ip)
 
 
 void
-input_gunzip::read_header()
+input_gunzip::read_header(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     //
     // Check for the magic number.
     // If it isn't present, assume transparent mode.
@@ -374,32 +410,18 @@ input_gunzip::read_header()
 
 
 void
-input_gunzip::keepalive()
+input_gunzip::keepalive(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     deeper->keepalive();
 }
 
 
-input
-input_gunzip_open(input &deeper)
-{
-    if (!input_gunzip::candidate(deeper))
-    {
-        //
-        // If it is not actually a compressed file,
-        // simply return the deeper file.  This will
-        // give much better performance.
-        //
-        return deeper;
-    }
-    return new input_gunzip(deeper);
-}
-
-
 bool
-input_gunzip::is_remote()
+input_gunzip::is_remote(void)
     const
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     return deeper->is_remote();
 }
 

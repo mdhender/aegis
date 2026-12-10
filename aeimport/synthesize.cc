@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -39,19 +39,13 @@
 #include <aeimport/synthesize.h>
 
 
-static string_ty *
-first_line(string_ty *s)
+static nstring
+first_line(const nstring &s)
 {
-    string_ty       *s1;
-    string_ty       *s2;
-
-    trace(("s = \"%s\"\n", s->str_text));
-    s1 = str_field(s, '\n', 0);
-    trace(("s1 = \"%s\"\n", s1->str_text));
-    s2 = str_trim(s1);
-    trace(("s2 = \"%s\"\n", s2->str_text));
-    str_free(s1);
-    return s2;
+    nstring result = s.field('\n', 0).trim();
+    if (result.size() > 80)
+        result = result.substr(0, 80).trim();
+    return result;
 }
 
 
@@ -64,15 +58,16 @@ extract_year(time_t t)
 
 
 static cstate_history_ty *
-change_history_fake(change::pointer cp, string_ty *who, time_t when)
+change_history_fake(const change::pointer &cp, const nstring &who, time_t when)
 {
     cstate_ty       *cstate_data;
     cstate_history_ty *history_data;
     cstate_history_ty **history_data_p;
     meta_type *type_p = 0;
 
-    trace(("change_history_fale(cp = %08lX)\n{\n", (long)cp));
-    assert(cp->reference_count>=1);
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    trace(("cp = %p;\n{\n", cp.get()));
+    assert(cp->valid());
     cstate_data = cp->cstate_get();
     assert(cstate_data->history);
     history_data_p =
@@ -82,7 +77,7 @@ change_history_fake(change::pointer cp, string_ty *who, time_t when)
     history_data = (cstate_history_ty *)cstate_history_type.alloc();
     *history_data_p = history_data;
     history_data->when = when;
-    history_data->who = str_copy(who);
+    history_data->who = who.get_ref_copy();
     trace(("return %8.8lX;\n", (long)history_data));
     trace(("}\n"));
     return history_data;
@@ -90,7 +85,7 @@ change_history_fake(change::pointer cp, string_ty *who, time_t when)
 
 
 void
-synthesize(string_ty *project_name, change_set_ty *csp)
+synthesize(const nstring &project_name, change_set_ty *csp)
 {
     project      *pp;
     long            change_number;
@@ -105,7 +100,7 @@ synthesize(string_ty *project_name, change_set_ty *csp)
     // Take some locks.
     //
     trace(("synthesize()\n{\n"));
-    pp = project_alloc(project_name);
+    pp = project_alloc(project_name.get_ref());
     pp->bind_existing();
     pp->pstate_lock_prepare();
     project_history_lock_prepare(pp);
@@ -116,15 +111,16 @@ synthesize(string_ty *project_name, change_set_ty *csp)
     // change set just like any other change.
     //
     change_number = project_next_change_number(pp, 1);
-    cp = change_alloc(pp, change_number);
-    change_bind_new(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_new();
     cstate_data = cp->cstate_get();
 
     //
     // Set change attributes.
     //
-    cstate_data->description = str_copy(csp->description);
-    cstate_data->brief_description = first_line(csp->description);
+    nstring desc = csp->description.unsplit("\n");
+    cstate_data->description = desc.get_ref_copy();
+    cstate_data->brief_description = first_line(desc).get_ref_copy();
     cstate_data->cause = change_cause_internal_enhancement;
     cstate_data->test_exempt = true;
     cstate_data->test_baseline_exempt = true;
@@ -135,7 +131,7 @@ synthesize(string_ty *project_name, change_set_ty *csp)
     // add to history for change creation
     //
     cstate_data->state = cstate_state_awaiting_development;
-    history_data = change_history_fake(cp, csp->who, csp->when - 5);
+    history_data = change_history_fake(cp, csp->who.front(), csp->when - 5);
     history_data->what = cstate_history_what_new_change;
 
     //
@@ -147,7 +143,7 @@ synthesize(string_ty *project_name, change_set_ty *csp)
     // add to history for develop begin
     //
     cstate_data->state = cstate_state_being_developed;
-    history_data = change_history_fake(cp, csp->who, csp->when - 4);
+    history_data = change_history_fake(cp, csp->who.front(), csp->when - 4);
     history_data->what = cstate_history_what_develop_begin;
 
     //
@@ -156,40 +152,41 @@ synthesize(string_ty *project_name, change_set_ty *csp)
     nstring uuid(universal_unique_identifier());
     for (j = 0; j < csp->file.size(); ++j)
     {
-        change_set_file_ty *csfp = csp->file[j];
-        trace(("%s\n", csfp->filename->str_text));
-        c_src_data = cp->file_new(csfp->filename);
+        const change_set_file &csf = csp->file[j];
+        trace_string(csf.filename);
+        c_src_data = cp->file_new(csf.filename.get_ref());
 
         c_src_data->action = file_action_modify;
-        switch (csfp->action)
+        switch (csf.action)
         {
-        case change_set_file_action_create:
+        case change_set_file::action_create:
             c_src_data->action = file_action_create;
             break;
 
-        case change_set_file_action_modify:
+        case change_set_file::action_modify:
+            c_src_data->action = file_action_modify;
             break;
 
-        case change_set_file_action_remove:
+        case change_set_file::action_remove:
             c_src_data->action = file_action_remove;
             break;
         }
 
         c_src_data->usage = file_usage_source;
         c_src_data->edit = (history_version_ty *)history_version_type.alloc();
-        c_src_data->edit->revision = str_copy(csfp->edit);
+        c_src_data->edit->revision = csf.edit.get_ref_copy();
         c_src_data->edit->uuid = uuid.get_ref_copy();
-        p_src_data = pp->file_find(csfp->filename, view_path_extreme);
+        p_src_data = pp->file_find(csf.filename, view_path_extreme);
         if (!p_src_data)
-            p_src_data = pp->file_new(csfp->filename);
+            p_src_data = pp->file_new(csf.filename.get_ref());
         p_src_data->action = file_action_create;
-        switch (csfp->action)
+        switch (csf.action)
         {
-        case change_set_file_action_create:
-        case change_set_file_action_modify:
+        case change_set_file::action_create:
+        case change_set_file::action_modify:
             break;
 
-        case change_set_file_action_remove:
+        case change_set_file::action_remove:
             p_src_data->action = file_action_remove;
             p_src_data->deleted_by = change_number;
             break;
@@ -206,21 +203,21 @@ synthesize(string_ty *project_name, change_set_ty *csp)
     // add to history for develop end
     //
     cstate_data->state = cstate_state_being_reviewed;
-    history_data = change_history_fake(cp, csp->who, csp->when - 3);
+    history_data = change_history_fake(cp, csp->who.front(), csp->when - 3);
     history_data->what = cstate_history_what_develop_end;
 
     //
     // add to history for review pass
     //
     cstate_data->state = cstate_state_awaiting_integration;
-    history_data = change_history_fake(cp, csp->who, csp->when - 2);
+    history_data = change_history_fake(cp, csp->who.front(), csp->when - 2);
     history_data->what = cstate_history_what_review_pass;
 
     //
     // add to history for integrate begin
     //
     cstate_data->state = cstate_state_being_integrated;
-    history_data = change_history_fake(cp, csp->who, csp->when - 1);
+    history_data = change_history_fake(cp, csp->who.front(), csp->when - 1);
     history_data->what = cstate_history_what_integrate_begin;
 
     cstate_data->delta_number = project_next_delta_number(pp);
@@ -231,7 +228,7 @@ synthesize(string_ty *project_name, change_set_ty *csp)
     //
     cstate_data->state = cstate_state_completed;
     cstate_data->uuid = uuid.get_ref_copy();
-    history_data = change_history_fake(cp, csp->who, csp->when);
+    history_data = change_history_fake(cp, csp->who.front(), csp->when);
     history_data->what = cstate_history_what_integrate_pass;
 
     //
@@ -246,13 +243,13 @@ synthesize(string_ty *project_name, change_set_ty *csp)
         history_data->when,
         false
     );
-    for (j = 0; j < csp->tag.nstrings; ++j)
+    for (j = 0; j < csp->tag.size(); ++j)
     {
         project_history_delta_name_add
         (
             pp,
             cstate_data->delta_number,
-            csp->tag.string[j]
+            csp->tag[j].get_ref()
         );
     }
 
@@ -273,8 +270,7 @@ synthesize(string_ty *project_name, change_set_ty *csp)
     // Release resources.
     //
     change_verbose_new_change_complete(cp);
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

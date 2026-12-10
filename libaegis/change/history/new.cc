@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -26,25 +26,25 @@
 
 
 cstate_history_ty *
-change_history_new(change::pointer cp, user_ty::pointer up)
+change::history_new(const user_ty::pointer &up)
 {
-    cstate_ty       *cstate_data;
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    cstate_ty *csdp;
     cstate_history_ty *history_data;
     cstate_history_ty **history_data_p;
     meta_type *type_p = 0;
 
-    trace(("change_history_new(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
-    cstate_data = cp->cstate_get();
-    assert(cstate_data->history);
+    trace(("this = %p)\n", this));
+    csdp = cstate_get();
+    assert(csdp->history);
     history_data_p =
         (cstate_history_ty **)
-        cstate_history_list_type.list_parse(cstate_data->history, &type_p);
+        cstate_history_list_type.list_parse(csdp->history, &type_p);
     assert(type_p == &cstate_history_type);
     history_data = (cstate_history_ty *)cstate_history_type.alloc();
     *history_data_p = history_data;
     history_data->when = now();
-    history_data->who = str_copy(up->name().get_ref());
+    history_data->who = up->name().get_ref_copy();
     trace(("return %p;\n", history_data));
     trace(("}\n"));
     return history_data;

@@ -1,7 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2007-2009 Walter Franzini
-// Copyright (C) 2007, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 2007, 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -30,7 +30,7 @@
 
 
 static void
-pfimprove (fstate_ty *pfstate_data, string_ty *, change::pointer)
+pfimprove (fstate_ty *pfstate_data, const nstring &)
 {
     assert(pfstate_data);
     if (!pfstate_data->src)
@@ -117,7 +117,7 @@ change::pfstate_get(void)
 
     if (!pfstate_data)
     {
-        string_ty *fn = change_pfstate_filename_get(this);
+        nstring fn = pfstate_filename_get();
         change_become(this);
         if (os_exists(fn))
             pfstate_data = fstate_read_file(fn);
@@ -126,7 +126,7 @@ change::pfstate_get(void)
         if (!pfstate_data)
             return (fstate_ty*)0;
 
-        pfimprove(pfstate_data, fn, this);
+        pfimprove(pfstate_data, fn);
     }
     if (!pfstate_data->src)
     {

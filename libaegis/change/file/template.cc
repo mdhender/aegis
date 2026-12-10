@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2000, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2000, 2002-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -36,7 +36,7 @@ find(change::pointer cp, string_ty *file_name)
 {
     trace(("change_file_template_string(file_name = \"%s\")\n{\n",
         file_name->str_text));
-    assert(cp->reference_count>=1);
+    assert(cp->valid());
     pconf_file_template_ty *result = 0;
     pconf_ty *pconf_data = change_pconf_get(cp, 0);
     if (!pconf_data->file_template)
@@ -78,7 +78,7 @@ find(change::pointer cp, string_ty *file_name)
 static bool
 painful_development_directory_style(change::pointer cp)
 {
-    trace(("painful_development_directory_style(cp = %p)\n{\n", cp));
+    trace(("painful_development_directory_style(cp = %p)\n{\n", cp.get()));
     pconf_ty *pconf_data = change_pconf_get(cp, 0);
     bool result =
         (
@@ -103,14 +103,14 @@ change_file_template(change::pointer cp, string_ty *filename,
     user_ty::pointer up, int use_template)
 {
     trace(("change_file_template(cp = %p, filename = \"%s\", ip = %p, "
-        "use_template = %d)\n{\n", cp, filename->str_text, up.get(),
+        "use_template = %d)\n{\n", cp.get(), filename->str_text, up.get(),
         use_template));
 
     //
     // figure the absolute path of the file
     //
-    assert(cp->reference_count>=1);
-    string_ty *dd = change_development_directory_get(cp, 0);
+    assert(cp->valid());
+    string_ty *dd = cp->development_directory_get(0);
     trace(("dd = \"%s\"\n", dd->str_text));
     string_ty *path = os_path_join(dd, filename);
     trace(("path = \"%s\"\n", path->str_text));
@@ -156,7 +156,7 @@ change_file_template(change::pointer cp, string_ty *filename,
         &&
             painful_development_directory_style(cp)
         &&
-            cp->pp->file_find(filename, view_path_extreme)
+            cp->project_get()->file_find(filename, view_path_extreme)
         )
         {
             //
@@ -164,6 +164,8 @@ change_file_template(change::pointer cp, string_ty *filename,
             // discard the file in the development directory, if the
             // development directory style permits these kinds of
             // artifacts.
+            //
+            // This is why cvsignore and svnignore files exist.
             //
             trace(("unlink\n"));
             user_ty::become scoped(up);

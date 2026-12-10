@@ -1,6 +1,6 @@
 /*
  * aegis - project change supervisor
- * Copyright (C) 2001-2008, 2012 Peter Miller
+ * Copyright (C) 2001-2008, 2012, 2014 Peter Miller
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,7 +25,9 @@
 #include <common/debug.h>
 #include <common/gettime.h>
 #include <common/itab.h>
-#include <common/str_list.h>
+#include <common/nstring/list.h>
+#include <common/trace.h>
+#include <libaegis/fix_tm_year.h>
 #include <libaegis/help.h>
 
 #include <aeimport/format/sccs/gram.h>
@@ -62,70 +64,56 @@
 %token USERS_END
 
 %union {
-    string_ty       *lv_string;
-    long            lv_long;
+    nstring *lv_string;
+    long lv_long;
 }
 
 %type <lv_long> date_and_time number
 %type <lv_string> COMMENT STRING TEXTLINE
 
+%destructor { delete $$; } <lv_string>
+
 %{
 
-static format_version_ty *current;
-static itab_ty  *itp;
-static string_ty *pfn;
-static string_ty *lfn;
+static format_version *current;
+static itab_ty *itp;
+static nstring pfn;
+static nstring lfn;
 
 
-static format_version_ty *
+static format_version *
 find(int n)
 {
-    format_version_ty *fvp;
-
     assert(itp);
-    fvp = (format_version_ty *)itab_query(itp, n);
+    format_version *fvp = (format_version *)itab_query(itp, n);
     if (!fvp)
     {
-        fvp = new format_version_ty();
+        fvp = new format_version();
         itab_assign(itp, n, fvp);
-        fvp->filename_physical = str_copy(pfn);
-        fvp->filename_logical = str_copy(lfn);
+        fvp->filename_physical = pfn;
+        fvp->filename_logical = lfn;
+        fvp->edit.push_back(nstring::format("%d", n));
     }
     return fvp;
-}
-
-
-static int
-count_the_dots(string_ty *s)
-{
-    const char      *cp;
-    int             result;
-
-    result = 0;
-    for (cp = s->str_text; *cp; ++cp)
-        if (*cp == '.')
-            ++result;
-    return result;
 }
 
 
 static void
 walker(itab_ty *, itab_key_ty, void *data, void *)
 {
-    format_version_ty *fvp;
-    int             ndots;
-    size_t          j;
-
-    fvp = (format_version_ty *)data;
+    format_version *fvp = (format_version *)data;
     if (fvp->after_branch)
     {
-        ndots = count_the_dots(fvp->edit);
-        for (j = 0; j < fvp->after_branch->length; ++j)
+        size_t ndots = fvp->edit.front().count_the_dots();
+        for (size_t j = 0; j < fvp->after_branch->length; ++j)
         {
-            format_version_ty *after;
-
-            after = fvp->after_branch->item[j];
-            if (after->edit && count_the_dots(after->edit) <= ndots)
+            format_version *after = fvp->after_branch->item[j];
+            if
+            (
+                !after->edit.empty()
+            &&
+                after->edit.front().count_the_dots() <= ndots
+            )
             {
                 fvp->after = after;
                 if (j + 1 < fvp->after_branch->length)
@@ -136,8 +124,8 @@ walker(itab_ty *, itab_key_ty, void *data, void *)
                 fvp->after_branch->length--;
                 if (fvp->after_branch->length == 0)
                 {
-                    format_version_list_delete(fvp->after_branch, 0);
-                    fvp->after_branch = 0;
+                    delete fvp->after_branch;
+                    fvp->after_branch = NULL;
                 }
                 break;
             }
@@ -146,12 +134,10 @@ walker(itab_ty *, itab_key_ty, void *data, void *)
 }
 
 
-format_version_ty *
-sccs_parse(string_ty *physical, string_ty *logical)
-{
-    extern int yyparse(void);
-    format_version_ty *result;
 
+format_version *
+sccs_parse(const nstring &physical, const nstring &logical)
+{
     itp = itab_alloc();
     pfn = physical;
     lfn = logical;
@@ -160,12 +146,12 @@ sccs_parse(string_ty *physical, string_ty *logical)
 #if YYDEBUG
     { extern int yydebug; yydebug = 1; }
 #endif
-    yyparse();
+    { extern int yyparse(void); yyparse(); }
     sccs_lex_close();
 
     itab_walk(itp, walker, 0);
 
-    result = find(1);
+    format_version *result = find(1); // FIXME: manual says largest sid
     itab_free(itp);
     itp = 0;
     return result;
@@ -199,30 +185,33 @@ summary
 delta_begin
     : DELTA_BEGIN STRING STRING date_and_time STRING number number
         {
-            format_version_ty *before;
+            format_version *before;
+            (void)$2;
 
             /*
              * $2 some kind of state info, we ignore it
-             * $3 sid
+             * $3 edit
              * $4 time_t
              * $5 who
              * $6 number of this delta
              * $7 number of predecessor
              */
             before = $7 ? find($7) : 0;
-            str_free($2);
+
             current = find($6);
-            current->edit = $3;
+            current->edit.push_front_unique(*$3);
             current->when = $4;
-            current->who = $5 ;
+            current->who.push_back_unique(*$5);
+            nstring sid = nstring::format("%ld", $6);
+            current->edit.push_back_unique(sid);
             current->before = before;
             if (before)
             {
                 if (!before->after_branch)
                 {
-                    before->after_branch = format_version_list_new();
+                    before->after_branch = new format_version_list();
                 }
-                format_version_list_append(before->after_branch, current);
+                before->after_branch->append(current);
             }
         }
     ;
@@ -230,32 +219,35 @@ delta_begin
 date_and_time
     : STRING STRING
         {
-            string_list_ty  sl;
-            string_ty       *s;
-            time_t          t;
+            //
+            // make time_t value from strings
+            //
+            nstring_list sl1;
+            sl1.split(*$1, "/");
+            while (sl1.size() < 3)
+                sl1.push_back("0");
 
-            /*
-             * Convert from the emminently sensable YY/MM/DD
-             * into the hideous american MM/DD/YY
-             */
-            sl.split($1, "/");
-            str_free($1);
-            while (sl.nstrings < 3)
-                sl.push_back(str_from_c(""));
-            s =
-                str_format
-                (
-                    "%s/%s/%s %s GMT",
-                    sl.string[1]->str_text,
-                    sl.string[2]->str_text,
-                    sl.string[0]->str_text,
-                    $2->str_text
-                );
-            str_free($2);
-            t = date_scan(s->str_text);
+            nstring_list sl2;
+            sl2.split(*$2, ":");
+            while (sl2.size() < 3)
+                sl2.push_back("0");
+
+            static struct tm tm_zero;
+            struct tm temp = tm_zero;
+            temp.tm_year = fix_tm_year(sl1[0].to_long());
+            temp.tm_mon = sl1[1].to_long() - 1;
+            temp.tm_mday = sl1[2].to_long();
+            temp.tm_hour = sl2[0].to_long();
+            temp.tm_min = sl2[1].to_long();
+            temp.tm_sec = sl2[2].to_long();
+
+            time_t t = mktime(&temp);
             if (t == (time_t)-1)
-                fatal_date_unknown(s->str_text);
-            str_free(s);
+            {
+                nstring s = nstring(*$1) + " " + nstring(*$2);
+                fatal_date_unknown(s.c_str());
+            }
+            trace_time(t);
             $$ = t;
         }
     ;
@@ -264,10 +256,9 @@ number
     : STRING
         {
             char *cp = 0;
-            $$ = strtol($1->str_text, &cp, 10);
-            if ($1->str_length && *cp != 0)
+            $$ = strtol($1->c_str(), &cp, 10);
+            if ($1->size() && *cp != 0)
                 yyerror("number expected");
-            str_free($1);
         }
     ;
 
@@ -288,27 +279,13 @@ delta_line
 comment
     : COMMENT
         {
-            string_ty       *s;
-
             assert(current);
             if (current)
             {
-                if (current->description)
-                {
-                    s =
-                        str_format
-                        (
-                            "%s\n%s",
-                            current->description->str_text,
-                            $1->str_text
-                        );
-                    str_free(current->description);
-                    current->description = s;
-                }
-                else
-                    current->description = str_copy($1);
+                nstring_list log;
+                log.split(*$1, "\n", true);
+                current->description.push_back_unique(log);
             }
-            str_free($1);
         }
     ;
 
@@ -332,11 +309,11 @@ delta_end
     : DELTA_END ignore_arguments
         {
             assert(current);
-            if (!current->description)
+            if (current->description.empty())
             {
-                current->description = str_from_c("no description");
+                current->description.push_back("no description");
             }
-            current = 0;
+            current = NULL;
         }
     ;
 
@@ -364,7 +341,7 @@ flag
 ignore_arguments
     : /* empty */
     | ignore_arguments STRING
-        { str_free($2); }
+        { (void)$2; }
     ;
 
 title
@@ -405,7 +382,7 @@ E_stuff
 textlines_opt
     : /* empty */
     | textlines_opt TEXTLINE
-        { str_free($2); }
+        { (void)$2; }
     ;
 
 

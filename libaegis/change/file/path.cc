@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2000, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2000, 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -67,24 +67,24 @@ change::file_path(string_ty *file_name)
         {
             string_list_ty search_path;
             search_path_get(&search_path, false);
-            assert(search_path.nstrings >= 1);
+            assert(search_path.size() >= 1);
             result = 0;
             os_become_orig();
             size_t j;
-            for (j = 0; j < search_path.nstrings; ++j)
+            for (j = 0; j < search_path.size(); ++j)
             {
                 result =
-                    os_path_cat(search_path.string[j], src_data->file_name);
+                    os_path_cat(search_path[j], src_data->file_name);
                 if (os_exists(result))
                     break;
                 str_free(result);
                 result = 0;
             }
             os_become_undo();
-            if (j >= search_path.nstrings)
+            if (j >= search_path.size())
             {
                 result =
-                    os_path_cat(search_path.string[0], src_data->file_name);
+                    os_path_cat(search_path.front(), src_data->file_name);
             }
             assert(result);
             trace(("return \"%s\";\n", result->str_text));
@@ -108,18 +108,14 @@ change::file_path(string_ty *file_name)
     case cstate_state_being_reviewed:
     case cstate_state_awaiting_integration:
         result =
-            os_path_cat
-            (
-                change_development_directory_get(this, 0),
-                src_data->file_name
-            );
+            os_path_cat(development_directory_get(0), src_data->file_name);
         break;
 
     case cstate_state_being_integrated:
         result =
             os_path_cat
             (
-                change_integration_directory_get(this, 0),
+                integration_directory_get(false),
                 src_data->file_name
             );
         break;

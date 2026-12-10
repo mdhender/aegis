@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1994, 1995, 1997, 1999, 2001-2008, 2012 Peter Miller
+// Copyright (C) 1994, 1995, 1997, 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -66,7 +66,7 @@ void
 report_parse_argument_set(string_list_ty *a)
 {
     trace(("report_parse_argument_set()\n{\n"));
-    assert(!arg.nstrings);
+    assert(!arg.size());
     arg = *a;
     trace(("}\n"));
 }
@@ -171,10 +171,10 @@ find_filename(string_ty *name)
     string_list_ty path;
     gonzo_report_path(&path);
     result = (rptidx_where_list_ty *)rptidx_where_list_type.alloc();
-    for (j = 0; j < path.nstrings; ++j)
+    for (j = 0; j < path.size(); ++j)
     {
-        find_filename_process(name, path.string[j], "report.index", result);
-        find_filename_process(name, path.string[j], "report.local", result);
+        find_filename_process(name, path[j], "report.index", result);
+        find_filename_process(name, path[j], "report.local", result);
     }
 
     //
@@ -230,13 +230,13 @@ find_filename(string_ty *name)
 
 
 void
-report_parse__init_arg()
+report_parse__init_arg(void)
 {
     rpt_value_list *p = new rpt_value_list();
     rpt_value::pointer list(p);
-    for (size_t j = 1; j < arg.nstrings; ++j)
+    for (size_t j = 1; j < arg.size(); ++j)
     {
-        p->append(rpt_value_string::create(nstring(arg.string[j])));
+        p->append(rpt_value_string::create(nstring(arg[j])));
     }
     rpt_value::pointer value = rpt_value_reference::create(list);
 
@@ -245,17 +245,17 @@ report_parse__init_arg()
 
 
 void
-report_run()
+report_run(void)
 {
     //
     // find the input file is none has been named
     //
     trace(("report_run()\n{\n"));
-    assert(arg.nstrings);
+    assert(arg.size());
     if (!input)
     {
         trace(("find the report script\n"));
-        input = find_filename(arg.string[0]);
+        input = find_filename(arg.front());
     }
 
     //

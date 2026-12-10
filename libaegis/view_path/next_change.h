@@ -1,7 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2007 Walter Franzini
-// Copyright (C) 2008 Peter Miller
+// Copyright (C) 2008, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -38,10 +38,11 @@
   * @note
   *     This function may returns a newly allocated change or a copy
   *     of a previously allocated one, so you should remember to
-  *     change_free its result.
+  *     change::free its result.
   */
-change::pointer
-view_path_next_change(change::pointer cp, time_t time_limit);
+change::pointer view_path_next_change(const change::pointer &cp,
+    time_t time_limit);
 
 
 #endif // LIBAEGIS_VIEW_PATH_NEXT_CHANGE_H
+// vim: set ts=8 sw=4 et :

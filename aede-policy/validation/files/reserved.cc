@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2009, 2010, 2012 Peter Miller
+// Copyright (C) 2009, 2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -23,7 +23,7 @@
 #include <common/nstring/accumulator.h>
 #include <libaegis/change/file.h>
 #include <libaegis/input/crlf.h>
-#include <libaegis/input/file_text.h>
+#include <libaegis/input/file.h>
 #include <libaegis/os.h>
 #include <libaegis/sub.h>
 
@@ -139,7 +139,7 @@ validation_files_reserved::is_a_reserved_word(const nstring &name)
 
 
 static nstring
-get_character(input ip)
+get_character(const input::pointer &ip)
 {
     nstring_accumulator ac;
     int c = ip->getch();
@@ -230,7 +230,7 @@ validation_files_reserved::check(change::pointer cp, fstate_src_ty *src)
 
     os_become_orig();
     bool ok = true;
-    input ip = input_file_text_open(path);
+    input::pointer ip = input_file::open_text(path);
     for (;;)
     {
         int ic = ip->getch();
@@ -384,7 +384,7 @@ validation_files_reserved::check(change::pointer cp, fstate_src_ty *src)
         }
     }
 
-    ip.close();
+    ip.reset();
     os_become_undo();
     return ok;
 }

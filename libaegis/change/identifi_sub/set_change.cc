@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -17,10 +17,9 @@
 //
 
 #include <common/ac/assert.h>
-
 #include <common/now.h>
 #include <common/trace.h>
-#include <libaegis/change.h>
+
 #include <libaegis/change/identifi_sub.h>
 #include <libaegis/project.h>
 #include <libaegis/project/history.h>
@@ -30,15 +29,49 @@
 
 
 void
-change_identifier_subset::set_change()
+change_identifier_subset::set_change_number(long number)
+{
+    trace(("change_identifier_subset::set_change_number(%ld)\n{\n", number));
+    change_identifier_subset::invalidate_meta_data();
+    change_number = number;
+    trace(("}\n"));
+}
+
+
+void
+change_identifier_subset::create_new_change_set(void)
+{
+    create_new_change_set_flag = true;
+}
+
+
+void
+change_identifier_subset::set_change(void)
 {
     trace(("change_identifier_subset::set_change()\n{\n"));
     assert(!cp);
     if (baseline)
     {
-        cp = change_copy(pid.get_pp()->change_get());
+        cp = pid.get_pp()->change_get();
         trace(("baseline\n"));
         trace(("}\n"));
+        return;
+    }
+    if (create_new_change_set_flag)
+    {
+        if
+        (
+            change_number == 0
+        ||
+            project_change_number_in_use(pid.get_pp(), change_number)
+        )
+        {
+            change_number = project_next_change_number(pid.get_pp(), true);
+        }
+        cp = change::create(pid.get_pp(), change_number);
+        cp->bind_new();
+        cstate_ty *cstate_data = cp->cstate_get();
+        cstate_data->state = cstate_state_awaiting_development;
         return;
     }
 
@@ -95,8 +128,8 @@ change_identifier_subset::set_change()
         change_number = get_up()->default_change(get_pp());
         trace(("change %ld\n", change_number));
     }
-    cp = change_alloc(pid.get_pp(), change_number);
-    change_bind_existing(cp);
+    cp = change::create(pid.get_pp(), change_number);
+    cp->bind_existing();
     trace(("}\n"));
 }
 

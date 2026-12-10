@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001-2006, 2008, 2010-2012 Peter Miller
+// Copyright (C) 1999, 2001-2006, 2008, 2010-2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -21,13 +21,14 @@
 
 #include <common/arglex.h>
 #include <common/error.h>
+#include <common/progname.h>
+#include <libaegis/help.h>
 #include <libaegis/input/crlf.h>
 #include <libaegis/input/file.h>
 #include <libaegis/input/gunzip.h>
 #include <libaegis/os.h>
 #include <libaegis/output/file.h>
 #include <libaegis/output/filter/gzip.h>
-#include <common/progname.h>
 
 
 enum
@@ -57,21 +58,21 @@ usage(void)
 
 
 static void
-test_input(string_ty *ifn, string_ty *ofn)
+test_input(const nstring &ifn, const nstring &ofn)
 {
     os_become_orig();
-    input ifp = input_file_open(ifn);
-    ifp = input_gunzip_open(ifp);
+    input::pointer ifp = input_file::open(ifn);
+    ifp = input_gunzip::create_if_candidate(ifp);
     output::pointer ofp = output_file::binary_open(ofn);
     ofp << ifp;
 }
 
 
 static void
-test_output(string_ty *ifn, string_ty *ofn)
+test_output(const nstring &ifn, const nstring &ofn)
 {
     os_become_orig();
-    input ifp = input_file_open(ifn);
+    input::pointer ifp = input_file::open(ifn);
     ifp = input_crlf::create(ifp);
     output::pointer ofp = output_file::text_open(ofn);
     ofp = output_filter_gzip::create(ofp);
@@ -82,36 +83,37 @@ test_output(string_ty *ifn, string_ty *ofn)
 int
 main(int argc, char **argv)
 {
-    void (*func)(string_ty *, string_ty *);
+    void (*func)(const nstring &, const nstring &);
 
     arglex_init(argc, argv, argtab);
     arglex();
     os_become_init_mortal();
 
-    string_ty *ifn = 0;
-    string_ty *ofn = 0;
-    func = 0;
+    nstring ifn;
+    nstring ofn;
+    func = NULL;
     while (arglex_token != arglex_token_eoln)
     {
         switch (arglex_token)
         {
         default:
-            usage();
+            generic_argument(usage);
+            continue;
 
         case arglex_token_stdio:
             if (!ifn)
-                ifn = str_from_c("");
+                ifn = "-";
             else if (!ofn)
-                ofn = str_from_c("");
+                ofn = "-";
             else
                 usage();
             break;
 
         case arglex_token_string:
             if (!ifn)
-                ifn = str_from_c(arglex_value.alv_string);
+                ifn = arglex_value.alv_string;
             else if (!ofn)
-                ofn = str_from_c(arglex_value.alv_string);
+                ofn = arglex_value.alv_string;
             else
                 usage();
             break;

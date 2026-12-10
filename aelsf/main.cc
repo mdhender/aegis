@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2009, 2012 Peter Miller
+// Copyright (C) 2009, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -300,8 +300,7 @@ main(int argc, char **argv)
         // resolve the file names, if asked
         if (resolve)
         {
-            filename =
-                nstring(change_file_source(cid.get_cp(), filename.get_ref()));
+            filename = cid.get_cp()->file_source(filename);
             if (filename.empty())
                 continue;
         }

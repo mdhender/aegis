@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -185,7 +185,7 @@ integrate_begin_undo_main(void)
     //
     cstate_data->state = cstate_state_awaiting_integration;
     cstate_history_ty *history_data =
-        change_history_new(cid.get_cp(), cid.get_up());
+        cid.get_cp()->history_new(cid.get_up());
     history_data->what = cstate_history_what_integrate_begin_undo;
     history_data->why = reason;
 
@@ -223,8 +223,7 @@ integrate_begin_undo_main(void)
     // Note that the project has no current integration
     //
     project_current_integration_set(cid.get_pp(), 0);
-    string_ty *dir =
-        str_copy(change_integration_directory_get(cid.get_cp(), 1));
+    string_ty *dir = cid.get_cp()->integration_directory_get(1);
     change_integration_directory_clear(cid.get_cp());
     change_build_times_clear(cid.get_cp());
     cstate_data->delta_number = 0;

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2011-2014 Peter Miller
 //      Copyright (C) 2007, 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -41,23 +41,23 @@ list_user_changes(change_identifier &cid, string_list_ty *args)
     string_list_ty  name;
 
     trace(("list_user_changes()\n{\n"));
-    if (cid.project_set())
+    if (cid.project_is_set())
         list_project_inappropriate();
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //
     // get the list of projects
     //
     project_list_get(&name);
-    if (!name.nstrings)
+    if (!name.size())
     {
         trace(("}\n"));
         return;
     }
 
     user_ty::pointer up;
-    if (!args || !args->nstrings)
+    if (!args || !args->size())
     {
         //
         // No user name is provided, use the current user.
@@ -69,7 +69,7 @@ list_user_changes(change_identifier &cid, string_list_ty *args)
         //
         // Use the user name supplied by the caller.
         //
-        up = user_ty::create(nstring(args->string[0]));
+        up = user_ty::create(nstring(args->front()));
     }
 
     //
@@ -106,18 +106,18 @@ list_user_changes(change_identifier &cid, string_list_ty *args)
     // for each project, see if the current user
     // is working on any of them.
     //
-    for (size_t j = 0; j < name.nstrings; ++j)
+    for (size_t j = 0; j < name.size(); ++j)
     {
         //
         // locate the project,
         // and make sure we are allowed to look at it
         //
-        project *pp = project_alloc(name.string[j]);
+        project *pp = project_alloc(name[j]);
         pp->bind_existing();
         int err = project_is_readable(pp);
         if (err != 0)
         {
-            project_free(pp);
+            pp->free();
             continue;
         }
 
@@ -134,8 +134,8 @@ list_user_changes(change_identifier &cid, string_list_ty *args)
             //
             // locate change data
             //
-            change::pointer cp = change_alloc(pp, change_number);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(pp, change_number);
+            cp->bind_existing();
 
             //
             // emit the info
@@ -152,17 +152,12 @@ list_user_changes(change_identifier &cid, string_list_ty *args)
                 );
             }
             colp->eoln();
-
-            //
-            // release change and project
-            //
-            change_free(cp);
         }
 
         //
         // free project
         //
-        project_free(pp);
+        pp->free();
     }
     trace(("}\n"));
 }

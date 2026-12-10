@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002, 2004-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2002, 2004-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -19,7 +19,10 @@
 #ifndef LIBAEGIS_CHANGE_LOCK_SYNC_H
 #define LIBAEGIS_CHANGE_LOCK_SYNC_H
 
+DEPRECATED // use change::lock_sync instead
 void change_lock_sync(change::pointer );
+
+DEPRECATED // use change::lock_sync_forced instead
 void change_lock_sync_forced(change::pointer );
 
 #endif // LIBAEGIS_CHANGE_LOCK_SYNC_H

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -31,13 +31,13 @@ change_branch_uuid_find(change::pointer cp, string_ty *uuid,
     cstate_ty *cstate_data = cp->cstate_get();
     if (cstate_data->uuid && str_leading_prefix(cstate_data->uuid, uuid))
     {
-        result.append(change_copy(cp));
+        result.append(cp);
         if (uuid->str_length == 36)
             return;
     }
     if (cstate_data->branch)
     {
-        project *pp2 = cp->pp->bind_branch(cp);
+        project *pp2 = cp->project_get()->bind_branch(cp);
         itab_ty *skip = itab_alloc();
 
         //
@@ -55,8 +55,9 @@ change_branch_uuid_find(change::pointer cp, string_ty *uuid,
 
                 if (str_leading_prefix(bh->uuid, uuid))
                 {
-                    change::pointer cp2 = change_alloc(pp2, bh->change_number);
-                    change_bind_existing(cp2);
+                    change::pointer cp2 =
+                        change::create(pp2, bh->change_number);
+                    cp2->bind_existing();
                     result.append(cp2);
 
                     if (uuid->str_length == 36)
@@ -113,10 +114,9 @@ change_branch_uuid_find(change::pointer cp, string_ty *uuid,
             if (itab_query(skip, change_number))
                 continue;
 
-            change::pointer cp2 = change_alloc(pp2, change_number);
-            change_bind_existing(cp2);
+            change::pointer cp2 = change::create(pp2, change_number);
+            cp2->bind_existing();
             change_branch_uuid_find(cp2, uuid, result);
-            change_free(cp2);
             if (uuid->str_length == 36 && result.size())
             {
                 itab_free(skip);

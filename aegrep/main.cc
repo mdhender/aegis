@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2011 Peter Miller
+// Copyright (C) 2011, 2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -260,15 +260,15 @@ main(int argc, char **argv)
         if (!src)
             break;
         nstring fn(src->file_name);
-        int unlink_p = 0;
-        nstring rfn(change_file_version_path(cid.get_cp(), src, &unlink_p));
+        bool unlink_flag = false;
+        nstring rfn(cid.get_cp()->file_version_path(src, unlink_flag));
         nstring command =
             "cat " + rfn.quote_shell() + " | grep --label=" + fn.quote_shell()
             + " -H " + grep_options + nstring(pattern[0] == '-' ? "-e" : "")
             + " " + pattern.quote_shell();
         // Note: we deliberately don't echo the command.
         int n = system(command.c_str());
-        if (unlink_p)
+        if (unlink_flag)
             os_unlink_errok(rfn);
         if (!WIFEXITED(n) || WEXITSTATUS(n) >= 2)
             quit(1);
@@ -280,3 +280,6 @@ main(int argc, char **argv)
     quit(0);
     return 0;
 }
+
+
+// vim: set ts=8 sw=4 et :

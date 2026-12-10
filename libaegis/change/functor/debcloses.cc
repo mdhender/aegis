@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2009, 2010 Peter Miller
+// Copyright (C) 2009, 2010, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -88,7 +88,7 @@ change_functor_debcloses::grope(const nstring &caption, const nstring &text)
 
 
 void
-change_functor_debcloses::operator()(change::pointer cp)
+change_functor_debcloses::operator()(const change::pointer &cp)
 {
     grope(cp->version_get(), cp->description_get());
     grope(cp->version_get(), cp->brief_description_get());
@@ -113,3 +113,6 @@ change_functor_debcloses::get_result(void)
     }
     return answer;
 }
+
+
+// vim: set ts=8 sw=4 et :

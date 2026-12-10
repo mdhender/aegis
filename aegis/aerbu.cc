@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -181,8 +181,8 @@ review_begin_undo_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // lock the change for writing
@@ -224,7 +224,7 @@ review_begin_undo_main(void)
         // add to the change's history
         //
         cstate_data->state = cstate_state_awaiting_review;
-        history_data = change_history_new(cp, up);
+        history_data = cp->history_new(up);
         history_data->what = cstate_history_what_review_begin_undo;
         history_data->why = reason;
     }
@@ -250,8 +250,7 @@ review_begin_undo_main(void)
     // verbose success message
     //
     change_verbose(cp, 0, i18n("review begin undo complete"));
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

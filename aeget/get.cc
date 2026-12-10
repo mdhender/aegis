@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -22,6 +22,7 @@
 
 #include <common/nstring/list.h>
 #include <common/str.h>
+#include <common/str_list.h>
 #include <libaegis/change.h>
 #include <libaegis/http.h>
 #include <libaegis/project.h>
@@ -165,9 +166,9 @@ get(void)
     {
         if
         (
-            modifier.nstrings >= 1
+            modifier.size() >= 1
         &&
-            0 == strcasecmp(modifier.string[0]->str_text, "rect")
+            0 == strcasecmp(modifier.front()->str_text, "rect")
         )
         {
             get_rect(&modifier);
@@ -237,15 +238,14 @@ get(void)
         project *pp = project_alloc(project_name);
         pp->bind_existing();
 
-        change::pointer cp = change_alloc(pp, change_number);
-        change_bind_existing(cp);
+        change::pointer cp = change::create(pp, change_number);
+        cp->bind_existing();
 
         //
         // From this point, fetch a file from the change.
         //
         get_change(cp, path, &modifier);
-        change_free(cp);
-        project_free(pp);
+        pp->free();
     }
     else
     {
@@ -258,15 +258,14 @@ get(void)
             change_number =
                 project_history_change_by_delta(pp, delta_number);
 
-            change::pointer cp = change_alloc(pp, change_number);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(pp, change_number);
+            cp->bind_existing();
 
             //
             // From this point, fetch a file from the change.
             //
             get_change(cp, path, &modifier);
-            change_free(cp);
-            project_free(pp);
+            pp->free();
         }
         else
         {
@@ -277,7 +276,7 @@ get(void)
             // From this point, fetch a file from the project.
             //
             get_project(pp, path, &modifier);
-            project_free(pp);
+            pp->free();
         }
     }
     str_free(project_name);

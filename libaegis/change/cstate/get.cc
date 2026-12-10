@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -28,31 +28,26 @@
 #include <libaegis/sub.h>
 
 
-static void
-cstate_to_fstate(change::pointer cp)
+void
+change::cstate_to_fstate(void)
 {
-    trace(("cstate_to_fstate(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
-    assert(cp->cstate_data);
-    assert(cp->cstate_data->src);
-    assert(!cp->fstate_data);
-    cp->fstate_data = (fstate_ty *)fstate_type.alloc();
-    cp->fstate_data->src = (fstate_src_list_ty *)fstate_src_list_type.alloc();
-    cp->fstate_is_a_new_file = 1;
-    cp->fstate_stp = new symtab_ty(5);
-    cp->fstate_uuid_stp = new symtab_ty(5);
+    trace(("change::cstate_to_fstate(this = %p)\n{\n", this));
+    assert(cstate_data);
+    assert(cstate_data->src);
+    assert(!fstate_data);
+    fstate_data = (fstate_ty *)fstate_type.alloc();
+    fstate_data->src = (fstate_src_list_ty *)fstate_src_list_type.alloc();
+    fstate_is_a_new_file = 1;
+    fstate_stp = new symtab_ty(5);
+    fstate_uuid_stp = new symtab_ty(5);
 
     //
     // copy the file records from cstate to fstate
     //
-    for (size_t j = 0; j < cp->cstate_data->src->length; ++j)
+    cstate_ty *csd = cstate_get();
+    for (size_t j = 0; j < csd->src->length; ++j)
     {
-        cstate_src_ty   *src1;
-        fstate_src_ty   *src2;
-        fstate_src_ty   **addr_p;
-        meta_type               *type_p;
-
-        src1 = cp->cstate_data->src->list[j];
+        cstate_src_ty *src1 = csd->src->list[j];
         if
         (
             !(src1->mask & cstate_src_action_mask)
@@ -62,7 +57,7 @@ cstate_to_fstate(change::pointer cp)
             !src1->file_name
         ||
             (
-                cp->cstate_data->state == cstate_state_completed
+                csd->state == cstate_state_completed
             &&
                 !src1->edit_number
             )
@@ -76,7 +71,7 @@ cstate_to_fstate(change::pointer cp)
             sub_var_set_charstar(scp, "FieLD_Name", "src");
             change_fatal
             (
-                cp,
+                this,
                 scp,
                 i18n("$filename: corrupted \"$field_name\" field")
             );
@@ -84,10 +79,12 @@ cstate_to_fstate(change::pointer cp)
             sub_context_delete(scp);
         }
 
-        src2 = (fstate_src_ty *)fstate_src_type.alloc();
+        fstate_src_ty *src2 = (fstate_src_ty *)fstate_src_type.alloc();
         src2->errpos = str_copy(src1->errpos);
-        addr_p = (fstate_src_ty **)
-            fstate_src_list_type.list_parse(cp->fstate_data->src, &type_p);
+        meta_type *type_p = 0;
+        fstate_src_ty **addr_p =
+            (fstate_src_ty **)
+            fstate_src_list_type.list_parse(fstate_data->src, &type_p);
         assert(type_p == &fstate_src_type);
         *addr_p = src2;
 
@@ -118,29 +115,29 @@ cstate_to_fstate(change::pointer cp)
         //
         // index to track also
         //
-        cp->fstate_stp->assign(src2->file_name, src2);
+        fstate_stp->assign(src2->file_name, src2);
         if (src2->uuid && (!src2->move || src2->action != file_action_remove))
-            cp->fstate_uuid_stp->assign(src2->uuid, src2);
+            fstate_uuid_stp->assign(src2->uuid, src2);
     }
 
     //
     // now release the src field of the cstate file
     //
-    cstate_src_list_type.free(cp->cstate_data->src);
-    cp->cstate_data->src = 0;
+    cstate_src_list_type.free(cstate_data->src);
+    cstate_data->src = 0;
     trace(("}\n"));
 }
 
 
 cstate_ty *
-change::cstate_get()
+change::cstate_get(void)
 {
     trace(("change::cstate_get(this = %p)\n{\n", this));
     assert(reference_count >= 1);
-    change_lock_sync(this);
+    lock_sync();
     if (!cstate_data)
     {
-        string_ty *fn = cstate_filename_get();
+        nstring fn = cstate_filename_get();
         change_become(this);
         cstate_data = cstate_read_file(fn);
         change_become_undo(this);
@@ -251,9 +248,9 @@ change::cstate_get()
             // convert from old format to new fstate format
             //
             assert(!fstate_data);
-            cstate_to_fstate(this);
+            cstate_to_fstate();
         }
-        change_cstate_improve(cstate_data);
+        cstate_improve(cstate_data);
     }
     trace(("return %p;\n", cstate_data));
     trace(("}\n"));

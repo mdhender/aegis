@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -41,7 +41,7 @@ destructor(complete_ty *cp)
     complete_change_number_ty *this_thing;
 
     this_thing = (complete_change_number_ty *)cp;
-    project_free(this_thing->pp);
+    this_thing->pp->free();
 }
 
 
@@ -58,12 +58,11 @@ perform(complete_ty *cop, shell_ty *sh)
     {
         cstate_ty       *cstate_data;
         long            change_number;
-        change::pointer cp;
 
         if (!project_change_nth(this_thing->pp, j, &change_number))
             break;
-        cp = change_alloc(this_thing->pp, change_number);
-        change_bind_existing(cp);
+        change::pointer cp = change::create(this_thing->pp, change_number);
+        cp->bind_existing();
         cstate_data = cp->cstate_get();
         if (this_thing->mask & (1 << cstate_data->state))
         {
@@ -74,7 +73,6 @@ perform(complete_ty *cop, shell_ty *sh)
                 shell_emit(sh, name);
             str_free(name);
         }
-        change_free(cp);
     }
 }
 

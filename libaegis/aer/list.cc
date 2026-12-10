@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1994, 1997, 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1994, 1997, 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -133,10 +133,10 @@ report_list(void (*usage)(void))
     //
     gonzo_report_path(&path);
     result = (rptidx_where_list_ty *)rptidx_where_list_type.alloc();
-    for (j = 0; j < path.nstrings; ++j)
+    for (j = 0; j < path.size(); ++j)
     {
-        process(path.string[j], "report.index", result);
-        process(path.string[j], "report.local", result);
+        process(path[j], "report.index", result);
+        process(path[j], "report.local", result);
     }
     trace(("result->length = %zd;\n", result->length));
     qsort(result->list, result->length, sizeof(result->list[0]), cmp);

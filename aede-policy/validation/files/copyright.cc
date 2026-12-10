@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2008, 2010, 2012 Peter Miller
+// Copyright (C) 2005-2008, 2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -21,6 +21,7 @@
 
 #include <common/now.h>
 #include <common/nstring/accumulator.h>
+#include <common/sizeof.h>
 #include <libaegis/change.h>
 #include <libaegis/change/file.h>
 #include <libaegis/input/file.h>
@@ -30,13 +31,14 @@
 #include <aede-policy/validation/files/copyright.h>
 
 
+
 validation_files_copyright::~validation_files_copyright()
 {
 }
 
 
 static nstring
-calc_year()
+calc_year(void)
 {
     time_t when = now();
     struct tm *tmp = localtime(&when);
@@ -60,7 +62,7 @@ validation_files_copyright::create(void)
 
 
 bool
-validation_files_copyright::check_branches()
+validation_files_copyright::check_branches(void)
     const
 {
     return false;
@@ -68,7 +70,7 @@ validation_files_copyright::check_branches()
 
 
 bool
-validation_files_copyright::check_downloaded()
+validation_files_copyright::check_downloaded(void)
     const
 {
     return false;
@@ -76,7 +78,7 @@ validation_files_copyright::check_downloaded()
 
 
 bool
-validation_files_copyright::check_foreign_copyright()
+validation_files_copyright::check_foreign_copyright(void)
     const
 {
     return false;
@@ -84,10 +86,86 @@ validation_files_copyright::check_foreign_copyright()
 
 
 bool
-validation_files_copyright::check_binaries()
+validation_files_copyright::check_binaries(void)
     const
 {
     return false;
+}
+
+
+static const char *
+strstr_end(const char *haystack, const char *needle)
+{
+    const char *p = strstr(haystack, needle);
+    if (p)
+        p += strlen(needle);
+    return p;
+}
+
+
+enum encoding_t
+{
+    encoding_ascii7,
+    encoding_html,
+    encoding_utf8,
+};
+
+static encoding_t encoding = encoding_ascii7;
+
+
+struct table_t
+{
+    const char *pattern;
+    encoding_t encoding;
+};
+
+static const table_t table[] =
+{
+    { "(C)", encoding_ascii7 },
+    { "(c)", encoding_ascii7 },
+    { "&copy;", encoding_html },
+    { "&#169;", encoding_html },
+    { "&#xA9;", encoding_html },
+    { "\xC2\xA9", encoding_utf8 },
+};
+
+
+static const char *
+look_for_symbol(const char *text)
+{
+    for (const table_t *tp = table; tp < ENDOF(table); ++tp)
+    {
+        const char *result = strstr_end(text, tp->pattern);
+        if (result)
+        {
+            encoding = tp->encoding;
+            return result;
+        }
+    }
+    return NULL;
+}
+
+
+static const char *
+circle_c_from_encoding(encoding_t x)
+{
+    for (const table_t *tp = table; tp < ENDOF(table); ++tp)
+    {
+        if (tp->encoding == x)
+            return tp->pattern;
+    }
+    return "(C)";
+}
+
+
+const char *
+validation_files_copyright::look_for_year(const char *text)
+    const
+{
+    const char *p = strstr_end(text, year.c_str());
+    if (!p)
+        p = strstr_end(text, "${date +%Y}");
+    return p;
 }
 
 
@@ -101,7 +179,6 @@ validation_files_copyright::check(change::pointer cp, fstate_src_ty *src)
     if (who.empty())
     {
         who = nstring(cp->pconf_copyright_owner_get());
-        suggest = "Copyright (C) " + year + " " + who;
     }
 
     nstring path(cp->file_path(src));
@@ -113,7 +190,7 @@ validation_files_copyright::check(change::pointer cp, fstate_src_ty *src)
     bool result = true;
     bool copyright_seen = false;
     bool public_domain_seen = false;
-    input ip = input_file_open(path);
+    input::pointer ip = input_file::open(path);
     nstring_accumulator sa;
     for (;;)
     {
@@ -134,7 +211,7 @@ validation_files_copyright::check(change::pointer cp, fstate_src_ty *src)
                 // Image formats usually have a place to put a copyright
                 // notice, but there is no good way to check this.
                 //
-                ip.close();
+                ip.reset();
                 os_become_undo();
                 return true;
             }
@@ -143,27 +220,56 @@ validation_files_copyright::check(change::pointer cp, fstate_src_ty *src)
             sa.push_back((unsigned char)c);
         }
         nstring line = sa.mkstr();
-        const char *s = strstr(line.c_str(), "Copyright (C)");
-        if
-        (
-            s
-        &&
-            (
-                (strstr(s, year.c_str()) && strstr(s, who.c_str()))
-            ||
-                strstr(s, "${date %Y}")
-            )
-        )
+
+        //
+        // A properly conforming copyright notice:
+        // As established by case law, the order should be
+        //     Copyright + (C) + year + who;
+        // However, we accept them in any order, including "Copyright"
+        // being missing.
+        //
+#if 0
+        const char *cr_ep = strstr_end(line.downcase().c_str(), "copyright");
+#endif
+        const char *copy_ep = look_for_symbol(line.c_str());
+        const char *year_ep = look_for_year(line.c_str());
+        const char *who_ep = strstr_end(line.c_str(), who.c_str());
+        const char *pubdom_ep = strstr_end(line.c_str(), "Public Domain");
+
+        if (copy_ep && year_ep && who_ep)
+        {
+            // <pedantic>
+            //
+            // if (cr_ep && copy_ep && year_ep && who_ep
+            //     && cr_ep < copy_ep
+            //     && copy_ep < year_ep
+            //     && year_ep < who_ep)
+            //
+            // </pedantic>
             copyright_seen = true;
-        s = strstr(line.c_str(), "Public Domain");
-        if (s && strstr(s, who.c_str()))
+        }
+        if (pubdom_ep && who_ep)
+        {
             public_domain_seen = true;
+        }
     }
 end_of_file:
-    ip.close();
+    ip.reset();
     os_become_undo();
     if (!copyright_seen && !public_domain_seen)
     {
+        // A properly conforming copyright notice,
+        // As established by case law, the order shall be:
+        //     Copyright + (C) + year + who;
+        nstring suggest = "Copyright ";
+        suggest += circle_c_from_encoding(encoding);
+        suggest += " ";
+        suggest += year;
+        suggest += " ";
+        suggest += who;
+        // we have to do this after vopy_ep is obtained, because it
+        // determines the circle_c form to be used.
+
         sub_context_ty sc;
         sc.var_set_string("File_Name", src->file_name);
         sc.var_set_string("Suggest", suggest);

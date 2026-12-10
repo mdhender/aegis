@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2006-2012 Peter Miller
+// Copyright (C) 2006-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License, version 3, as
@@ -956,8 +956,12 @@ target_make_makefile::process_item_i18n(const nstring &filename)
         return;
     }
 
+    if (!data.use_i18n())
+        return;
+
     nstring mo = filename.trim_extension() + ".mo";
 
+    // build the .mo files
     {
         nstring_list lhs;
         lhs.push_back(mo);
@@ -987,34 +991,100 @@ target_make_makefile::process_item_i18n(const nstring &filename)
     }
 
     // install the .mo files
-    if (data.use_i18n())
-    {
-        //
-        // We have to calculate what the installed destination files
-        // look like.  It is very similar to the .mo file we just built,
-        // but has to arrive in the correct place, using just the right
-        // abount of the .mo file's path.
-        //
-        // something like "/usr/share/locale/ru/LC_MESSAGES/aegis.mo"
-        //          NLSDIR ^^^^^^^^^^^^^^^^^
-        //
-        nstring_list src_parts;
-        src_parts.split(mo, "/");
-        while (src_parts.size() > 3)
-            src_parts.pop_front();
-        nstring dst = "$(NLSDIR)/" + src_parts.unsplit("/");
 
-        nstring_list lhs;
-        lhs.push_back(dst);
-        nstring_list rhs;
-        rhs.push_back(mo);
-        rhs.push_back(make_pseudo_dir_for(dst));
-        nstring_list body;
-        assert(data.need_install_data_macro());
-        body.push_back("$(INSTALL_DATA) " + mo + " $@");
-        location_comment(__FILE__, __LINE__);
-        print_rule(lhs, rhs, body);
+    //
+    // We have to calculate what the installed destination files
+    // look like.  It is very similar to the .mo file we just built,
+    // but has to arrive in the correct place, using just the right
+    // abount of the .mo file's path.
+    //
+    // something like "/usr/share/locale/ru/LC_MESSAGES/aegis.mo"
+    //          NLSDIR ^^^^^^^^^^^^^^^^^
+    //
+    // The logic here MUST be he same as aemakegen/process_item/i18n.cc
+    //
+    nstring locale_name;
+    nstring base;
+    nstring_list src_parts;
+    src_parts.split(filename, "/");
+
+#if 0
+    for (size_t j = 0; j < src_parts.size(); ++j)
+    {
+        fprintf(stderr, "%s: %d: src_parts[%zu] = %s\n", __FILE__, __LINE__, j,
+            src_parts[j].quote_c().c_str());
     }
+#endif
+
+    // e.g.: po/fubar.po
+    // NOTE: this test must be the same as
+    // aemakegen/process_item/i18n.cc
+    // process_item_i18n::preprocess
+    if
+    (
+        src_parts.size() == 2
+    &&
+        src_parts[0] == "po"
+    &&
+        src_parts.back().ends_with(".po")
+    )
+    {
+        nstring_list src_dot_parts;
+        src_dot_parts.split(src_parts.back(), ".");
+        assert(src_dot_parts.back() == "po");
+        if (src_dot_parts.size() == 3)
+        {
+            // e.g.: po/aegis.da.po
+            //          ^^^^^^^^^^^
+            locale_name = src_parts[1];
+            base = src_dot_parts[0];
+        }
+        else
+        {
+            // e.g.: po/da.po
+            //          ^^^^^
+            assert(src_dot_parts.size() == 2);
+            locale_name = src_dot_parts[0];
+            base = get_project_name();
+        }
+    }
+    else
+    {
+        // e.g.: datadir/locale/ru/LC_MESSAGES/aegis.po
+        while
+        (
+            src_parts.size() > 3
+        &&
+            src_parts[src_parts.size() - 2] == "LC_MESSAGES"
+        )
+            src_parts.pop_front();
+
+
+        // e.g.: ru/LC_MESSAGES/aegis.po
+        if (src_parts.back().ends_with(".po"))
+        {
+            locale_name = src_parts[0];
+            base = src_parts[2].trim_extension();
+        }
+    }
+    assert(!base.empty());
+
+    // something like "/usr/share/locale/ru/LC_MESSAGES/aegis.mo"
+    //          NLSDIR ^^^^^^^^^^^^^^^^^
+    //     datarootdir ^^^^^^^^^^
+    nstring dst =
+        "$(NLSDIR)/" + locale_name + "/LC_MESSAGES/" + base + ".mo";
+
+    nstring_list lhs;
+    lhs.push_back(dst);
+    nstring_list rhs;
+    rhs.push_back(mo);
+    rhs.push_back(make_pseudo_dir_for(dst));
+    nstring_list body;
+    assert(data.need_install_data_macro());
+    body.push_back("$(INSTALL_DATA) " + mo + " $@");
+    location_comment(__FILE__, __LINE__);
+    print_rule(lhs, rhs, body);
 }
 
 
@@ -1951,7 +2021,7 @@ target_make_makefile::process3_end(void)
         print_rule(lhs, phony, body);
     }
 
-    print_comment("vim: set ts=8 sw=8 noet :");
+    print_comment("vi" "m: set ts=8 sw=8 noet :");
     trace(("}\n"));
 }
 

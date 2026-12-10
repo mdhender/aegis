@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2011-2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -39,7 +39,7 @@ list_project_file_inventory(change_identifier &cid, string_list_ty *)
     //
     col::pointer colp = col::open((string_ty *)0);
     string_ty *line1 = 0;
-    if (cid.set())
+    if (cid.is_set())
     {
         line1 =
             str_format
@@ -79,7 +79,7 @@ list_project_file_inventory(change_identifier &cid, string_list_ty *)
             break;
         if
         (
-            cid.set()
+            cid.is_set()
         &&
             cid.get_cp()->file_find
             (

@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 #       aegis - project change supervisor
-#       Copyright (C) 2002-2008, 2012 Peter Miller
+#       Copyright (C) 2002-2008, 2012, 2014 Peter Miller
 #       Copyright (C) 2008 Walter Franzini
 #
 #       This program is free software; you can redistribute it and/or modify
@@ -607,8 +607,7 @@ check_it ok $workproj/info/change/0/001.branch/0/000.branch/0/010.fs
 activity="check cstate 607"
 cat > ok << 'fubar'
 brief_description = "first";
-description = "first\n\
-";
+description = "first";
 cause = internal_enhancement;
 test_exempt = true;
 test_baseline_exempt = true;
@@ -698,8 +697,7 @@ check_it ok $workproj/info/change/0/001.branch/0/000.branch/0/011.fs
 activity="check cstate 698"
 cat > ok << 'fubar'
 brief_description = "second";
-description = "second\n\
-";
+description = "second";
 cause = internal_enhancement;
 test_exempt = true;
 test_baseline_exempt = true;
@@ -800,8 +798,7 @@ check_it ok $workproj/info/change/0/001.branch/0/000.branch/0/012.fs
 activity="check cstate 800"
 cat > ok << 'fubar'
 brief_description = "third";
-description = "third\n\
-";
+description = "third";
 cause = internal_enhancement;
 test_exempt = true;
 test_baseline_exempt = true;

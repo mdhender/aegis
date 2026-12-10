@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1997, 1999, 2002-2006, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 1997, 1999, 2002-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -151,9 +151,9 @@ descend(string_ty *path, int resolve, descend_callback_ty callback, void *arg)
         trace(("mark\n"));
         string_list_ty wl;
         readdir_stack(path, &wl);
-        for (j = 0; j < wl.nstrings; ++j)
+        for (j = 0; j < wl.size(); ++j)
         {
-            s = os_path_cat(path, wl.string[j]);
+            s = os_path_cat(path, wl[j]);
             if (!stack_eliminate(s))
                 descend(s, resolve, callback, arg);
             str_free(s);

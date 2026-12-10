@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -19,7 +19,6 @@
 #include <common/ac/assert.h>
 
 #include <libaegis/change.h>
-#include <libaegis/change/architecture/find_variant.h>
 #include <libaegis/change/file.h>
 
 
@@ -36,7 +35,7 @@
 //
 
 void
-change_test_times_clear(change::pointer cp)
+change_test_times_clear(const change::pointer &cp)
 {
         cstate_architecture_times_ty *tp;
         cstate_ty       *cstate_data;
@@ -46,7 +45,6 @@ change_test_times_clear(change::pointer cp)
         //
         // reset the test times in the architecture variant record
         //
-        assert(cp->reference_count >= 1);
         tp = change_find_architecture_variant(cp);
         tp->test_time = 0;
         tp->test_baseline_time = 0;

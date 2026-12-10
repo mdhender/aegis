@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2007, 2008, 2012 Peter Miller
+//      Copyright (C) 2007, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -119,8 +119,8 @@ private:
 
     /**
       * The resub instance variable is used to remeber whether or
-      * not the output of this substritution is to be reexamined fro
-      * substitutions.
+      * not the output of this substitution is to be reexamined for
+      * further substitutions.
       */
     bool resub;
 

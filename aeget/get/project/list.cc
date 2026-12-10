@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2006, 2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -42,9 +42,9 @@ get_project_list(void)
     //
     project_list_get(&name);
 
-    html_header(0, 0);
+    html_header(0, change::pointer());
     printf("<title>Project List</title></head><body>\n");
-    html_header_ps(0, 0);
+    html_header_ps(0, change::pointer());
     printf("<h1 align=center>Project List</h1>\n");
     printf("<div class=\"information\">\n");
     printf("<table align=center>\n");
@@ -55,12 +55,12 @@ get_project_list(void)
     // list each project
     //
     num = 0;
-    for (j = 0; j < name.nstrings; ++j)
+    for (j = 0; j < name.size(); ++j)
     {
         project *pp;
         int             err;
 
-        pp = project_alloc(name.string[j]);
+        pp = project_alloc(name[j]);
         pp->bind_existing();
 
         err = project_is_readable(pp);
@@ -73,7 +73,7 @@ get_project_list(void)
         html_encode_string(project_name_get(pp));
         printf("</a>\n</td><td valign=top>\n");
         html_encode_string(project_description_get(pp));
-        project_free(pp);
+        pp->free();
         printf("\n</td></tr>\n");
         ++num;
     }
@@ -89,7 +89,7 @@ get_project_list(void)
     printf("A similar report may be obtained from the command line, with\n");
     printf("<blockquote><pre>ael p</pre></blockquote>\n");
 
-    html_footer(0, 0);
+    html_footer(0, change::pointer());
     trace(("}\n"));
 }
 

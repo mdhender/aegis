@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2012 Peter Miller
+// Copyright (C) 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -47,7 +47,7 @@ language_setup(void)
         trace(("%s\n{\n", __PRETTY_FUNCTION__));
         nstring path = "/usr/share/xml/iso-codes/iso_639_3.xml";
         os_become_orig();
-        input ip = input_file_open(path);
+        input::pointer ip = input_file::open(path);
         xml_text_reader_by_node reader(ip);
         reader.register_node_handler
         (
@@ -55,7 +55,7 @@ language_setup(void)
             language
         );
         reader.parse();
-        ip.close();
+        ip.reset();
         os_become_undo();
         trace(("}\n"));
     }
@@ -81,7 +81,7 @@ country_setup(void)
         trace(("%s\n{\n", __PRETTY_FUNCTION__));
         nstring path = "/usr/share/xml/iso-codes/iso_3166.xml";
         os_become_orig();
-        input ip = input_file_open(path);
+        input::pointer ip = input_file::open(path);
         xml_text_reader_by_node reader(ip);
         reader.register_node_handler
         (
@@ -89,7 +89,7 @@ country_setup(void)
             country
         );
         reader.parse();
-        ip.close();
+        ip.reset();
         os_become_undo();
         trace(("}\n"));
     }

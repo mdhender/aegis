@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2008, 2012 Peter Miller
+// Copyright (C) 2002-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -18,6 +18,7 @@
 
 #include <common/ac/assert.h>
 #include <common/ac/string.h>
+#include <common/ac/unistd.h>
 
 #include <libaegis/arglex2.h>
 #include <libaegis/os.h>
@@ -50,7 +51,12 @@ os_edit(const nstring &filename, edit_ty et)
     //
     // make sure we are in a position to edit
     //
-    if (et != edit_background && os_background())
+    if
+    (
+        et != edit_background
+    &&
+        (os_background() || !isatty(0) || !isatty(1))
+    )
     {
         sub_context_ty sc;
         sc.var_set_charstar("Name", arglex_token_name(arglex_token_edit));

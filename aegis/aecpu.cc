@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2009, 2011-2014 Peter Miller
 // Copyright (C) 2006-2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -206,7 +206,7 @@ copy_file_undo_main(void)
         }
         arglex();
     }
-    if (!uninsulate && !unchanged && !wl.nstrings)
+    if (!uninsulate && !unchanged && !wl.size())
         fatal_intl(0, i18n("no file names"));
 
     //
@@ -231,8 +231,8 @@ copy_file_undo_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // lock the change file
@@ -240,7 +240,7 @@ copy_file_undo_main(void)
     change_cstate_lock_prepare(cp);
     lock_take();
 
-    log_open(change_logfile_get(cp), up, log_style);
+    log_open(cp->logfile_get(), up, log_style);
 
     //
     // It is an error if the change is not in the in_development state.
@@ -258,8 +258,8 @@ copy_file_undo_main(void)
     // were used, add all of the modified files in the change.
     // It is an error if there are none.
     //
-    if (!wl.nstrings)
-        wl.push_back(change_development_directory_get(cp, 1));
+    if (!wl.size())
+        wl.push_back(cp->development_directory_get(1));
 
     //
     // resolve the path of each file
@@ -279,11 +279,11 @@ copy_file_undo_main(void)
 
     string_list_ty wl2;
     number_of_errors = 0;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         string_list_ty  wl_in;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         if (s1->str_text[0] == '/')
             s2 = str_copy(s1);
         else
@@ -303,14 +303,14 @@ copy_file_undo_main(void)
         if (!s2)
         {
             scp = sub_context_new();
-            sub_var_set_string(scp, "File_Name", wl.string[j]);
+            sub_var_set_string(scp, "File_Name", wl[j]);
             change_error(cp, scp, i18n("$filename unrelated"));
             sub_context_delete(scp);
             ++number_of_errors;
             continue;
         }
         change_file_directory_query(cp, s2, &wl_in, 0);
-        if (wl_in.nstrings)
+        if (wl_in.size())
         {
             int             used;
 
@@ -321,12 +321,12 @@ copy_file_undo_main(void)
             // the aecp command.
             //
             used = 0;
-            for (k = 0; k < wl_in.nstrings; ++k)
+            for (k = 0; k < wl_in.size(); ++k)
             {
                 string_ty       *s3;
                 fstate_src_ty   *src_data;
 
-                s3 = wl_in.string[k];
+                s3 = wl_in[k];
                 src_data = cp->file_find(nstring(s3), view_path_first);
                 assert(src_data);
                 if (src_data)
@@ -364,7 +364,7 @@ copy_file_undo_main(void)
                     sub_var_set_string(scp, "File_Name", s2);
                 else
                     sub_var_set_charstar(scp, "File_Name", ".");
-                sub_var_set_long(scp, "Number", (long)wl_in.nstrings);
+                sub_var_set_long(scp, "Number", (long)wl_in.size());
                 sub_var_optional(scp, "Number");
                 change_error
                 (
@@ -400,9 +400,9 @@ copy_file_undo_main(void)
     // 1. is already part of the change
     // 2. is being modified by this change
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
-        s1 = wl.string[j];
+        s1 = wl[j];
         fstate_src_ty *src_data = cp->file_find(nstring(s1), view_path_first);
         if (!src_data)
         {
@@ -442,7 +442,7 @@ copy_file_undo_main(void)
             src_data->file_fp = 0;
         }
     }
-    if (!wl.nstrings)
+    if (!wl.size())
     {
         error_intl(0, i18n("no file names"));
         ++number_of_errors;
@@ -461,7 +461,7 @@ copy_file_undo_main(void)
     // if it still exists.
     // Remove the difference file, too.
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         //
         // We cannot move the 'blf' and 'exists' declaration near the
@@ -469,11 +469,11 @@ copy_file_undo_main(void)
         // about jumps (gotos) that crosses initializazion of such
         // variables.
         //
-        int             blf_unlink = 0;
-        int             exists;
-        string_ty       *blf = 0;
+        bool blf_unlink = false;
+        bool exists = false;
+        string_ty *blf = 0;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         s2 = cp->file_path(s1);
         assert(s2);
 
@@ -552,11 +552,11 @@ copy_file_undo_main(void)
             assert(blf);
             {
                 os_become_orig();
-                int blf_exists = os_exists(blf);
+                bool blf_exists = os_exists(blf);
                 os_become_undo();
                 assert(blf_exists);
                 if (!blf_exists)
-                    blf = project_file_version_path(pp, psrc_data, &blf_unlink);
+                    blf = pp->file_version_path(psrc_data, blf_unlink);
             }
 
             up->become_begin();
@@ -624,7 +624,7 @@ copy_file_undo_main(void)
         //
         {
             sub_context_ty sc;
-            sc.var_set_string("File_Name", wl.string[j]);
+            sc.var_set_string("File_Name", wl[j]);
             change_verbose(cp, &sc, i18n("copy file undo $filename complete"));
         }
 
@@ -637,16 +637,16 @@ copy_file_undo_main(void)
     // and write it back out.
     //
     tests_uncopied = 0;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         fstate_src_ty   *psrc_data;
 
-        change_file_remove(cp, wl.string[j]);
+        cp->file_remove(wl[j]);
 
         //
         // See if there are any tests were uncopied by this action.
         //
-        psrc_data = pp->file_find(wl.string[j], view_path_simple);
+        psrc_data = pp->file_find(wl[j], view_path_simple);
         if (!psrc_data)
             continue;
         switch (psrc_data->usage)
@@ -702,7 +702,7 @@ copy_file_undo_main(void)
     // sets we already have.  But we don't want to clear the UUID if we
     // didn't remove any files from the change set.
     //
-    if (wl.nstrings > 0)
+    if (wl.size() > 0)
     {
         //
         // the number of files changed,
@@ -815,7 +815,7 @@ copy_file_undo_main(void)
     // run the change file command
     // and the project file command if necessary
     //
-    if (wl.nstrings > 0)
+    if (wl.size() > 0)
     {
         //
         // The only way to have no files is if we are doing "aecpu
@@ -829,8 +829,7 @@ copy_file_undo_main(void)
     if (recent_integration)
         cp->run_project_file_command(up);
 
-    project_free(pp);
-    change_free(cp);
+    pp->free();
     trace(("}\n"));
 }
 

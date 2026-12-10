@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -22,22 +22,20 @@
 
 
 void
-change_force_regression_test_exemption(change::pointer cp)
+change_force_regression_test_exemption(const change::pointer &cp)
 {
     cstate_ty       *cstate_data;
 
-    assert(cp->reference_count >= 1);
     cstate_data = cp->cstate_get();
     cstate_data->regression_test_exempt = true;
 }
 
 
 void
-change_force_regression_test_exemption_undo(change::pointer cp)
+change_force_regression_test_exemption_undo(const change::pointer &cp)
 {
     cstate_ty       *cstate_data;
 
-    assert(cp->reference_count >= 1);
     cstate_data = cp->cstate_get();
     cstate_data->regression_test_exempt =
         cstate_data->given_regression_test_exemption;

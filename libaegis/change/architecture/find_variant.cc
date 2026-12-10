@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -20,12 +20,12 @@
 #include <common/ac/assert.h>
 
 #include <common/trace.h>
-#include <libaegis/change/architecture/find_variant.h>
+#include <libaegis/change.h>
 #include <libaegis/uname.h>
 
 
 cstate_architecture_times_ty *
-change_find_architecture_variant(change::pointer cp)
+change_find_architecture_variant(const change::pointer &cp)
 {
     string_ty *variant = change_architecture_name(cp, 1);
     return change_find_architecture_variant(cp, variant);
@@ -33,15 +33,14 @@ change_find_architecture_variant(change::pointer cp)
 
 
 cstate_architecture_times_ty *
-change_find_architecture_variant(change::pointer cp, string_ty *an)
+change_find_architecture_variant(const change::pointer &cp, string_ty *an)
 {
     //
     // find the name of the architecture variant
     //  one of the patterns, not the actual value in architecture
     //
     trace(("change_find_architecture_variant(cp = %p, an = \"%s\")\n{\n",
-        cp, an->str_text));
-    assert(cp->reference_count >= 1);
+        cp.get(), an->str_text));
 
     //
     // find this variant in the times list

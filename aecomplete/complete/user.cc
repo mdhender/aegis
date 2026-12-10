@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2006, 2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2002-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -39,7 +39,7 @@ destructor(complete_ty *cp)
     complete_user_ty *this_thing;
 
     this_thing = (complete_user_ty *)cp;
-    project_free(this_thing->pp);
+    this_thing->pp->free();
 }
 
 

@@ -1,7 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2004, 2007 Walter Franzini;
-// Copyright (C) 2006-2008, 2012 Peter Miller
+// Copyright (C) 2006-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -89,7 +89,7 @@ static int
 check_uuid(const nstring &ifn, const nstring &)
 {
     os_become_orig();
-    input ifp = input_file_open(ifn);
+    input::pointer ifp = input_file::open(ifn);
     nstring uuid;
     if (!ifp->one_line(uuid))
         fatal_raw("Unable to read uuid from %s", ifn.c_str());
@@ -97,11 +97,12 @@ check_uuid(const nstring &ifn, const nstring &)
     return universal_unique_identifier_valid(uuid);
 }
 
+
 static int
 translate_uuid(const nstring &ifn, const nstring &ofn)
 {
     os_become_orig();
-    input ifp = input_file_open(ifn);
+    input::pointer ifp = input_file::open(ifn);
     output::pointer ofp = output_file::open(ofn);
     nstring uuid;
     if (!ifp->one_line(uuid))
@@ -132,18 +133,18 @@ main(int argc, char **argv)
         {
         case arglex_token_stdio:
             if (ifn.empty())
-                ifn = nstring("");
+                ifn = "-";
             else if (ofn.empty())
-                ofn = nstring("");
+                ofn = "-";
             else
                 usage();
             break;
 
         case arglex_token_string:
             if (ifn.empty())
-                ifn = nstring(arglex_value.alv_string);
+                ifn = arglex_value.alv_string;
             else if (ofn.empty())
-                ofn = nstring(arglex_value.alv_string);
+                ofn = arglex_value.alv_string;
             else
                 usage();
             break;

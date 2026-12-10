@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -50,10 +50,10 @@ change_run_history_query_command(change::pointer cp, fstate_src_ty *src)
     //  absolute path of history file
     //
     trace(("change_run_history_query_command(cp = %p, "
-        "src->file_name = \"%s\")\n{\n", cp, src->file_name->str_text));
-    assert(cp->reference_count >= 1);
+        "src->file_name = \"%s\")\n{\n", cp.get(), src->file_name->str_text));
+    assert(cp->valid());
     pconf_data = change_pconf_get(cp, 1);
-    hfn = project_history_filename_get(cp->pp, src);
+    hfn = project_history_filename_get(cp->project_get(), src);
     scp = sub_context_new();
     sub_var_set_string(scp, "History", hfn);
     str_free(hfn);
@@ -79,10 +79,10 @@ change_run_history_query_command(change::pointer cp, fstate_src_ty *src)
     sub_context_delete(scp);
 
     change_env_set(cp, 0);
-    hp = cp->pp->history_path_get();
-    project_become(cp->pp);
+    hp = cp->project_get()->history_path_get();
+    project_become(cp->project_get());
     result = os_execute_slurp(the_command, OS_EXEC_FLAG_NO_INPUT, hp);
-    project_become_undo(cp->pp);
+    project_become_undo(cp->project_get());
     str_free(the_command);
     if (!result->str_length)
         fatal_intl(0, i18n("history_query_command return empty"));

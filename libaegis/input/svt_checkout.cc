@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2005, 2006, 2008, 2012 Peter Miller
+//      Copyright (C) 2005, 2006, 2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2007, 2009 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -35,17 +35,19 @@ input_svt_checkout::~input_svt_checkout()
 }
 
 
-static input
-unzip_either(input &ifp)
+static input::pointer
+unzip_either(const input::pointer &ifp)
 {
-    input temp = input_gunzip_open(ifp);
-    return input_bunzip2_open(temp);
+    input::pointer temp = input_gunzip::create_if_candidate(ifp);
+    return input_bunzip2::create_if_candidate(temp);
 }
 
 
-input_svt_checkout::input_svt_checkout(const nstring &filename,
-        const nstring &version) :
-    src1_p(new input_file(filename)),
+input_svt_checkout::input_svt_checkout(
+    const nstring &filename,
+    const nstring &version
+) :
+    src1_p(input_file::open(filename)),
     src2_p(unzip_either(src1_p)),
     pos(0)
 {
@@ -64,9 +66,9 @@ input_svt_checkout::input_svt_checkout(const nstring &filename,
         // files (> 2GB), we choose to ignore the problem temporarly.
         //
         size_t content_length = (size_t)header.get_off_t("content-length");
-        src3_p = new input_crop(src2_p, content_length);
+        src3_p = input_crop::create(src2_p, content_length);
         unsigned long checksum = header.get_ulong("checksum");
-        src4_p = new input_verify_checksum(src3_p, checksum);
+        src4_p = input_verify_checksum::create(src3_p, checksum);
         if (version.empty() || version == header.get("version"))
             return;
 
@@ -76,8 +78,8 @@ input_svt_checkout::input_svt_checkout(const nstring &filename,
         output::pointer bb = output_bit_bucket::create();
         bb << src4_p;
 
-        src4_p.close();
-        src3_p.close();
+        src4_p.reset();
+        src3_p.reset();
 
         //
         // If there is no more input, we are done.
@@ -94,22 +96,29 @@ input_svt_checkout::input_svt_checkout(const nstring &filename,
 }
 
 
+input_svt_checkout::pointer
+input_svt_checkout::create(const nstring &filename, const nstring &version)
+{
+    return pointer(new input_svt_checkout(filename, version));
+}
+
+
 nstring
-input_svt_checkout::name()
+input_svt_checkout::name(void)
 {
     return src1_p->name();
 }
 
 
 off_t
-input_svt_checkout::length()
+input_svt_checkout::length(void)
 {
-    return (src4_p.is_open() ? src4_p->length() : 0);
+    return (src4_p ? src4_p->length() : -1);
 }
 
 
 off_t
-input_svt_checkout::ftell_inner()
+input_svt_checkout::ftell_inner(void)
 {
     return pos;
 }
@@ -118,9 +127,9 @@ input_svt_checkout::ftell_inner()
 ssize_t
 input_svt_checkout::read_inner(void *data, size_t nbytes)
 {
-    if (!src4_p.is_open())
+    if (!src4_p)
         return 0;
-    long result = src4_p->read(data, nbytes);
+    ssize_t result = src4_p->read(data, nbytes);
     pos += result;
     return result;
 }

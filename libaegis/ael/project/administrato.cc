@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2013 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -37,7 +37,7 @@ list_administrators(change_identifier &cid, string_list_ty *)
     string_ty       *line1;
 
     trace(("list_administrators()\n{\n"));
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //
@@ -74,3 +74,6 @@ list_administrators(change_identifier &cid, string_list_ty *)
     }
     trace(("}\n"));
 }
+
+
+// vim: set ts=8 sw=4 et :

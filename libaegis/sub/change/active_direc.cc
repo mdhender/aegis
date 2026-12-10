@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2006-2008, 2012 Peter Miller
+//      Copyright (C) 2006-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -54,11 +54,11 @@ sub_change_active_directory(sub_context_ty *scp, const wstring_list &arg)
             case cstate_state_awaiting_review:
             case cstate_state_being_reviewed:
             case cstate_state_awaiting_integration:
-                result = wstring(change_development_directory_get(cp, 0));
+                result = wstring(cp->development_directory_get(0));
                 break;
 
             case cstate_state_being_integrated:
-                result = wstring(change_integration_directory_get(cp, 0));
+                result = wstring(cp->integration_directory_get(false));
                 break;
             }
         }

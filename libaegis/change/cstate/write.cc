@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -71,14 +71,9 @@ string_cmp(const void *v1, const void *v2)
 
 
 void
-change::cstate_write()
+change::cstate_write(void)
 {
-    string_ty       *filename_new;
-    string_ty       *filename_old;
     static int      temp_file_counter;
-    string_ty       *fn;
-    int             mode;
-    int             compress;
 
     trace(("change_cstate_write(cp = %p)\n{\n", this));
     assert(reference_count >= 1);
@@ -94,8 +89,8 @@ change::cstate_write()
     // force various project related files to be read in,
     // if they are not already
     //
-    mode = 0644 & ~umask_get();
-    compress = project_compress_database_get(pp);
+    int mode = 0644 & ~umask_get();
+    int compress = project_compress_database_get(pp);
 
     //
     // write out the fstate file
@@ -122,19 +117,17 @@ change::cstate_write()
             qsort(slp->list, slp->length, sizeof(*slp->list), src_cmp);
         }
 
-        fn = change_fstate_filename_get(this);
-        filename_new = str_format("%s,%d", fn->str_text, ++temp_file_counter);
-        filename_old = str_format("%s,%d", fn->str_text, ++temp_file_counter);
+        nstring fn = fstate_filename_get();
+        nstring filename_new =
+            nstring::format("%s,%d", fn.c_str(), ++temp_file_counter);
+        nstring filename_old =
+            nstring::format("%s,%d", fn.c_str(), ++temp_file_counter);
         change_become(this);
         if (fstate_is_a_new_file)
         {
-            string_ty       *s1;
-            string_ty       *s2;
-
-            s1 = project_Home_path_get(pp);
-            s2 = os_below_dir(s1, fn);
+            nstring s1(project_Home_path_get(pp));
+            nstring s2 = os_below_dir(s1, fn);
             os_mkdir_between(s1, s2, 02755);
-            str_free(s2);
             undo_unlink_errok(filename_new);
             fstate_write_file(filename_new, fstate_data, compress);
             commit_rename(filename_new, fn);
@@ -155,8 +148,6 @@ change::cstate_write()
         //
         os_chmod(filename_new, mode);
         change_become_undo(this);
-        str_free(filename_new);
-        str_free(filename_old);
     }
 
     //
@@ -207,20 +198,18 @@ change::cstate_write()
     //
     // write out the cstate file
     //
-    fn = cstate_filename_get();
+    nstring fn = cstate_filename_get();
     assert(!cstate_data->src);
-    filename_new = str_format("%s,%d", fn->str_text, ++temp_file_counter);
-    filename_old = str_format("%s,%d", fn->str_text, ++temp_file_counter);
+    nstring filename_new =
+        nstring::format("%s,%d", fn.c_str(), ++temp_file_counter);
+    nstring filename_old =
+        nstring::format("%s,%d", fn.c_str(), ++temp_file_counter);
     change_become(this);
     if (cstate_is_a_new_file)
     {
-        string_ty       *s1;
-        string_ty       *s2;
-
-        s1 = project_Home_path_get(pp);
-        s2 = os_below_dir(s1, fn);
+        nstring s1(project_Home_path_get(pp));
+        nstring s2 = os_below_dir(s1, fn);
         os_mkdir_between(s1, s2, 02755);
-        str_free(s2);
         undo_unlink_errok(filename_new);
         cstate_write_file(filename_new, cstate_data, compress);
         commit_rename(filename_new, fn);
@@ -241,8 +230,6 @@ change::cstate_write()
     //
     os_chmod(filename_new, mode);
     change_become_undo(this);
-    str_free(filename_new);
-    str_free(filename_old);
     trace(("}\n"));
 }
 

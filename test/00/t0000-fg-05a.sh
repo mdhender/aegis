@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # aegis - project change supervisor.
-# Copyright (C) 2008, 2011, 2012 Peter Miller
+# Copyright (C) 2008, 2011, 2012, 2014 Peter Miller
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -310,7 +310,7 @@ fred_alloc(void)
   this_thing = (fred_ty *)mem_alloc(sizeof(fred_ty));
   this_thing->reference_count = 1;
   this_thing->mask = 0;
-  this_thing->errpos = str_copy(lex_position());
+  this_thing->errpos = lex_position().get_ref_copy();
   this_thing->first = (fred_first_list_ty *)0;
   this_thing->f1 = (t1_ty *)0;
   this_thing->f2 = (t2_ty)0;

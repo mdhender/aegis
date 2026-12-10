@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1993-1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1993-1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2005, 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -100,7 +100,7 @@ move_file_innards(user_ty::pointer up, change::pointer cp, string_ty *old_name,
     string_ty       *to;
     string_ty       *dd;
 
-    pp = cp->pp;
+    pp = cp->project_get();
 
     //
     // the old file may not be in the change already
@@ -298,7 +298,7 @@ move_file_innards(user_ty::pointer up, change::pointer cp, string_ty *old_name,
     assert(from);
     to = cp->file_path(new_name);
     assert(to);
-    dd = change_development_directory_get(cp, 0);
+    dd = cp->development_directory_get(0);
 
     //
     // Copy the file.
@@ -399,14 +399,14 @@ move_file_main(void)
         arglex();
     }
 
-    if (wl_args.nstrings < 2)
+    if (wl_args.size() < 2)
     {
         error_intl(0, i18n("too few files named"));
         move_file_usage();
     }
     // It is an error if the user supply an odd number of
     // files/directories.
-    if (wl_args.nstrings % 2)
+    if (wl_args.size() % 2)
     {
         error_intl(0, i18n("not an even number of args"));
         move_file_usage();
@@ -435,8 +435,8 @@ move_file_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // lock the change file
@@ -473,20 +473,20 @@ move_file_main(void)
     //
     // Find the base for relative filenames.
     //
-    nstring base(search_path_base_get(search_path, up));
+    nstring base(search_path_base_get(nstring_list(search_path), up));
 
-    for (i = 0; i < (wl_args.nstrings - 1); ++i)
+    for (i = 0; i < (wl_args.size() - 1); ++i)
     {
         string_ty *old_name;
         string_ty *new_name;
 
         trace(("i=%zd; old = \"%s\"; new = \"%s\"; \n",
                i,
-               wl_args.string[i]->str_text,
-               wl_args.string[i+1]->str_text));
+               wl_args[i]->str_text,
+               wl_args[i+1]->str_text));
         assert(0 == (i % 2));
-        old_name = str_copy(wl_args.string[i]);
-        new_name = str_copy(wl_args.string[++i]);
+        old_name = str_copy(wl_args[i]);
+        new_name = str_copy(wl_args[++i]);
 
         //
         // Make the old name absolute, now we know where to make it
@@ -508,9 +508,9 @@ move_file_main(void)
         // Find the old name, relative to the project tree.
         //
         s2 = 0;
-        for (k = 0; k < search_path.nstrings; ++k)
+        for (k = 0; k < search_path.size(); ++k)
         {
-            s2 = os_below_dir(search_path.string[k], old_name);
+            s2 = os_below_dir(search_path[k], old_name);
             if (s2)
                 break;
         }
@@ -545,9 +545,9 @@ move_file_main(void)
         // Find the new name, relative to the project tree.
         //
         s2 = 0;
-        for (k = 0; k < search_path.nstrings; ++k)
+        for (k = 0; k < search_path.size(); ++k)
         {
-            s2 = os_below_dir(search_path.string[k], new_name);
+            s2 = os_below_dir(search_path[k], new_name);
             if (s2)
             break;
         }
@@ -570,9 +570,9 @@ move_file_main(void)
         //
         string_list_ty wl_in;
         pp->file_directory_query(old_name, &wl_in, 0, view_path_simple);
-        if (wl_in.nstrings)
+        if (wl_in.size())
         {
-            for (j = 0; j < wl_in.nstrings; ++j)
+            for (j = 0; j < wl_in.size(); ++j)
             {
                 string_ty           *filename_old;
                 string_ty           *filename_tail;
@@ -583,7 +583,7 @@ move_file_main(void)
                 // strings if they refer to the top of the
                 // development directory tree.
                 //
-                filename_old = str_copy(wl_in.string[j]);
+                filename_old = str_copy(wl_in[j]);
                 if (old_name->str_length)
                 {
                     filename_tail = os_below_dir(old_name, filename_old);
@@ -635,7 +635,7 @@ move_file_main(void)
         }
     }
 
-    if (wl_rm.nstrings != wl_nf.nstrings + wl_nt.nstrings)
+    if (wl_rm.size() != wl_nf.size() + wl_nt.size())
         this_is_a_bug();
 
     //
@@ -683,19 +683,18 @@ move_file_main(void)
     // Move is modeled as creates and removes, and the change set file
     // notifications are called to reflect that.
     //
-    log_open(change_logfile_get(cp), up, log_style);
-    assert(wl_nf.nstrings > 0 || wl_nt.nstrings > 0);
-    if (wl_nf.nstrings)
+    log_open(cp->logfile_get(), up, log_style);
+    assert(wl_nf.size() > 0 || wl_nt.size() > 0);
+    if (wl_nf.size())
         cp->run_new_file_command(&wl_nf, up);
-    if (wl_nt.nstrings)
+    if (wl_nt.size())
         cp->run_new_file_command(&wl_nt, up);
-    assert(wl_rm.nstrings > 0);
-    assert(wl_rm.nstrings == wl_nf.nstrings + wl_nt.nstrings);
+    assert(wl_rm.size() > 0);
+    assert(wl_rm.size() == wl_nf.size() + wl_nt.size());
     cp->run_remove_file_command(&wl_rm, up);
     if (recent_integration)
         cp->run_project_file_command(up);
-    project_free(pp);
-    change_free(cp);
+    pp->free();
     trace(("}\n"));
 }
 

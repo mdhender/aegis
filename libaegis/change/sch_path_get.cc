@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -19,6 +19,7 @@
 #include <common/debug.h>
 #include <common/error.h>
 #include <common/nstring/list.h>
+#include <common/str_list.h>
 #include <libaegis/change.h>
 #include <libaegis/change/branch.h>
 #include <libaegis/change/file.h>
@@ -57,14 +58,14 @@ change::search_path_get(string_list_ty *wlp, bool resolve)
     case cstate_state_being_reviewed:
     case cstate_state_awaiting_integration:
         {
-            string_ty *s = change_development_directory_get(this, resolve);
+            string_ty *s = development_directory_get(resolve);
             wlp->push_back(s);
             pp->search_path_get(wlp, resolve);
         }
         break;
 
     case cstate_state_being_integrated:
-        wlp->push_back(change_integration_directory_get(this, resolve));
+        wlp->push_back(integration_directory_get(resolve));
         if (!pp->is_a_trunk())
             pp->parent_get()->search_path_get(wlp, resolve);
         break;
@@ -103,7 +104,7 @@ change::search_path_get(nstring_list &result, bool resolve)
     case cstate_state_being_reviewed:
     case cstate_state_awaiting_integration:
         {
-            nstring s(change_development_directory_get(this, resolve));
+            nstring s(development_directory_get(resolve));
             result.push_back(s);
             pp->search_path_get(result, resolve);
         }
@@ -111,7 +112,7 @@ change::search_path_get(nstring_list &result, bool resolve)
 
     case cstate_state_being_integrated:
         {
-            nstring s(change_integration_directory_get(this, resolve));
+            nstring s(integration_directory_get(resolve));
             result.push_back(s);
             if (!pp->is_a_trunk())
                 pp->parent_get()->search_path_get(result, resolve);

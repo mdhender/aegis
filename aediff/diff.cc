@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2012-2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -61,7 +61,7 @@ public:
     }
 
     void
-    operator()(change::pointer cp)
+    operator()(const change::pointer &cp)
     {
         change_fatal(cp, 0, i18n("bad patch send state"));
     }
@@ -118,7 +118,7 @@ diff()
         case arglex_token_grandparent:
         case arglex_token_number:
         case arglex_token_trunk:
-            if (!first.set())
+            if (!first.is_set())
                 first.command_line_parse(diff_usage);
             else
                 second.command_line_parse(diff_usage);
@@ -218,7 +218,7 @@ diff()
     //
     // Default a few things if they gave zero or one change, rather than two.
     //
-    if (!first.set() && !second.set())
+    if (!first.is_set() && !second.is_set())
         first.set_baseline();
 
     //

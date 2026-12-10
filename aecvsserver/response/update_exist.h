@@ -1,20 +1,19 @@
 //
-//	aegis - project change supervisor
-//	Copyright (C) 2004-2006, 2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2004-2006, 2008, 2014 Peter Miller
 //
-//	This program is free software; you can redistribute it and/or modify
-//	it under the terms of the GNU General Public License as published by
-//	the Free Software Foundation; either version 3 of the License, or
-//	(at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//	This program is distributed in the hope that it will be useful,
-//	but WITHOUT ANY WARRANTY; without even the implied warranty of
-//	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//	GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//	You should have received a copy of the GNU General Public License
-//	along with this program. If not, see
-//	<http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef AECVSSERVER_RESPONSE_UPDATE_EXIST_H
@@ -55,7 +54,7 @@ public:
       *     The current version of the file.
       */
     response_update_existing(string_ty *client_side, string_ty *server_side,
-	input &source, int mode, string_ty *version);
+        const input::pointer &source, int mode, string_ty *version);
 
     // See base class for documentation.
     void write(output::pointer op);
@@ -69,7 +68,7 @@ public:
 private:
     string_ty *client_side;
     string_ty *server_side;
-    input source;
+    input::pointer source;
     int mode;
     string_ty *version;
 
@@ -90,3 +89,4 @@ private:
 };
 
 #endif // AECVSSERVER_RESPONSE_UPDATE_EXIST_H
+// vim: set ts=8 sw=4 et :

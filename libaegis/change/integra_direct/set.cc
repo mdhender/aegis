@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2002-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2002-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -28,9 +28,18 @@
 
 
 void
-change_integration_directory_set(change::pointer cp, string_ty *s)
+change::integration_directory_set(string_ty *path)
 {
-    cstate_ty       *cstate_data;
+    integration_directory_set(nstring(path));
+}
+
+
+void
+change::integration_directory_set(const nstring &path)
+{
+    trace(("%s\n{\n", __PRETTY_FUCTION__));
+    trace(("this = %p\n". this));
+    trace_string(path);
 
     //
     // To cope with automounters, directories are stored as given,
@@ -39,46 +48,27 @@ change_integration_directory_set(change::pointer cp, string_ty *s)
     // and any comparison of paths is done on this "system idea"
     // of the pathname.
     //
-    trace(("change_integration_directory_set(cp = %p, s = \"%s\")\n{\n",
-        cp, s->str_text));
-    assert(cp->reference_count >= 1);
-    if (cp->integration_directory_resolved)
+    assert(valid());
+    if (integration_directory_resolved.size())
     {
-        sub_context_ty  *scp;
-
-        scp = sub_context_new();
-        sub_var_set_charstar
-        (
-            scp,
-            "Name",
-            arglex_token_name(arglex_token_directory)
-        );
-        fatal_intl(scp, i18n("duplicate $name option"));
+        sub_context_ty sc;
+        sc.var_set_charstar("Name", arglex_token_name(arglex_token_directory));
+        fatal_intl(&sc, i18n("duplicate $name option"));
         // NOTREACHED
-        sub_context_delete(scp);
     }
-    cp->integration_directory_unresolved = str_copy(s);
-    change_become(cp);
-    cp->integration_directory_resolved = os_pathname(s, 1);
-    change_become_undo(cp);
-    cstate_data = cp->cstate_get();
-    if (!cstate_data->integration_directory)
-    {
-        string_ty       *dir;
+    integration_directory_unresolved = path;
+    change_become(this);
+    integration_directory_resolved = os_pathname(path, true);
+    change_become_undo(this);
 
-        dir = os_below_dir(project_Home_path_get(cp->pp), s);
-        if (dir)
-        {
-            if (!dir->str_length)
-            {
-                assert(0);
-                str_free(dir);
-                dir = str_from_c(".");
-            }
-            cstate_data->integration_directory = dir;
-        }
-        else
-            cstate_data->integration_directory = str_copy(s);
+    cstate_ty *csdp = cstate_get();
+    if (!csdp->integration_directory)
+    {
+        nstring h(project_Home_path_get(project_get()));
+        nstring dir = os_below_dir(h, path);
+        if (dir.empty())
+            dir = path;
+        csdp->integration_directory = dir.get_ref_copy();
     }
     trace(("}\n"));
 }

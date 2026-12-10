@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001, 2002, 2005, 2006, 2008, 2012 Peter Miller
+// Copyright (C) 1999, 2001, 2002, 2005, 2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -19,10 +19,11 @@
 #ifndef AEDIST_OPEN_H
 #define AEDIST_OPEN_H
 
-class nstring; // forward
-class input_cpio; // forward
+#include <libaegis/input/cpio.h>
 
-input_cpio *aedist_open(const nstring &filename, nstring *subject_p = 0);
+input_cpio::pointer aedist_open(const nstring &filename, nstring &subject_r);
+
+input::pointer aedist_zopen(const nstring &filename, nstring &subject_r);
 
 #endif // AEDIST_OPEN_H
 // vim: set ts=8 sw=4 et :

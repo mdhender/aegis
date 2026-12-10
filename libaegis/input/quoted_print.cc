@@ -1,20 +1,20 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 2001-2006, 2008, 2009, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2001-2006, 2008, 2009, 2012, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
+//
 //
 // From RFC 1521...
 //
@@ -183,18 +183,29 @@ input_quoted_printable::~input_quoted_printable()
 }
 
 
-input_quoted_printable::input_quoted_printable(input &arg) :
-    deeper(arg),
+input_quoted_printable::input_quoted_printable(
+    const input::pointer &a_deeper
+) :
+    deeper(a_deeper),
     eof(false),
     pos(0)
 {
 }
 
 
-input
-input_quoted_printable::create(input &arg)
+input_quoted_printable::pointer
+input_quoted_printable::create(const input::pointer &a_deeper)
 {
-    return new input_quoted_printable(arg);
+    return pointer(new input_quoted_printable(a_deeper));
+}
+
+
+input_quoted_printable::pointer
+input_quoted_printable::create_if_candidate(const input::pointer &a_deeper)
+{
+    if (!candidate(a_deeper))
+        return a_deeper;
+    return create(a_deeper);
 }
 
 
@@ -391,35 +402,35 @@ input_quoted_printable::read_inner(void *data, size_t len)
 
 
 off_t
-input_quoted_printable::ftell_inner()
+input_quoted_printable::ftell_inner(void)
 {
     return pos;
 }
 
 
 nstring
-input_quoted_printable::name()
+input_quoted_printable::name(void)
 {
     return deeper->name();
 }
 
 
 off_t
-input_quoted_printable::length()
+input_quoted_printable::length(void)
 {
     return -1;
 }
 
 
 void
-input_quoted_printable::keepalive()
+input_quoted_printable::keepalive(void)
 {
     deeper->keepalive();
 }
 
 
 bool
-input_quoted_printable::is_remote()
+input_quoted_printable::is_remote(void)
     const
 {
     return deeper->is_remote();
@@ -427,7 +438,7 @@ input_quoted_printable::is_remote()
 
 
 bool
-input_quoted_printable::recognise(input &deeper)
+input_quoted_printable::candidate(const input::pointer &deeper)
 {
     nstring_accumulator sa;
     // state 0: waiting for '='
@@ -505,7 +516,7 @@ input_quoted_printable::recognise(input &deeper)
     deeper->unread(sa.get_data(), sa.size());
 
     //
-    // We can't definitively say is is quoted-printable is we never saw
+    // We can't definitively say is is quoted-printable as we never saw
     // a single '=' symbol.  Given that we care about patches, and they
     // tend to be code, there should be a '=' symbol in there somewhere.
     //

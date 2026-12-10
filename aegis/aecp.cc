@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2009, 2011-2014 Peter Miller
 // Copyright (C) 2007-2011 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -233,7 +233,7 @@ copy_file_independent(void)
     // All of the file validations are to be done from the historical
     // perspective, not the branch head revision.
     //
-    if (!cid.set() || cid.get_baseline())
+    if (!cid.is_set() || cid.get_baseline())
         cid.set_delta_from_baseline();
     project_file_roll_forward *historian = cid.get_historian();
 
@@ -418,10 +418,10 @@ copy_file_independent(void)
         case file_action_transparent:
             break;
         }
-        int from_unlink = 0;
+        bool from_unlink = false;
         nstring from
         (
-            project_file_version_path(cid.get_pp(), old_src, &from_unlink)
+            cid.get_pp()->file_version_path(old_src, from_unlink)
         );
 
         //
@@ -797,7 +797,7 @@ copy_file_main(void)
             copy_file_usage
         );
     }
-    if (!wl.nstrings && !rescind)
+    if (!wl.size() && !rescind)
     {
         error_intl(0, i18n("no file names"));
         copy_file_usage();
@@ -815,7 +815,7 @@ copy_file_main(void)
         }
         branch = "";
     }
-    if (rescind && output_filename && wl.nstrings != 1)
+    if (rescind && output_filename && wl.size() != 1)
     {
         mutually_exclusive_options
         (
@@ -870,10 +870,10 @@ copy_file_main(void)
     //
     if (output_filename)
     {
-        if (wl.nstrings != 1)
+        if (wl.size() != 1)
         {
             sub_context_ty sc;
-            sc.var_set_long("Number", (long)wl.nstrings);
+            sc.var_set_long("Number", (long)wl.size());
             sc.var_optional("Number");
             sc.fatal_intl(i18n("single file with -Output"));
             // NOTREACHED
@@ -899,7 +899,7 @@ copy_file_main(void)
     if (branch)
         pp2 = pp->find_branch(branch);
     else
-        pp2 = project_copy(pp);
+        pp2 = pp->copy();
 
     //
     // locate user data
@@ -911,8 +911,8 @@ copy_file_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // lock the change file
@@ -926,7 +926,7 @@ copy_file_main(void)
         project_baseline_read_lock_prepare(pp2);
         lock_take();
 
-        log_open(change_logfile_get(cp), up, log_style);
+        log_open(cp->logfile_get(), up, log_style);
 
         if (cp->file_promote())
         {
@@ -1034,7 +1034,7 @@ copy_file_main(void)
     {
         historian.set(pp2, delta_date, 0);
 
-        if (wl.nstrings == 0)
+        if (wl.size() == 0)
         {
             assert(rescind);
             //
@@ -1093,7 +1093,7 @@ copy_file_main(void)
     //
     string_list_ty search_path;
     cp->search_path_get(&search_path, true);
-    assert(search_path.nstrings >= 1);
+    assert(search_path.size() >= 1);
 
     //
     // Find the base for relative filenames.
@@ -1112,7 +1112,7 @@ copy_file_main(void)
     string_ty *curdir = os_curdir();
     os_become_undo();
 
-    string_ty *base = str_copy(base_relative ? search_path.string[0] : curdir);
+    string_ty *base = str_copy(base_relative ? search_path.front() : curdir);
 
     //
     // resolve the path of each file
@@ -1123,9 +1123,9 @@ copy_file_main(void)
     config_seen = 0;
     string_list_ty wl2;
     number_of_errors = 0;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
-        s1 = wl.string[j];
+        s1 = wl[j];
         trace_string(s1->str_text);
         if (s1->str_text[0] == '/')
             s2 = str_copy(s1);
@@ -1136,9 +1136,9 @@ copy_file_main(void)
         up->become_end();
         str_free(s2);
         s2 = 0;
-        for (k = 0; k < search_path.nstrings; ++k)
+        for (k = 0; k < search_path.size(); ++k)
         {
-            s2 = os_below_dir(search_path.string[k], s1);
+            s2 = os_below_dir(search_path[k], s1);
             if (s2)
                 break;
         }
@@ -1146,7 +1146,7 @@ copy_file_main(void)
         if (!s2)
         {
             sub_context_ty sc;
-            sc.var_set_string("File_Name", wl.string[j]);
+            sc.var_set_string("File_Name", wl[j]);
             change_error(cp, &sc, i18n("$filename unrelated"));
             ++number_of_errors;
             continue;
@@ -1162,7 +1162,7 @@ copy_file_main(void)
         );
         if (delta_date != NO_TIME_SET)
             wl_in.push_back(wl_out);
-        if (wl_in.nstrings)
+        if (wl_in.size())
         {
             int             used;
 
@@ -1183,11 +1183,11 @@ copy_file_main(void)
                 ++number_of_errors;
             }
             used = 0;
-            for (k = 0; k < wl_in.nstrings; ++k)
+            for (k = 0; k < wl_in.size(); ++k)
             {
                 string_ty       *s3;
 
-                s3 = wl_in.string[k];
+                s3 = wl_in[k];
                 trace_string(s3->str_text);
                 if (overwriting || !cp->file_find(nstring(s3), view_path_first))
                 {
@@ -1212,7 +1212,7 @@ copy_file_main(void)
                     sc.var_set_string("File_Name", s2);
                 else
                     sc.var_set_charstar("File_Name", ".");
-                sc.var_set_long("Number", (long)wl_in.nstrings);
+                sc.var_set_long("Number", (long)wl_in.size());
                 sc.var_optional("Number");
                 change_error
                 (
@@ -1260,11 +1260,11 @@ copy_file_main(void)
     // 1. is not already part of the change
     // 2. is in the baseline
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         fstate_src_ty   *src_data;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         if
         (
             cp->file_find(nstring(s1), view_path_first)
@@ -1367,16 +1367,15 @@ copy_file_main(void)
     // Add each file to the change file,
     // or update the edit number.
     //
-    dd = change_development_directory_get(cp, 0);
-    for (j = 0; j < wl.nstrings; ++j)
+    dd = cp->development_directory_get(0);
+    for (j = 0; j < wl.size(); ++j)
     {
         string_ty       *from = 0;
         string_ty       *to = 0;
         fstate_src_ty   *old_src = 0;
         fstate_src_ty   *older_src = 0;
-        int             from_unlink = 0;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         trace(("s1 = \"%s\";\n", s1->str_text));
         if (delta_date != NO_TIME_SET)
         {
@@ -1436,6 +1435,7 @@ copy_file_main(void)
             assert(older_src);
             trace(("older_src = %lX\n", (long)older_src));
             bool set_mode = true;
+            bool from_unlink = false;
             switch (older_src->action)
             {
             case file_action_remove:
@@ -1450,7 +1450,7 @@ copy_file_main(void)
 #ifndef DEBUG
             default:
 #endif
-                from = project_file_version_path(pp2, older_src, &from_unlink);
+                from = pp2->file_version_path(older_src, from_unlink);
                 break;
             }
             trace(("from = \"%s\";\n", from->str_text));
@@ -1531,7 +1531,7 @@ copy_file_main(void)
             if (cstate_data->state == cstate_state_being_integrated)
             {
                 from =
-                    os_path_cat(change_integration_directory_get(cp, 0), s1);
+                    os_path_cat(cp->integration_directory_get(0), s1);
             }
             else
             {
@@ -1550,11 +1550,11 @@ copy_file_main(void)
             older_src = old_src;
 
             os_become_orig();
-            int file_exists = os_exists(from);
+            bool file_exists = os_exists(from);
             os_become_undo();
+            bool from_unlink = false;
             if (!file_exists)
-                from =
-                    project_file_version_path (pp2, old_src, &from_unlink);
+                from = pp2->file_version_path(old_src, from_unlink);
 
             //
             // copy the file
@@ -1592,6 +1592,11 @@ copy_file_main(void)
                     copy_whole_file(from, to, 0);
                 }
             }
+#if 0
+            // Why didn't this get used?
+            if (from_unlink)
+                os_unlink_errok(from);
+#endif
 
             //
             // set the file mode
@@ -1855,7 +1860,7 @@ copy_file_main(void)
     // verbose success message
     //
     sub_context_ty sc;
-    sc.var_set_long("Number", (long)wl.nstrings);
+    sc.var_set_long("Number", (long)wl.size());
     sc.var_optional("Number");
     change_verbose(cp, &sc, i18n("copy file complete"));
 
@@ -1874,8 +1879,7 @@ copy_file_main(void)
     if (recent_integration)
         cp->run_project_file_command(up);
 
-    project_free(pp);
-    change_free(cp);
+    pp->free();
     trace(("}\n"));
 }
 

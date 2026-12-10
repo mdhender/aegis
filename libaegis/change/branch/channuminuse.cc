@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -23,27 +23,22 @@
 #include <libaegis/change/branch.h>
 
 
-int
-change_branch_change_number_in_use(change::pointer cp, long cn)
+bool
+change_branch_change_number_in_use(const change::pointer &cp, long cn)
 {
-    int             result;
-    cstate_ty       *cstate_data;
-    cstate_branch_change_list_ty *lp;
-    size_t          j;
-
     trace(("change_branch_change_number_in_use(cp = %p, cn = %ld)\n{\n",
-        cp, cn));
-    result = 0;
-    cstate_data = cp->cstate_get();
+        cp.get(), cn));
+    bool result = false;
+    cstate_ty *cstate_data = cp->cstate_get();
     assert(cstate_data->branch);
-    lp = cstate_data->branch->change;
+    cstate_branch_change_list_ty *lp = cstate_data->branch->change;
     if (lp)
     {
-        for (j = 0; j < lp->length; ++j)
+        for (size_t j = 0; j < lp->length; ++j)
         {
             if (lp->list[j] == cn)
             {
-                result = 1;
+                result = true;
                 break;
             }
         }

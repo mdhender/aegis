@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2012 Peter Miller
+// Copyright (C) 2004-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -49,16 +49,16 @@ public:
     change_identifier();
 
     /**
-      * The set method is used to determine if this change ID has been
+      * The is_set method is used to determine if this change ID has been
       * set yet (via any of several command line options).
       */
-    bool set(void) const { return change_id.set(); }
+    bool is_set(void) const { return change_id.is_set(); }
 
     /**
-      * The project_set method is used to determine if the project name
+      * The project_is_set method is used to determine if the project name
       * has been set yet (via any of several command line options).
       */
-    bool project_set(void) const { return project_id.set(); }
+    bool project_is_set(void) const { return project_id.is_set(); }
 
     /**
       * The command_line_parse method is used to parse command line
@@ -76,7 +76,7 @@ public:
       *     -DELta number
       *     -DELta name
       *     -DELta_Date when
-      *     -Developmen_Directory
+      *     -Development_Directory
       *     [ -Project ] string
       *
       * @par
@@ -346,7 +346,7 @@ public:
       * change from the the change of the branch (the baseline).
       *
       * @note
-      *     Only call if the #set method returns false.
+      *     Only call if the #is_set method returns false.
       */
     void set_delta_from_baseline(void) { change_id.set_delta_from_baseline(); }
 
@@ -355,12 +355,22 @@ public:
       * change from the current head revision of the branch.
       *
       * @note
-      *     Only call if the #set method returns false.
+      *     Only call if the #is_set method returns false.
       */
     void
     set_delta_from_branch_head(void)
     {
         change_id.set_delta_from_branch_head();
+    }
+
+    /**
+      * The create_new_change_set method is use to cause it to crete a
+      * new change set, rather than binding to an existing chnage set.
+      */
+    void
+    create_new_change_set(void)
+    {
+        change_id.create_new_change_set();
     }
 
 private:

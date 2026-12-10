@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -23,14 +23,13 @@
 
 
 change::pointer
-change_bogus(project *pp)
+change::create_bogus(project *pp)
 {
-    change::pointer cp;
-
-    cp = change_alloc(pp, project_next_change_number(pp, 1));
-    change_bind_new(cp);
+    change::pointer cp =
+        change::create(pp, project_next_change_number(pp, true));
+    cp->bind_new();
     change_architecture_from_pconf(cp);
-    cp->bogus = 1;
+    cp->bogus = true;
     return cp;
 }
 

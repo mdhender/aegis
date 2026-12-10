@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1994, 1999, 2001, 2003-2006, 2008, 2010, 2012 Peter Miller
+// Copyright (C) 1994-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -46,14 +46,14 @@ input_env::input_env(const nstring &arg) :
 }
 
 
-input
-input_env_open(const nstring &name)
+input_env::pointer
+input_env::create(const nstring &name)
 {
     //
     // You need the CRLF filter, otherwise bizzare things happen on
     // DOS (or DOS-like) operating systems.
     //
-    input temp(new input_env(name));
+    pointer temp(new input_env(name));
     return input_crlf::create(temp);
 }
 
@@ -73,21 +73,21 @@ input_env::read_inner(void *data, size_t len)
 
 
 off_t
-input_env::ftell_inner()
+input_env::ftell_inner(void)
 {
     return pos;
 }
 
 
 nstring
-input_env::name()
+input_env::name(void)
 {
     return gname;
 }
 
 
 off_t
-input_env::length()
+input_env::length(void)
 {
     return base.size();
 }

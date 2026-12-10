@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2007-2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -34,7 +34,7 @@ string_list_ty *
 change_file_list_get(change::pointer cp, view_path_ty as_view_path)
 {
     trace(("change_file_list_get(cp = %p, as_view_path = %s)\n{\n",
-        cp, view_path_ename(as_view_path)));
+        cp.get(), view_path_ename(as_view_path)));
     if (!cp->file_list[as_view_path])
     {
         size_t          j;
@@ -43,7 +43,6 @@ change_file_list_get(change::pointer cp, view_path_ty as_view_path)
         string_ty       *key;
         void            *data;
         int             top_level;
-        change::pointer cp2;
 
         //
         // Drop all the files into a symbol table.
@@ -77,14 +76,15 @@ change_file_list_get(change::pointer cp, view_path_ty as_view_path)
         // completed.
         //
         time_t limit = cp->time_limit_get();
-        cp2 = change_copy(cp);
+        change::pointer cp2 = cp;
         for (;;)
         {
             fstate_ty       *fs;
 
             trace(("project \"%s\": change %ld\n",
-                project_name_get(cp2->pp).c_str(), cp2->number));
-            if (cp2->bogus)
+                project_name_get(cp2->project_get()).c_str(),
+                cp2->number_get_mzd()));
+            if (cp2->is_bogus())
                 goto next;
             if (as_view_path != view_path_first && cp2->pfstate_get())
                 fs = cp2->pfstate_get();
@@ -193,12 +193,10 @@ change_file_list_get(change::pointer cp, view_path_ty as_view_path)
             next:
             if (as_view_path == view_path_first)
             {
-                change_free(cp2);
                 break;
             }
-            if (cp2->number == TRUNK_CHANGE_NUMBER)
+            if (cp2->is_trunk())
             {
-                change_free(cp2);
                 break;
             }
             if
@@ -207,15 +205,13 @@ change_file_list_get(change::pointer cp, view_path_ty as_view_path)
             &&
                 cp2->pfstate_get()
             &&
-                cp2->pp->is_a_trunk()
+                cp2->project_get()->is_a_trunk()
             )
             {
-                change_free(cp2);
                 break;
             }
 
             change::pointer next_change = view_path_next_change(cp2, limit);
-            change_free(cp2);
             cp2 = next_change;
 
             top_level = 0;

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,14 +24,14 @@
 
 
 void
-change_branch_change_remove(change::pointer cp, long change_number)
+change_branch_change_remove(const change::pointer &cp, long change_number)
 {
     cstate_ty       *cstate_data;
     cstate_branch_change_list_ty *lp;
     size_t          j;
 
     trace(("change_branch_change_remove(cp = %p, change_number = %ld)\n{\n",
-        cp, change_number));
+        cp.get(), change_number));
     cstate_data = cp->cstate_get();
     assert(cstate_data->branch);
     if (!cstate_data->branch->change)

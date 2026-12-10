@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1994-1999, 2001, 2003-2006, 2008, 2012 Peter Miller
+// Copyright (C) 1994-1999, 2001, 2003-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -28,6 +28,7 @@
 #include <libaegis/glue.h>
 #include <libaegis/input/curl.h>
 #include <libaegis/input/file.h>
+#include <libaegis/input/null.h>
 #include <libaegis/input/stdin.h>
 #include <libaegis/os.h>
 #include <libaegis/sub.h>
@@ -99,7 +100,11 @@ open_with_stale_nfs_retry(const char *path, int mode)
 }
 
 
-input_file::input_file(const nstring &arg1, bool arg2, bool empty_if_absent) :
+input_file::input_file(
+    const nstring &arg1,
+    bool arg2,
+    bool empty_if_absent
+) :
     path(arg1),
     fd(-1),
     unlink_on_close_flag(arg2),
@@ -134,7 +139,6 @@ ssize_t
 input_file::read_inner(void *data, size_t len)
 {
     trace(("input_file::read_inner()\n"));
-    assert(reference_count_valid());
     os_become_must_be_active();
     if (len == 0)
         return 0;
@@ -156,25 +160,22 @@ input_file::read_inner(void *data, size_t len)
 
 
 off_t
-input_file::ftell_inner()
+input_file::ftell_inner(void)
 {
-    assert(reference_count_valid());
     return pos;
 }
 
 
 nstring
-input_file::name()
+input_file::name(void)
 {
-    assert(reference_count_valid());
     return path;
 }
 
 
 off_t
-input_file::length()
+input_file::length(void)
 {
-    assert(reference_count_valid());
     if (fd < 0)
         return 0;
     return os_file_size(path.get_ref());
@@ -182,9 +183,8 @@ input_file::length()
 
 
 void
-input_file::keepalive()
+input_file::keepalive(void)
 {
-    assert(reference_count_valid());
     if (fd >= 0)
     {
         int on = 1;
@@ -194,30 +194,27 @@ input_file::keepalive()
 }
 
 
+#if 0
 void
-input_file::unlink_on_close()
+input_file::unlink_on_close(void)
 {
-    assert(reference_count_valid());
     unlink_on_close_flag = true;
 }
+#endif
 
 
-input
-input_file_open(const nstring &fn, bool unlink_on_close, bool empty_if_absent)
+input_file::pointer
+input_file::open(const nstring &fn, bool unlink_on_close,
+    bool empty_if_absent)
 {
     os_become_must_be_active();
-    if (fn.empty() || fn == "-")
-        return new input_stdin();
-    if (input_curl::looks_likely(fn))
-        return new input_curl(fn);
-    return new input_file(fn, unlink_on_close, empty_if_absent);
-}
-
-
-input
-input_file_open(string_ty *fn, bool unlink_on_close)
-{
-    return input_file_open(nstring(fn), unlink_on_close);
+    if (input_stdin::candidate(fn))
+        return input_stdin::create();
+    if (input_null::candidate(fn))
+        return input_null::create();
+    if (input_curl::candidate(fn))
+        return input_curl::create(fn);
+    return pointer(new input_file(fn, unlink_on_close, empty_if_absent));
 }
 
 

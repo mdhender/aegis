@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2009 Peter Miller
+// Copyright (C) 2009, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -26,25 +26,13 @@
   * extracts the first part of a MIME multipart message.
   */
 class input_multipart:
-    public input_ty
+    public input
 {
 public:
     /**
       * The destructor.
       */
     virtual ~input_multipart();
-
-private:
-    /**
-      * The constructor.
-      * It is private on purpose, use the #create method instead.
-      *
-      * @param deeper
-      *     the data source for this filter.
-      * @param boundary
-      *     The boundary string separating the parts
-      */
-    input_multipart(input &deeper, const nstring &boundary);
 
 public:
     /**
@@ -56,32 +44,45 @@ public:
       * @param boundary
       *     The boundary string separating the parts
       */
-    static input create(input &deeper, const nstring &boundary);
+    static pointer create(const input::pointer &deeper,
+        const nstring &boundary);
+
+protected:
+    // See base class for documentation.
+    nstring name(void);
 
     // See base class for documentation.
-    nstring name();
+    off_t length(void);
 
     // See base class for documentation.
-    off_t length();
-
-    // See base class for documentation.
-    void keepalive();
+    void keepalive(void);
 
     // See base class for documentation.
     ssize_t read_inner(void *data, size_t nbytes);
 
     // See base class for documentation.
-    off_t ftell_inner();
+    off_t ftell_inner(void);
 
     // See base class for documentation.
-    bool is_remote() const;
+    bool is_remote(void) const;
 
 private:
+    /**
+      * The constructor.
+      * It is private on purpose, use the #create method instead.
+      *
+      * @param deeper
+      *     the data source for this filter.
+      * @param boundary
+      *     The boundary string separating the parts
+      */
+    input_multipart(const input::pointer &deeper, const nstring &boundary);
+
     /**
       * The deeper instance variable is used to remember the data source
       * for this filter.
       */
-    input deeper;
+    input::pointer deeper;
 
     nstring boundary1;
     nstring boundary2;
@@ -115,3 +116,4 @@ private:
 };
 
 #endif // LIBAEGIS_INPUT_MULTIPART_H
+// vim: set ts=8 sw=4 et :

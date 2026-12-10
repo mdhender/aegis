@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -49,9 +49,9 @@ change_signed_off_by(change::pointer cp, user_ty::pointer up)
     string_list_ty wl;
     wl.split(desc, "\n", true);
     bool last_was_sob = false;
-    for (size_t j = 0; j < wl.nstrings; ++j)
+    for (size_t j = 0; j < wl.size(); ++j)
     {
-        string_ty *s = wl.string[j];
+        string_ty *s = wl[j];
         last_was_sob = (0 == strncasecmp(s->str_text, "signed-off-by:", 14));
         if (!last_was_sob)
             continue;

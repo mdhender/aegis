@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2009, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2009, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 #include <libaegis/change/attributes.h>
 #include <libaegis/change/env_set.h>
 #include <libaegis/input/base64.h>
-#include <libaegis/input/file_text.h>
+#include <libaegis/input/file.h>
 #include <libaegis/input/quoted_print.h>
 #include <libaegis/os.h>
 #include <libaegis/output/file.h>
@@ -48,8 +48,8 @@ change_run_history_get_command(change::pointer cp, fstate_src_ty *src,
     string_ty       *name_of_encoded_file;
     output::pointer op;
 
-    trace(("change_run_history_get_command(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
+    trace(("change_run_history_get_command(cp = %p)\n{\n", cp.get()));
+    assert(cp->valid());
     assert(src->reference_count >= 1);
     assert(src->file_name);
     assert(src->edit);
@@ -74,7 +74,8 @@ change_run_history_get_command(change::pointer cp, fstate_src_ty *src,
     //
     if (src->edit->uuid)
     {
-        change::pointer cp2 = project_uuid_find(cp->pp, src->edit->uuid);
+        change::pointer cp2 =
+            project_uuid_find(cp->project_get(), src->edit->uuid);
         assert(cp2);
         if (!cp2)
             goto old_behavior;
@@ -123,7 +124,7 @@ old_behavior:
     //      output file
     //
     scp = sub_context_new();
-    hfn = project_history_filename_get(cp->pp, src);
+    hfn = project_history_filename_get(cp->project_get(), src);
     trace(("hfn = \"%s\"\n", hfn->str_text));
     sub_var_set_string(scp, "History", hfn);
     str_free(hfn);
@@ -167,7 +168,7 @@ old_behavior:
     // (always output is to /tmp)
     //
     change_env_set(cp, 0);
-    hp = cp->pp->history_path_get();
+    hp = cp->project_get()->history_path_get();
     up->become_begin();
     os_execute(the_command, OS_EXEC_FLAG_NO_INPUT | OS_EXEC_FLAG_SILENT, hp);
     up->become_end();
@@ -184,7 +185,7 @@ old_behavior:
     // Decode the file.
     //
     os_become_orig();
-    input ip = input_file_text_open(name_of_encoded_file);
+    input::pointer ip = input_file::open_text(nstring(name_of_encoded_file));
     op = output_file::binary_open(output_file_name);
     switch (src->edit->encoding)
     {
@@ -197,11 +198,11 @@ old_behavior:
         break;
 
     case history_version_encoding_base64:
-        ip = new input_base64(ip);
+        ip = input_base64::create(ip);
         break;
     }
     op << ip;
-    ip.close();
+    ip.reset();
     op.reset();
     os_unlink(name_of_encoded_file);
     os_become_undo();

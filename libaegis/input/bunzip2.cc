@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2006-2008, 2012 Peter Miller
+//      Copyright (C) 2006-2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2007, 2009 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -60,11 +60,10 @@ input_bunzip2::~input_bunzip2()
 
     delete [] buf;
     buf = 0;
-    deeper.close();
 }
 
 
-input_bunzip2::input_bunzip2(input &arg) :
+input_bunzip2::input_bunzip2(const input::pointer &arg) :
     deeper(arg),
     end_of_file(false),
     pos(0),
@@ -90,6 +89,13 @@ input_bunzip2::input_bunzip2(input &arg) :
         bzlib_fatal_error(err);
     stream.avail_in = 0;
     stream.next_in = 0;
+}
+
+
+input_bunzip2::pointer
+input_bunzip2::create(const input::pointer &a_deeper)
+{
+    return pointer(new input_bunzip2(a_deeper));
 }
 
 
@@ -160,14 +166,14 @@ input_bunzip2::read_inner(void *data, size_t len)
 
 
 off_t
-input_bunzip2::ftell_inner()
+input_bunzip2::ftell_inner(void)
 {
     return pos;
 }
 
 
 nstring
-input_bunzip2::name()
+input_bunzip2::name(void)
 {
     if (filename.empty())
     {
@@ -189,7 +195,7 @@ input_bunzip2::name()
 
 
 off_t
-input_bunzip2::length()
+input_bunzip2::length(void)
 {
     //
     // We have no idea how long the decompressed stream will be.
@@ -199,14 +205,14 @@ input_bunzip2::length()
 
 
 bool
-input_bunzip2::candidate(input &p_deeper)
+input_bunzip2::candidate(const input::pointer &ip)
 {
     //
     // Check for the magic number.
     //
     unsigned char magic[4];
-    long n = p_deeper->read(magic, 4);
-    p_deeper->unread(magic, n);
+    ssize_t n = ip->read(magic, 4);
+    ip->unread(magic, n);
     return
         (
             n == 4
@@ -225,30 +231,30 @@ input_bunzip2::candidate(input &p_deeper)
 
 
 void
-input_bunzip2::keepalive()
+input_bunzip2::keepalive(void)
 {
     deeper->keepalive();
 }
 
 
-input
-input_bunzip2_open(input &deeper)
+input_bunzip2::pointer
+input_bunzip2::create_if_candidate(const input::pointer &ip)
 {
-    if (!input_bunzip2::candidate(deeper))
+    if (!input_bunzip2::candidate(ip))
     {
         //
         // If it is not actually a compressed file,
         // simply return the deeper file.  This will
         // give much better performance.
         //
-        return deeper;
+        return ip;
     }
-    return new input_bunzip2(deeper);
+    return create(ip);
 }
 
 
 bool
-input_bunzip2::is_remote()
+input_bunzip2::is_remote(void)
     const
 {
     return deeper->is_remote();

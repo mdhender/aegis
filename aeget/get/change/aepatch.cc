@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -37,11 +37,11 @@ get_change_aepatch(change::pointer cp, string_ty *, string_list_ty *modifier)
     //
     // See of they specified any options.
     //
-    for (j = 0; j < modifier->nstrings; ++j)
+    for (j = 0; j < modifier->size(); ++j)
     {
         const char      *s;
 
-        s = modifier->string[j]->str_text;
+        s = (*modifier)[j]->str_text;
         if (0 == memcmp(s, "compat=", 7))
         {
             string_ty       *uqs;
@@ -65,14 +65,14 @@ get_change_aepatch(change::pointer cp, string_ty *, string_list_ty *modifier)
     // The "-naa" option (same as "-cte=none") menas don't bother using
     // base64 encoding around it.  Straight binary will download faster.
     //
-    nstring qp(project_name_get(cp->pp).quote_shell());
+    nstring qp(project_name_get(cp->project_get()).quote_shell());
     command =
         str_format
         (
             "%s/aepatch -send -p %s -c %ld -naa%s",
             configured_bindir(),
             qp.c_str(),
-            magic_zero_decode(cp->number),
+            cp->number_get_mzd(),
             (compatibility ? compatibility->str_text : "")
         );
 

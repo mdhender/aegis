@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2011-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -32,7 +32,7 @@ struct user_ty; // forward
 
 /**
   * The change_identifier_subset class is used to represent a change
-  * and its context, as identified by all the diffent command line
+  * and its context, as identified by all the different command line
   * options used to specify a change set.  It only operates on the
   * change portion of the identification; the project portion is a
   * separate class and instance.
@@ -52,14 +52,14 @@ public:
     change_identifier_subset(project_identifier_subset &arg);
 
     /**
-      * The set method is used to determine if this chaneg ID has been
+      * The is_set method is used to determine if this change ID has been
       * set yet (via any one of several command line options).
       */
-    bool set(void) const;
+    bool is_set(void) const;
 
     /**
       * The command_line_parse method is used to parse command line
-      * options (via the arglex() fucntion) to set the change ID.  The
+      * options (via the arglex() function) to set the change ID.  The
       * current token is expected to be meaningful for identifying a
       * change.  The position will be advanced past all relevant tokens.
       *
@@ -75,10 +75,10 @@ public:
       *     -DELta_Date when
       *     [ -Project ] string
       *
-      * \note
+      * @note
       *     There is no need to pass all of these command line options to
       *     this function for processing.  Only pass those options which
-      *     make sense.  If is often the case that threr are actually
+      *     make sense.  If is often the case that there are actually
       *     *two* changes being identified, and they will split the
       *     arguments between them.
       */
@@ -124,6 +124,18 @@ public:
     void set_change(void);
 
     /**
+      * The set_change_number method is used to forcibly set the change
+      * number from code. <i>Use Sparingly</i>.
+      */
+    void set_change_number(long cn);
+
+    /**
+      * The create_new_change_set method is used to inform this instance
+      * that it is to bind to a brand new change set.
+      */
+    void create_new_change_set(void);
+
+    /**
       * The get_file_revision is used to determine the path to the given
       * file at the time specified by the change ID.  It must be called
       * <i>after</i> the set_change method has been called.
@@ -155,10 +167,10 @@ public:
       * The get_project_files method is used to obtain a list of the
       * project's file, taking --delta options into account if specified.
       *
-      * \param results
+      * @param results
       *     The string list to which the file names are appended.
       *
-      * \note
+      * @note
       *     You can't specify a view path, it defaults to view_path_simple.
       */
     void get_project_file_names(nstring_list &results);
@@ -167,9 +179,9 @@ public:
       * The get_project_file method is used to obtain the details about
       * a named file, taking any --delta* options into account.
       *
-      * \param file_name
+      * @param file_name
       *     The name of the file of interest.
-      * \returns
+      * @returns
       *     pointer to file details, or NULL of the file does not exist.
       */
     fstate_src_ty *get_project_file(const nstring &file_name);
@@ -224,7 +236,7 @@ public:
       * The get_change_number method is used to obtain the change
       * number for the identified change.
       *
-      * \note
+      * @note
       *     There is no need to call magic_zero_decode().
       */
     long get_change_number(void);
@@ -272,7 +284,7 @@ public:
       * change from the the change of the branch (the baseline).
       *
       * @note
-      *     Only call if the #set method returns false.
+      *     Only call if the #is_set method returns false.
       */
     void set_delta_from_baseline(void);
 
@@ -281,7 +293,7 @@ public:
       * change from the current head revision of the branch.
       *
       * @note
-      *     Only call if the #set method returns false.
+      *     Only call if the #is_set method returns false.
       */
     void set_delta_from_branch_head(void);
 
@@ -336,6 +348,14 @@ private:
       * bound to.
       */
     change::pointer cp;
+
+    /**
+      * The create_new_change_set_flag instance variable is used to
+      * remember if we are binding to an eisting chage set, or creating
+      * a new one.  In most cases an existing change set is desired, so
+      * the default is false.
+      */
+    bool create_new_change_set_flag;
 
     /**
       * The historian_p instance variable is used to remember the

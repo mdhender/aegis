@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2002, 2005, 2006, 2008, 2012 Peter Miller
+// Copyright (C) 2001, 2002, 2005, 2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -19,9 +19,9 @@
 #ifndef AEIMPORT_RECONSTRUCT_H
 #define AEIMPORT_RECONSTRUCT_H
 
-struct string_ty; // forward
+struct nstring; // forward
 
-void reconstruct(struct string_ty *);
+void reconstruct(const nstring &project_name);
 
 #endif // AEIMPORT_RECONSTRUCT_H
 // vim: set ts=8 sw=4 et :

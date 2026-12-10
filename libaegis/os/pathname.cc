@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -211,9 +211,9 @@ has_a_prefix(string_list_ty *pfx, string_ty *path)
     size_t          j;
     string_ty       *result;
 
-    for (j = 0; j < pfx->nstrings; ++j)
+    for (j = 0; j < pfx->size(); ++j)
     {
-        result = has_prefix(pfx->string[j], path);
+        result = has_prefix((*pfx)[j], path);
         if (result)
             return result;
     }
@@ -269,9 +269,9 @@ get_prefix_list(void)
     //
     // Rip off any trailing slashes.
     //
-    for (j = 0; j < tmp.nstrings; ++j)
+    for (j = 0; j < tmp.size(); ++j)
     {
-        s = tmp.string[j];
+        s = tmp[j];
         if (s->str_text[0] != '/')
             continue;
         size_t len = s->str_length;

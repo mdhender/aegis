@@ -232,6 +232,13 @@ T}	T{
 .ad l
 aeedit - edit a change's files
 T}
+aeexport(1)	\*[Page*Of*aeexport(1)]	T{
+.ad r
+
+T}	T{
+.ad l
+aeexport - export a project using git fast-import protocol
+T}
 aefattr(5)	\*[Page*Of*aefattr(5)]	T{
 .ad r
 
@@ -322,6 +329,13 @@ aegis.cgi -
 T}	T{
 .ad l
 Aegis web interface script
+T}
+	\*[Page*Of*]	T{
+.ad r
+
+T}	T{
+.ad l
+aegource - visualise project history via gource(1)
 T}
 aegrep(1)	\*[Page*Of*aegrep(1)]	T{
 .ad r
@@ -511,6 +525,13 @@ aerptidx(5)	\*[Page*Of*aerptidx(5)]	T{
 T}	T{
 .ad l
 aerptidx - aegis report index file format
+T}
+ae(1)	\*[Page*Of*ae(1)]	T{
+.ad r
+
+T}	T{
+.ad l
+ae - short cut to many aegis commands
 T}
 aesub(5)	\*[Page*Of*aesub(5)]	T{
 .ad r
@@ -1338,6 +1359,13 @@ T}	T{
 .ad l
 command runs
 T}
+ae(1)	\*[Page*Of*ae(1)]	T{
+.ad r
+ae - short cut to many aegis
+T}	T{
+.ad l
+commands
+T}
 aesub(5)	\*[Page*Of*aesub(5)]	T{
 .ad r
 aesub - aegis
@@ -1456,6 +1484,13 @@ ae
 T}	T{
 .ad l
 c - set change number
+T}
+ae(1)	\*[Page*Of*ae(1)]	T{
+.ad r
+ae - short
+T}	T{
+.ad l
+cut to many aegis commands
 T}
 ae-cvs-ci(1)	\*[Page*Of*ae-cvs-ci(1)]	T{
 .ad r
@@ -1758,6 +1793,13 @@ T}	T{
 .ad l
 exact copy of a change
 T}
+aeexport(1)	\*[Page*Of*aeexport(1)]	T{
+.ad r
+aeexport -
+T}	T{
+.ad l
+export a project using git fast-import protocol
+T}
 aeifail(1)	\*[Page*Of*aeifail(1)]	T{
 .ad r
 aegis integrate fail -
@@ -1785,6 +1827,13 @@ aegis review
 T}	T{
 .ad l
 fail - fail a change review
+T}
+aeexport(1)	\*[Page*Of*aeexport(1)]	T{
+.ad r
+aeexport - export a project using git
+T}	T{
+.ad l
+fast-import protocol
 T}
 aecattr(5)	\*[Page*Of*aecattr(5)]	T{
 .ad r
@@ -2339,12 +2388,19 @@ T}	T{
 .ad l
 generate a Makefile.in from file manifest
 T}
-aer(1)	\*[Page*Of*aer(1)]	T{
+aereport(1)	\*[Page*Of*aereport(1)]	T{
 .ad r
 aegis report - report
 T}	T{
 .ad l
 generator
+T}
+aeexport(1)	\*[Page*Of*aeexport(1)]	T{
+.ad r
+aeexport - export a project using
+T}	T{
+.ad l
+git fast-import protocol
 T}
 aev(1)	\*[Page*Of*aev(1)]	T{
 .ad r
@@ -2359,6 +2415,13 @@ aegstate - aegis
 T}	T{
 .ad l
 global state file
+T}
+	\*[Page*Of*]	T{
+.ad r
+aegource - visualise project history via
+T}	T{
+.ad l
+gource(1)
 T}
 aexver(1)	\*[Page*Of*aexver(1)]	T{
 .ad r
@@ -2415,6 +2478,13 @@ aexver - graphical file
 T}	T{
 .ad l
 history
+T}
+	\*[Page*Of*]	T{
+.ad r
+aegource - visualise project
+T}	T{
+.ad l
+history via gource(1)
 T}
 aelock(5)	\*[Page*Of*aelock(5)]	T{
 .ad r
@@ -2506,6 +2576,13 @@ aeimport -
 T}	T{
 .ad l
 import foreign repository into Aegis
+T}
+aeexport(1)	\*[Page*Of*aeexport(1)]	T{
+.ad r
+aeexport - export a project using git fast-
+T}	T{
+.ad l
+import protocol
 T}
 aerptidx(5)	\*[Page*Of*aerptidx(5)]	T{
 .ad r
@@ -2828,6 +2905,13 @@ aemakegen - generate a Makefile.in from file
 T}	T{
 .ad l
 manifest
+T}
+ae(1)	\*[Page*Of*ae(1)]	T{
+.ad r
+ae - short cut to
+T}	T{
+.ad l
+many aegis commands
 T}
 aegrep(1)	\*[Page*Of*aegrep(1)]	T{
 .ad r
@@ -3445,6 +3529,13 @@ T}	T{
 .ad l
 project from an old[hy]style project.
 T}
+	\*[Page*Of*]	T{
+.ad r
+aegource - visualise
+T}	T{
+.ad l
+project history via gource(1)
+T}
 ae_p(1)	\*[Page*Of*ae_p(1)]	T{
 .ad r
 ae p - set
@@ -3480,12 +3571,26 @@ T}	T{
 .ad l
 project state file
 T}
+aeexport(1)	\*[Page*Of*aeexport(1)]	T{
+.ad r
+aeexport - export a
+T}	T{
+.ad l
+project using git fast-import protocol
+T}
 aepromptcmd(1)	\*[Page*Of*aepromptcmd(1)]	T{
 .ad r
 aepromptcmd - change
 T}	T{
 .ad l
 prompt color by change state
+T}
+aeexport(1)	\*[Page*Of*aeexport(1)]	T{
+.ad r
+aeexport - export a project using git fast-import
+T}	T{
+.ad l
+protocol
 T}
 aecvsserver(1)	\*[Page*Of*aecvsserver(1)]	T{
 .ad r
@@ -3732,7 +3837,7 @@ T}	T{
 .ad l
 repo[hy]ci - redundant repository checkin
 T}
-aer(1)	\*[Page*Of*aer(1)]	T{
+aereport(1)	\*[Page*Of*aereport(1)]	T{
 .ad r
 aegis report -
 T}	T{
@@ -3746,7 +3851,7 @@ T}	T{
 .ad l
 report index file format
 T}
-aer(1)	\*[Page*Of*aer(1)]	T{
+aereport(1)	\*[Page*Of*aereport(1)]	T{
 .ad r
 aegis
 T}	T{
@@ -4046,6 +4151,13 @@ aeedit - edit a change'
 T}	T{
 .ad l
 s files
+T}
+ae(1)	\*[Page*Of*ae(1)]	T{
+.ad r
+ae -
+T}	T{
+.ad l
+short cut to many aegis commands
 T}
 aemeasure(1)	\*[Page*Of*aemeasure(1)]	T{
 .ad r
@@ -4544,6 +4656,13 @@ T}	T{
 .ad l
 use them
 T}
+aeexport(1)	\*[Page*Of*aeexport(1)]	T{
+.ad r
+aeexport - export a project
+T}	T{
+.ad l
+using git fast-import protocol
+T}
 tkaeca(1)	\*[Page*Of*tkaeca(1)]	T{
 .ad r
 tkaeca - GUI interface for aeca,
@@ -4614,12 +4733,26 @@ T}	T{
 .ad l
 version tool
 T}
+	\*[Page*Of*]	T{
+.ad r
+aegource - visualise project history
+T}	T{
+.ad l
+via gource(1)
+T}
 aetar(1)	\*[Page*Of*aetar(1)]	T{
 .ad r
 aetar - remotely distribute a change
 T}	T{
 .ad l
 via tar
+T}
+	\*[Page*Of*]	T{
+.ad r
+aegource -
+T}	T{
+.ad l
+visualise project history via gource(1)
 T}
 aebuffy(1)	\*[Page*Of*aebuffy(1)]	T{
 .ad r

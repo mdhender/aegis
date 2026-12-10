@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2011-2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -37,9 +37,9 @@ void
 list_outstanding_changes_all(change_identifier &cid, string_list_ty *)
 {
     trace(("list_outstanding_changes_all()\n{\n"));
-    if (cid.project_set())
+    if (cid.project_is_set())
         list_project_inappropriate();
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //
@@ -78,9 +78,9 @@ list_outstanding_changes_all(change_identifier &cid, string_list_ty *)
     //
     // scan each project
     //
-    for (size_t j = 0; j < name.nstrings; ++j)
+    for (size_t j = 0; j < name.size(); ++j)
     {
-        project *pp = project_alloc(name.string[j]);
+        project *pp = project_alloc(name[j]);
         pp->bind_existing();
 
         //
@@ -89,7 +89,7 @@ list_outstanding_changes_all(change_identifier &cid, string_list_ty *)
         int err = project_is_readable(pp);
         if (err != 0)
         {
-            project_free(pp);
+            pp->free();
             continue;
         }
 
@@ -104,14 +104,11 @@ list_outstanding_changes_all(change_identifier &cid, string_list_ty *)
             long change_number = 0;
             if (!project_change_nth(pp, k, &change_number))
                 break;
-            change::pointer cp = change_alloc(pp, change_number);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(pp, change_number);
+            cp->bind_existing();
             cstate_ty *cstate_data = cp->cstate_get();
             if (cstate_data->state == cstate_state_completed)
-            {
-                change_free(cp);
                 continue;
-            }
 
             //
             // print the details
@@ -147,14 +144,8 @@ list_outstanding_changes_all(change_identifier &cid, string_list_ty *)
                 description_col->fputs(cstate_data->brief_description);
             }
             colp->eoln();
-
-            //
-            // At some point, will need to recurse
-            // if it is a branch and not a leaf.
-            //
-            change_free(cp);
         }
-        project_free(pp);
+        pp->free();
     }
     trace(("}\n"));
 }

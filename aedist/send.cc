@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1999-2009, 2011-2014 Peter Miller
 // Copyright (C) 2004, 2005, 2007-2010 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -25,6 +25,7 @@
 #include <common/gettime.h>
 #include <common/mem.h>
 #include <common/now.h>
+#include <common/progname.h>
 #include <common/str.h>
 #include <common/str_list.h>
 #include <common/trace.h>
@@ -33,11 +34,12 @@
 #include <libaegis/arglex/change.h>
 #include <libaegis/arglex/project.h>
 #include <libaegis/attribute.h>
+#include <libaegis/change.h>
 #include <libaegis/change/attributes.h>
 #include <libaegis/change/branch.h>
 #include <libaegis/change/file.h>
 #include <libaegis/change/functor/attribu_list.h>
-#include <libaegis/change.h>
+#include <libaegis/change/identifier.h>
 #include <libaegis/change/signedoffby.h>
 #include <libaegis/compres_algo.h>
 #include <libaegis/file/event.h>
@@ -52,9 +54,9 @@
 #include <libaegis/output/filter/bzip2.h>
 #include <libaegis/output/filter/gzip.h>
 #include <libaegis/output/filter/indent.h>
+#include <libaegis/project.h>
 #include <libaegis/project/file.h>
 #include <libaegis/project/file/roll_forward.h>
-#include <libaegis/project.h>
 #include <libaegis/project/history.h>
 #include <libaegis/project/invento_walk.h>
 #include <libaegis/sub.h>
@@ -64,6 +66,8 @@
 #include <aeannotate/usage.h>
 #include <aedist/arglex3.h>
 #include <aedist/send.h>
+#include <aedist/oformat.h>
+#include <aedist/oformat/path_prefix.h>
 
 
 #define NO_TIME_SET ((time_t)(-1))
@@ -196,7 +200,7 @@ one_more_src(project_file_roll_forward &historian, cstate_ty *change_set,
             return;
 
         assert(fep);
-        if (!fep->get_change()->cstate_data->uuid || !use_uuid)
+        if (!fep->get_change()->cstate_get()->uuid || !use_uuid)
             return;
         if (!src_data->edit_origin)
             return;
@@ -204,7 +208,7 @@ one_more_src(project_file_roll_forward &historian, cstate_ty *change_set,
         assert(fep->get_src());
         if (!fep->get_src()->edit || !fep->get_src()->edit->revision)
             return;
-        trace_string(fep->get_change()->cstate_data->uuid->str_text);
+        trace_string(fep->get_change()->cstate_get()->uuid->str_text);
         if
         (
             !str_equal
@@ -231,7 +235,7 @@ one_more_src(project_file_roll_forward &historian, cstate_ty *change_set,
         (
             dst_data->attribute,
             EDIT_ORIGIN_UUID,
-            fep->get_change()->cstate_data->uuid->str_text
+            fep->get_change()->cstate_get()->uuid->str_text
         );
     }
 }
@@ -257,42 +261,31 @@ send_main(void)
     int             use_change_number;
     int             use_config;
     int             use_rename_patch;
-    string_ty       *project_name;
-    long            change_number;
+    change_identifier cid;
     output::pointer ofp;
-    project      *pp;
-    change::pointer cp;
-    user_ty::pointer up;
     cstate_ty       *cstate_data;
     string_ty       *output_filename;
     cstate_ty       *change_set;
     time_t          when;
     size_t          j;
     int             description_header;
-    int             baseline;
     int             entire_source;
     content_encoding_t ascii_armor;
     string_ty       *dev_null;
     string_ty       *diff_output_filename;
-    long            delta_number;
-    time_t          delta_date;
-    const char      *delta_name;
     const char      *compatibility;
     bool undocumented_testing_flag = false;
 
+    const char *oformat_name = 0;
+    nstring path_prefix;
+
     arglex();
     compatibility = 0;
-    change_number = 0;
-    project_name = 0;
     output_filename = 0;
     description_header = -1;
-    baseline = 0;
     entire_source = -1;
     ascii_armor = content_encoding_unset;
     compression_algorithm_t needs_compression = compression_algorithm_not_set;
-    delta_date = NO_TIME_SET;
-    delta_number = -1;
-    delta_name = 0;
     int use_mime_header = -1;
     int ignore_uuid = -1;
     while (arglex_token != arglex_token_eoln)
@@ -304,10 +297,14 @@ send_main(void)
             continue;
 
         case arglex_token_baseline:
-            if (baseline)
-                duplicate_option(usage);
-            baseline = 1;
-            break;
+        case arglex_token_change:
+        case arglex_token_delta_from_change:
+        case arglex_token_number:
+        case arglex_token_project:
+        case arglex_token_delta:
+        case arglex_token_delta_date:
+            cid.command_line_parse(usage);
+            continue;
 
         case arglex_token_entire_source:
             if (entire_source > 0)
@@ -338,20 +335,6 @@ send_main(void)
             }
             entire_source = 0;
             break;
-
-        case arglex_token_change:
-        case arglex_token_delta_from_change:
-            arglex();
-            // fall through...
-
-        case arglex_token_number:
-            arglex_parse_change(&project_name, &change_number, usage);
-            continue;
-
-        case arglex_token_project:
-            arglex();
-            arglex_parse_project(&project_name, usage);
-            continue;
 
         case arglex_token_output:
             if (output_filename)
@@ -508,48 +491,6 @@ send_main(void)
             }
             break;
 
-        case arglex_token_delta:
-            if (delta_number >= 0 || delta_name)
-                duplicate_option(usage);
-            switch (arglex())
-            {
-            default:
-                option_needs_number(arglex_token_delta, usage);
-                // NOTREACHED
-
-            case arglex_token_number:
-                delta_number = arglex_value.alv_number;
-                if (delta_number < 0)
-                {
-                    sub_context_ty *scp;
-
-                    scp = sub_context_new();
-                    sub_var_set_long(scp, "Number", delta_number);
-                    fatal_intl(scp, i18n("delta $number out of range"));
-                    // NOTREACHED
-                    sub_context_delete(scp);
-                }
-                break;
-
-            case arglex_token_string:
-                delta_name = arglex_value.alv_string;
-                break;
-            }
-            break;
-
-        case arglex_token_delta_date:
-            if (delta_date != NO_TIME_SET)
-                duplicate_option(usage);
-            if (arglex() != arglex_token_string)
-            {
-                option_needs_string(arglex_token_delta_date, usage);
-                // NOTREACHED
-            }
-            delta_date = date_scan(arglex_value.alv_string);
-            if (delta_date == NO_TIME_SET)
-                fatal_date_unknown(arglex_value.alv_string);
-            break;
-
         case arglex_token_patch:
             {
                 sub_context_ty  *scp;
@@ -665,11 +606,54 @@ send_main(void)
             // the timestamp has changed.
             undocumented_testing_flag = true;
             break;
+
+        case arglex_token_output_format:
+            if (oformat_name)
+                duplicate_option(usage);
+            switch (arglex())
+            {
+            case arglex_token_string:
+            case arglex_token_number:
+                oformat_name = arglex_value.alv_string;
+                break;
+
+            default:
+                option_needs_string(arglex_token_output_format, usage);
+                // NOTREACHED
+            }
+            break;
+
+        case arglex_token_path_prefix_add:
+            if (path_prefix)
+                duplicate_option(usage);
+            switch (arglex())
+            {
+            case arglex_token_string:
+            case arglex_token_number:
+                path_prefix = arglex_value.alv_string;
+                break;
+
+            default:
+                option_needs_string(arglex_token_path_prefix_add, usage);
+                // NOTREACHED
+            }
+            break;
         }
         arglex();
     }
+    cid.command_line_check(usage);
     if (entire_source < 0)
-        entire_source = baseline;
+        entire_source = cid.get_baseline();
+
+    if (!oformat_name || !*oformat_name)
+    {
+        //
+        // The output format name defaults to argv[0], because the other
+        // format specific programs are slowly being rolled into this
+        // program.
+        //
+        oformat_name = progname_get();
+    }
 
     //
     // Translate the compatibility version number into a set of
@@ -749,107 +733,9 @@ send_main(void)
         use_rename_patch = 0;
     }
 
-    //
-    // reject illegal combinations of options
-    //
-    if (change_number && baseline)
-    {
-        mutually_exclusive_options
-        (
-            arglex_token_change,
-            arglex_token_baseline,
-            usage
-        );
-    }
-    if
-    (
-        (
-            (delta_name || delta_number >= 0)
-        +
-            !!change_number
-        +
-            (delta_date != NO_TIME_SET)
-        )
-    >
-        1
-    )
-    {
-        mutually_exclusive_options3
-        (
-            arglex_token_delta,
-            arglex_token_delta_date,
-            arglex_token_change,
-            usage
-        );
-    }
     use_uuid = (ignore_uuid <= 0);
 
-    //
-    // locate project data
-    //
-    if (!project_name)
-    {
-        nstring n = user_ty::create()->default_project();
-        project_name = n.get_ref_copy();
-    }
-    pp = project_alloc(project_name);
-    str_free(project_name);
-    pp->bind_existing();
-
-    //
-    // locate user data
-    //
-    up = user_ty::create();
-
-    //
-    // it is an error if the delta does not exist
-    //
-    if (delta_name)
-    {
-        string_ty       *s1;
-
-        s1 = str_from_c(delta_name);
-        change_number = project_history_change_by_name(pp, s1, 0);
-        str_free(s1);
-        delta_name = 0;
-    }
     when = now();
-    if (delta_date != NO_TIME_SET)
-    {
-        //
-        // If the time is in the future, you could get a different
-        // answer for the same input at some point in the future.
-        //
-        // This is the "time safe" quality first described by
-        // Damon Poole <damon@ede.com>
-        //
-        if (delta_date > when)
-            project_error(pp, 0, i18n("date in the future"));
-
-        //
-        // Now find the change number corresponding.
-        //
-        change_number = project_history_change_by_timestamp(pp, delta_date);
-    }
-    if (delta_number >= 0)
-    {
-        // does not return if no such delta number
-        change_number = project_history_change_by_delta(pp, delta_number);
-        delta_number = 0;
-    }
-
-    //
-    // locate change data
-    //
-    if (baseline)
-        cp = change_copy(pp->change_get());
-    else
-    {
-        if (!change_number)
-            change_number = up->default_change(pp);
-        cp = change_alloc(pp, change_number);
-        change_bind_existing(cp);
-    }
 
     //
     // If the user asked for one, append a Signed-off-by line to this
@@ -857,12 +743,13 @@ send_main(void)
     // it is safe to change the change's description.)
     //
     if (option_signed_off_by_get(false))
-        change_signed_off_by(cp, up);
+        change_signed_off_by(cid.get_cp(), cid.get_up());
 
     //
     // Check the change state.
     //
-    cstate_data = cp->cstate_get();
+    cstate_data = cid.get_cp()->cstate_get();
+    // FIXME: figure out why the cid's historian doesn't work here.
     project_file_roll_forward historian;
     switch (cstate_data->state)
     {
@@ -870,7 +757,7 @@ send_main(void)
 #ifndef DEBUG
     default:
 #endif
-        change_fatal(cp, 0, i18n("bad send state"));
+        change_fatal(cid.get_cp(), 0, i18n("bad send state"));
         // NOTREACHED
 
     case cstate_state_being_integrated:
@@ -888,15 +775,9 @@ send_main(void)
         //
         historian.set
         (
-            pp,
-            (
-                (delta_date != NO_TIME_SET)
-            ?
-                delta_date
-            :
-                cp->completion_timestamp()
-            ),
-            0
+            cid.get_pp(),
+            cid.get_cp()->completion_timestamp(),
+            false // not detailed
         );
         break;
     }
@@ -947,13 +828,14 @@ send_main(void)
         use_mime_header = (ascii_armor != content_encoding_none);
     if (use_mime_header)
     {
+        // FIXME: ofp_wrapped = output_filter_rfc822(ofp);
         ofp->fputs("MIME-Version: 1.0\n");
         ofp->fputs("Content-Type: application/aegis-change-set\n");
         content_encoding_header(ofp, ascii_armor);
-        nstring s1(project_name_get(pp));
+        nstring s1(project_name_get(cid.get_pp()));
         nstring s2(cstate_data->brief_description);
         if (entire_source)
-            s2 = project_description_get(pp);
+            s2 = project_description_get(cid.get_pp());
         ofp->fprintf
         (
             "Subject: %.*s - %.*s\n",
@@ -962,19 +844,19 @@ send_main(void)
             s2.len_printable(80),
             s2.c_str()
         );
-        if (change_number && !entire_source)
+        if (cid.is_set() && !entire_source)
         {
             ofp->fprintf
             (
                 "Content-Name: %s.C%3.3ld.ae\n",
-                project_name_get(pp).c_str(),
-                change_number
+                project_name_get(cid.get_pp()).c_str(),
+                cid.get_change_number()
             );
             ofp->fprintf
             (
                 "Content-Disposition: attachment; filename=%s.C%3.3ld.ae\n",
-                project_name_get(pp).c_str(),
-                change_number
+                project_name_get(cid.get_pp()).c_str(),
+                cid.get_change_number()
             );
         }
         else
@@ -982,12 +864,12 @@ send_main(void)
             ofp->fprintf
             (
                 "Content-Name: %s.ae\n",
-                project_name_get(pp).c_str()
+                project_name_get(cid.get_pp()).c_str()
             );
             ofp->fprintf
             (
                 "Content-Disposition: attachment; filename=%s.ae\n",
-                project_name_get(pp).c_str()
+                project_name_get(cid.get_pp()).c_str()
             );
         }
         ofp->fputc('\n');
@@ -998,6 +880,7 @@ send_main(void)
     {
     case compression_algorithm_not_set:
         assert(0);
+        // FIXME: we could look at the file extension for hints
         break;
 
     case compression_algorithm_none:
@@ -1017,27 +900,39 @@ send_main(void)
     }
     time_t archive_mtime = 0;
     if (!undocumented_testing_flag)
-        archive_mtime = cp->completion_timestamp();
-    output_cpio *cpio_p = new output_cpio(ofp, archive_mtime);
+        archive_mtime = cid.get_cp()->completion_timestamp();
+    os_become_undo();
+
+    //
+    // Allocate a container instance.
+    //
+    oformat::pointer ofmtp;
+    {
+        os_become_guard_orig g1;
+        ofmtp = oformat::factory(oformat_name, ofp, archive_mtime);
+    }
+    if (path_prefix)
+        ofmtp = oformat_path_prefix::create(ofmtp, path_prefix);
 
     //
     // Add the project name to the archive.
     //
-    nstring childs_name = "etc/project-name";
-    ofp = cpio_p->child(childs_name, -1);
-    ofp->fprintf("%s\n", project_name_get(pp).c_str());
-    ofp.reset();
+    {
+        os_become_guard_orig g1;
+        nstring project_name(cid.get_pp()->name_get());
+        ofmtp->emit_project_name(project_name);
+    }
 
     //
     // Add the change number to the archive.
     //
-    if (use_change_number)
+    if (use_change_number && cid.get_change_number() != TRUNK_CHANGE_NUMBER)
     {
-        childs_name = "etc/change-number";
-        output::pointer op = cpio_p->child(childs_name, -1);
-        op->fprintf("%ld\n", change_number);
+        os_become_guard_orig g1;
+        long n = cid.get_cp()->number_get();
+        nstring value = nstring::format("%ld", n);
+        ofmtp->emit_change_number(value);
     }
-    os_become_undo();
 
     //
     // Add the change details to the archive.
@@ -1046,7 +941,7 @@ send_main(void)
     if (entire_source)
     {
         change_set->brief_description =
-            project_description_get(pp).get_ref_copy();
+            project_description_get(cid.get_pp()).get_ref_copy();
     }
     else
     {
@@ -1095,7 +990,7 @@ send_main(void)
             str_format
             (
                 "From: %s\nDate: %.24s\n%s\n%s",
-                up->get_email_address().c_str(),
+                cid.get_up()->get_email_address().c_str(),
                 ctime(&when),
                 (warning ? warning->str_text : ""),
                 cstate_data->description->str_text
@@ -1104,7 +999,10 @@ send_main(void)
             str_free(warning);
     }
     else if (entire_source)
-        change_set->description = project_description_get(pp).get_ref_copy();
+    {
+        change_set->description =
+            project_description_get(cid.get_pp()).get_ref_copy();
+    }
     else
         change_set->description = str_copy(cstate_data->description);
     change_set->cause = cstate_data->cause;
@@ -1130,7 +1028,7 @@ send_main(void)
         if (use_uuid)
         {
             change_functor_attribute_list result(false, change_set->attribute);
-            if (cp->was_a_branch())
+            if (cid.get_cp()->was_a_branch())
             {
                 //
                 // For branches, add all of the constituent change sets'
@@ -1138,7 +1036,7 @@ send_main(void)
                 // branch as one change set, you still grab all of the
                 // constituent change set UUIDs.
                 //
-                project_inventory_walk(pp, result);
+                project_inventory_walk(cid.get_pp(), result);
             }
             if (entire_source)
             {
@@ -1148,8 +1046,8 @@ send_main(void)
                 // a whole project as one change set, you still grab all of
                 // the constituent change set UUIDs.
                 //
-                time_t limit = cp->completion_timestamp();
-                project_inventory_walk(pp, result, limit);
+                time_t limit = cid.get_cp()->completion_timestamp();
+                project_inventory_walk(cid.get_pp(), result, limit);
             }
         }
         else
@@ -1182,10 +1080,11 @@ send_main(void)
     // Scan for files to be added to the output.
     //
     bool aeget_inventory_hide =
-        change_attributes_find_boolean(cp, "aeget:inventory:hide");
+        change_attributes_find_boolean(cid.get_cp(), "aeget:inventory:hide");
     for (j = 0;; ++j)
     {
-        fstate_src_ty *src_data = change_file_nth(cp, j, view_path_first);
+        fstate_src_ty *src_data =
+            change_file_nth(cid.get_cp(), j, view_path_first);
         if (!src_data)
             break;
 
@@ -1233,13 +1132,12 @@ send_main(void)
             case file_action_modify:
                 if (cstate_data->state < cstate_state_completed)
                 {
-                    string_ty *s = cp->file_path(src_data->file_name);
+                    string_ty *s = cid.get_cp()->file_path(src_data->file_name);
                     assert(s);
                     if (s)
                     {
-                        os_become_orig();
+                        os_become_guard_orig g;
                         src_data->executable = os_executable(s);
-                        os_become_undo();
                         str_free(s);
                     }
                 }
@@ -1367,7 +1265,7 @@ send_main(void)
             {
                 fstate_src_ty   *src_data;
 
-                src_data = pp->file_nth(j, view_path_simple);
+                src_data = cid.get_pp()->file_nth(j, view_path_simple);
                 if (!src_data)
                     break;
                 if
@@ -1443,7 +1341,7 @@ send_main(void)
         }
     }
     if (!change_set->src || !change_set->src->length)
-        change_fatal(cp, 0, i18n("bad send no files"));
+        change_fatal(cid.get_cp(), 0, i18n("bad send no files"));
 
     //
     // Adjust the content of the change set to make it contains only
@@ -1581,21 +1479,23 @@ send_main(void)
         cmp
     );
 
-    os_become_orig();
-    childs_name = "etc/change-set";
-    ofp = cpio_p->child(childs_name, -1);
-    ofp = output_filter_indent::create(ofp);
-    cstate_write(ofp, change_set);
-    ofp.reset();
-    os_become_undo();
+    //
+    // Emit the change set meta data.  This is done is that round-trip
+    // testing avcurately eproduces the meta-data.  (And is good
+    // dog-food practice.)
+    {
+        os_become_guard_orig g;
+        ofmtp->emit_change_set_meta_data(change_set);
+    }
 
     //
     // We need a whole bunch of temporary files.
     //
     diff_output_filename = os_edit_filename(0);
-    os_become_orig();
-    undo_unlink_errok(diff_output_filename);
-    os_become_undo();
+    {
+        os_become_guard_orig g;
+        undo_unlink_errok(diff_output_filename);
+    }
     dev_null = str_from_c("/dev/null");
 
     //
@@ -1604,11 +1504,8 @@ send_main(void)
     for (j = 0; j < change_set->src->length; ++j)
     {
         cstate_src_ty   *csrc;
-        long            len;
         string_ty       *original_filename = 0;
         string_ty       *input_filename = 0;
-        int             original_filename_unlink = 0;
-        int             input_filename_unlink = 0;
 
         csrc = change_set->src->list[j];
         switch (csrc->usage)
@@ -1622,6 +1519,8 @@ send_main(void)
         case file_usage_manual_test:
             break;
         }
+        bool input_filename_unlink = false;
+        bool original_filename_unlink = false;
         switch (csrc->action)
         {
         case file_action_remove:
@@ -1712,17 +1611,16 @@ send_main(void)
                             );
                         assert(orig_src);
                         original_filename =
-                            project_file_version_path
+                            cid.get_pp()->file_version_path
                             (
-                                pp,
                                 orig_src,
-                                &original_filename_unlink
+                                original_filename_unlink
                             );
                     }
                     else
                     {
                         fstate_src_ty *orig_src =
-                            pp->file_find(csrc, view_path_extreme);
+                            cid.get_pp()->file_find(csrc, view_path_extreme);
                         if (!orig_src)
                         {
                             original_filename = str_copy(dev_null);
@@ -1730,11 +1628,10 @@ send_main(void)
                             break;
                         }
                         original_filename =
-                            project_file_version_path
+                            cid.get_pp()->file_version_path
                             (
-                                pp,
                                 orig_src,
-                                &original_filename_unlink
+                                original_filename_unlink
                             );
                     }
                 }
@@ -1752,7 +1649,8 @@ send_main(void)
 #ifndef DEBUG
             default:
 #endif
-                original_filename = project_file_path(pp, csrc->file_name);
+                original_filename =
+                    project_file_path(cid.get_pp(), csrc->file_name);
                 break;
             }
             assert(original_filename);
@@ -1777,9 +1675,10 @@ send_main(void)
 #ifndef DEBUG
             default:
 #endif
-                input_filename = cp->file_path(csrc->file_name);
+                input_filename = cid.get_cp()->file_path(csrc->file_name);
                 if (!input_filename)
-                    input_filename = project_file_path(pp, csrc->file_name);
+                    input_filename =
+                        project_file_path(cid.get_pp(), csrc->file_name);
                 break;
             }
             assert(input_filename);
@@ -1853,11 +1752,10 @@ send_main(void)
                             );
                         assert(old_src);
                         original_filename =
-                            project_file_version_path
+                            cid.get_pp()->file_version_path
                             (
-                                pp,
                                 old_src,
-                                &original_filename_unlink
+                                original_filename_unlink
                             );
                     }
                     else
@@ -1875,11 +1773,10 @@ send_main(void)
                         );
                     assert(old_src);
                     input_filename =
-                        project_file_version_path
+                        cid.get_pp()->file_version_path
                         (
-                            pp,
                             old_src,
-                            &input_filename_unlink
+                            input_filename_unlink
                         );
                     assert(original_filename);
                     assert(input_filename);
@@ -1935,11 +1832,10 @@ send_main(void)
                             );
                         assert(old_src);
                         original_filename =
-                            project_file_version_path
+                            cid.get_pp()->file_version_path
                             (
-                                pp,
                                 old_src,
-                                &original_filename_unlink
+                                original_filename_unlink
                             );
                     }
 
@@ -1991,11 +1887,10 @@ send_main(void)
                             );
                         assert(old_src);
                         original_filename =
-                            project_file_version_path
+                            cid.get_pp()->file_version_path
                             (
-                                pp,
                                 old_src,
-                                &original_filename_unlink
+                                original_filename_unlink
                             );
                     }
 
@@ -2011,11 +1906,10 @@ send_main(void)
                         );
                     assert(old_src);
                     input_filename =
-                        project_file_version_path
+                        cid.get_pp()->file_version_path
                         (
-                            pp,
                             old_src,
-                            &input_filename_unlink
+                            input_filename_unlink
                         );
                 }
                 break;
@@ -2105,8 +1999,8 @@ send_main(void)
                     break;
                 change_run_patch_diff_command
                 (
-                    cp,
-                    up,
+                    cid.get_cp(),
+                    cid.get_up(),
                     original_filename,
                     input_filename,
                     diff_output_filename,
@@ -2116,20 +2010,18 @@ send_main(void)
                 //
                 // Read the diff into the archive.
                 //
-                os_become_orig();
-                input ifp = input_file_open(diff_output_filename, true);
-                assert(ifp.is_open());
-                len = ifp->length();
-                assert(len >= 0);
-                if (len > 0 || is_a_rename)
                 {
-                    childs_name =
-                        nstring::format("patch/%s", csrc->file_name->str_text);
-                    output::pointer op = cpio_p->child(childs_name, len);
-                    op << ifp;
+                    os_become_guard_orig g;
+                    input::pointer ifp =
+                        input_file::open(nstring(diff_output_filename), true);
+                    assert(ifp);
+                    long len = ifp->length();
+                    assert(len >= 0);
+                    if (len > 0 || is_a_rename)
+                    {
+                        ofmtp->emit_patch(nstring(csrc->file_name), ifp);
+                    }
                 }
-                ifp.close();
-                os_become_undo();
 
                 // It's tempting to say:
                 //
@@ -2157,17 +2049,16 @@ send_main(void)
         case file_action_create:
         case file_action_modify:
         case file_action_insulate:
-            os_become_orig();
-            input ifp = input_file_open(input_filename);
-            assert(ifp.is_open());
-            len = ifp->length();
-            childs_name =
-                nstring::format("src/%s", csrc->file_name->str_text);
-            ofp = cpio_p->child(childs_name, len);
-            ofp << ifp;
-            ifp.close();
-            ofp.reset();
-            os_become_undo();
+            {
+                os_become_guard_orig g;
+                input::pointer ifp = input_file::open(nstring(input_filename));
+                ofmtp->emit_source
+                (
+                    nstring(csrc->file_name),
+                    ifp,
+                    csrc->executable
+                );
+            }
             break;
         }
 
@@ -2184,6 +2075,7 @@ send_main(void)
         str_free(input_filename);
     }
     cstate_type.free(change_set);
+    change_set = 0;
 
     //
     // Get rid of all the temporary files.
@@ -2195,14 +2087,11 @@ send_main(void)
     str_free(diff_output_filename);
     str_free(dev_null);
 
-    // finish writing the cpio archive
+    // finish writing the archive
     os_become_orig();
-    delete cpio_p;
+    ofmtp.reset();
+    ofp.reset();
     os_become_undo();
-
-    // clean up and go home
-    change_free(cp);
-    project_free(pp);
 }
 
 

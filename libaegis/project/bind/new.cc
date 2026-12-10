@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -71,8 +71,8 @@ project::bind_new()
     trace(("um %04o\n", um));
     up->umask_set(um);
 
-    pcp = change_alloc(this, TRUNK_CHANGE_NUMBER);
-    change_bind_new(pcp);
+    pcp = change::create(this, TRUNK_CHANGE_NUMBER);
+    pcp->bind_new();
     change_branch_new(pcp);
     project_umask_set(this, um);
 
@@ -81,11 +81,11 @@ project::bind_new()
     // state, and will be forever.
     //
     trace(("mark\n"));
-    cstate_history_ty *h = change_history_new(pcp, up);
+    cstate_history_ty *h = pcp->history_new(up);
     h->what = cstate_history_what_new_change;
-    h = change_history_new(pcp, up);
+    h = pcp->history_new(up);
     h->what = cstate_history_what_develop_begin;
-    pcp->cstate_data->state = cstate_state_being_developed;
+    pcp->cstate_get()->state = cstate_state_being_developed;
     trace(("}\n"));
 }
 

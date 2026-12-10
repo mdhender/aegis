@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2006, 2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2002-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -38,7 +38,7 @@ destructor(complete_ty *cp)
     complete_project_delta_ty *this_thing;
 
     this_thing = (complete_project_delta_ty *)cp;
-    project_free(this_thing->pp);
+    this_thing->pp->free();
 }
 
 
@@ -67,9 +67,9 @@ perform(complete_ty *cp, shell_ty *sh)
             shell_emit(sh, s);
         str_free(s);
 
-        for (k = 0; k < name.nstrings; ++k)
+        for (k = 0; k < name.size(); ++k)
         {
-            s = name.string[k];
+            s = name[k];
             if (str_leading_prefix(s, prefix))
                 shell_emit(sh, s);
         }

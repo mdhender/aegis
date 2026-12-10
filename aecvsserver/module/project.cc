@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2004-2008, 2011-2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/assert.h>
@@ -37,7 +36,7 @@
 
 module_project::~module_project()
 {
-    project_free(pp);
+    pp->free();
     pp = 0;
 }
 
@@ -63,7 +62,8 @@ module_project::groan(server_ty *sp, const char *request_name)
 
 
 void
-module_project::modified(server_ty *sp, string_ty *, file_info_ty *, input &)
+module_project::modified(server_ty *sp, string_ty *, file_info_ty *,
+    const input::pointer &)
 {
     //
     // It is an error to try to write a project file.
@@ -96,7 +96,6 @@ module_project::update(server_ty *sp, string_ty *, string_ty *server_side_0,
         string_ty       *client_side;
         string_ty       *server_side;
         string_ty       *path;
-        int             need_to_unlink;
         int             mode;
         string_ty       *version;
         file_info_ty    *fip;
@@ -154,9 +153,10 @@ module_project::update(server_ty *sp, string_ty *, string_ty *server_side_0,
         //
         // Determine where to get the file from.
         //
-        path = project_file_version_path(pp, src, &need_to_unlink);
+        bool need_to_unlink = false;
+        path = pp->file_version_path(src, need_to_unlink);
         os_become_orig();
-        input ip = input_file_open(path, need_to_unlink);
+        input::pointer ip = input_file::open(nstring(path), need_to_unlink);
         os_become_undo();
         str_free(path);
 
@@ -256,7 +256,7 @@ module_project::update(server_ty *sp, string_ty *, string_ty *server_side_0,
         str_free(version);
 
         os_become_orig();
-        ip.close();
+        ip.reset();
         os_become_undo();
     }
     return true;
@@ -293,7 +293,7 @@ module_project_new(string_ty *project_name)
     project *pp = project_alloc(project_name);
     if (!pp->bind_existing_errok())
     {
-        project_free(pp);
+        pp->free();
         return new module_project_bogus(project_name);
     }
 

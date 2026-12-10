@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -31,19 +31,19 @@ void
 change_run_history_transaction_abort_command(change::pointer cp)
 {
     trace(("change_run_history_transaction_abort_command(cp = %p)\n{\n",
-        cp));
-    assert(cp->reference_count >= 1);
+        cp.get()));
+    assert(cp->valid());
     pconf_ty *pconf_data = change_pconf_get(cp, 1);
     string_ty *the_command = pconf_data->history_transaction_abort_command;
     if (the_command && the_command->str_length)
     {
         the_command = substitute(0, cp, the_command);
-        string_ty *dir = cp->pp->history_path_get();
+        string_ty *dir = cp->project_get()->history_path_get();
         int flags = OS_EXEC_FLAG_NO_INPUT | OS_EXEC_FLAG_ERROK;
         change_env_set(cp, 0);
-        project_become(cp->pp);
+        project_become(cp->project_get());
         os_execute(the_command, flags, dir);
-        project_become_undo(cp->pp);
+        project_become_undo(cp->project_get());
         str_free(the_command);
     }
     trace(("}\n"));

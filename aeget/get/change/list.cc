@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -52,12 +52,12 @@ calculate_state_mask(string_list_ty *modifier)
     state_mask = 0;
     not_string = str_from_c("not");
     invert = 0;
-    for (j = 0; j < modifier->nstrings; ++j)
+    for (j = 0; j < modifier->size(); ++j)
     {
         cstate_state_ty bit;
-        if (cstate_state_type.enum_parse(modifier->string[j], &bit))
+        if (cstate_state_type.enum_parse((*modifier)[j], &bit))
             state_mask |= (1 << (int)bit);
-        else if (str_equal(not_string, modifier->string[j]))
+        else if (str_equal(not_string, (*modifier)[j]))
             invert = 1;
     }
     if (invert)
@@ -121,7 +121,7 @@ get_change_list(project *pp, string_ty *, string_list_ty *modifier)
     state_mask = calculate_state_mask(modifier);
     bit = single_bit(state_mask);
 
-    html_header(pp, 0);
+    html_header(pp, change::pointer());
     nstring rss_filename;
     if (bit >= 0)
     {
@@ -135,7 +135,7 @@ get_change_list(project *pp, string_ty *, string_list_ty *modifier)
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
     printf(",\nList of Changes</title></head><body>\n");
-    html_header_ps(pp, 0);
+    html_header_ps(pp, change::pointer());
     printf("<h1 align=center>");
     emit_project(pp);
     printf(",<br>\nList of Changes");
@@ -173,8 +173,8 @@ get_change_list(project *pp, string_ty *, string_list_ty *modifier)
 
         if (!project_change_nth(pp, j, &change_number))
             break;
-        cp = change_alloc(pp, change_number);
-        change_bind_existing(cp);
+        cp = change::create(pp, change_number);
+        cp->bind_existing();
         cstate_data = cp->cstate_get();
         if
         (
@@ -199,7 +199,6 @@ get_change_list(project *pp, string_ty *, string_list_ty *modifier)
                 }
             }
         }
-        change_free(cp);
     }
     attr_name.sort_nocase();
 
@@ -208,10 +207,10 @@ get_change_list(project *pp, string_ty *, string_list_ty *modifier)
     //
     printf("<div class=\"information\"><table align=\"center\">\n");
     printf("<tr class=\"even-group\"><th>Change</th><th>State</th>\n");
-    for (j = 0; j < attr_name.nstrings; ++j)
+    for (j = 0; j < attr_name.size(); ++j)
     {
         printf("<th>");
-        html_encode_string(attr_name.string[j]);
+        html_encode_string(attr_name[j]);
         printf("</th>\n");
     }
     printf("<th>Description</th><th>&nbsp;</ht></tr>\n");
@@ -224,12 +223,11 @@ get_change_list(project *pp, string_ty *, string_list_ty *modifier)
 
         if (!project_change_nth(pp, j, &change_number))
             break;
-        cp = change_alloc(pp, change_number);
-        change_bind_existing(cp);
+        cp = change::create(pp, change_number);
+        cp->bind_existing();
         cstate_data = cp->cstate_get();
         if (!(state_mask & (1 << cstate_data->state)))
         {
-            change_free(cp);
             continue;
         }
         ++num;
@@ -242,7 +240,7 @@ get_change_list(project *pp, string_ty *, string_list_ty *modifier)
         {
             emit_project_href
             (
-                cp->pp,
+                cp->project_get(),
                 "changes+%s",
                 cstate_state_ename(cstate_data->state)
             );
@@ -263,9 +261,9 @@ get_change_list(project *pp, string_ty *, string_list_ty *modifier)
             printf("</i>");
         }
         printf("</td>\n");
-        for (k = 0; k < attr_name.nstrings; ++k)
+        for (k = 0; k < attr_name.size(); ++k)
         {
-            const char *aname = attr_name.string[k]->str_text;
+            const char *aname = attr_name[k]->str_text;
             printf("<td>");
             attributes_ty *ap =
                 attributes_list_find(cstate_data->attribute, aname);
@@ -282,7 +280,6 @@ get_change_list(project *pp, string_ty *, string_list_ty *modifier)
             printf("Download</a>\n");
         }
         printf("</td>\n</tr>\n");
-        change_free(cp);
     }
     printf("<tr class=\"even-group\"><td colspan=4>\n");
     printf("Listed %lu changes.</td></tr>\n", (unsigned long)num);
@@ -368,7 +365,7 @@ get_change_list(project *pp, string_ty *, string_list_ty *modifier)
     printf("Project Menu</a>\n");
     printf("]</p>\n");
 
-    html_footer(pp, 0);
+    html_footer(pp, change::pointer());
 }
 
 

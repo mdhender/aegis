@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -135,7 +135,7 @@ request_modified::run_inner(server_ty *sp, string_ty *arg)
     // the method choses to ignore will be thrown away, so as to ensure
     // correct sync with the input stream.
     //
-    input ip = server_file_contents_get(sp);
+    input::pointer ip = server_file_contents_get(sp);
 
     //
     // Find the module to work on.
@@ -152,7 +152,7 @@ request_modified::run_inner(server_ty *sp, string_ty *arg)
 
 
 const char *
-request_modified::name()
+request_modified::name(void)
     const
 {
     return "Modified";
@@ -160,7 +160,7 @@ request_modified::name()
 
 
 bool
-request_modified::reset()
+request_modified::reset(void)
     const
 {
     return false;

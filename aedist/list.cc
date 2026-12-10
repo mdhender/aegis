@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -21,6 +21,7 @@
 
 #include <common/str.h>
 #include <common/str_list.h>
+#include <common/trace.h>
 #include <libaegis/ael/column_width.h>
 #include <libaegis/col.h>
 #include <libaegis/cstate.fmtgen.h>
@@ -28,10 +29,11 @@
 #include <libaegis/input/cpio.h>
 #include <libaegis/meta_parse.h>
 #include <libaegis/os.h>
-#include <libaegis/output.h>
+#include <libaegis/output/bit_bucket.h>
 #include <libaegis/sub.h>
 
 #include <aedist/arglex3.h>
+#include <aedist/iformat.h>
 #include <aedist/list.h>
 #include <aedist/open.h>
 #include <aedist/usage.h>
@@ -40,6 +42,7 @@
 void
 list_main(void)
 {
+    trace(("%s\n", __PRETTY_FUNCTION__));
     cstate_ty       *change_set;
     size_t          j;
     string_ty       *ofn = 0;
@@ -51,6 +54,7 @@ list_main(void)
     output::pointer file_name_col;
     arglex();
     nstring ifn;
+    nstring iformat_name;
     while (arglex_token != arglex_token_eoln)
     {
         switch (arglex_token)
@@ -95,6 +99,26 @@ list_main(void)
                 break;
             }
             break;
+
+        case arglex_token_input_format:
+            if (!iformat_name.empty())
+                duplicate_option(usage);
+            if (arglex() != arglex_token_string)
+            {
+                option_needs_string(arglex_token_input_format, usage);
+                // NOTREACHED
+            }
+            iformat_name = arglex_value.alv_string;
+            trace(("iformat_name = %s\n", iformat_name.quote_c().c_str()));
+            {
+                nstring lc_name = iformat_name.downcase();
+                if (lc_name == "help" || lc_name == "list")
+                {
+                    iformat::list();
+                    exit(EXIT_SUCCESS);
+                }
+            }
+            break;
         }
         arglex();
     }
@@ -102,14 +126,22 @@ list_main(void)
     //
     // Open the input file and verify the format.
     //
+    trace(("open file\n"));
+    os_become_orig();
     nstring s;
-    input_cpio *cpio_p = aedist_open(ifn, &s);
-    assert(cpio_p);
-    assert(s);
+    input::pointer ip = aedist_zopen(ifn, s);
+    assert(ip);
+    assert(!s.empty());
+
+    iformat::pointer ifmt_p = iformat::factory(iformat_name, ip);
+    ifmt_p->get_next_token();
+    trace(("token => %s\n", iformat::token_name(ifmt_p->get_current_token())));
+    os_become_undo();
 
     //
     // Set the listing title from the change set subject line.
     //
+    trace(("open output\n"));
     col::pointer colp = col::open(ofn);
     head_col = colp->create(0, 0, (const char *)0);
     body_col = colp->create(INDENT_WIDTH, 0, (const char *)0);
@@ -119,58 +151,109 @@ list_main(void)
     // read the project name from the archive,
     // and use it to default the project if not given
     //
+    trace(("extract project name\n"));
     os_become_orig();
-    nstring archive_name;
-    input ifp = cpio_p->child(archive_name);
-    if (!ifp.is_open())
-        cpio_p->fatal_error("file missing");
-    if (archive_name != "etc/project-name")
-        ifp->fatal_error("wrong file");
-    archive_name.clear();
-
-    nstring pname;
-    if (!ifp->one_line(pname) || pname.empty())
-        ifp->fatal_error("short file");
-    ifp.close();
-    os_become_undo();
-
     head_col->fputs("PROJECT");
     colp->eoln();
-    body_col->fputs(pname);
+    if (ifmt_p->get_current_token() == iformat::token_project_name)
+    {
+        trace(("pocess project name\n"));
+        input::pointer ifp = ifmt_p->get_current_value();
+        assert(ifp);
+
+        nstring pname;
+        if (!ifp->one_line(pname) || pname.empty())
+            ifmt_p->fatal_error("short file");
+        trace(("pname = %s\n", pname.quote_c().c_str()));
+        ifp.reset();
+
+        body_col->fputs(pname);
+
+        ifmt_p->get_next_token();
+    }
+    else
+    {
+        trace(("no project name in archive\n"));
+        ifmt_p->fatal_error("expected etc/project-name");
+        body_col->fputs("Unknown project");
+    }
+    os_become_undo();
 
     //
     // read the change number from the archive, and use it to default
     // the change number if not given, and if possible.
     //
     os_become_orig();
-    archive_name.clear();
-    ifp = cpio_p->child(archive_name);
-    if (!ifp.is_open())
-        cpio_p->fatal_error("file missing");
-    if (archive_name == "etc/change-number")
+    body_col->fputs(", change ");
+    if (ifmt_p->get_current_token() == iformat::token_change_number)
     {
+        trace(("process change number\n"));
+        input::pointer ifp = ifmt_p->get_current_value();
+        assert(ifp);
+
         nstring chnum;
-        ifp->one_line(chnum);
-        ifp.close();
-        os_become_undo();
-        body_col->fputs(", change ");
+        if (!ifp->one_line(chnum) || chnum.empty())
+            ifmt_p->fatal_error("short file");
+        ifp.reset();
+
         body_col->fputs(chnum);
 
-        os_become_orig();
-        archive_name.clear();
-        ifp = cpio_p->child(archive_name);
-        if (!ifp.is_open())
-            cpio_p->fatal_error("file missing");
+        ifmt_p->get_next_token();
+    }
+    else
+    {
+        trace(("no change number in archive\n"));
+        body_col->fputs("unknown");
     }
     colp->eoln();
+    os_become_undo();
 
     //
     // get the change details from the input
     //
-    if (archive_name != "etc/change-set")
-        ifp->fatal_error("wrong file");
-    change_set = (cstate_ty *)parse_input(ifp, &cstate_type);
-    ifp.close();
+    os_become_orig();
+    if (ifmt_p->get_current_token() == iformat::token_meta_data)
+    {
+        trace(("process meta-data\n"));
+        input::pointer ifp = ifmt_p->get_current_value();
+        assert(ifp);
+        change_set = (cstate_ty *)parse_input(ifp, &cstate_type);
+        ifp.reset();
+
+        ifmt_p->get_next_token();
+    }
+    else
+    {
+        trace(("no meta-data in archive\n"));
+        ifmt_p->fatal_error("expected etc/change-set");
+    }
+    os_become_undo();
+
+    //
+    // finish consuming input
+    //
+    // This sets us up well if we extend .ae files to have multiple
+    // change sets, or maybe using MIME multi-part.
+    //
+    os_become_orig();
+    while (ifmt_p->get_current_token() != iformat::token_eof)
+    {
+#if 0
+        if (ifmt_p->get_current_token() != iformat::token_partition)
+        {
+            // move on to next change set
+            ifmt_p->get_next_token();
+            os_become_undo();
+            colp->eject();
+            goto an_other_change_set;
+        }
+#endif
+        input::pointer ifp = ifmt_p->get_current_value();
+        output_bit_bucket::create() << ifp;
+        ifp.reset();
+
+        ifmt_p->get_next_token();
+    }
     os_become_undo();
 
     //
@@ -186,7 +269,7 @@ list_main(void)
     ||
         !change_set->src->length
     )
-        cpio_p->fatal_error("bad change set");
+        ifmt_p->fatal_error("bad change set");
     for (j = 0; j < change_set->src->length; ++j)
     {
         cstate_src_ty   *src_data;
@@ -202,7 +285,7 @@ list_main(void)
         ||
             !(src_data->mask & cstate_src_usage_mask)
         )
-            cpio_p->fatal_error("bad file info");
+            ifmt_p->fatal_error("bad file info");
     }
 
     colp->need(3);
@@ -278,7 +361,6 @@ list_main(void)
         colp->eoln();
     }
 
-    delete cpio_p;
     cstate_type.free(change_set);
 }
 

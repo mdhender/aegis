@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2005-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -44,7 +44,7 @@ change_pfs_write(change::pointer cp)
     pconf_ty *pconf_data = change_pconf_get(cp, 1);
     if (pconf_data->cache_project_file_list_for_each_delta)
     {
-        change::pointer pcp = cp->pp->change_get();
+        change::pointer pcp = cp->project_get()->change_get();
         fstate_ty *fstate_data = fstate_clone(pcp->fstate_get());
         assert(fstate_data);
         fstate_src_list_ty *src = fstate_data->src;
@@ -104,14 +104,14 @@ change_pfs_write(change::pointer cp)
             }
         }
 
-        nstring fn(change_pfstate_filename_get(cp));
+        nstring fn = cp->pfstate_filename_get();
 
         change_become(cp);
         fstate_write_file
         (
             fn,
             fstate_data,
-            project_compress_database_get(cp->pp)
+            project_compress_database_get(cp->project_get())
         );
         undo_unlink_errok(fn);
         change_become_undo(cp);

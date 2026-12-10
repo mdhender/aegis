@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -27,10 +27,9 @@
 
 
 string_ty *
-change_architecture_name(change::pointer cp, int with_arch)
+change_architecture_name(const change::pointer &cp, int with_arch)
 {
-    trace(("change_architecture_name(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
+    trace(("change_architecture_name(cp = %p)\n{\n", cp.get()));
     if (!cp->architecture_name)
     {
         pconf_ty        *pconf_data;

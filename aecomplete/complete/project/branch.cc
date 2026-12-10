@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 2002-2009, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -39,7 +39,7 @@ destructor(complete_ty *cp)
     complete_project_branch_ty *this_thing;
 
     this_thing = (complete_project_branch_ty *)cp;
-    project_free(this_thing->pp);
+    this_thing->pp->free();
 }
 
 
@@ -69,19 +69,15 @@ hunt(project *pp, int all, shell_ty *sh)
     change_branch_sub_branch_list_get(pp->change_get(), &list, &len);
     for (j = 0; j < len; ++j)
     {
-        change::pointer cp;
-        project      *bp;
-
-        cp = change_alloc(pp, list[j]);
-        change_bind_existing(cp);
+        change::pointer cp = change::create(pp, list[j]);
+        cp->bind_existing();
         if (!all && !cp->is_a_branch())
         {
-            change_free(cp);
             continue;
         }
-        bp = pp->bind_branch(cp);
+        project *bp = pp->bind_branch(cp);
         hunt(bp, all, sh);
-        project_free(bp);
+        bp->free();
     }
 }
 

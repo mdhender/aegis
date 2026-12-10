@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,8 +24,8 @@
 
 
 void
-change_branch_change_add(change::pointer cp, long change_number,
-    int is_a_branch)
+change_branch_change_add(const change::pointer &cp, long change_number,
+    bool is_a_branch)
 {
     cstate_ty       *cstate_data;
     meta_type       *type_p;
@@ -37,7 +37,7 @@ change_branch_change_add(change::pointer cp, long change_number,
     // add it to the change list
     //
     trace(("change_branch_change_add(cp = %p, change_number = %ld)\n{\n",
-        cp, change_number));
+        cp.get(), change_number));
     cstate_data = cp->cstate_get();
     assert(cstate_data->branch);
     if (!cstate_data->branch->change)

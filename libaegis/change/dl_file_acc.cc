@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2011 Peter Miller
+// Copyright (C) 2011, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -36,7 +36,7 @@ change::download_files_accessable(void)
     case cstate_state_awaiting_integration:
         {
             change_become(this);
-            nstring devdir(change_development_directory_get(this, false));
+            nstring devdir(development_directory_get(false));
             change_become_undo(this);
 
             os_become_orig();
@@ -49,7 +49,7 @@ change::download_files_accessable(void)
     case cstate_state_being_integrated:
         {
             change_become(this);
-            nstring intdir(change_integration_directory_get(this, false));
+            nstring intdir(integration_directory_get(false));
             change_become_undo(this);
 
             os_become_orig();

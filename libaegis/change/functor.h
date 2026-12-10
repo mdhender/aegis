@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2012-2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -46,21 +46,21 @@ public:
       * \param cp
       *     The change to be operated upon.
       */
-    virtual void operator()(change::pointer cp) = 0;
+    virtual void operator()(const change::pointer &cp) = 0;
 
     /**
-      * The include_branches method is sued to determine whether or not
+      * The include_branches method is used to determine whether or not
       * the functor should also be invoked for branches, when performing
       * a recursive descent.
       */
-    bool include_branches() const { return include_branches_flag; }
+    bool include_branches(void) const { return include_branches_flag; }
 
     /**
       * The all_changes method is used to determine whether or not the
       * functor should be invoked for incomplete changes as well as
       * completed changes and branches.
       */
-    bool all_changes() const { return all_changes_flag; }
+    bool all_changes(void) const { return all_changes_flag; }
 
     /**
       * The earliest method is used to determine the earliest time of
@@ -69,7 +69,7 @@ public:
       * @returns
       *      time_t; the default implementation returns zero.
       */
-    virtual time_t earliest();
+    virtual time_t earliest(void);
 
     /**
       * The lastest method is used to determine the latest time of
@@ -78,7 +78,7 @@ public:
       * @returns
       *      time_t; the default implementation returns "now".
       */
-    virtual time_t latest();
+    virtual time_t latest(void);
 
     /**
       * The recurse_branches method may be used to determine whether to
@@ -88,7 +88,7 @@ public:
       *     bool; true if recursion is desired, false if not.
       *     The default implementation returns true.
       */
-    virtual bool recurse_branches();
+    virtual bool recurse_branches(void);
 
 protected:
     /**

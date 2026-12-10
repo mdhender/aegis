@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005, 2006, 2008, 2012 Peter Miller
+// Copyright (C) 2005, 2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -63,7 +63,7 @@ public:
     /**
       * The constructor.
       */
-    xml_text_reader(input &deeper, bool validate = false);
+    xml_text_reader(const input::pointer &deeper, bool validate = false);
 
     /**
       * The parse method is used to parse the given file.  Each element
@@ -171,7 +171,7 @@ private:
       * The deeper instance variable is used to remember the deeper
       * input stream which the XML parser will use to obtain its input.
       */
-    input deeper;
+    input::pointer deeper;
 
     /**
       * The reader instance variable is used to remember the location of

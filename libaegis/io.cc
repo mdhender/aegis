@@ -1,20 +1,19 @@
 //
-//	aegis - project change supervisor
-//	Copyright (C) 1991-1999, 2001-2006, 2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1991-1999, 2001-2006, 2008, 2014 Peter Miller
 //
-//	This program is free software; you can redistribute it and/or modify
-//	it under the terms of the GNU General Public License as published by
-//	the Free Software Foundation; either version 3 of the License, or
-//	(at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//	This program is distributed in the hope that it will be useful,
-//	but WITHOUT ANY WARRANTY; without even the implied warranty of
-//	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//	GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//	You should have received a copy of the GNU General Public License
-//	along with this program. If not, see
-//	<http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/ctype.h>
@@ -33,14 +32,14 @@ boolean_write(output::pointer fp, const char *name, bool this_thing, int show)
 {
     if (!this_thing)
     {
-	if (!show || type_enum_option_query())
-	    return;
+        if (!show || type_enum_option_query())
+            return;
     }
     if (name)
-	fp->fprintf("%s = ", name);
+        fp->fprintf("%s = ", name);
     fp->fputs(boolean_ename(this_thing));
     if (name)
-	fp->fputs(";\n");
+        fp->fputs(";\n");
 }
 
 
@@ -50,11 +49,11 @@ boolean_write_xml(output::pointer fp, const char *name, bool this_thing,
 {
     if (!this_thing)
     {
-	if (!show || type_enum_option_query())
-	    return;
+        if (!show || type_enum_option_query())
+            return;
     }
     if (!name)
-	name = "boolean";
+        name = "boolean";
     fp->fprintf("<%s>%s</%s>\n", name, boolean_ename(this_thing), name);
 }
 
@@ -63,20 +62,20 @@ void
 integer_write(output::pointer fp, const char *name, long this_thing, int show)
 {
     if (this_thing == INTEGER_NOT_SET && !show)
-	return;
+        return;
     if (name)
-	fp->fprintf("%s = ", name);
+        fp->fprintf("%s = ", name);
     if (name && !strcmp(name, "umask"))
-	fp->fprintf("0%lo", this_thing & 07777);
+        fp->fprintf("0%lo", this_thing & 07777);
     else
     {
-	if (this_thing == MAGIC_ZERO)
-    	    fp->fputs("ZERO");
-	else
-    	    fp->fprintf("%ld", this_thing);
+        if (this_thing == MAGIC_ZERO)
+            fp->fputs("ZERO");
+        else
+            fp->fprintf("%ld", this_thing);
     }
     if (name)
-	fp->fputs(";\n");
+        fp->fputs(";\n");
 }
 
 
@@ -85,18 +84,18 @@ integer_write_xml(output::pointer fp, const char *name, long this_thing,
     int show)
 {
     if (this_thing == INTEGER_NOT_SET && !show)
-	return;
+        return;
     if (!name)
-	name = "integer";
+        name = "integer";
     fp->fprintf("<%s>", name);
     if (!strcmp(name, "umask"))
-	fp->fprintf("0%lo", this_thing & 07777);
+        fp->fprintf("0%lo", this_thing & 07777);
     else
     {
-	if (this_thing == MAGIC_ZERO)
-    	    fp->fputs("0");
-	else
-    	    fp->fprintf("%ld", this_thing);
+        if (this_thing == MAGIC_ZERO)
+            fp->fputs("0");
+        else
+            fp->fprintf("%ld", this_thing);
     }
     fp->fprintf("</%s>\n", name);
 }
@@ -106,12 +105,12 @@ void
 real_write(output::pointer fp, const char *name, double this_thing, int show)
 {
     if (this_thing == REAL_NOT_SET && !show)
-	return;
+        return;
     if (name)
-	fp->fprintf("%s = ", name);
+        fp->fprintf("%s = ", name);
     fp->fprintf("%g", this_thing);
     if (name)
-	fp->fputs(";\n");
+        fp->fputs(";\n");
 }
 
 
@@ -120,9 +119,9 @@ real_write_xml(output::pointer fp, const char *name, double this_thing,
     int show)
 {
     if (this_thing == REAL_NOT_SET && !show)
-	return;
+        return;
     if (!name)
-	name = "real";
+        name = "real";
     fp->fprintf("<%s>%g</%s>\n", name, this_thing, name);
 }
 
@@ -131,9 +130,9 @@ void
 time_write(output::pointer fp, const char *name, time_t this_thing, int show)
 {
     if (this_thing == TIME_NOT_SET && !show)
-	return;
+        return;
     if (name)
-	fp->fprintf("%s = ", name);
+        fp->fprintf("%s = ", name);
 
     //
     // Time is always an arithmetic type, never a structure.
@@ -143,7 +142,7 @@ time_write(output::pointer fp, const char *name, time_t this_thing, int show)
     //
     fp->fprintf("%ld", (long)this_thing);
     if (name)
-	fp->fprintf("; /* %.24s */\n", ctime(&this_thing));
+        fp->fprintf("; /* %.24s */\n", ctime(&this_thing));
 }
 
 
@@ -152,16 +151,16 @@ time_write_xml(output::pointer fp, const char *name, time_t this_thing,
     int show)
 {
     if (this_thing == TIME_NOT_SET && !show)
-	return;
+        return;
     if (!name)
-	name = "time";
+        name = "time";
     fp->fprintf
     (
-	"<%s>%ld</%s> <!-- %.24s -->\n",
-	name,
-	(long)this_thing,
-	name,
-	ctime(&this_thing)
+        "<%s>%ld</%s> <!-- %.24s -->\n",
+        name,
+        (long)this_thing,
+        name,
+        ctime(&this_thing)
     );
 }
 
@@ -170,7 +169,7 @@ static void
 string_write(output::pointer fp, const char *name, const char *value)
 {
     if (name)
-	fp->fprintf("%s = ", name);
+        fp->fprintf("%s = ", name);
     fp->fputc('"');
 
     int nesting_depth = 0;
@@ -265,7 +264,7 @@ string_write(output::pointer fp, const char *name, const char *value)
     }
     fp->fputc('"');
     if (name)
-	fp->fputs(";\n");
+        fp->fputs(";\n");
 }
 
 
@@ -273,7 +272,7 @@ void
 string_write(output::pointer fp, const char *name, string_ty *this_thing)
 {
     if (!this_thing && name)
-	return;
+        return;
     string_write(fp, name, (this_thing ? this_thing->str_text : ""));
 }
 
@@ -290,12 +289,12 @@ void
 string_write_xml(output::pointer fp, const char *name, string_ty *this_thing)
 {
     if (!this_thing && name)
-	return;
+        return;
     if (!name)
-	name = "string";
+        name = "string";
     fp->fprintf("<%s>", name);
     if (this_thing)
-	fp->fputs_xml(this_thing);
+        fp->fputs_xml(this_thing);
     fp->fprintf("</%s>\n", name);
 }
 
@@ -304,7 +303,7 @@ void
 string_write_xml(output::pointer fp, const char *name, const nstring &value)
 {
     if (!name)
-	name = "string";
+        name = "string";
     fp->fprintf("<%s>", name);
     fp->fputs_xml(value);
     fp->fprintf("</%s>\n", name);
@@ -324,20 +323,20 @@ io_comment_append(sub_context_ty *scp, const char *fmt)
     // always in the C locale
     if (!scp)
     {
-	scp = sub_context_new();
-	s = subst_intl(scp, fmt);
-	sub_context_delete(scp);
+        scp = sub_context_new();
+        s = subst_intl(scp, fmt);
+        sub_context_delete(scp);
     }
     else
-	s = subst_intl(scp, fmt);
+        s = subst_intl(scp, fmt);
 
     wl.split(s, "\n", true);
     str_free(s);
-    for (k = wl.nstrings; k > 0; --k)
-	if (wl.string[k - 1]->str_length)
-    	    break;
+    for (k = wl.size(); k > 0; --k)
+        if (wl[k - 1]->str_length)
+            break;
     for (j = 0; j < k; ++j)
-	comment.push_back(wl.string[j]);
+        comment.push_back(wl[j]);
 }
 
 
@@ -346,11 +345,14 @@ io_comment_emit(output::pointer fp)
 {
     size_t          j;
 
-    if (!comment.nstrings)
-	return;
+    if (!comment.size())
+        return;
     fp->fputs("/*\n");
-    for (j = 0; j < comment.nstrings; ++j)
-	fp->fprintf("** %s\n", comment.string[j]->str_text);
+    for (j = 0; j < comment.size(); ++j)
+        fp->fprintf("** %s\n", comment[j]->str_text);
     fp->fputs("*/\n");
     comment.clear();
 }
+
+
+// vim: set ts=8 sw=4 et :

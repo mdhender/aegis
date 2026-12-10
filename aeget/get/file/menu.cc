@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -40,9 +40,9 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
     //
     html_header(0, cp);
     printf("<title>Project\n");
-    html_encode_string(project_name_get(cp->pp));
-    if (!cp->bogus)
-        printf(", Change %ld\n", magic_zero_decode(cp->number));
+    html_encode_string(project_name_get(cp->project_get()));
+    if (!cp->is_bogus())
+        printf(", Change %ld\n", cp->number_get_mzd());
     printf(", File ");
     html_encode_string(filename);
     printf("</title></head><body>\n");
@@ -61,24 +61,22 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
     // Make sure the file exists.
     //
     fstate_src_ty *src = 0;
-    if (!cp->bogus)
+    if (!cp->is_bogus())
     {
         src = cp->file_find(nstring(filename), view_path_first);
         if (!src)
         {
             printf("This file is not part of this change.\n");
-            if (cp->pp->file_find(filename, view_path_simple))
+            if (cp->project_get()->file_find(filename, view_path_simple))
             {
                 printf("You may like to see the ");
-                cp->bogus = 1;
-                emit_file_href(cp, filename, "menu");
-                cp->bogus = 0;
+                emit_file_href(cp, filename, "menu", true);
                 printf("project file menu</a> instead.\n");
             }
             else
             {
                 printf("It may be created by the build; ");
-                emit_file_href(cp, filename, 0);
+                emit_file_href(cp, filename, 0, false);
                 printf("if it exists</a> it is unmanaged.");
             }
 
@@ -91,12 +89,12 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
     }
     else
     {
-        src = cp->pp->file_find(filename, view_path_simple);
+        src = cp->project_get()->file_find(filename, view_path_simple);
         if (!src)
         {
             printf("This file is not controlled by Aegis.\n");
             printf("It may have been created by the build;\n");
-            emit_file_href(cp, filename, 0);
+            emit_file_href(cp, filename, 0, false);
             printf("if it exists</a> it is unmanaged.");
 
             //
@@ -117,12 +115,10 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
         printf("</tt><p>\n");
     }
 
-    if (!cp->bogus)
+    if (!cp->is_bogus())
     {
         printf("<dt>");
-        cp->bogus = 1;
-        emit_file_href(cp, filename, "menu");
-        cp->bogus = 0;
+        emit_file_href(cp, filename, "menu", true);
         printf("Project File</a><dd>\n");
         printf("This item directs you to the corresponding file menu\n");
         printf("for the project.\n");
@@ -150,7 +146,7 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
     }
 
     printf("<dt>");
-    emit_file_href(cp, filename, "activity");
+    emit_file_href(cp, filename, "activity", false);
     printf("File Activity</a><dd>\n");
     printf("This item will provide you with a listing of changes which\n");
     printf("are actively modifying this file.  The list includes who\n");
@@ -159,21 +155,18 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
     printf("all changes are listed against the file.\n");
 
     printf("<p><dt>");
-    emit_file_href(cp, filename, "conflict");
+    emit_file_href(cp, filename, "conflict", false);
     printf("File Conflict</a><dd>\n");
     printf("This item will provide you with a listing of changes which are\n");
     printf("actively modifying this file <strong>if</strong> more than\n");
     printf("<em>one</em> change is modifying the file.\n");
 
     printf("<p><dt>");
-    int hold_bogus = cp->bogus;
-    cp->bogus = 1;
-    emit_file_href(cp, filename, "file+history");
-    cp->bogus = hold_bogus;
+    emit_file_href(cp, filename, "file+history", true);
     printf("File History</a><dd>\n");
     printf("This item will provide you with a listing of all completed\n");
     printf("changes which affected this file in the past.  The\n");
-    emit_file_href(cp, filename, "file+history+detailed");
+    emit_file_href(cp, filename, "file+history+detailed", false);
     printf("detailed version</a> will take longer to generate.\n");
     printf("<p>\n");
     printf("For historical versions of this file, click on the\n");
@@ -181,7 +174,7 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
     printf("you to contents of the version of the file integrated\n");
     printf("for that change.\n");
 
-    if (cp->bogus)
+    if (cp->is_bogus())
     {
         if (src->deleted_by)
         {
@@ -193,7 +186,7 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
         else
         {
             printf("<p><dt>");
-            emit_file_href(cp, filename, 0);
+            emit_file_href(cp, filename, 0, false);
             printf("Baseline</a><dd>\n");
             printf("This item gives access to the file contents as it\n");
             printf("exists in the curremt project baseline.\n");
@@ -222,9 +215,7 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
         default:
 #endif
             printf("<p><dt>");
-            cp->bogus = 1;
-            emit_file_href(cp, filename, 0);
-            cp->bogus = 0;
+            emit_file_href(cp, filename, 0, true);
             printf("Baseline</a><dd>\n");
             printf("This item will show you the contents of the file in\n");
             printf("the project baseline, the <strong>current</strong>\n");
@@ -233,10 +224,10 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
         }
     }
 
-    if (cp->bogus || cp->is_completed())
+    if (cp->is_bogus() || cp->is_completed())
     {
         printf("<p><dt>");
-        emit_file_href(cp, filename, "diff+detailed");
+        emit_file_href(cp, filename, "diff+detailed", false);
         printf("Differences</a><dd>\n");
         printf("This item will show you a grid of historical\n");
         printf("file versions, allowing you to obtain diff(1)\n");
@@ -252,9 +243,9 @@ get_file_menu(change::pointer cp, string_ty *filename, string_list_ty *)
     printf("<hr>\n");
     printf("<p align=center class=\"navbar\">[\n");
     printf("<a href=\"%s/\">Project List</a> |\n", http_script_name());
-    emit_project_href(cp->pp, "menu");
+    emit_project_href(cp->project_get(), "menu");
     printf("Project Menu</a> |\n");
-    if (!cp->bogus)
+    if (!cp->is_bogus())
     {
         emit_change_href(cp, "menu");
         printf("Change Menu</a> |\n");

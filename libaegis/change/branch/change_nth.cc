@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001, 2003-2008, 2012 Peter Miller
+//      Copyright (C) 2001, 2003-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,12 +24,12 @@
 
 
 int
-change_branch_change_nth(change::pointer cp, long n, long *cnp)
+change_branch_change_nth(const change::pointer &cp, long n, long *cnp)
 {
     cstate_ty       *cstate_data;
     cstate_branch_change_list_ty *lp;
 
-    trace(("change_branch_change_nth(cp = %p, n = %ld)\n{\n", cp, n));
+    trace(("change_branch_change_nth(cp = %p, n = %ld)\n{\n", cp.get(), n));
     cstate_data = cp->cstate_get();
     assert(cstate_data->branch);
     if (!cstate_data->branch->change)

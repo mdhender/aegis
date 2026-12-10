@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2000, 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2000, 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -36,11 +36,11 @@ run_test_command(change::pointer cp, user_ty::pointer up, string_ty *filename,
     const nstring_list &variable_assignments)
 {
     trace(("run_test_command(cp = %p, up = %p, filename = %s, "
-        "dir = %s, inp = %d, the_command = %s, bl = %d)\n{\n", cp,
+        "dir = %s, inp = %d, the_command = %s, bl = %d)\n{\n", cp.get(),
         up.get(), nstring(filename).quote_c().c_str(),
         nstring(dir).quote_c().c_str(), inp,
         nstring(the_command).quote_c().c_str(), bl));
-    assert(cp->reference_count >= 1);
+    assert(cp->valid());
     sub_context_ty sc;
     sc.var_set_string("File_Name", filename);
 
@@ -51,10 +51,10 @@ run_test_command(change::pointer cp, user_ty::pointer up, string_ty *filename,
     sc.var_set_string("VARiables", var.unsplit());
     sc.var_append_if_unused("VARiables");
 
-    if (bl && !cp->bogus)
+    if (bl && !cp->is_bogus())
     {
         nstring_list spbl;
-        cp->pp->search_path_get(spbl, false);
+        cp->project_get()->search_path_get(spbl, false);
         nstring s = spbl.unsplit(":");
         sc.var_set_string("Search_Path_Executable", s);
         sc.var_override("Search_Path_Executable");
@@ -79,10 +79,10 @@ change_run_test_command(change::pointer cp, user_ty::pointer up,
     const nstring_list &variable_assignments)
 {
     trace(("change_run_test_command(cp = %p, up = %p, filename = %s, "
-        "dir = %s, inp = %d, bl = %d)\n{\n", cp,
+        "dir = %s, inp = %d, bl = %d)\n{\n", cp.get(),
         up.get(), nstring(filename).quote_c().c_str(),
         nstring(dir).quote_c().c_str(), inp, bl));
-    assert(cp->reference_count >= 1);
+    assert(cp->valid());
     pconf_ty *pconf_data = change_pconf_get(cp, 0);
     assert(pconf_data);
     string_ty *the_command = pconf_data->test_command;
@@ -111,13 +111,13 @@ change_run_development_test_command(change::pointer cp, user_ty::pointer up,
     const nstring_list &variable_assignments)
 {
     trace(("change_run_development_test_command(cp = %p, up = %p, "
-        "filename = %s, dir = %s, inp = %d, bl = %d)\n{\n", cp,
+        "filename = %s, dir = %s, inp = %d, bl = %d)\n{\n", cp.get(),
         up.get(), nstring(filename).quote_c().c_str(),
         nstring(dir).quote_c().c_str(), inp, bl));
     pconf_ty        *pconf_data;
     string_ty       *the_command;
 
-    assert(cp->reference_count >= 1);
+    assert(cp->valid());
     pconf_data = change_pconf_get(cp, 0);
     assert(pconf_data);
     the_command = pconf_data->development_test_command;

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2005, 2006, 2008, 2012 Peter Miller
+//      Copyright (C) 2005, 2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
   * a version extracted from a Simple Version Tool archive.
   */
 class input_svt_checkout:
-    public input_ty
+    public input
 {
 public:
     /**
@@ -36,7 +36,33 @@ public:
     virtual ~input_svt_checkout();
 
     /**
+      * The create class method is used to create new dynamically
+      * allocated instances of this class.
+      *
+      * @param filename
+      *     The name of the history file being manipulated
+      * @param version
+      *     The version to checkout.
+      */
+    static pointer create(const nstring &filename, const nstring &version);
+
+protected:
+    // See base class for socumentation.
+    nstring name(void);
+
+    // See base class for socumentation.
+    ssize_t read_inner(void *data, size_t nbytes);
+
+    // See base class for socumentation.
+    off_t length(void);
+
+    // See base class for socumentation.
+    off_t ftell_inner(void);
+
+private:
+    /**
       * The constructor.
+      * It is private on pupose, use the #create vlass method instead.
       *
       * @param filename
       *     The name of the history file being manipulated
@@ -45,23 +71,10 @@ public:
       */
     input_svt_checkout(const nstring &filename, const nstring &version);
 
-    // See base class for socumentation.
-    nstring name();
-
-    // See base class for socumentation.
-    ssize_t read_inner(void *data, size_t nbytes);
-
-    // See base class for socumentation.
-    off_t length();
-
-    // See base class for socumentation.
-    off_t ftell_inner();
-
-private:
-    input src1_p;
-    input src2_p;
-    input src3_p;
-    input src4_p;
+    input::pointer src1_p;
+    input::pointer src2_p;
+    input::pointer src3_p;
+    input::pointer src4_p;
     off_t pos;
 
     /**

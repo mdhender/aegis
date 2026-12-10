@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2006-2012 Peter Miller;
+// Copyright (C) 2006-2012, 2014 Peter Miller;
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License, version 3, as
@@ -65,14 +65,14 @@ check_state(change::pointer cp)
     switch (csp->state)
     {
     case cstate_state_being_integrated:
-        d = change_integration_directory_get(cp, 0);
+        d = cp->integration_directory_get(false);
         break;
 
     case cstate_state_awaiting_review:
     case cstate_state_awaiting_integration:
     case cstate_state_being_reviewed:
     case cstate_state_being_developed:
-        d = change_development_directory_get(cp, 0);
+        d = cp->development_directory_get(0);
         break;
 
     default:

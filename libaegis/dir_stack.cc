@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2006, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 2002-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -44,9 +44,9 @@ dir_stack_find(string_list_ty *stack, size_t start_pos, string_ty *path,
     trace(("dir_stack_find(path = \"%s\")\n{\n", path->str_text));
     if (!st)
         st = &bogus;
-    for (j = start_pos; j < stack->nstrings; ++j)
+    for (j = start_pos; j < stack->size(); ++j)
     {
-        dir = stack->string[j];
+        dir = (*stack)[j];
         resolved_path = os_path_cat(dir, path);
 
 #ifdef S_IFLNK
@@ -168,9 +168,9 @@ dir_stack_readdir(string_list_ty *stack, string_ty *path,
 
     trace(("dir_stack_readdir(path = \"%s\")\n{\n", path->str_text));
     result->clear();
-    for (j = 0; j < stack->nstrings; ++j)
+    for (j = 0; j < stack->size(); ++j)
     {
-        dir = stack->string[j];
+        dir = (*stack)[j];
         s = os_path_cat(dir, path);
         trace(("s = \"%s\";\n", s->str_text));
         if (read_whole_dir__wla(s->str_text, result))
@@ -222,9 +222,9 @@ dir_stack_walk(string_list_ty *stack, string_ty *path,
             string_list_ty wl;
             dir_stack_readdir(stack, path, &wl);
             trace(("mark\n"));
-            for (size_t j = 0; j < wl.nstrings; ++j)
+            for (size_t j = 0; j < wl.size(); ++j)
             {
-                s = os_path_cat(path, wl.string[j]);
+                s = os_path_cat(path, wl[j]);
                 trace(("s = \"%s\";\n", s->str_text));
                 dir_stack_walk(stack, s, callback, arg, ignore_symlinks);
                 str_free(s);
@@ -267,9 +267,9 @@ dir_stack_relative(string_list_ty *stack, string_ty *path)
     string_ty       *s;
 
     trace(("dir_stack_relative(path = \"%s\")\n{\n", path->str_text));
-    for (j = 0; j < stack->nstrings; ++j)
+    for (j = 0; j < stack->size(); ++j)
     {
-        s = os_below_dir(stack->string[j], path);
+        s = os_below_dir((*stack)[j], path);
         if (s)
         {
             trace(("return \"%s\";\n", s->str_text));

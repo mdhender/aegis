@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -148,7 +148,7 @@ get_project_progress(project *pp, string_ty *, string_list_ty *modifier_p)
     //
     // Emit page title.
     //
-    html_header(pp, 0);
+    html_header(pp, change::pointer());
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
     printf("Progress Histogram");
@@ -166,7 +166,7 @@ get_project_progress(project *pp, string_ty *, string_list_ty *modifier_p)
     //
     // Emit page header.
     //
-    html_header_ps(pp, 0);
+    html_header_ps(pp, change::pointer());
     printf("<h1 align=center>");
     emit_project(pp);
     printf(",<br>\n");
@@ -204,8 +204,8 @@ get_project_progress(project *pp, string_ty *, string_list_ty *modifier_p)
         long change_number = 0;
         if (!project_change_nth(pp, m, &change_number))
             break;
-        change::pointer cp = change_alloc(pp, change_number);
-        change_bind_existing(cp);
+        change::pointer cp = change::create(pp, change_number);
+        cp->bind_existing();
         cstate_ty *cstate_data = cp->cstate_get();
 
         assert(cstate_data->history);
@@ -270,7 +270,6 @@ get_project_progress(project *pp, string_ty *, string_list_ty *modifier_p)
                 break;
             }
         }
-        change_free(cp);
     }
 
     //
@@ -477,7 +476,7 @@ get_project_progress(project *pp, string_ty *, string_list_ty *modifier_p)
     //
     // Emit page footer.
     //
-    html_footer(pp, 0);
+    html_footer(pp, change::pointer());
 }
 
 

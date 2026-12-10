@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2002, 2004-2008, 2012 Peter Miller
+// Copyright (C) 2001, 2002, 2004-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -21,28 +21,27 @@
 #include <common/ac/stdio.h>
 
 #include <common/quit.h>
-#include <common/stracc.h>
-#include <common/str.h>
+#include <common/nstring/accumulator.h>
 #include <common/symtab.h>
 #include <libaegis/fopen_nfs.h>
-#include <libaegis/input/file_text.h>
+#include <libaegis/input/file.h>
 #include <libaegis/sub.h>
 
 #include <aeimport/format/sccs/lex.h>
 #include <aeimport/format/sccs/gram.yacc.h> // needs to be after <common/str.h>
 
-static input ip;
-static int      error_count;
-static int      start_of_line;
-static stracc_t getch_line_buffer;
-static size_t   getch_line_pos;
+static input::pointer ip;
+static int error_count;
+static bool start_of_line;
+static nstring_accumulator getch_line_buffer;
+static size_t getch_line_pos;
 
 
 void
-sccs_lex_open(string_ty *fn)
+sccs_lex_open(const nstring &fn)
 {
-    ip = input_file_text_open(fn);
-    start_of_line = 1;
+    ip = input_file::open_text(fn);
+    start_of_line = true;
 }
 
 
@@ -51,28 +50,27 @@ sccs_lex_close(void)
 {
     if (error_count)
         quit(1);
-    ip.close();
+    ip.reset();
 }
 
 
 static void
-sccs_lex_error(sub_context_ty *scp, const char *s)
+sccs_lex_error(sub_context_ty *scp, const  nstring &s)
 {
-    string_ty       *msg;
-
-    msg = subst_intl(scp, s);
+    assert(scp);
+    change::pointer cp;
+    nstring msg = scp->substitute(cp, s);
 
     // re-use substitution context
-    sub_var_set_string(scp, "MeSsaGe", msg);
-    sub_var_set_string(scp, "File_Name", ip->name());
-    error_intl(scp, i18n("$filename: $message"));
-    str_free(msg);
+    scp->var_set_string("MeSsaGe", msg);
+    scp->var_set_string("File_Name", ip->name());
+    scp->error_intl(i18n("$filename: $message"));
 
     if (++error_count >= 20)
     {
         // re-use substitution context
-        sub_var_set_string(scp, "File_Name", ip->name());
-        fatal_intl(scp, i18n("$filename: too many errors"));
+        scp->var_set_string("File_Name", ip->name());
+        scp->fatal_intl(i18n("$filename: too many errors"));
     }
 }
 
@@ -80,26 +78,21 @@ sccs_lex_error(sub_context_ty *scp, const char *s)
 void
 format_sccs_gram_error(const char *s)
 {
-    sub_context_ty  *scp;
-
-    scp = sub_context_new();
-    sccs_lex_error(scp, s);
-    sub_context_delete(scp);
+    sub_context_ty sc;
+    sccs_lex_error(&sc, s);
 }
 
 
 static int
 getch(void)
 {
-    int             c;
-
     if (getch_line_pos >= getch_line_buffer.size())
     {
         getch_line_buffer.clear();
         getch_line_pos = 0;
         for (;;)
         {
-            c = ip->getch();
+            int c = ip->getch();
             if (c < 0)
             {
                 if (getch_line_buffer.empty())
@@ -112,7 +105,7 @@ getch(void)
         }
     }
     start_of_line = !getch_line_pos;
-    c = getch_line_buffer[getch_line_pos++];
+    int c = getch_line_buffer[getch_line_pos++];
     return c;
 }
 
@@ -134,12 +127,10 @@ ungetch(int c)
 int
 format_sccs_gram_lex(void)
 {
-    static stracc_t buffer;
-    int             c;
-
+    static nstring_accumulator buffer;
     for (;;)
     {
-        c = getch();
+        int c = getch();
         if (c == EOF)
             return 0;
 
@@ -157,7 +148,7 @@ format_sccs_gram_lex(void)
                     if (c == EOF)
                         break;
                 }
-                yylval.lv_string = buffer.mkstr();
+                yylval.lv_string = new nstring(buffer.mkstr());
                 return TEXTLINE;
             }
 
@@ -184,7 +175,7 @@ format_sccs_gram_lex(void)
                     }
                     buffer.push_back(c);
                 }
-                yylval.lv_string = buffer.mkstr();
+                yylval.lv_string = new nstring(buffer.mkstr());
                 return COMMENT;
 
             case 'd':
@@ -260,7 +251,7 @@ format_sccs_gram_lex(void)
                 break;
             }
         }
-        yylval.lv_string = buffer.mkstr();
+        yylval.lv_string = new nstring(buffer.mkstr());
         return STRING;
     }
 }

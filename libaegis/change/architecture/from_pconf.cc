@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001, 2003-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2001, 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -22,12 +22,11 @@
 
 
 void
-change_architecture_from_pconf(change::pointer cp)
+change_architecture_from_pconf(const change::pointer &cp)
 {
     pconf_ty        *pconf_data;
     size_t          j;
 
-    assert(cp->reference_count >= 1);
     pconf_data = change_pconf_get(cp, 0);
     change_architecture_clear(cp);
     for (j = 0; j < pconf_data->architecture->length; ++j)

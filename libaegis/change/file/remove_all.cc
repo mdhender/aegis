@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -26,7 +26,7 @@
 void
 change_file_remove_all(change::pointer cp)
 {
-    trace(("change_file_remove_all(cp = %p)\n{\n", cp));
+    trace(("change_file_remove_all(cp = %p)\n{\n", cp.get()));
     fstate_ty *fstate_data = cp->fstate_get();
     assert(fstate_data->src);
     assert(cp->fstate_stp);

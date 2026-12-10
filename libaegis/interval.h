@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1993, 1995, 2002, 2004-2006, 2008, 2012 Peter Miller
+// Copyright (C) 1991-1993, 1995, 2002, 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
 
 /**
   * The interval class is used to represent disjoint intervals of an
-  * integer type.  The expected interval arithmtic operators (union,
+  * integer type.  The expected interval arithmetic operators (union,
   * intersect and difference) are supported.
   */
 class interval
@@ -62,6 +62,8 @@ public:
       */
     interval(data_t first, data_t last);
 
+    interval(data_t first_and_last);
+
     /**
       * The assignment operator.
       */
@@ -71,13 +73,13 @@ public:
       * The valid method is used when debugging, to ensure that the
       * interval's internal state is self-consistent.
       */
-    bool valid() const;
+    bool valid(void) const;
 
     /**
       * The clear method is used to discard all contents of the
       * interval.  It will be empty on return.
       */
-    void clear();
+    void clear(void);
 
     /**
       * The addition operator is used to calculate the union of two
@@ -126,11 +128,11 @@ public:
       */
     bool member(data_t datum) const;
 
-    void scan_begin();
+    void scan_begin(void);
 
     bool scan_next(data_t &datum);
 
-    void scan_end();
+    void scan_end(void);
 
     /**
       * The empty method is used to determine whether or not the
@@ -139,7 +141,7 @@ public:
       * @return
       *     bool; true if the interval is emoty, false if not.
       */
-    bool empty() const { return (length == 0); }
+    bool empty(void) const { return (length == 0); }
 
     /**
       * The first member is used to obtain the value of the first value
@@ -149,7 +151,7 @@ public:
       *     the result is undefined if the interval is empty (assertion
       *     failure when debug enable)
       */
-    data_t first() const;
+    data_t first(void) const;
 
     /**
       * The last member is used to obtain the value of the last value in
@@ -159,7 +161,7 @@ public:
       *     the result is undefined if the interval is empty (assertion
       *     failure when debug enable)
       */
-    data_t last() const;
+    data_t last(void) const;
 
     /**
       * The second_last member is used to obtain the value of the first
@@ -169,7 +171,7 @@ public:
       *     the result is undefined if the interval is empty (assertion
       *     failure when debug enable)
       */
-    data_t second_last() const;
+    data_t second_last(void) const;
 
 private:
     size_t length;
@@ -181,16 +183,16 @@ private:
     /**
       * The append method is used to add another datum to the data.  It
       * shall always be called in pairs.  The first of every pair will
-      * result in an internal state which fails the valid() test.
+      * result in an internal state which fails the valid(void) test.
       */
     void append(data_t datum);
 
     /**
       * The normalize method is used to restore the interval to a
-      * valid() state after calculating a union, intersection or
+      * valid(void) state after calculating a union, intersection or
       * difference.
       */
-    void normalize();
+    void normalize(void);
 };
 
 #endif // LIBAEGIS_INTERVAL_H

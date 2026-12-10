@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2011, 2012 Peter Miller
+// Copyright (C) 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -35,7 +35,7 @@ change_functor_date_version::change_functor_date_version(nstring_list &arg) :
 
 
 void
-change_functor_date_version::operator()(change::pointer cp)
+change_functor_date_version::operator()(const change::pointer &cp)
 {
     time_t when = cp->completion_timestamp();
     struct tm *tmp = gmtime(&when);

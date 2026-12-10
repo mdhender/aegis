@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -21,13 +21,12 @@
 
 #include <common/trace.h>
 #include <libaegis/change.h>
-#include <libaegis/change/architecture/find_variant.h>
 
 
 void
 change_test_time_set(change::pointer cp, time_t when)
 {
-    trace(("change_test_time_set(cp = %p, when = %ld)\n{\n", cp, when));
+    trace(("change_test_time_set(cp = %p, when = %ld)\n{\n", cp.get(), when));
     change_test_time_set(cp, change_architecture_name(cp, 1), when);
     trace(("}\n"));
 }
@@ -38,10 +37,7 @@ void
 change_test_time_set(change::pointer cp, string_ty *variant, time_t when)
 {
     trace(("change_test_time_set(cp = %p, variant = \"%s\", when = %ld)\n"
-        "{\n", cp, variant->str_text, (long)when));
-
-    trace(("change_test_time_set(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
+        "{\n", cp.get(), variant->str_text, (long)when));
     pconf_ty *pconf_data = change_pconf_get(cp, 1);
     cstate_ty *cstate_data = cp->cstate_get();
     // set the test_time in the change state - no matter what

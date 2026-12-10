@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008 Peter Miller
+// Copyright (C) 2008, 2013, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -26,12 +26,12 @@ change_identifier_subset::get_bogus_cp()
 {
     if (!cp)
     {
-        if (set())
+        if (is_set())
             list_change_inappropriate();
-        cp = change_alloc(get_pp(), project_next_change_number(get_pp(), 1));
-        change_bind_new(cp);
-        change_architecture_from_pconf(cp);
-        cp->bogus = 1;
+        cp = change::create_bogus(get_pp());
     }
     return cp;
 }
+
+
+// vim: set ts=8 sw=4 et :

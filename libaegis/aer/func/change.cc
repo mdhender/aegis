@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1994, 2000, 2003-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 1994, 2000, 2003-2008, 2011-2013 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -129,7 +129,7 @@ rpt_func_change_number_set::run(const rpt_expr::pointer &, size_t,
     rpt_value::pointer *) const
 {
     assert(cidp);
-    return rpt_value_boolean::create(cidp->set());
+    return rpt_value_boolean::create(cidp->is_set());
 }
 
 

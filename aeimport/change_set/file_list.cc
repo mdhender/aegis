@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2002, 2004-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2001, 2002, 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -23,75 +23,70 @@
 #include <aeimport/change_set/file_list.h>
 
 
-change_set_file_list_ty::change_set_file_list_ty() :
-    length(0),
-    maximum(0),
-    item(0)
+change_set_file_list::change_set_file_list()
 {
 }
 
 
-change_set_file_list_ty::~change_set_file_list_ty()
+change_set_file_list::~change_set_file_list()
 {
-    clear();
-    if (item)
-        delete item;
-    item = 0;
-    maximum = 0;
 }
 
-
-#ifdef DEBUG
 
 void
-change_set_file_list_ty::validate()
+change_set_file_list::validate(void)
     const
 {
-    assert(length <= maximum);
-    assert(!item == !maximum);
-    for (size_t j = 0; j < length; ++j)
-        item[j]->validate();
+    assert(valid());
 }
 
-#endif
+
+bool
+change_set_file_list::valid(void)
+    const
+{
+    if (!this)
+        return false;
+    for
+    (
+        content_t::const_iterator it = content.begin();
+        it != content.end();
+        ++it
+    )
+    {
+        if (!it->valid())
+            return false;
+    }
+    return true;
+}
 
 
 void
-change_set_file_list_ty::push_back(change_set_file_ty *csfp)
+change_set_file_list::push_back(const change_set_file &csf)
 {
     //
     // If we already have the file, just update the edit number.
     //
-    for (size_t j = 0; j < length; ++j)
+    // FIXME: would a std::map be faster?
+    //                or a symtab<> ?
+    //
+    for (content_t::iterator it = content.begin(); it != content.end(); ++it)
     {
-        change_set_file_ty *csfp2 = item[j];
-        if (str_equal(csfp->filename, csfp2->filename))
+        if (it->filename == csf.filename)
         {
-            csfp2->merge(*csfp);
-            delete csfp;
+            it->merge(csf);
             return;
         }
     }
 
-    if (length >= maximum)
-    {
-        size_t new_maximum = maximum * 2 + 4;
-        change_set_file_ty **new_item = new change_set_file_ty * [new_maximum];
-        for (size_t k = 0; k < length; ++k)
-            new_item[k] = item[k];
-        delete item;
-        maximum = new_maximum;
-        item = new_item;
-    }
-    item[length++] = csfp;
+    content.push_back(csf);
 }
 
 
 void
-change_set_file_list_ty::clear()
+change_set_file_list::clear(void)
 {
-    while (length)
-        delete item[--length];
+    content.clear();
 }
 
 

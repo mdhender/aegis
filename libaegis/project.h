@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1992-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1992-1999, 2001-2008, 2011-2014 Peter Miller
 // Copyright (C) 2007, 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -55,18 +55,20 @@ public:
       */
     typedef project *pointer;
 
+private:
     /**
       * The destructor.
       *
       * It is not virtual; thou shalt not derive fron this class.
       *
       * @note
-      *     Eventually this method will be private, to ensure the
-      *     reference counting always works.  The correct method is to
-      *     call the project_free function.
+      *     This method is private, to ensure the reference counting
+      *     always works.  The correct way to release a reference is to
+      *     call the #project::free method.
       */
     ~project();
 
+public:
     /**
       * The constructor.
       *
@@ -142,7 +144,7 @@ public:
       * @param bp
       *     The change corresponding to the project of interest.
       */
-    project *bind_branch(change::pointer bp);
+    project *bind_branch(const change::pointer &bp);
 
     /**
       * The bind_existing method is used to bind a newly created project
@@ -202,7 +204,6 @@ public:
       *
       * @returns
       *     pointer to change object;
-      *     DO NOT change_free() or delete it.
       */
     change::pointer change_get(void);
 
@@ -226,14 +227,12 @@ public:
       * @returns
       *     a string; use str_free when you are done with.
       */
-    string_ty *change_path_get(long change_number);
+    nstring change_path_get(long change_number);
 
     void
-    change_reset()
+    change_reset(void)
     {
-        change::pointer tmp = pcp;
-        pcp = 0;
-        change_free(tmp);
+        pcp.reset();
     }
 
     /**
@@ -263,6 +262,12 @@ public:
       * gid of the project directory.
       */
     void copy_the_owner(project *pp);
+
+    /**
+      * The copy method is to make a copy of the project object,
+      * it is a reference counted shallow copy.
+      */
+    project *copy(void);
 
     /**
       * the copyright_years_slurp method is used to determine the range
@@ -331,6 +336,12 @@ public:
       *     The base-relative name of the file to search for.
       */
     bool file_exists(const nstring &filename);
+
+    /**
+      * The free method is used to release a reference to the project.
+      * It takes care of the reference counting.
+      */
+    void free(void);
 
     /**
       * The file_find method is used to find the state information of
@@ -479,6 +490,18 @@ public:
       *     pointer to file mete-data, or NULL if beyond end of list
       */
     fstate_src_ty *file_nth(size_t n, view_path_ty as_view_path);
+
+    /**
+      * The file_version_path method is used to obtain a file path that
+      * contains the source of the file referenced by the given meta-data.
+      *
+      * @param src
+      *     Meta data of the file in question.  Contains uuid and version info.
+      * @param unlink_flag
+      *     This is set to true on return for files that need to be
+      *     unlinked when done with (i.e. historical versions).
+      */
+    string_ty *file_version_path(fstate_src_ty *src, bool &unlink_flag);
 
     /**
       * The find_branch method is used to locate the branch with the
@@ -645,7 +668,7 @@ public:
       * project.
       *
       * @returns
-      *     pointer to project; do not delete or project_free
+      *     pointer to project; do not delete or project::free
       */
     project *parent_get() { return (parent ? parent : this); }
 
@@ -720,6 +743,15 @@ public:
       */
     project *trunk_get();
 
+    /**
+      * The top_path_get method is used to obtain the absolute path of
+      * the projet direvtory, the one above "baseline".
+      *
+      * @param resolve
+      *     Whether or not to expand synbolic links within paths.
+      */
+    nstring top_path_get(bool resolve);
+
     // ----------  U ------------------------------------------------------
     // ----------  V  ------------------------------------------------------
     // ----------  W  ------------------------------------------------------
@@ -740,10 +772,13 @@ public:
       */
     int umask_get();
 
-public: // during transition
-    long            reference_count;
-
 private:
+    /**
+      * The reference_count instance variable isd used to remember the
+      * numer of references to this data struvture have been registered.
+      */
+    long reference_count;
+
     /**
       * The name instance variable is used to remember the name of this
       * project.
@@ -948,45 +983,7 @@ private:
 
 project *project_alloc(string_ty *name);
 
-inline DEPRECATED void
-project_bind_existing(project *pp)
-{
-    pp->bind_existing();
-}
-
-inline DEPRECATED bool
-project_bind_existing_errok(project *pp)
-{
-    return pp->bind_existing_errok();
-}
-
-inline DEPRECATED project *
-project_bind_branch(project *ppp, change::pointer bp)
-{
-    return ppp->bind_branch(bp);
-}
-
-inline DEPRECATED void
-project_bind_new(project *pp)
-{
-    pp->bind_new();
-}
-
 void project_list_get(struct string_list_ty *);
-
-inline DEPRECATED void
-project_list_inner(struct string_list_ty *result, project *pp)
-{
-    pp->list_inner(*result);
-}
-
-inline DEPRECATED project *
-project_find_branch(project *pp, const char *number)
-{
-    return pp->find_branch(number);
-}
-
-void project_free(project *);
 
 inline nstring
 project_name_get(project *pp)
@@ -996,20 +993,7 @@ project_name_get(project *pp)
 
 project *project_copy(project *);
 
-inline DEPRECATED change::pointer
-project_change_get(project *pp)
-{
-    return pp->change_get();
-}
-
-inline DEPRECATED string_ty *
-project_home_path_get(project *pp)
-{
-    return pp->home_path_get();
-}
-
 string_ty *project_Home_path_get(project *);
-string_ty *project_top_path_get(project *, int);
 
 /**
   * The project_rss_path_get function is used to get the path of the RSS
@@ -1024,24 +1008,6 @@ string_ty *project_top_path_get(project *, int);
   */
 nstring project_rss_path_get(project *pp, bool resolve = false);
 
-inline DEPRECATED void
-project_home_path_set(project *pp, string_ty *dir)
-{
-    pp->home_path_set(dir);
-}
-
-inline DEPRECATED string_ty *
-project_baseline_path_get(project *pp, bool resolve = false)
-{
-    return pp->baseline_path_get(resolve);
-}
-
-inline DEPRECATED string_ty *
-project_history_path_get(project *pp)
-{
-    return pp->history_path_get();
-}
-
 /**
   * The project_history_filename_get function is used to determine the
   * absolute path pf the file used to contain the history of the given file.
@@ -1052,46 +1018,7 @@ project_history_path_get(project *pp)
   */
 string_ty *project_history_filename_get(project *, struct fstate_src_ty *);
 
-inline DEPRECATED string_ty *
-project_info_path_get(project *pp)
-{
-    return pp->info_path_get();
-}
-
-inline DEPRECATED string_ty *
-project_changes_path_get(project *pp)
-{
-    return pp->changes_path_get();
-}
-
-DEPRECATED
-string_ty *project_change_path_get(project *, long);
-
-inline DEPRECATED string_ty *
-project_pstate_path_get(project *pp)
-{
-    return pp->pstate_path_get();
-}
-
-inline DEPRECATED pstate_ty *
-project_pstate_get(project *pp)
-{
-    return pp->pstate_get();
-}
-
-inline DEPRECATED void
-project_pstate_write(project *pp)
-{
-    pp->pstate_write();
-}
-
 void project_pstate_write_top(project *);
-
-inline DEPRECATED void
-project_pstate_lock_prepare(project *pp)
-{
-    pp->pstate_lock_prepare();
-}
 
 void project_pstate_lock_prepare_top(project *);
 void project_baseline_read_lock_prepare(project *);
@@ -1106,18 +1033,6 @@ void project_change_delete(project *, long);
 int project_change_number_in_use(project *, long);
 nstring project_version_short_get(project *);
 nstring project_version_get(project *);
-
-inline DEPRECATED int
-project_uid_get(project *pp)
-{
-    return pp->uid_get();
-}
-
-inline DEPRECATED int
-project_gid_get(project *pp)
-{
-    return pp->gid_get();
-}
 
 user_ty::pointer project_user(project *);
 void project_become(project *);
@@ -1139,9 +1054,18 @@ void project_develop_end_action_set(project *, int);
 bool project_protect_development_directory_get(project *);
 void project_protect_development_directory_set(project *, bool);
 
-int break_up_version_string(const char *, long *, int, int *, int);
-void extract_version_from_project_name(string_ty **, long *, int, int *);
+int break_up_version_string(const char *text, long *buf, size_t buflen_max,
+    size_t &buflen, bool leading_punct);
+
+void extract_version_from_project_name(string_ty **name, long *buf,
+    size_t buflen_max, size_t &sbuflen);
+
+void extract_version_from_project_name(nstring &name, long *buf,
+    size_t buflen_max, size_t &buflen);
+
 int project_name_ok(string_ty *);
+
+bool project_name_ok(const nstring &name);
 
 pconf_ty *project_pconf_get(project *);
 
@@ -1168,12 +1092,6 @@ pconf_ty *project_pconf_get(project *);
   */
 project *project_new_branch(project *pp, user_ty::pointer up,
     long change_number, string_ty *topdir = 0, string_ty *reason = 0);
-
-inline DEPRECATED void
-project_file_list_invalidate(project *pp)
-{
-    pp->file_list_invalidate();
-}
 
 string_ty *project_brief_description_get(project *);
 

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2002-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2002-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -27,7 +27,8 @@
 
 
 string_ty *
-change_development_directory_template(change::pointer cp, user_ty::pointer up)
+change_development_directory_template(const change::pointer &cp,
+    user_ty::pointer up)
 {
     pconf_ty    *pconf_data;
 
@@ -35,7 +36,7 @@ change_development_directory_template(change::pointer cp, user_ty::pointer up)
     // Get the project config file.  Don't insist that it exists,
     // because it will not for the first change.
     //
-    assert(cp->reference_count >= 1);
+    assert(cp->valid());
     pconf_data = change_pconf_get(cp, 0);
     assert(pconf_data->new_test_filename);
 
@@ -44,7 +45,7 @@ change_development_directory_template(change::pointer cp, user_ty::pointer up)
     // (By putting them all in the one place, it's easier to backup
     // a whole project.)
     //
-    nstring ddd(project_default_development_directory_get(cp->pp));
+    nstring ddd(project_default_development_directory_get(cp->project_get()));
 
     //
     // If the user did not give the directory to use,
@@ -54,7 +55,7 @@ change_development_directory_template(change::pointer cp, user_ty::pointer up)
     //
     if (!ddd)
     {
-        ddd = up->default_development_directory(cp->pp);
+        ddd = up->default_development_directory(cp->project_get());
         assert(ddd);
     }
 

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2009, 2012 Peter Miller
+// Copyright (C) 2009, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -27,7 +27,10 @@ input_multipart::~input_multipart()
 }
 
 
-input_multipart::input_multipart(input &a_deeper, const nstring &a_boundary) :
+input_multipart::input_multipart(
+    const input::pointer &a_deeper,
+    const nstring &a_boundary
+) :
     deeper(a_deeper),
     boundary1("--" + a_boundary),
     boundary2("--" + a_boundary + "--"),
@@ -36,19 +39,20 @@ input_multipart::input_multipart(input &a_deeper, const nstring &a_boundary) :
 }
 
 
-input
-input_multipart::create(input &a_deeper, const nstring &a_boundary)
+input_multipart::pointer
+input_multipart::create(const input::pointer &a_deeper,
+    const nstring &a_boundary)
 {
-    return new input_multipart(a_deeper, a_boundary);
+    return pointer(new input_multipart(a_deeper, a_boundary));
 }
 
 
 input_multipart::line_type_t
 input_multipart::line_type(const nstring &line)
 {
-    if (line.empty())
-        return line_type_empty;
     nstring tline = line.trim_right();
+    if (tline.empty())
+        return line_type_empty;
     if (tline == boundary1)
         return line_type_boundary;
     if (tline == boundary2)
@@ -133,35 +137,35 @@ input_multipart::read_inner(void *data, size_t len)
 
 
 off_t
-input_multipart::ftell_inner()
+input_multipart::ftell_inner(void)
 {
     return (deeper->ftell() - spos);
 }
 
 
 nstring
-input_multipart::name()
+input_multipart::name(void)
 {
     return deeper->name();
 }
 
 
 off_t
-input_multipart::length()
+input_multipart::length(void)
 {
     return -1;
 }
 
 
 void
-input_multipart::keepalive()
+input_multipart::keepalive(void)
 {
     deeper->keepalive();
 }
 
 
 bool
-input_multipart::is_remote()
+input_multipart::is_remote(void)
     const
 {
     return deeper->is_remote();

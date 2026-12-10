@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1994-2001, 2002, 2005, 2006, 2008, 2012 Peter Miller
+// Copyright (C) 1994-2002, 2005, 2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
   * read from a file.
   */
 class input_file:
-    public input_ty
+    public input
 {
 public:
     /**
@@ -36,7 +36,51 @@ public:
     virtual ~input_file();
 
     /**
+      * The open class method is used to create dynamically
+      * allocated instances of this class.
+      *
+      * @param path
+      *     The path of the file to be opened.
+      * @param unlink_on_close
+      *     If true, the file is to be unlinked in the destructor.
+      *     Defaults to false if not specified.
+      * @param empty_if_absent
+      *     If true, the file is to be treated as if it was empty if it
+      *     does not exist.  No warning message will be issued.  Defaults
+      */
+    static pointer open(const nstring &path, bool unlink_on_close = false,
+        bool empty_if_absent = false);
+
+    /**
+      * Just like #open above, put it adds a crlf filter.
+      *
+      * @param path
+      *     The path of the file to be opened.
+      * @param esc_nl
+      *     True if the newline escape filter is to be applied.
+      */
+    static pointer open_text(const nstring &path, bool esc_nl = false);
+
+protected:
+    // See base class for documentation.
+    nstring name(void);
+
+    // See base class for documentation.
+    off_t length(void);
+
+    // See base class for documentation.
+    void keepalive(void);
+
+    // See base class for documentation.
+    ssize_t read_inner(void *data, size_t nbytes);
+
+    // See base class for documentation.
+    off_t ftell_inner(void);
+
+private:
+    /**
       * The constructor.
+      * It is private on purpose, use the #open class method instead.
       *
       * @param path
       *     The path of the file to be opened.
@@ -51,28 +95,6 @@ public:
     input_file(const nstring &path, bool unlink_on_close = false,
         bool empty_if_absent = false);
 
-    // See base class for documentation.
-    nstring name();
-
-    // See base class for documentation.
-    off_t length();
-
-    // See base class for documentation.
-    void keepalive();
-
-    // See base class for documentation.
-    ssize_t read_inner(void *data, size_t nbytes);
-
-    // See base class for documentation.
-    off_t ftell_inner();
-
-    /**
-      * The unlink_on_close method may be used to specify that the file
-      * is to be removed when it is closed (in the destructor).
-      */
-    void unlink_on_close();
-
-private:
     nstring path;
     int fd;
     bool unlink_on_close_flag;
@@ -110,7 +132,8 @@ private:
   *     not exist.  No warning message will be issued.  Defaults to
   *     false if not specified.
   */
-input input_file_open(const nstring &fn, bool unlink_on_close = false,
+DEPRECATED
+input::pointer input_file_open(const nstring &fn, bool unlink_on_close = false,
     bool empty_if_absent = false);
 
 /**
@@ -126,7 +149,9 @@ input input_file_open(const nstring &fn, bool unlink_on_close = false,
   * @note
   *     This function will soon be deprecated.
   */
-input input_file_open(struct string_ty *fn, bool unlink_on_close = false);
+DEPRECATED
+input::pointer input_file_open(struct string_ty *fn,
+    bool unlink_on_close = false);
 
 #endif // AEGIS_INPUT_FILE_H
 // vim: set ts=8 sw=4 et :

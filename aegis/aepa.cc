@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2008, 2011-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -90,7 +90,7 @@ project_attributes_list(void)
     arglex();
     change_identifier cid;
     cid.command_line_parse_rest(project_attributes_usage);
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     pattr_ty *pattr_data = (pattr_ty *)pattr_type.alloc();
@@ -334,14 +334,14 @@ project_attributes_main(void)
     {
         string_list_ty pl;
         pp->list_inner(pl);
-        for (size_t j = 0; j < pl.nstrings; ++j)
+        for (size_t j = 0; j < pl.size(); ++j)
         {
             project      *branch;
 
-            branch = project_alloc(pl.string[j]);
+            branch = project_alloc(pl[j]);
             branch->bind_existing();
             change_existing_project_attributes(branch, pattr_data);
-            project_free(branch);
+            branch->free();
         }
     }
     else
@@ -349,7 +349,7 @@ project_attributes_main(void)
         change_existing_project_attributes(pp,  pattr_data);
     }
     pattr_type.free(pattr_data);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

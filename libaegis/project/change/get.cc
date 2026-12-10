@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2006-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2006-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@
 
 
 change::pointer
-project::change_get()
+project::change_get(void)
 {
     trace(("project::change_get(this = %p)\n{\n", this));
     //
@@ -41,11 +41,11 @@ project::change_get()
     //
     if (!pcp)
     {
-        pcp = change_alloc(this, TRUNK_CHANGE_NUMBER);
-        change_bind_existing(pcp);
+        pcp = change::create(this, TRUNK_CHANGE_NUMBER);
+        pcp->bind_existing();
     }
-    assert(pcp->reference_count >= 1);
-    trace(("return %p;\n}\n", pcp));
+    assert(pcp->valid());
+    trace(("return %p;\n}\n", pcp.get()));
     return pcp;
 }
 

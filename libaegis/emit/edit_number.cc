@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2009, 2012 Peter Miller
+//      Copyright (C) 2003-2009, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -89,7 +89,13 @@ emit_edit_number_inner(change::pointer cp, fstate_src_ty *src_data,
                 );
             if (fep)
             {
-                emit_file_href(fep->get_change(), fep->get_src()->file_name, 0);
+                emit_file_href
+                (
+                    fep->get_change(),
+                    fep->get_src()->file_name,
+                    NULL,
+                    false
+                );
                 printf("%s</a>\n", src_data->edit_origin->revision->str_text);
                 nstring mod =
                     nstring::format
@@ -101,7 +107,8 @@ emit_edit_number_inner(change::pointer cp, fstate_src_ty *src_data,
                 (
                     fep->get_change(),
                     fep->get_src()->file_name,
-                    mod.c_str()
+                    mod.c_str(),
+                    false // force change number
                 );
                 printf("&rarr;</a>\n");
             }
@@ -114,7 +121,7 @@ emit_edit_number_inner(change::pointer cp, fstate_src_ty *src_data,
                 );
             }
         }
-        emit_file_href(cp, src_data->file_name, 0);
+        emit_file_href(cp, src_data->file_name, NULL, false);
         printf("%s", src_data->edit->revision->str_text);
         printf("</a>\n");
         return;
@@ -130,7 +137,13 @@ emit_edit_number_inner(change::pointer cp, fstate_src_ty *src_data,
             file_event_from_revision(src_data->edit_origin->revision, felp);
         if (fep)
         {
-            emit_file_href(fep->get_change(), fep->get_src()->file_name, 0);
+            emit_file_href
+            (
+                fep->get_change(),
+                fep->get_src()->file_name,
+                NULL,
+                false
+            );
             printf("%s</a>\n", fep->get_src()->edit->revision->str_text);
         }
         else
@@ -148,13 +161,19 @@ emit_edit_number_inner(change::pointer cp, fstate_src_ty *src_data,
             file_event_from_revision(src_data->edit->revision, felp);
         if (fep)
         {
-            emit_file_href(fep->get_change(), fep->get_src()->file_name, 0);
+            emit_file_href
+            (
+                fep->get_change(),
+                fep->get_src()->file_name,
+                NULL,
+                false
+            );
             printf("%s</a>\n", fep->get_src()->edit->revision->str_text);
         }
         else
             printf("%4s\n", src_data->edit->revision->str_text);
     }
-    if (!cp->bogus && src_data->edit_origin_new)
+    if (!cp->is_bogus() && src_data->edit_origin_new)
     {
         printf("<br>{cross ");
 
@@ -163,7 +182,13 @@ emit_edit_number_inner(change::pointer cp, fstate_src_ty *src_data,
             file_event_from_revision(src_data->edit_origin_new->revision, felp);
         if (fep)
         {
-            emit_file_href(fep->get_change(), fep->get_src()->file_name, 0);
+            emit_file_href
+            (
+                fep->get_change(),
+                fep->get_src()->file_name,
+                NULL,
+                false
+            );
             printf("%s</a>", fep->get_src()->edit->revision->str_text);
         }
         else

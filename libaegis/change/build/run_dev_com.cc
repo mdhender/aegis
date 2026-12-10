@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -27,15 +27,14 @@
 
 
 void
-change_run_development_build_command(change::pointer cp, user_ty::pointer up,
-    string_list_ty *partial)
+change_run_development_build_command(const change::pointer &cp,
+    user_ty::pointer up, string_list_ty *partial)
 {
     sub_context_ty  *scp;
     pconf_ty        *pconf_data;
     string_ty       *the_command;
     string_ty       *dd;
 
-    assert(cp->reference_count >= 1);
     assert(cp->is_being_developed());
     pconf_data = change_pconf_get(cp, 1);
     assert(pconf_data);
@@ -60,7 +59,7 @@ change_run_development_build_command(change::pointer cp, user_ty::pointer up,
     // place the partial file name into the File_List variable
     //
     scp = sub_context_new();
-    if (partial->nstrings)
+    if (partial->size())
     {
         string_ty       *s;
 
@@ -78,7 +77,7 @@ change_run_development_build_command(change::pointer cp, user_ty::pointer up,
     the_command = substitute(scp, cp, the_command);
     sub_context_delete(scp);
 
-    dd = change_development_directory_get(cp, 0);
+    dd = cp->development_directory_get(0);
     change_env_set(cp, 1);
     user_ty::become scope(up);
     os_execute(the_command, OS_EXEC_FLAG_NO_INPUT, dd);

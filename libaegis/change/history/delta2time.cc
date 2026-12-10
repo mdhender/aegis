@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -64,10 +64,9 @@ change_history_delta_to_timestamp(project *pp, long delta_number)
                 if (bh->when != TIME_NOT_SET)
                     return bh->when;
 
-                cp2 = change_alloc(pp, bh->change_number);
-                change_bind_existing(cp2);
+                cp2 = change::create(pp, bh->change_number);
+                cp2->bind_existing();
                 result = cp2->completion_timestamp();
-                change_free(cp2);
                 return result;
         }
         return (time_t)-1;

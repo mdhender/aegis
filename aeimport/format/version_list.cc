@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2002, 2004-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2001, 2002, 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -16,6 +16,7 @@
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
+#include <common/ac/assert.h>
 #include <common/ac/stdlib.h>
 
 #include <common/debug.h>
@@ -23,75 +24,91 @@
 #include <aeimport/format/version_list.h>
 
 
-format_version_list_ty *
-format_version_list_new(void)
+format_version_list::~format_version_list()
 {
-    format_version_list_ty *fvlp;
+    // FIXME: use reference vounted format_version
+    // to fix this huge memory leak.
+}
 
-    fvlp = new format_version_list_ty;
-    fvlp->item = 0;
-    fvlp->length = 0;
-    fvlp->maximum = 0;
-    return fvlp;
+
+format_version_list::format_version_list(void) :
+    item(NULL),
+    length(0),
+    maximum(0)
+{
+}
+
+
+format_version_list::format_version_list(const format_version_list &rhs) :
+    item(NULL),
+    length(0),
+    maximum(0)
+{
+    for (size_t j = 0; j < rhs.length; ++j)
+        append(rhs[j]);
 }
 
 
 void
-format_version_list_delete(format_version_list_ty *fvlp, int delmore)
+format_version_list::swap(format_version_list &rhs)
 {
-    size_t          j;
+    std::swap(item, rhs.item);
+    std::swap(length, rhs.length);
+    std::swap(maximum, rhs.maximum);
+}
 
-    if (delmore)
+
+format_version_list &
+format_version_list::operator=(const format_version_list &rhs)
+{
+    format_version_list(rhs).swap(*this);
+    return *this;
+}
+
+
+void
+format_version_list::validate(void)
+    const
+{
+    assert(valid());
+}
+
+
+bool
+format_version_list::valid(void)
+    const
+{
+    for (size_t j = 0; j < length; ++j)
+        if (!item[j]->valid())
+            return false;
+    return true;
+}
+
+
+void
+format_version_list::append(format_version *fvp)
+{
+    if (length >= maximum)
     {
-        for (j = 0; j < fvlp->length; ++j)
-            delete(fvlp->item[j]);
+        maximum = maximum * 2 + 8;
+        format_version **new_item = new format_version * [maximum];
+        for (size_t j = 0; j < length; ++j)
+            new_item[j] = item[j];
+        delete [] item;
+        item = new_item;
     }
-    delete [] fvlp->item;
-    fvlp->item = 0;
-    fvlp->length = 0;
-    fvlp->maximum = 0;
-    delete fvlp;
-}
-
-
-#ifdef DEBUG
-
-void
-format_version_list_validate(format_version_list_ty *fvlp)
-{
-    size_t          j;
-
-    for (j = 0; j < fvlp->length; ++j)
-        fvlp->item[j]->validate();
-}
-
-#endif
-
-
-void
-format_version_list_append(format_version_list_ty *fvlp, format_version_ty *fvp)
-{
-    if (fvlp->length >= fvlp->maximum)
-    {
-        fvlp->maximum = fvlp->maximum * 2 + 8;
-        format_version_ty **new_item = new format_version_ty * [fvlp->maximum];
-        for (size_t j = 0; j < fvlp->length; ++j)
-            new_item[j] = fvlp->item[j];
-        delete [] fvlp->item;
-        fvlp->item = new_item;
-    }
-    fvlp->item[fvlp->length++] = fvp;
+    item[length++] = fvp;
 }
 
 
 static int
 cmp(const void *va, const void *vb)
 {
-    format_version_ty *a;
-    format_version_ty *b;
+    format_version *a;
+    format_version *b;
 
-    a = *(format_version_ty **)va;
-    b = *(format_version_ty **)vb;
+    a = *(format_version **)va;
+    b = *(format_version **)vb;
     if (a->when < b->when)
         return -1;
     if (a->when > b->when)
@@ -101,9 +118,9 @@ cmp(const void *va, const void *vb)
 
 
 void
-format_version_list_sort_by_date(format_version_list_ty *fvlp)
+format_version_list::sort_by_date(void)
 {
-    qsort(fvlp->item, fvlp->length, sizeof(fvlp->item[0]), cmp);
+    qsort(item, length, sizeof(item[0]), cmp);
 }
 
 

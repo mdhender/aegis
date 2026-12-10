@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2009, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -60,8 +60,8 @@ project_change_inventory_get(project *pp, change_functor &result,
             if (!project_change_nth(pp, j, &cn))
                 break;
 
-            change::pointer cp = change_alloc(pp, cn);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(pp, cn);
+            cp->bind_existing();
             time_t when = cp->completion_timestamp();
             if (when <= time_limit)
             {
@@ -73,7 +73,7 @@ project_change_inventory_get(project *pp, change_functor &result,
                     //
                     // Recurse on branches.
                     //
-                    project *sub_pp = pp->bind_branch(change_copy(cp));
+                    project *sub_pp = pp->bind_branch(cp);
                     project_change_inventory_get
                     (
                         sub_pp,
@@ -81,7 +81,7 @@ project_change_inventory_get(project *pp, change_functor &result,
                         time_limit,
                         maximum
                     );
-                    project_free(sub_pp);
+                    sub_pp->free();
                 }
                 else
                 {
@@ -91,7 +91,6 @@ project_change_inventory_get(project *pp, change_functor &result,
                     result(cp);
                 }
             }
-            change_free(cp);
         }
     }
     else
@@ -121,13 +120,12 @@ project_change_inventory_get(project *pp, change_functor &result,
             // Once a change is past the time limit, all later ones will
             // be, too.
             //
-            change::pointer cp = change_alloc(pp, cn);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(pp, cn);
+            cp->bind_existing();
             assert(cp->is_completed());
             time_t when = cp->completion_timestamp();
             if (when > time_limit)
             {
-                change_free(cp);
                 break;
             }
 
@@ -139,9 +137,9 @@ project_change_inventory_get(project *pp, change_functor &result,
                 //
                 // Recurse on completed branches.
                 //
-                project *sub_pp = pp->bind_branch(change_copy(cp));
+                project *sub_pp = pp->bind_branch(cp);
                 project_change_inventory_get(sub_pp, result, time_limit, false);
-                project_free(sub_pp);
+                sub_pp->free();
             }
             else
             {
@@ -150,7 +148,6 @@ project_change_inventory_get(project *pp, change_functor &result,
                 //
                 result(cp);
             }
-            change_free(cp);
         }
     }
     trace(("}\n"));

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2007 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -48,11 +48,11 @@ change_functor_inventory::change_functor_inventory(bool arg1, project *arg2,
     suffix(arg6),
     num(0)
 {
-    html_header(pp, 0);
+    html_header(pp, change::pointer());
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
     printf(",\nChange Set Inventory</title></head><body>\n");
-    html_header_ps(pp, 0);
+    html_header_ps(pp, change::pointer());
     printf("<h1 align=center>");
     emit_project(pp);
     printf(",<br>\nChange Set Inventory</h1>\n");
@@ -129,7 +129,7 @@ change_functor_inventory::print_one_line(change::pointer cp,
 
 
 void
-change_functor_inventory::operator()(change::pointer cp)
+change_functor_inventory::operator()(const change::pointer &cp)
 {
     if (!cp->is_completed())
         return;
@@ -199,7 +199,7 @@ change_functor_inventory::~change_functor_inventory()
     printf("Project Menu</a>\n");
     printf("]</p>\n");
 
-    html_footer(pp, 0);
+    html_footer(pp, change::pointer());
 }
 
 

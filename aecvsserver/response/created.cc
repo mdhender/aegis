@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -70,7 +70,7 @@ response_created::~response_created()
     // so we have to have the file ownership right.
     //
     os_become_orig();
-    source.close();
+    source.reset();
     os_become_undo();
 
     str_free(version);
@@ -78,8 +78,13 @@ response_created::~response_created()
 }
 
 
-response_created::response_created(string_ty *arg1, string_ty *, input &arg3,
-        int arg4, string_ty *arg5) :
+response_created::response_created(
+    string_ty *arg1,
+    string_ty *,
+    const input::pointer &arg3,
+    int arg4,
+    string_ty *arg5
+) :
     client_side(str_copy(arg1)),
     server_side(str_copy(arg1)),
     source(arg3),

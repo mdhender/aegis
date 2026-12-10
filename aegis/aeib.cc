@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2010 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -189,17 +189,17 @@ link_tree_callback_minimum(void *arg, dir_walk_message_ty message,
     trace(("link_tree_callback_minimum(message = %d, path = %08lX, "
         "st = %08lX)\n{\n", message, (long)path, (long)st));
     os_interrupt_cope();
-    cp = (change::pointer )arg;
+    cp = (change *)arg;
     assert(cp);
     trace_string(path->str_text);
-    s1 = os_below_dir(cp->pp->baseline_path_get(true), path);
+    s1 = os_below_dir(cp->project_get()->baseline_path_get(true), path);
     assert(s1);
     trace_string(s1->str_text);
     if (!s1->str_length)
-        s2 = str_copy(change_integration_directory_get(cp, 1));
+        s2 = str_copy(cp->integration_directory_get(true));
     else
-        s2 = os_path_join(change_integration_directory_get(cp, 1), s1);
-    trace_string(s2->str_text);
+        s2 = os_path_join(cp->integration_directory_get(1), s1);
+    trace_string(s2);
     switch (message)
     {
     case dir_walk_dir_before:
@@ -217,9 +217,9 @@ link_tree_callback_minimum(void *arg, dir_walk_message_ty message,
             // Don't link files with horrible modes.
             // They shouldn't be source, anyway.
             //
-            project_become_undo(cp->pp);
-            exists = !!cp->pp->file_find(s1, view_path_extreme);
-            project_become(cp->pp);
+            project_become_undo(cp->project_get());
+            exists = !!cp->project_get()->file_find(s1, view_path_extreme);
+            project_become(cp->project_get());
             if (!exists)
                 break;
         }
@@ -237,9 +237,9 @@ link_tree_callback_minimum(void *arg, dir_walk_message_ty message,
         // Don't link it if it's not a source file, or a
         // relevant ,D file.
         //
-        project_become_undo(cp->pp);
-        src = cp->pp->file_find(s1short, view_path_simple);
-        project_become(cp->pp);
+        project_become_undo(cp->project_get());
+        src = cp->project_get()->file_find(s1short, view_path_simple);
+        project_become(cp->project_get());
         if
         (
             !src
@@ -264,7 +264,7 @@ link_tree_callback_minimum(void *arg, dir_walk_message_ty message,
         //
         // make sure the directory is there
         //
-        os_mkdir_between(change_integration_directory_get(cp, 1), s1, 02755);
+        os_mkdir_between(cp->integration_directory_get(true), s1, 02755);
 
         //
         // Don't link a file (or the corresponding ,D file) if
@@ -280,10 +280,11 @@ link_tree_callback_minimum(void *arg, dir_walk_message_ty message,
         // Don't link a suppressed file.
         // BUT keep primary source files and their diff files.
         //
-        project_become_undo(cp->pp);
+        project_become_undo(cp->project_get());
         {
             bool remove_the_file = false;
-            fstate_src_ty *psrc = cp->pp->file_find(s1short, view_path_simple);
+            fstate_src_ty *psrc =
+                cp->project_get()->file_find(s1short, view_path_simple);
             if
             (
                 !psrc
@@ -300,7 +301,7 @@ link_tree_callback_minimum(void *arg, dir_walk_message_ty message,
             //
             if (psrc && psrc->usage == file_usage_build)
                 remove_the_file = true;
-            project_become(cp->pp);
+            project_become(cp->project_get());
             str_free(s1short);
             if (remove_the_file)
                 break;
@@ -311,9 +312,9 @@ link_tree_callback_minimum(void *arg, dir_walk_message_ty message,
         //
         trace(("ln %s %s\n", path->str_text, s2->str_text));
         os_link(path, s2);
-        project_become_undo(cp->pp);
-        exists = !!cp->pp->file_find(s1, view_path_simple);
-        project_become(cp->pp);
+        project_become_undo(cp->project_get());
+        exists = !!cp->project_get()->file_find(s1, view_path_simple);
+        project_become(cp->project_get());
         chmod_common(s2, st, !exists, cp);
 
         //
@@ -352,23 +353,22 @@ link_tree_callback(void *arg, dir_walk_message_ty message, string_ty *path,
     string_ty       *s1;
     string_ty       *s1short;
     string_ty       *s2;
-    change::pointer cp;
     fstate_src_ty   *src;
     string_ty       *contents;
 
     trace(("link_tree_callback(message = %d, path = %08lX, st = %08lX)\n{\n",
         message, (long)path, (long)st));
     os_interrupt_cope();
-    cp = (change::pointer )arg;
+    change::pointer cp = (change *)arg;
     assert(cp);
     trace_string(path->str_text);
-    s1 = os_below_dir(cp->pp->baseline_path_get(true), path);
+    s1 = os_below_dir(cp->project_get()->baseline_path_get(true), path);
     assert(s1);
     trace_string(s1->str_text);
     if (!s1->str_length)
-        s2 = str_copy(change_integration_directory_get(cp, 1));
+        s2 = str_copy(cp->integration_directory_get(true));
     else
-        s2 = os_path_join(change_integration_directory_get(cp, 1), s1);
+        s2 = os_path_join(cp->integration_directory_get(1), s1);
     trace_string(s2->str_text);
     switch (message)
     {
@@ -378,9 +378,9 @@ link_tree_callback(void *arg, dir_walk_message_ty message, string_ty *path,
         break;
 
     case dir_walk_file:
-        project_become_undo(cp->pp);
-        src = cp->pp->file_find(s1, view_path_extreme);
-        project_become(cp->pp);
+        project_become_undo(cp->project_get());
+        src = cp->project_get()->file_find(s1, view_path_extreme);
+        project_become(cp->project_get());
         if (st->st_mode & 07000)
         {
             //
@@ -407,17 +407,17 @@ link_tree_callback(void *arg, dir_walk_message_ty message, string_ty *path,
         // BUT keep primary source files and their diff files.
         // (This is not -minimum, so "build" sources are OK.)
         //
-        project_become_undo(cp->pp);
+        project_become_undo(cp->project_get());
         {
             bool remove_the_file =
                 (
-                    !cp->pp->file_find(s1short, view_path_simple)
+                    !cp->project_get()->file_find(s1short, view_path_simple)
                 &&
                     !ends_with_comma_d(s1)
                 &&
                     isa_suppressed_filename(cp, s1short)
                 );
-            project_become(cp->pp);
+            project_become(cp->project_get());
             str_free(s1short);
             if (remove_the_file)
                 break;
@@ -470,7 +470,6 @@ copy_tree_callback_minimum(void *arg, dir_walk_message_ty message,
     string_ty       *s1;
     string_ty       *s1short;
     string_ty       *s2;
-    change::pointer cp;
     fstate_src_ty   *src;
     int             uid;
     int             exists;
@@ -478,16 +477,16 @@ copy_tree_callback_minimum(void *arg, dir_walk_message_ty message,
     trace(("copy_tree_callback_minimum(message = %d, path = %08lX, "
         "st = %08lX)\n{\n", message, (long)path, (long)st));
     os_interrupt_cope();
-    cp = (change::pointer )arg;
+    change::pointer cp = (change *)arg;
     assert(cp);
     trace_string(path->str_text);
-    s1 = os_below_dir(cp->pp->baseline_path_get(true), path);
+    s1 = os_below_dir(cp->project_get()->baseline_path_get(true), path);
     assert(s1);
     trace_string(s1->str_text);
     if (!s1->str_length)
-        s2 = str_copy(change_integration_directory_get(cp, 1));
+        s2 = str_copy(cp->integration_directory_get(1));
     else
-        s2 = os_path_join(change_integration_directory_get(cp, 1), s1);
+        s2 = os_path_join(cp->integration_directory_get(1), s1);
     trace_string(s2->str_text);
     switch (message)
     {
@@ -513,9 +512,9 @@ copy_tree_callback_minimum(void *arg, dir_walk_message_ty message,
             (st->st_mode & 07000) != 0
         )
         {
-            project_become_undo(cp->pp);
-            exists = !!cp->pp->file_find(s1, view_path_extreme);
-            project_become(cp->pp);
+            project_become_undo(cp->project_get());
+            exists = !!cp->project_get()->file_find(s1, view_path_extreme);
+            project_become(cp->project_get());
             if (!exists)
                 break;
         }
@@ -534,8 +533,8 @@ copy_tree_callback_minimum(void *arg, dir_walk_message_ty message,
         // Don't copy it if it's not a source file, or a
         // relevant ,D file.
         //
-        project_become_undo(cp->pp);
-        src = cp->pp->file_find(s1short, view_path_simple);
+        project_become_undo(cp->project_get());
+        src = cp->project_get()->file_find(s1short, view_path_simple);
         {
             bool remove_the_file =
                 (
@@ -551,7 +550,7 @@ copy_tree_callback_minimum(void *arg, dir_walk_message_ty message,
             if (src && src->usage == file_usage_build)
                 remove_the_file = true;
 
-            project_become(cp->pp);
+            project_become(cp->project_get());
             if (remove_the_file)
             {
                 str_free(s1short);
@@ -562,7 +561,7 @@ copy_tree_callback_minimum(void *arg, dir_walk_message_ty message,
         //
         // make sure the directory is there
         //
-        os_mkdir_between(change_integration_directory_get(cp, 1), s1, 02755);
+        os_mkdir_between(cp->integration_directory_get(1), s1, 02755);
 
         //
         // Don't copy a file (or the corresponding ,D file) if
@@ -578,17 +577,17 @@ copy_tree_callback_minimum(void *arg, dir_walk_message_ty message,
         // Don't copy a suppressed file.
         // BUT keep primary source files and their diff files.
         //
-        project_become_undo(cp->pp);
+        project_become_undo(cp->project_get());
         {
             bool remove_the_file =
                 (
-                    !cp->pp->file_find(s1short, view_path_extreme)
+                    !cp->project_get()->file_find(s1short, view_path_extreme)
                 &&
                     !ends_with_comma_d(s1)
                 &&
                     isa_suppressed_filename(cp, s1short)
                 );
-            project_become(cp->pp);
+            project_become(cp->project_get());
             str_free(s1short);
             if (remove_the_file)
                 break;
@@ -599,9 +598,9 @@ copy_tree_callback_minimum(void *arg, dir_walk_message_ty message,
         //
         trace(("cp %s %s\n", path->str_text, s2->str_text));
         copy_whole_file(path, s2, 1);
-        project_become_undo(cp->pp);
-        exists = !!cp->pp->file_find(s1, view_path_extreme);
-        project_become(cp->pp);
+        project_become_undo(cp->project_get());
+        exists = !!cp->project_get()->file_find(s1, view_path_extreme);
+        project_become(cp->project_get());
         chmod_common(s2, st, !exists, cp);
         break;
 
@@ -632,7 +631,6 @@ copy_tree_callback(void *arg, dir_walk_message_ty message, string_ty *path,
     string_ty       *s1;
     string_ty       *s1short;
     string_ty       *s2;
-    change::pointer cp;
     int             uid;
     string_ty       *contents;
     int             exists;
@@ -640,16 +638,16 @@ copy_tree_callback(void *arg, dir_walk_message_ty message, string_ty *path,
     trace(("copy_tree_callback(message = %d, path = %08lX, st = %08lX)\n{\n",
         message, (long)path, (long)st));
     os_interrupt_cope();
-    cp = (change::pointer )arg;
+    change::pointer cp = (change *)arg;
     assert(cp);
     trace_string(path->str_text);
-    s1 = os_below_dir(cp->pp->baseline_path_get(true), path);
+    s1 = os_below_dir(cp->project_get()->baseline_path_get(true), path);
     assert(s1);
     trace_string(s1->str_text);
     if (!s1->str_length)
-        s2 = str_copy(change_integration_directory_get(cp, 1));
+        s2 = cp->integration_directory_get(1);
     else
-        s2 = os_path_join(change_integration_directory_get(cp, 1), s1);
+        s2 = os_path_join(cp->integration_directory_get(1), s1);
     trace_string(s2->str_text);
     switch (message)
     {
@@ -672,9 +670,9 @@ copy_tree_callback(void *arg, dir_walk_message_ty message, string_ty *path,
             (st->st_mode & 07000) != 0
         )
         {
-            project_become_undo(cp->pp);
-            exists = !!cp->pp->file_find(s1, view_path_extreme);
-            project_become(cp->pp);
+            project_become_undo(cp->project_get());
+            exists = !!cp->project_get()->file_find(s1, view_path_extreme);
+            project_become(cp->project_get());
             if (!exists)
                 break;
         }
@@ -704,17 +702,17 @@ copy_tree_callback(void *arg, dir_walk_message_ty message, string_ty *path,
         // BUT keep primary source files and their diff files.
         // (This is not -minimum, so "build" sources are OK.)
         //
-        project_become_undo(cp->pp);
+        project_become_undo(cp->project_get());
         {
             bool remove_the_file =
                 (
-                    !cp->pp->file_find(s1short, view_path_extreme)
+                    !cp->project_get()->file_find(s1short, view_path_extreme)
                 &&
                     !ends_with_comma_d(s1)
                 &&
                     isa_suppressed_filename(cp, s1short)
                 );
-            project_become(cp->pp);
+            project_become(cp->project_get());
             str_free(s1short);
             if (remove_the_file)
                 break;
@@ -724,9 +722,9 @@ copy_tree_callback(void *arg, dir_walk_message_ty message, string_ty *path,
         // copy the file
         //
         copy_whole_file(path, s2, 1);
-        project_become_undo(cp->pp);
-        exists = !!cp->pp->file_find(s1, view_path_extreme);
-        project_become(cp->pp);
+        project_become_undo(cp->project_get());
+        exists = !!cp->project_get()->file_find(s1, view_path_extreme);
+        project_become(cp->project_get());
         chmod_common(s2, st, !exists, cp);
         break;
 
@@ -884,8 +882,8 @@ integrate_begin_main(void)
     if (!change_number)
         change_number = up->default_change(pp);
     trace_long(change_number);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // lock the project, the change and the user
@@ -945,7 +943,7 @@ integrate_begin_main(void)
         static string_ty *integrate_begin_hint;
         if (!integrate_begin_hint)
             integrate_begin_hint = str_from_c("integrate-begin-hint");
-        /* see lib/en/man1/aeca.1 */
+        // see lib/en/man1/aeca.1
         string_ty *vp = change_attributes_find(cp, integrate_begin_hint);
         if (vp)
         {
@@ -975,7 +973,7 @@ integrate_begin_main(void)
     base = str_format("delta%d", (int)getpid());
     num = str_format(".%3.3ld", cstate_data->delta_number);
     os_become_orig();
-    base_max = os_pathconf_name_max(project_top_path_get(pp, 0));
+    base_max = os_pathconf_name_max(pp->top_path_get(false));
     os_become_undo();
     base_max -= num->str_length;
     if (base_max < 5)
@@ -984,14 +982,14 @@ integrate_begin_main(void)
         str_format
         (
             "%s/%.*s%s",
-            project_top_path_get(pp, 0)->str_text,
+            pp->top_path_get(false).c_str(),
             base_max,
             base->str_text,
             num->str_text
         );
     str_free(base);
     str_free(num);
-    change_integration_directory_set(cp, s);
+    cp->integration_directory_set(s);
     str_free(s);
 
     //
@@ -1057,8 +1055,8 @@ integrate_begin_main(void)
     // (b) the changed file must exist and not have been modified
     // (c) the difference file must exist and not have been modified
     //
-    dd = change_development_directory_get(cp, 1);
-    id = change_integration_directory_get(cp, 1);
+    dd = cp->development_directory_get(1);
+    id = cp->integration_directory_get(true);
     bl = pp->baseline_path_get(true);
     errs = 0;
     for (j = 0;; ++j)
@@ -1155,7 +1153,7 @@ integrate_begin_main(void)
     //      (The time stamp is used later for the file mod times.)
     //
     os_throttle();
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_integrate_begin;
     history_data->why = reason;
 
@@ -1182,7 +1180,7 @@ integrate_begin_main(void)
         (
             bl,
             (minimum ? link_tree_callback_minimum : link_tree_callback),
-            cp
+            cp.get()
         );
     }
     else
@@ -1192,7 +1190,7 @@ integrate_begin_main(void)
         (
             bl,
             (minimum ? copy_tree_callback_minimum : copy_tree_callback),
-            cp
+            cp.get()
         );
     }
 
@@ -1332,7 +1330,7 @@ integrate_begin_main(void)
     // run the integrate begin command
     //
     pup = project_user(pp);
-    log_open(change_logfile_get(cp), pup, log_style);
+    log_open(cp->logfile_get(), pup, log_style);
     change_run_integrate_begin_command(cp);
 
     //
@@ -1344,8 +1342,7 @@ integrate_begin_main(void)
     // verbose success message
     //
     change_verbose(cp, 0, i18n("integrate begin complete"));
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 
@@ -1365,4 +1362,4 @@ integrate_begin()
 }
 
 
-/* vim: set ts=8 sw=4 et : */
+// vim: set ts=8 sw=4 et :

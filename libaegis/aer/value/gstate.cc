@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1994-1999, 2000, 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1994-2000, 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -85,7 +85,7 @@ grab_one(const nstring &project_name)
         change::pointer cp = pp->change_get();
         if (cp->is_being_developed())
         {
-            nstring dd(change_development_directory_get(cp, 0));
+            nstring dd(cp->development_directory_get(0));
             rsp->assign("directory", rpt_value_string::create(dd));
         }
 
@@ -93,7 +93,7 @@ grab_one(const nstring &project_name)
         rsp->assign("state", value);
     }
 
-    project_free(pp);
+    pp->free();
 
     //
     // all done

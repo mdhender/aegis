@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2008, 2010, 2012 Peter Miller
+// Copyright (C) 2005-2008, 2010, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -71,7 +71,7 @@ validation_files_crlf::check(change::pointer cp, fstate_src_ty *src)
     os_become_orig();
     bool crlf_seen = false;
     bool nul_seen = false;
-    input ip = input_file_open(path);
+    input::pointer ip = input_file::open(path);
     int state = 0;
     for (;;)
     {
@@ -92,7 +92,7 @@ validation_files_crlf::check(change::pointer cp, fstate_src_ty *src)
             crlf_seen = true;
         state = c;
     }
-    ip.close();
+    ip.reset();
     os_become_undo();
     bool result = nul_seen || !crlf_seen;
     if (!result)

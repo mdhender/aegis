@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -64,7 +64,7 @@ change::run_review_begin_undo_notify_command()
     //
     // execute the command
     //
-    string_ty *dd = change_development_directory_get(this, 0);
+    string_ty *dd = development_directory_get(0);
     change_env_set(this, 0);
     change_become(this);
     os_execute(the_command, OS_EXEC_FLAG_NO_INPUT + OS_EXEC_FLAG_ERROK, dd);

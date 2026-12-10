@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011-2013 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -161,7 +161,7 @@ project_identifier_subset_plain::parse_change_with_branch(long &change_number,
 
 
 bool
-project_identifier_subset_plain::set()
+project_identifier_subset_plain::is_set(void)
     const
 {
     return !!project_name;

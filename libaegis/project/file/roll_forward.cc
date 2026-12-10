@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2006, 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -148,9 +148,9 @@ change_list_get(project *pp, time_t limit)
             hp = bp->history->list[j];
             assert(hp);
             change_number = hp->change_number;
-            cp = change_alloc(pp, change_number);
-            trace(("cp = %p;\n", cp));
-            change_bind_existing(cp);
+            cp = change::create(pp, change_number);
+            trace(("cp = %p;\n", cp.get()));
+            cp->bind_existing();
             cstate_data = cp->cstate_get();
 
             //
@@ -163,7 +163,6 @@ change_list_get(project *pp, time_t limit)
             assert(cstate_data->state == cstate_state_completed);
             if (cstate_data->state != cstate_state_completed)
             {
-                change_free(cp);
                 continue;
             }
 
@@ -176,7 +175,6 @@ change_list_get(project *pp, time_t limit)
             assert(cstate_data->history->length > 1);
             if (!cstate_data->history || cstate_data->history->length < 1)
             {
-                change_free(cp);
                 continue;
             }
             chp = cstate_data->history->list[cstate_data->history->length - 1];
@@ -205,7 +203,6 @@ change_list_get(project *pp, time_t limit)
                 if (chp->when > limit)
                 {
                     trace(("toss this one, and all the rest\n"));
-                    change_free(cp);
                     break;
                 }
             }
@@ -224,16 +221,14 @@ change_list_get(project *pp, time_t limit)
     // When they are eventually completed, they will be at this position
     // in the list.
     //
-    for (j = 0; j < walk_these_branches.length; ++j)
+    for (j = 0; j < walk_these_branches.size(); ++j)
     {
-        change::pointer cp;
-
-        cp = walk_these_branches.item[j];
+        change::pointer cp = walk_these_branches.item[j];
         trace(("pp = %p\n", pp));
-        trace(("cp->pp = %p\n", cp->pp));
-        trace(("same = %d\n", str_equal(project_name_get(cp->pp),
+        trace(("cp->project_get() = %p\n", cp->project_get()));
+        trace(("same = %d\n", str_equal(project_name_get(cp->project_get()),
             project_name_get(pp))));
-        if (str_equal(project_name_get(cp->pp), project_name_get(pp)))
+        if (cp->project_get()->name_get() == pp->name_get())
             clp->append(cp);
     }
 
@@ -289,7 +284,7 @@ playback_when(playback_ty *pbp)
 {
     if (!pbp || !pbp->clp)
         return time_max();
-    if (pbp->position >= pbp->clp->length)
+    if (pbp->position >= pbp->clp->size())
     {
         change::pointer cp = pbp->pp->change_get();
         return cp->completion_timestamp();
@@ -426,8 +421,8 @@ playback_trace_real(const char *file, int line, playback_ty *pbp)
     {
         cp = pbp->clp->item[pbp->position];
         trace_printf("project \"%s\", change %ld, delta %ld",
-            project_name_get(cp->pp)->str_text,
-            magic_zero_decode(cp->number), change_delta_number_get(cp));
+            project_name_get(cp->project_get())->str_text,
+            cp->number_get_mzd(), change_delta_number_get(cp));
     }
     when = change_completion_timestamp(cp);
     trace_printf(", time %ld = %.24s}\n", (long)when, ctime(&when));
@@ -463,7 +458,7 @@ playback_list_next(playback_list_ty *pblp, size_t *index_p)
             return 0;
         }
         pbp = pblp->item + idx;
-        if (pbp->position < pbp->clp->length)
+        if (pbp->position < pbp->clp->size())
             break;
     }
     earliest_time = playback_when(pbp);
@@ -480,7 +475,7 @@ playback_list_next(playback_list_ty *pblp, size_t *index_p)
         time_t          second_time;
 
         pbp2 = pblp->item + idx2;
-        if (pbp2->position >= pbp2->clp->length)
+        if (pbp2->position >= pbp2->clp->size())
             continue;
         playback_trace(pbp2);
         second_time = playback_when(pbp2);
@@ -639,8 +634,8 @@ project_file_roll_forward::recapitulate(project *pp, time_t limit,
                 pbp = stack.item + stack.length - 1;
                 clp = pbp->clp;
                 trace(("%ld/%ld/%ld\n", (long)pbp->position, (long)pbp->pushed,
-                    (long)clp->length));
-                if (pbp->position >= clp->length)
+                    (long)clp->size()));
+                if (pbp->position >= clp->size())
                     break;
                 cp = clp->item[pbp->position];
                 if (!cp->was_a_branch())
@@ -648,8 +643,8 @@ project_file_roll_forward::recapitulate(project *pp, time_t limit,
                 if (pbp->position < pbp->pushed)
                     break;
                 trace(("project \"%s\", change %ld, delta %ld\n",
-                    project_name_get(cp->pp).c_str(),
-                    magic_zero_decode(cp->number),
+                    project_name_get(cp->project_get()).c_str(),
+                    cp->number_get_mzd(),
                     cp->delta_number_get()));
                 if
                 (
@@ -658,7 +653,7 @@ project_file_roll_forward::recapitulate(project *pp, time_t limit,
                     walk_these_branches.member_p(cp)
                 )
                 {
-                    project *pp2 = cp->pp->bind_branch(cp);
+                    project *pp2 = cp->project_get()->bind_branch(cp);
                     playback_list_push(&stack, limit, pp2);
                 }
 
@@ -700,21 +695,21 @@ project_file_roll_forward::recapitulate(project *pp, time_t limit,
         // simulate the change.
         //
         trace(("pbp->clp = %p;\n", pbp->clp));
-        trace(("pbp->clp->length = %ld;\n", (long)pbp->clp->length));
+        trace(("pbp->clp->length = %ld;\n", (long)pbp->clp->size()));
         trace(("pbp->position = %ld;\n", (long)pbp->position));
-        assert(pbp->position < pbp->clp->length);
+        assert(pbp->position < pbp->clp->size());
         cp = pbp->clp->item[pbp->position];
         assert(cp);
         trace(("project \"%s\", change %ld, delta %ld\n",
-            project_name_get(cp->pp).c_str(),
-            magic_zero_decode(cp->number), cp->delta_number_get()));
+            project_name_get(cp->project_get()).c_str(),
+            cp->number_get_mzd(), cp->delta_number_get()));
         last_change = cp;
 
         //
         // For each file in the change, look down the view path and see
         // if the effects of the change are visable.
         //
-        trace(("cp = %p;\n", cp));
+        trace(("cp = %p;\n", cp.get()));
         if
         (
             //
@@ -731,7 +726,6 @@ project_file_roll_forward::recapitulate(project *pp, time_t limit,
             for (j = 0; ; ++j)
             {
                 fstate_src_ty   *src;
-                change::pointer vp_cp;
                 fstate_src_ty   *vp_src;
                 size_t          vp_idx;
 
@@ -753,14 +747,14 @@ project_file_roll_forward::recapitulate(project *pp, time_t limit,
                 // (Watch out, vp_idx is unsigned, so >= 0 is always true,
                 // that's why its's value is one more than you expect.)
                 //
-                vp_cp = 0;
+                change::pointer vp_cp;
                 vp_src = 0;
                 for (vp_idx = stack.length; vp_idx > 0; --vp_idx)
                 {
                     playback_ty     *vp_pbp;
 
                     vp_pbp = stack.item + vp_idx - 1;
-                    if (vp_pbp->position >= vp_pbp->clp->length)
+                    if (vp_pbp->position >= vp_pbp->clp->size())
                         continue;
                     vp_cp = vp_pbp->clp->item[vp_pbp->position];
                     vp_src =
@@ -814,7 +808,7 @@ project_file_roll_forward::recapitulate(project *pp, time_t limit,
                             break;
                     }
 
-                    vp_cp = 0;
+                    vp_cp.reset();
                     vp_src = 0;
                 }
                 assert(vp_src);
@@ -952,7 +946,7 @@ project_file_roll_forward::recapitulate(project *pp, time_t limit,
         while (stack.length)
         {
             pbp = stack.item + stack.length - 1;
-            if (pbp->position < pbp->clp->length)
+            if (pbp->position < pbp->clp->size())
                 break;
             playback_list_pop(&stack);
         }
@@ -966,16 +960,19 @@ project_file_roll_forward::recapitulate(project *pp, time_t limit,
 
 project_file_roll_forward::project_file_roll_forward() :
     stp_time(0),
-    last_change(0)
+    last_change()
 {
     uuid_to_felp.set_reaper();
 }
 
 
-project_file_roll_forward::project_file_roll_forward(project *pp,
-        time_t limit, bool detailed) :
+project_file_roll_forward::project_file_roll_forward(
+    project *pp,
+    time_t limit,
+    bool detailed
+) :
     stp_time(0),
-    last_change(0)
+    last_change()
 {
     set(pp, limit, detailed);
 }
@@ -1066,8 +1063,9 @@ project_file_roll_forward::get(const nstring &filename)
             file_event *fep = result->get(j);
             change::pointer cp = fep->get_change();
             time_t when = fep->get_when();
-            trace(("%s, %ld, %.24s\n", project_name_get(cp->pp).c_str(),
-                cp->number, ctime(&when)));
+            trace(("%s, %ld, %.24s\n",
+                project_name_get(cp->project_get()).c_str(),
+                cp->number_get(), ctime(&when)));
         }
 #endif
     }
@@ -1151,8 +1149,9 @@ project_file_roll_forward::get(fstate_src_ty *src)
             file_event *fep = result->get(j);
             change::pointer cp = fep->get_change();
             time_t when = fep->get_when();
-            trace(("%s, %ld, %.24s\n", project_name_get(cp->pp).c_str(),
-                cp->number, ctime(&when)));
+            trace(("%s, %ld, %.24s\n",
+                project_name_get(cp->project_get()).c_str(),
+                cp->number_get(), ctime(&when)));
         }
 #endif
     }
@@ -1239,8 +1238,9 @@ project_file_roll_forward::get(cstate_src_ty *src)
             file_event *fep = result->get(j);
             change::pointer cp = fep->get_change();
             time_t when = fep->get_when();
-            trace(("%s, %ld, %.24s\n", project_name_get(cp->pp).c_str(),
-                cp->number, ctime(&when)));
+            trace(("%s, %ld, %.24s\n",
+                project_name_get(cp->project_get()).c_str(),
+                cp->number_get(), ctime(&when)));
         }
 #endif
     }

@@ -1,6 +1,6 @@
 '\" t
 .\" aegis - project change supervisor
-.\" Copyright (C) 1998, 1999, 2002, 2004-2008, 2010, 2012 Peter Miller
+.\" Copyright (C) 1998, 1999, 2002, 2004-2008, 2010, 2012, 2014 Peter Miller
 .\"
 .\" This program is free software; you can redistribute it and/or modify
 .\" it under the terms of the GNU General Public License as published by
@@ -52,6 +52,12 @@ be supplied.  This is the change to be replicated.  If any branch options
 are given (see below) the mandatory change number applies to the branch
 specified.  If no branch is specified, the change applies to the project
 (implicit or explicit).
+.PP
+The simplest way to specify a change number width a branch as
+the source, is to use the long form of the version,
+\f[I]e.g.\fP \[lq]\f[CW]1.2.C34\fP\[rq].
+The delta form works as well,
+\f[I]e.g.\fP \[lq]\f[CW]2.3.D045\fP\[rq].
 .PP
 If the optional second change number is supplied, this is the change
 number to be created to hold the replica; if it is not supplied, the

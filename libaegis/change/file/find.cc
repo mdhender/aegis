@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2006, 2008, 2009, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2006, 2008, 2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2007-2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -60,18 +60,13 @@ change::file_find(const nstring &file_name, view_path_ty as_view_path)
     time_t limit = time_limit_get();
     trace_time(limit);
 
-    //
-    // To avoid memory exaustion problems we handle all change_ty
-    // pointers in the same manner (change_free) so we need to take a
-    // copy also of cp.
-    //
-    change::pointer cp2 = change_copy(this);
+    change::pointer cp2(this);
     for (;;)
     {
         fstate_src_ty   *fsp;
 
         trace(("project \"%s\": change %ld\n",
-               project_name_get(cp2->pp).c_str(), cp2->number));
+               project_name_get(cp2->pp).c_str(), cp2->number_get()));
         if (cp2->bogus)
             goto next;
 
@@ -178,12 +173,10 @@ change::file_find(const nstring &file_name, view_path_ty as_view_path)
         next:
         if (as_view_path == view_path_first)
         {
-            change_free(cp2);
             break;
         }
-        if (cp2->number == TRUNK_CHANGE_NUMBER)
+        if (cp2->is_trunk())
         {
-            change_free(cp2);
             break;
         }
         if
@@ -195,12 +188,10 @@ change::file_find(const nstring &file_name, view_path_ty as_view_path)
             cp2->pp->is_a_trunk()
         )
         {
-            change_free(cp2);
             break;
         }
 
         change::pointer next_change = view_path_next_change(cp2, limit);
-        change_free(cp2);
         cp2 = next_change;
 
         top_level = false;

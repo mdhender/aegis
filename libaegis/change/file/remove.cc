@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -24,28 +24,32 @@
 
 
 void
-change_file_remove(change::pointer cp, string_ty *file_name)
+change::file_remove(string_ty *file_name)
 {
-    fstate_ty       *fstate_data;
-    size_t          j;
-    fstate_src_ty   *src_data;
+    file_remove(nstring(file_name));
+}
 
-    trace(("change_file_remove(cp = %p, file_name = \"%s\")\n{\n",
-        cp, file_name->str_text));
-    fstate_data = cp->fstate_get();
-    assert(fstate_data->src);
-    assert(cp->fstate_stp);
-    cp->fstate_stp->remove(file_name);
-    for (j = 0; j < fstate_data->src->length; ++j)
+
+void
+change::file_remove(const nstring &file_name)
+{
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    trace(("this = %p\n", this));
+    trace_string(file_name);
+    fstate_ty *fsdp = fstate_get();
+    assert(fsdp->src);
+    assert(fstate_stp);
+    fstate_stp->remove(file_name);
+    for (size_t j = 0; j < fsdp->src->length; ++j)
     {
-        src_data = fstate_data->src->list[j];
-        if (!str_equal(src_data->file_name, file_name))
+        fstate_src_ty *src_data = fsdp->src->list[j];
+        if (nstring(src_data->file_name) != file_name)
             continue;
         if (src_data->uuid)
-            cp->fstate_uuid_stp->remove(src_data->uuid);
+            fstate_uuid_stp->remove(src_data->uuid);
         fstate_src_type.free(src_data);
-        fstate_data->src->list[j] =
-            fstate_data->src->list[--fstate_data->src->length];
+        fsdp->src->list[j] =
+            fsdp->src->list[--fsdp->src->length];
         break;
     }
     trace(("}\n"));

@@ -1,39 +1,37 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 1999, 2002, 2004-2006, 2008, 2009, 2012 Peter Miller
-//      Copyright (C) 2008, 2009 Walter Franzini
+// aegis - project change supervisor
+// Copyright (C) 1999, 2002, 2004-2006, 2008, 2009, 2012, 2014 Peter Miller
+// Copyright (C) 2008, 2009 Walter Franzini
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef LIBAEGIS_INPUT_H
 #define LIBAEGIS_INPUT_H
 
 #include <common/ac/sys/types.h>
+#include <common/ac/shared_ptr.h>
 
 #include <common/nstring.h>
 
-class input; // forward
-
 /**
-  * The input_ty abstract class represent a generic input source.
+  * The input abstract class represent a generic input source.
   */
-class input_ty
+class input
 {
 public:
-    typedef input_ty* pointer;
+    typedef aegis_shared_ptr<input> pointer;
 
     /**
       * The destructor is used to close the given input, and delete all
@@ -41,12 +39,146 @@ public:
       * input is no longer available for *any* use.  (Think of this
       * method as "close" if it helps.)
       */
-    virtual ~input_ty();
+    virtual ~input();
+
+    // ----------  A  ------------------------------------------------------
 
     /**
-      * The default constructor.
+      * The at_end method is used to determine whether or not
+      * this input stream is positioned at the end of input.
       */
-    input_ty();
+    bool at_end(void);
+
+    // ----------  B  ------------------------------------------------------
+    // ----------  C  ------------------------------------------------------
+    // ----------  D  ------------------------------------------------------
+    // ----------  E  ------------------------------------------------------
+
+    /**
+      * The error method is used to report an error on an input stream.
+      *
+      * @param msg
+      *     The error message to be printed.
+      */
+    void error(const char *msg);
+
+    // ----------  F  ------------------------------------------------------
+
+    /**
+      * The fatal_error method is used to report a fatal error on
+      * an input stream.  This method does not return.
+      *
+      * @param msg
+      *     The error message to be printed.
+      */
+    void fatal_error(const char *msg) NORETURN;
+
+    /**
+      * The ftell method is used to determine the current buffered
+      * data position within the input.
+      */
+    off_t ftell(void);
+
+    // ----------  G  ------------------------------------------------------
+
+    /**
+      * The getch method is used to get the next character from
+      * the input.  Returns a value<=0 at end-of-file.
+      */
+    int
+    getch(void)
+    {
+        if (buffer_position < buffer_end)
+            return *buffer_position++;
+        return getc_complicated();
+    }
+
+    // ----------  H  ------------------------------------------------------
+    // ----------  I  ------------------------------------------------------
+
+    /**
+      * The is_remote method is used to determine whether or not an
+      * input stream is from a local file or a remote source.  This is
+      * only intended to be a generally informative thing, to provide
+      * information to the user, it isn't (and can't be) utterly
+      * precise.
+      */
+    virtual bool is_remote(void) const;
+
+    // ----------  J  ------------------------------------------------------
+    // ----------  K  ------------------------------------------------------
+
+    /**
+      * The keepalive method is used to set the SO_KEEPALIVE socket
+      * option, if the file is a socket.  Does nothing otherwise.
+      */
+    virtual void keepalive(void);
+
+    // ----------  L  ------------------------------------------------------
+
+    /**
+      * The length method is used to determine the length of the input.
+      * May return -1 if the length is unknown.
+      */
+    virtual off_t length(void) = 0;
+
+    // ----------  M  ------------------------------------------------------
+    // ----------  N  ------------------------------------------------------
+
+    /**
+      * The name method is used to determine the name of the input.
+      */
+    virtual nstring name(void) = 0;
+
+    // ----------  O  ------------------------------------------------------
+
+    /**
+      * The one_line method is used to read one line from the input
+      * (up to the next newline character or end of input).
+      *
+      * @param result
+      *    Where the text is stored.  The newline is not included in the
+      *    returned string.
+      * @returns
+      *    bool; true if any text was read, false if end-of-file is reached.
+      */
+    bool one_line(nstring &result);
+
+    // ----------  P  ------------------------------------------------------
+
+    /**
+      * The peek method is used to obtain the value of the next input
+      * character, without advancing the read position.
+      *
+      * @returns
+      *     the next character, or -1 if the end of file has been reached.
+      */
+    int
+    peek(void)
+    {
+        int c = getch();
+        ungetc(c);
+        return c;
+    }
+
+    /**
+      * The pullback_transfer method is used by input filter classes'
+      * destructors to return unused buffeered input.
+      */
+    void pullback_transfer(input *to);
+
+    void pullback_transfer(const input::pointer &to);
+
+    /**
+      * The pushback_transfer method is used by input filter classes'
+      * destructors to return unused buffered input.
+      */
+    void pushback_transfer(input *from);
+
+    void pushback_transfer(const input::pointer &from);
+
+    // ----------  Q  ------------------------------------------------------
+    // ----------  R  ------------------------------------------------------
 
     /**
       * The read method is used to read buffered data from the given
@@ -93,6 +225,8 @@ public:
       */
     bool read_strict(void *data, size_t size);
 
+    // ----------  S  ------------------------------------------------------
+
     /**
       * The skip method is used to read data from the given input
       * stream and discard it.  Exactly \a size bytes will be read.  If
@@ -104,63 +238,10 @@ public:
       */
     void skip(size_t size);
 
-    /**
-      * The fatal_error method is used to report a fatal error on
-      * an input stream.  This method does not return.
-      *
-      * @param msg
-      *     The error message to be printed.
-      */
-    void fatal_error(const char *msg);
+    void swap(input &rhs);
 
-    /**
-      * The error method is used to report an error on an input stream.
-      *
-      * @param msg
-      *     The error message to be printed.
-      */
-    void error(const char *msg);
-
-    /**
-      * The one_line method is used to read one line from the input
-      * (up to the next newline character or end of input).
-      *
-      * @param result
-      *    Where the text is stored.  The newline is not included in the
-      *    returned string.
-      * @returns
-      *    bool; true if any text was read, false if end-of-file is reached.
-      */
-    bool one_line(nstring &result);
-
-    /**
-      * The ftell method is used to determine the current buffered
-      * data position within the input.
-      */
-    off_t ftell();
-
-    /**
-      * The name method is used to determine the name of the input.
-      */
-    virtual nstring name() = 0;
-
-    /**
-      * The length method is used to determine the length of the input.
-      * May return -1 if the length is unknown.
-      */
-    virtual off_t length() = 0;
-
-    /**
-      * The getch method is used to get the next character from
-      * the input.  Returns a value<=0 at end-of-file.
-      */
-    int
-    getch()
-    {
-        if (buffer_position < buffer_end)
-            return *buffer_position++;
-        return getc_complicated();
-    }
+    // ----------  T  ------------------------------------------------------
+    // ----------  U  ------------------------------------------------------
 
     /**
       * The ungetc method is used to push back a character of input.
@@ -179,45 +260,6 @@ public:
     }
 
     /**
-      * The peek method is used to obtain the value of the next input
-      * character, without advancing the read position.
-      *
-      * @returns
-      *     the next character, or -1 if the end of file has been reached.
-      */
-    int
-    peek()
-    {
-        int c = getch();
-        ungetc(c);
-        return c;
-    }
-
-    /**
-      * The keepalive method is used to set the SO_KEEPALIVE socket
-      * option, if the file is a socket.  Does nothing otherwise.
-      */
-    virtual void keepalive();
-
-    /**
-      * The pushback_transfer method is used by input filter classes'
-      * destructors to return unused buffeered input.
-      */
-    void pushback_transfer(input &from);
-
-    /**
-      * The pullback_transfer method is used by input filter classes'
-      * destructors to return unused buffeered input.
-      */
-    void pullback_transfer(input_ty::pointer to);
-
-    /**
-      * The pullback_transfer method is used by input filter classes'
-      * destructors to return unused buffeered input.
-      */
-    void pullback_transfer(input &to);
-
-    /**
       * The unread method may be used to reverse the effects of the read
       * method.  The data is pushed into the buffer.  Think of it as a
       * whole bunhs of ungetc calls (backwards).
@@ -229,24 +271,12 @@ public:
       */
     void unread(const void *data, size_t nbytes);
 
-    /**
-      * The at_end method is used to determine whether or not
-      * this input stream is at the end of input.
-      */
-    bool at_end();
+    // ----------  V  ------------------------------------------------------
+    // ----------  W  ------------------------------------------------------
+    // ----------  X  ------------------------------------------------------
+    // ----------  Y  ------------------------------------------------------
+    // ----------  Z  ------------------------------------------------------
 
-    /**
-      * The is_remote method is used to determine whether or not an
-      * input stream is from a local file or a remote source.  This is
-      * only intended to be a generally informative thing, to provide
-      * information to the user, it isn't (and can't be) utterly
-      * precise.
-      */
-    virtual bool is_remote() const;
-
-    void reference_count_up();
-    void reference_count_down();
-    bool reference_count_valid() const { return (reference_count >= 1); }
 
 protected:
     /**
@@ -270,14 +300,14 @@ protected:
       * The ftell_inner method is used to determine the unbuffered
       * current position within the input.
       */
-    virtual off_t ftell_inner() = 0;
+    virtual off_t ftell_inner(void) = 0;
 
     /**
       * The getc_complicated method is used to get a character from the
       * input.  Usually users do not call this method directly, but
       * use the getch method instead.
       */
-    int getc_complicated();
+    int getc_complicated(void);
 
     /**
       * The ungetc_complicated method is used to push a character back
@@ -286,8 +316,19 @@ protected:
       */
     void ungetc_complicated(int c);
 
+protected:
+    /**
+      * The default constructor.
+      * For use by derived classes only.
+      */
+    input();
+
 private:
-    long reference_count;
+    // Do not use.
+    input(const input &rhs);
+
+    // Do not use.
+    input &operator=(const input &rhs);
 
     /**
       * The buffer instance variable is used to remember the base of
@@ -313,116 +354,6 @@ private:
       * highwater mark of data stored in the buffer.
       */
     unsigned char *buffer_end;
-};
-
-
-/**
-  * The input class is a so-called smart pointer, which automatically
-  * keeps track of input usage, and deletes the instance once the last
-  * consumer has let it go.
-  */
-class input
-{
-    friend class input_ty;
-
-public:
-    /**
-      * The destructor.
-      *
-      * @note
-      *     This destructor is not virtual.
-      *     DO NOT derive from this class.
-      */
-    ~input();
-
-    /**
-      * The default constructor.
-      *
-      * This is dangerous.  The reference will be NULL, so if you try to
-      * dereference it the code will segfault.
-      */
-    input();
-
-    /**
-      * The constructor.
-      *
-      * @param arg
-      *     The input stream to be managed.
-      *     Its reference count will NOT be incrimented, it is assumed
-      *     you are giving the "dumb" pointer to this "smart pointer" to
-      *     manage.
-      */
-    input(input_ty::pointer arg);
-
-    /**
-      * The copy constructor.
-      */
-    input(const input &arg);
-
-    /**
-      * The assignment operator.
-      */
-    input &operator=(const input &arg);
-
-#if 0
-    /**
-      * The assignment operator.
-      *
-      * @param arg
-      *     The input stream to be managed.  Its reference count will
-      *     NOT be incrimented, it is assumed you are giving the "dumb"
-      *     pointer to this "smart pointer" to manage.
-      */
-    input &operator=(input *arg);
-#endif
-
-    /**
-      * The member operator.
-      *
-      * This is why it's called a "smart pointer" when it is actually
-      * neither.  Because we return a pointer to the referenced input_ty
-      * object, this class presents what appears to be the same
-      * interface as input_ty to the interface user.
-      */
-    input_ty::pointer operator->() { return ref; }
-
-    /**
-      * The member operator.
-      *
-      * This is why it's called a "smart pointer" when it is actually
-      * neither.  Because we return a pointer to the referenced input_ty
-      * object, this class presents what appears to be the same
-      * interface as input_ty to the interface user.
-      */
-    input_ty::pointer operator->() const { return ref; }
-
-    /**
-      * The close method may be used to delete (actually, decriment
-      * the reference count and conditionally delete) the managed
-      * input_ty object.  Acess to this smart pointer will hereafter get
-      * segfaults until another input is assigned to it.
-      */
-    void close();
-
-    /**
-      * The is_open method may be used to determine if this "smart
-      * pointer" is actuallyt pointing at something.  This is an input
-      * source so the open/closed metaphore works for us.
-      */
-    bool is_open() const { return (ref != 0); }
-
-    /**
-      * The valid method is used (when debugging) to determine if this
-      * object is in a valid state.
-      */
-    bool valid() const;
-
-private:
-    /**
-      * The ref instance variable is used to remember the location of
-      * the dynamically allocated input object.
-      */
-    input_ty::pointer ref;
 };
 
 

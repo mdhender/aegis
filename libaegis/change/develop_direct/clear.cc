@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -22,18 +22,17 @@
 
 
 void
-change_development_directory_clear(change::pointer cp)
+change::development_directory_clear(void)
 {
-    cstate_ty       *cstate_data;
+    cstate_ty *csdp = cstate_get();
 
-    assert(cp->reference_count >= 1);
-    cstate_data = cp->cstate_get();
-    assert(cstate_data->development_directory);
-    if (cstate_data->development_directory)
+    assert(csdp->development_directory);
+    if (csdp->development_directory)
     {
-        str_free(cstate_data->development_directory);
-        cstate_data->development_directory = 0;
+        csdp->development_directory = 0;
     }
+    development_directory_unresolved.clear();
+    development_directory_resolved.clear();
 }
 
 

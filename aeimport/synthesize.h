@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2002, 2005, 2006, 2008, 2012 Peter Miller
+// Copyright (C) 2001, 2002, 2005, 2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -19,10 +19,10 @@
 #ifndef AEIMPORT_SYNTHESIZE_H
 #define AEIMPORT_SYNTHESIZE_H
 
-struct string_ty; // forward
+class nstring; // forward
 struct change_set_ty; // forward
 
-void synthesize(struct string_ty *, struct change_set_ty *);
+void synthesize(const nstring &project_name, change_set_ty *csp);
 
 #endif // AEIMPORT_SYNTHESIZE_H
 // vim: set ts=8 sw=4 et :

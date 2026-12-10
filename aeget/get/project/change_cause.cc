@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -119,7 +119,7 @@ get_project_change_cause(project *pp, string_ty *,
     //
     // Emit page title.
     //
-    html_header(pp, 0);
+    html_header(pp, change::pointer());
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
     printf(" Change Cause Histogram");
@@ -137,7 +137,7 @@ get_project_change_cause(project *pp, string_ty *,
     //
     // Emit page header.
     //
-    html_header_ps(pp, 0);
+    html_header_ps(pp, change::pointer());
     printf("<h1 align=center>");
     emit_project(pp);
     printf(",<br>\n");
@@ -174,8 +174,8 @@ get_project_change_cause(project *pp, string_ty *,
     {
         cstate_branch_history_ty *hp =
             proj_cstate_data->branch->history->list[k];
-        change::pointer cp = change_alloc(pp, hp->change_number);
-        change_bind_existing(cp);
+        change::pointer cp = change::create(pp, hp->change_number);
+        cp->bind_existing();
         assert(cp->is_completed());
         cstate_ty *cstate_data = cp->cstate_get();
         time_t when = cp->completion_timestamp();
@@ -203,7 +203,6 @@ get_project_change_cause(project *pp, string_ty *,
             if (latest_when < tmp->tm_year + 1900)
                 latest_when = tmp->tm_year + 1900;
         }
-        change_free(cp);
     }
 
     //
@@ -388,7 +387,7 @@ get_project_change_cause(project *pp, string_ty *,
     //
     // Emit page footer.
     //
-    html_footer(pp, 0);
+    html_footer(pp, change::pointer());
 }
 
 

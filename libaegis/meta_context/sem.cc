@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008, 2012 Peter Miller
+// Copyright (C) 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -44,7 +44,7 @@ meta_context_sem::parse(const nstring &filename, meta_type *type)
 {
     trace(("parse(filename = %s, type = %p)\n{\n",
         filename.quote_c().c_str(), type));
-    input ifp = lex_iopen_file(filename);
+    input::pointer ifp = lex_iopen_file(filename);
     void *addr = parse_input(ifp, type);
     trace(("return %p;\n", addr));
     trace(("}\n"));
@@ -57,7 +57,7 @@ meta_context_sem::parse_env(const nstring &name, meta_type *type)
 {
     trace(("parse_env(name = %s, type = %08lx)\n{\n", name.quote_c().c_str(),
         (long)type));
-    input ifp = lex_iopen_env(name);
+    input::pointer ifp = lex_iopen_env(name);
     void *addr = parse_input(ifp, type);
     trace(("return %p;\n", addr));
     trace(("}\n"));
@@ -66,7 +66,7 @@ meta_context_sem::parse_env(const nstring &name, meta_type *type)
 
 
 void *
-meta_context_sem::parse_input(input &ifp, meta_type *type)
+meta_context_sem::parse_input(const input::pointer &ifp, meta_type *type)
 {
     trace(("parse_input(ifp = *%p, type = %p)\n{\n", &ifp, type));
     assert(type);

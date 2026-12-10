@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2002-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2002-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -25,44 +25,41 @@
 #include <libaegis/sub.h>
 
 
-string_ty *
-change_logfile_get(change::pointer cp)
+nstring
+change::logfile_get(void)
 {
-    cstate_ty       *cstate_data;
-
-    trace(("change_logfile_get(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
-    if (!cp->logfile)
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    trace(("this = %p\n", this));
+    if (logfile.empty())
     {
-        cstate_data = cp->cstate_get();
-        string_ty *s1 = 0;
-        switch (cstate_data->state)
+        cstate_ty *csdp = cstate_get();
+        nstring s1;
+        switch (csdp->state)
         {
-        case cstate_state_awaiting_development:
-        case cstate_state_awaiting_review:
-        case cstate_state_being_reviewed:
-        case cstate_state_awaiting_integration:
-        case cstate_state_completed:
+            case cstate_state_awaiting_development:
+            case cstate_state_awaiting_review:
+            case cstate_state_being_reviewed:
+            case cstate_state_awaiting_integration:
+            case cstate_state_completed:
 #ifndef DEBUG
-        default:
+            default:
 #endif
-            change_fatal(cp, 0, i18n("no log file"));
+                change_fatal(change::pointer(), NULL, i18n("no log file"));
 
-        case cstate_state_being_integrated:
-            s1 = change_integration_directory_get(cp, 0);
-            break;
+            case cstate_state_being_integrated:
+                s1 = nstring(integration_directory_get(false));
+                break;
 
-        case cstate_state_being_developed:
-            s1 = change_development_directory_get(cp, 0);
-            break;
+            case cstate_state_being_developed:
+                s1 = nstring(development_directory_get(false));
+                break;
         }
-        assert(s1);
-        cp->logfile = os_path_cat(s1, change_logfile_basename());
-        // do NOT str_free(s1);
+        assert(!!s1);
+        logfile = os_path_cat(s1, logfile_basename());
     }
-    trace(("return \"%s\";\n", cp->logfile->str_text));
+    trace_string(logfile);
     trace(("}\n"));
-    return cp->logfile;
+    return logfile;
 }
 
 

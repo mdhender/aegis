@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2005-2008, 2011, 2012 Peter Miller,
+//      Copyright (C) 2005-2008, 2011, 2012, 2014 Peter Miller,
 //      Copyright (C) 2004, 2005, 2007-2009 Walter Franzini;
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -264,9 +264,9 @@ replay_main(void)
     // Open the file (or URL) containing the inventory.
     //
     os_become_orig();
-    input ifp = input_file_open(ifn.get_ref());
-    ifp = input_bunzip2_open(ifp);
-    ifp = input_gunzip_open(ifp);
+    input::pointer ifp = input_file::open(ifn);
+    ifp = input_bunzip2::create_if_candidate(ifp);
+    ifp = input_gunzip::create_if_candidate(ifp);
     os_become_undo();
 
     nstring_list remote_change;
@@ -367,7 +367,8 @@ replay_main(void)
         nstring aedist_cmd =
             nstring::format
             (
-                "aedist -receive -project=%s -output=%s -file %s%s%s%s",
+                "aedist%s -receive -project=%s -output=%s -file %s%s%s%s",
+                trace_args(),
                 nstring(project_name_get(pp2)).quote_shell().c_str(),
                 change_number_file.c_str(),
                 url_abs.quote_shell().c_str(),
@@ -386,7 +387,7 @@ replay_main(void)
             );
         os_become_undo();
 
-        project_free(pp2);
+        pp2->free();
         pp2 = 0;
 
         trace_int(rc);
@@ -402,17 +403,17 @@ replay_main(void)
         // by aedist -rec itself.
         //
         os_become_orig();
-        input ifp2 = input_file_open(change_number_file, true);
+        input::pointer ifp2 = input_file::open(change_number_file, true);
         nstring s;
         if (!ifp2->one_line(s) || s.empty())
             ifp2->fatal_error("short file");
-        ifp2.close();
+        ifp2.reset();
         os_become_undo();
 
         long change_number = s.to_long();
 
-        change::pointer cp = change_alloc(pp2, change_number);
-        int change_exists = change_bind_existing_errok(cp);
+        change::pointer cp = change::create(pp2, change_number);
+        int change_exists = cp->bind_existing_errok();
 
         trace_int(change_exists);
         if (!change_exists)
@@ -465,7 +466,7 @@ replay_main(void)
             );
         os_become_undo();
 
-        change_lock_sync_forced(cp);
+        cp->lock_sync_forced();
         cstate_data = cp->cstate_get();
         assert(cstate_data);
         trace(("state = %s;\n", cstate_state_ename(cstate_data->state)));
@@ -488,9 +489,7 @@ replay_main(void)
             continue;
         }
         assert(cstate_data->state == cstate_state_completed);
-        change_free(cp);
-        cp = 0;
-        project_free(pp2);
+        pp2->free();
         pp2 = 0;
     }
 }

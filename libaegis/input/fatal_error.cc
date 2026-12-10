@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001, 2003-2006, 2008, 2009, 2012 Peter Miller
+//      Copyright (C) 2001, 2003-2006, 2008, 2009, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 
 
 void
-input_ty::fatal_error(const char *msg)
+input::fatal_error(const char *msg)
 {
     sub_context_ty sc;
     string_ty *s = sc.subst_intl(msg);
@@ -34,7 +34,7 @@ input_ty::fatal_error(const char *msg)
 
 
 void
-input_ty::error(const char *msg)
+input::error(const char *msg)
 {
     sub_context_ty sc;
     string_ty *s = sc.subst_intl(msg);

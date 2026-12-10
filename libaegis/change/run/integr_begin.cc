@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -26,7 +26,7 @@
 
 
 void
-change_run_integrate_begin_command(change::pointer cp)
+change_run_integrate_begin_command(const change::pointer &cp)
 {
     sub_context_ty  *scp;
     pconf_ty        *pconf_data;
@@ -34,7 +34,6 @@ change_run_integrate_begin_command(change::pointer cp)
     string_ty       *dir;
 
     assert(!lock_active());
-    assert(cp->reference_count >= 1);
     pconf_data = change_pconf_get(cp, 0);
     the_command = pconf_data->integrate_begin_command;
     if (!the_command ||!the_command->str_length)
@@ -43,7 +42,7 @@ change_run_integrate_begin_command(change::pointer cp)
     the_command = substitute(scp, cp, the_command);
     sub_context_delete(scp);
 
-    dir = change_integration_directory_get(cp, 1);
+    dir = cp->integration_directory_get(true);
     change_env_set(cp, 0);
     change_become(cp);
     os_execute(the_command, OS_EXEC_FLAG_NO_INPUT + OS_EXEC_FLAG_ERROK, dir);

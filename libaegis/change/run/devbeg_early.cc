@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008, 2012 Peter Miller
+// Copyright (C) 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -35,7 +35,7 @@ change::run_develop_begin_early_command(user_ty::pointer up)
     if (!the_command || !the_command->str_length)
         return;
     the_command = substitute(0, this, the_command);
-    string_ty *dir = change_development_directory_get(this, 1);
+    string_ty *dir = development_directory_get(1);
     change_env_set(this, 0);
     user_ty::become scoped(up);
     os_execute(the_command, OS_EXEC_FLAG_NO_INPUT + OS_EXEC_FLAG_ERROK, dir);

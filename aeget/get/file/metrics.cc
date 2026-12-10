@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -101,7 +101,7 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
     size_t          total_files;
     string_list_ty  key;
 
-    pp = cp->pp;
+    pp = cp->project_get();
     html_header(pp, cp);
 
     printf("<title>Project ");
@@ -117,9 +117,9 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
     // Extract the sort column from the modifiers.
     //
     sort_col = 0;
-    for (j = 0; j < modifier->nstrings; ++j)
+    for (j = 0; j < modifier->size(); ++j)
     {
-        if (is_an_integer(modifier->string[j], &sort_col))
+        if (is_an_integer(modifier->front(), &sort_col))
             break;
     }
 
@@ -134,7 +134,7 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
         fstate_src_ty   *src;
         metric_list_ty  *mlp;
 
-        if (cp->bogus || !cp->is_completed())
+        if (cp->is_bogus() || !cp->is_completed())
             src = pp->file_nth(j, view_path_extreme);
         else
             src = change_file_nth(cp, j, view_path_first);
@@ -166,9 +166,9 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
 
     row = (row_ty **)mem_alloc(sizeof(row_ty *) * num_files);
     for (j = 0; j < num_files; ++j)
-        row[j] = row_alloc(key.nstrings);
-    sigma_x = row_alloc(key.nstrings);
-    sigma_x2 = row_alloc(key.nstrings);
+        row[j] = row_alloc(key.size());
+    sigma_x = row_alloc(key.size());
+    sigma_x2 = row_alloc(key.size());
 
     //
     // The second pass over the project files to extract the metrics.
@@ -180,7 +180,7 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
         fstate_src_ty   *src;
         metric_list_ty  *mlp;
 
-        if (cp->bogus || !cp->is_completed())
+        if (cp->is_bogus() || !cp->is_completed())
             src = pp->file_nth(j, view_path_extreme);
         else
             src = change_file_nth(cp, j, view_path_first);
@@ -200,8 +200,8 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
                 size_t          m;
 
                 mp = mlp->list[k];
-                for (m = 0; m < key.nstrings; ++m)
-                    if (str_equal(key.string[m], mp->name))
+                for (m = 0; m < key.size(); ++m)
+                    if (str_equal(key[m], mp->name))
                         break;
                 rp->data[m] = mp->value;
             }
@@ -230,7 +230,7 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
         printf("File Name</a>");
     }
     printf("</th><th>Edit</th>\n");
-    for (j = 0; j < key.nstrings; ++j)
+    for (j = 0; j < key.size(); ++j)
     {
         string_list_ty  sl;
         string_ty       *s;
@@ -243,17 +243,17 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
             emit_change_href(cp, s->str_text);
             str_free(s);
         }
-        sl.split(key.string[j], "_", true);
-        if (sl.nstrings)
+        sl.split(key[j], "_", true);
+        if (sl.size())
         {
-            s = str_capitalize(sl.string[0]);
+            s = str_capitalize(sl.front());
             html_encode_string(s);
             str_free(s);
         }
-        for (k = 1; k < sl.nstrings; ++k)
+        for (k = 1; k < sl.size(); ++k)
         {
             printf("<br>");
-            s = str_capitalize(sl.string[k]);
+            s = str_capitalize(sl[k]);
             html_encode_string(s);
             str_free(s);
         }
@@ -274,7 +274,7 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
         size_t          k;
 
         rp = row[j];
-        if (cp->bogus || !cp->is_completed())
+        if (cp->is_bogus() || !cp->is_completed())
             src = pp->file_find(rp->filename, view_path_extreme);
         else
             src = cp->file_find(nstring(rp->filename), view_path_first);
@@ -284,7 +284,7 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
 
         printf("<td valign=top>\n");
         printf("<span class=\"filename\">");
-        emit_file_href(cp, rp->filename, "menu");
+        emit_file_href(cp, rp->filename, "menu", false);
         html_encode_string(rp->filename);
         printf("</span></a>");
         printf("</td>\n");
@@ -293,7 +293,7 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
         emit_edit_number(cp, src, 0);
         printf("</td>\n");
 
-        for (k = 0; k < key.nstrings; ++k)
+        for (k = 0; k < key.size(); ++k)
         {
             double          x;
 
@@ -306,14 +306,14 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
     }
 
     printf("<tr class=\"odd-group\"><td></td><td></td>");
-    for (j = 0; j < key.nstrings; ++j)
+    for (j = 0; j < key.size(); ++j)
         printf("<td><hr></td>");
     printf("</tr>\n");
 
     printf("<tr class=\"even-group\"><td valign=\"top\">");
     printf("Listed %ld of %ld files.", (long)num_files, (long)total_files);
     printf("</td><td valign=\"top\" align=\"right\">Total:</td>\n");
-    for (j = 0; j < key.nstrings; ++j)
+    for (j = 0; j < key.size(); ++j)
     {
         double          x;
 
@@ -324,7 +324,7 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
 
     printf("<tr class=\"even-group\">");
     printf("<td colspan=2 align=\"right\" valign=\"top\">Average:</td>\n");
-    for (j = 0; j < key.nstrings; ++j)
+    for (j = 0; j < key.size(); ++j)
     {
         double          x;
 
@@ -335,7 +335,7 @@ get_file_metrics(change::pointer cp, string_ty *, string_list_ty *modifier)
 
     printf("<tr class=\"even-group\"><td colspan=2 align=\"right\" ");
     printf("valign=\"top\">Standard Deviation:</td>\n");
-    for (j = 0; j < key.nstrings; ++j)
+    for (j = 0; j < key.size(); ++j)
     {
         double          n;
         double          x;

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011-2013 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -106,12 +106,12 @@ public:
         const char *&branch_arg, usage_t usage) = 0;
 
     /**
-      * The set method may be used to determine whether or not the
+      * The is_set method may be used to determine whether or not the
       * project name has been set yet (either indirectly or directly).
       * If you test this early enough, you will know if the project name
       * was specified on the command line.
       */
-    virtual bool set() const = 0;
+    virtual bool is_set(void) const = 0;
 
 private:
     /**

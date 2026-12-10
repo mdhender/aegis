@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012, 2013 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -42,7 +42,7 @@ list_reviewers(change_identifier &cid, string_list_ty *)
     col::pointer colp;
 
     trace(("list_reviewers()\n{\n"));
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //

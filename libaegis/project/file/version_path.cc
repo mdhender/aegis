@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 2002-2008, 2011, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2002-2008, 2011-2013 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/assert.h>
@@ -32,16 +31,15 @@
 
 
 string_ty *
-project_file_version_path(project *pp, fstate_src_ty *src, int *unlink_p)
+project::file_version_path(fstate_src_ty *src, bool &unlink_flag)
 {
     project      *ppp;
-    change::pointer cp;
     string_ty       *filename;
     history_version_ty *ed;
     fstate_src_ty   *reconstruct;
 
-    trace(("project_file_version_path(pp = %p, src = %p, "
-        "unlink_p = %p)\n{\n", pp, src, unlink_p));
+    trace(("project::file_version_path(this = %p, src = %p, "
+        "&unlink_flag = %p)\n{\n", this, src, &unlink_flag));
     assert(src);
     assert(src->file_name);
     trace(("fn \"%s\"\n", src->file_name->str_text));
@@ -49,11 +47,10 @@ project_file_version_path(project *pp, fstate_src_ty *src, int *unlink_p)
     ed = src->edit ? src->edit : src->edit_origin;
     assert(ed->revision);
     trace(("rev \"%s\"\n", ed->revision->str_text));
-    if (unlink_p)
-        *unlink_p = 0;
-    for (ppp = pp; ppp; ppp = (ppp->is_a_trunk() ? 0 : ppp->parent_get()))
+    unlink_flag = false;
+    for (ppp = this; ppp; ppp = (ppp->is_a_trunk() ? 0 : ppp->parent_get()))
     {
-        cp = ppp->change_get();
+        change::pointer cp = ppp->change_get();
         if (cp->is_completed())
             continue;
         fstate_src_ty *old_src =
@@ -98,10 +95,10 @@ project_file_version_path(project *pp, fstate_src_ty *src, int *unlink_p)
             // when filename does'not exists.
             //
             os_become_orig();
-            int file_exists = os_exists(filename);
+            bool filename_exists = os_exists(filename);
             os_become_undo();
-            assert(file_exists);
-            if (!file_exists)
+            assert(filename_exists);
+            if (!filename_exists)
                 break;
             trace(("return \"%s\";\n", filename->str_text));
             trace(("}\n"));
@@ -113,15 +110,14 @@ project_file_version_path(project *pp, fstate_src_ty *src, int *unlink_p)
     os_become_orig();
     undo_unlink_errok(filename);
     os_become_undo();
-    if (unlink_p)
-        *unlink_p = 1;
+    unlink_flag = true;
 
     reconstruct = (fstate_src_ty *)fstate_src_type.alloc();
     reconstruct->file_name = str_copy(src->file_name);
     reconstruct->edit = history_version_copy(ed);
     change_file_copy_basic_attributes(reconstruct, src);
 
-    cp = pp->change_get();
+    change::pointer cp = change_get();
     change_run_history_get_command
     (
         cp,

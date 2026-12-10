@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2008, 2012 Peter Miller
+//      Copyright (C) 2002-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -31,7 +31,7 @@ change_branch_next_delta_number(change::pointer cp)
     long            result;
     size_t          j;
 
-    trace(("change_branch_next_delta_number(cp = %p)\n{\n", cp));
+    trace(("change_branch_next_delta_number(cp = %p)\n{\n", cp.get()));
     cstate_data = cp->cstate_get();
     bp = cstate_data->branch;
     assert(bp);

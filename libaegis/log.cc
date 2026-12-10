@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1991-1997, 1999, 2002-2008, 2012 Peter Miller
+//      Copyright (C) 1991-1997, 1999, 2002-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -307,6 +307,13 @@ log_open(string_ty *filename, user_ty::pointer up, log_style_ty style)
         nfatal("dup");
     }
     trace(("}\n"));
+}
+
+
+void
+log_open(const nstring &filename, user_ty::pointer up, log_style_ty style)
+{
+    log_open(filename.get_ref(), up, style);
 }
 
 

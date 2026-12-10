@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -107,9 +107,9 @@ request_valid_responses::run_inner(server_ty *sp, string_ty *arg)
 {
     string_list_ty wl;
     wl.split(arg);
-    for (size_t j = 0; j < wl.nstrings; ++j)
+    for (size_t j = 0; j < wl.size(); ++j)
     {
-        const char *vname = wl.string[j]->str_text;
+        const char *vname = wl[j]->str_text;
         int code = find_response_code(vname);
         if (code >= 0)
             sp->np->set_response_valid(code);
@@ -118,7 +118,7 @@ request_valid_responses::run_inner(server_ty *sp, string_ty *arg)
 
 
 const char *
-request_valid_responses::name()
+request_valid_responses::name(void)
     const
 {
     return "Valid-responses";
@@ -126,7 +126,7 @@ request_valid_responses::name()
 
 
 bool
-request_valid_responses::reset()
+request_valid_responses::reset(void)
     const
 {
     return false;

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -45,7 +45,7 @@ change_file_whiteout_write(change::pointer cp, string_ty *filename,
     string_ty       *dd;
     string_ty       *s2;
 
-    dd = change_development_directory_get(cp, 0);
+    dd = cp->development_directory_get(0);
 
     //
     // Remove any existing file (this cleans up junk, and
@@ -89,7 +89,8 @@ change_file_whiteout_write(change::pointer cp, string_ty *filename,
             // update the mod-time to match the project
             // (if exists in project)
             //
-            p_src_data = cp->pp->file_find(filename, view_path_extreme);
+            p_src_data =
+                cp->project_get()->file_find(filename, view_path_extreme);
             if (p_src_data)
             {
                 string_ty       *s3;
@@ -105,7 +106,7 @@ change_file_whiteout_write(change::pointer cp, string_ty *filename,
                 // is still being referred to.
                 //
                 when = now();
-                s3 = project_file_path(cp->pp, filename);
+                s3 = project_file_path(cp->project_get(), filename);
                 assert(s3);
                 user_ty::become scoped(up);
                 os_mtime_range(s3, &mtime_old, &mtime_young);

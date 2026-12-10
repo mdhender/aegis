@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001, 2003-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2001, 2003-2008, 2012-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -41,7 +41,7 @@ list_project_aliases(change_identifier &cid, string_list_ty *)
     int             nprinted = 0;
 
     trace(("list_project_aliases()\n{\n"));
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //
@@ -56,9 +56,9 @@ list_project_aliases(change_identifier &cid, string_list_ty *)
     // of tabs).
     //
     size_t longest = PROJECT_WIDTH;
-    for (size_t k = 0; k < name.nstrings; ++k)
+    for (size_t k = 0; k < name.size(); ++k)
     {
-        size_t x = name.string[k]->str_length;
+        size_t x = name[k]->str_length;
         if (longest < x)
             longest = x;
     }
@@ -84,13 +84,13 @@ list_project_aliases(change_identifier &cid, string_list_ty *)
     // list each alias
     //
     nprinted = 0;
-    for (size_t j = 0; j < name.nstrings; ++j)
+    for (size_t j = 0; j < name.size(); ++j)
     {
-        if (cid.project_set())
+        if (cid.project_is_set())
         {
             string_ty       *other;
 
-            other = gonzo_alias_to_actual(name.string[j]);
+            other = gonzo_alias_to_actual(name[j]);
             assert(other);
             if
             (
@@ -99,11 +99,11 @@ list_project_aliases(change_identifier &cid, string_list_ty *)
                 (
                     str_equal(other, cid.get_pp()->name_get())
                 ||
-                    str_equal(name.string[j], cid.get_pp()->name_get())
+                    str_equal(name[j], cid.get_pp()->name_get())
                 )
             )
             {
-                name_col->fputs(name.string[j]);
+                name_col->fputs(name[j]);
                 if (desc_col)
                     desc_col->fputs(other);
                 colp->eoln();
@@ -112,13 +112,13 @@ list_project_aliases(change_identifier &cid, string_list_ty *)
         }
         else
         {
-            name_col->fputs(name.string[j]);
+            name_col->fputs(name[j]);
 
             if (desc_col)
             {
                 string_ty       *other;
 
-                other = gonzo_alias_to_actual(name.string[j]);
+                other = gonzo_alias_to_actual(name[j]);
                 assert(other);
                 if (other)
                     desc_col->fputs(other);

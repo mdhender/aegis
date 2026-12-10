@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2006, 2008, 2012 Peter Miller
+// Copyright (C) 2006, 2008, 2012, 2014 Peter Miller
 // Copyright (C) 2005, 2007 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -61,9 +61,10 @@ static arglex_table_ty argtab[] =
 };
 
 
-static input_cpio *
-input_cpio_mime(input &ifp)
+static input_cpio::pointer
+input_cpio_mime(const input::pointer &ip)
 {
+    input::pointer ifp = ip;
     rfc822 hdr;
     hdr.load(ifp, true);
 
@@ -93,14 +94,14 @@ input_cpio_mime(input &ifp)
             //
             // The rest of the input is in base64 encoding.
             //
-            ifp = new input_base64(ifp);
+            ifp = input_base64::create(ifp);
         }
         else if (s == uuencode)
         {
             //
             // The rest of the input is uuencoded.
             //
-            ifp = new input_uudecode(ifp);
+            ifp = input_uudecode::create(ifp);
         }
         else
         {
@@ -117,9 +118,9 @@ input_cpio_mime(input &ifp)
     // The contents we are interested in are
     // a gzipped cpio archive.
     //
-    ifp = input_gunzip_open(ifp);
-    ifp = input_bunzip2_open(ifp);
-    input_cpio *cpio_p = new input_cpio(ifp);
+    ifp = input_gunzip::create_if_candidate(ifp);
+    ifp = input_bunzip2::create_if_candidate(ifp);
+    input_cpio::pointer cpio_p = input_cpio::create(ifp);
     return cpio_p;
 }
 
@@ -155,18 +156,18 @@ cpio_create(const nstring &cwd, const nstring &archive_name,
 
     os_become_orig();
     output::pointer ofp = output_file::binary_open(archive_name);
-    output_cpio *cpio_p = new output_cpio(ofp, (time_t)0);
+    output_cpio::pointer cpio_p = output_cpio::create(ofp, (time_t)0);
     for (size_t n = 0; n < file_list.size(); ++n)
     {
         nstring abs_path = os_path_join(cwd, file_list[n]);
 
         trace_nstring(file_list[n]);
-        input ifp = input_file_open(abs_path);
+        input::pointer ifp = input_file::open(abs_path);
         int len = ifp->length();
         output::pointer os = cpio_p->child(file_list[n], len);
         os << ifp;
     }
-    delete cpio_p;
+    cpio_p.reset();
     os_become_undo();
     return 0;
 }
@@ -176,19 +177,19 @@ static int
 cpio_list(const nstring &, const nstring &archive, const nstring_list &)
 {
     os_become_orig();
-    input ifp = input_file_open(archive);
-    input_cpio *cpio_p = input_cpio_mime(ifp);
+    input::pointer ifp = input_file::open(archive);
+    input_cpio::pointer cpio_p = input_cpio_mime(ifp);
     for (;;)
     {
         nstring ofn;
-        input ifp2 = cpio_p->child(ofn);
-        if (!ifp2.is_open())
+        input::pointer ifp2 = cpio_p->child(ofn);
+        if (!ifp2)
             break;
         printf("%s\n", ofn.c_str());
         output::pointer nowhere = output_bit_bucket::create();
         nowhere << ifp2;
     }
-    delete cpio_p;
+    cpio_p.reset();
     os_become_undo();
     return 0;
 }
@@ -198,20 +199,20 @@ static int
 cpio_extract(const nstring& root, const nstring& archive, const nstring_list&)
 {
     os_become_orig();
-    input ifp = input_file_open(archive);
-    input_cpio *cpio_p = input_cpio_mime(ifp);
+    input::pointer ifp = input_file::open(archive);
+    input_cpio::pointer cpio_p = input_cpio_mime(ifp);
     for (;;)
     {
         nstring ofn;
-        input ifp2 = cpio_p->child(ofn);
-        if (!ifp2.is_open())
+        input::pointer ifp2 = cpio_p->child(ofn);
+        if (!ifp2)
             break;
         nstring abs_path = os_path_join(root, ofn);
         os_mkdir_between(root, ofn, 0755);
         output::pointer ofp = output_file::open(abs_path);
         ofp << ifp2;
     }
-    delete cpio_p;
+    cpio_p.reset();
     os_become_undo();
     return 0;
 }

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001, 2003-2008, 2012 Peter Miller
+//      Copyright (C) 2001, 2003-2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2008, 2009 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -26,7 +26,7 @@
 
 void
 
-change_branch_history_new(change::pointer cp, long delta_number,
+change_branch_history_new(const change::pointer &cp, long delta_number,
     long change_number, string_ty *uuid, time_t when, bool is_a_branch)
 {
     cstate_ty       *cstate_data;
@@ -35,7 +35,7 @@ change_branch_history_new(change::pointer cp, long delta_number,
     meta_type         *type_p;
 
     trace(("change_branch_history_new(cp = %p, delta_number = %ld, "
-        "change_number = %ld)\n{\n", cp, delta_number, change_number));
+        "change_number = %ld)\n{\n", cp.get(), delta_number, change_number));
     cstate_data = cp->cstate_get();
     assert(cstate_data->branch);
     if (!cstate_data->branch->history)

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2009, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -52,7 +52,7 @@ name_has_numeric_suffix(string_ty *name, string_ty **left, long *right)
 
 
 void
-project::bind_existing()
+project::bind_existing(void)
 {
     string_ty       *s;
     string_ty       *parent_name;
@@ -95,15 +95,15 @@ project::bind_existing()
         if (err != 0)
         {
             off_limits = true;
-            project_free(ppp);
+            ppp->free();
             ppp = 0;
         }
         else
         {
             parent = ppp;
             ppp = 0;
-            pcp = change_alloc(parent, parent_bn);
-            change_bind_existing(pcp);
+            pcp = change::create(parent, parent_bn);
+            pcp->bind_existing();
             if (!pcp->was_a_branch())
                 change_fatal(pcp, 0, i18n("not a branch"));
 
@@ -124,7 +124,7 @@ project::bind_existing()
                 str_format
                 (
                     "%s.branch",
-                    parent->change_path_get(parent_bn)->str_text
+                    parent->change_path_get(parent_bn).c_str()
                 );
 
             //
@@ -172,11 +172,11 @@ project::bind_existing()
         gonzo_project_list(&wl);
         best = 0;
         best_weight = 0.6;
-        for (j = 0; j < wl.nstrings; ++j)
+        for (j = 0; j < wl.size(); ++j)
         {
             double          w;
 
-            s = wl.string[j];
+            s = wl[j];
             w = fstrcmp(name->str_text, s->str_text);
             if (w > best_weight)
             {
@@ -229,7 +229,7 @@ project::bind_existing()
 
 
 bool
-project::bind_existing_errok()
+project::bind_existing_errok(void)
 {
     string_ty       *s;
     string_ty       *parent_name;
@@ -265,24 +265,24 @@ project::bind_existing_errok()
         parent = project_alloc(parent_name);
         if (!parent->bind_existing_errok())
         {
-            project_free(parent);
+            parent->free();
             trace(("return false;\n"));
             trace(("}\n"));
             return false;
         }
-        pcp = change_alloc(parent, parent_bn);
-        if (!change_bind_existing_errok(pcp))
+        pcp = change::create(parent, parent_bn);
+        if (!pcp->bind_existing_errok())
         {
-            change_free(pcp);
-            project_free(parent);
+            pcp.reset();
+            parent->free();
             trace(("return false;\n"));
             trace(("}\n"));
             return false;
         }
         if (!pcp->was_a_branch())
         {
-            change_free(pcp);
-            project_free(parent);
+            pcp.reset();
+            parent->free();
             trace(("return false;\n"));
             trace(("}\n"));
             return false;
@@ -305,7 +305,7 @@ project::bind_existing_errok()
             str_format
             (
                 "%s.branch",
-                parent->change_path_get(parent_bn)->str_text
+                parent->change_path_get(parent_bn).c_str()
             );
 
         //

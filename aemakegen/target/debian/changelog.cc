@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008, 2009, 2011, 2012 Peter Miller
+// Copyright (C) 2008, 2009, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -40,7 +40,7 @@ change::pointer
 version_to_change(project *trunk_pp, const nstring &version)
 {
     if (version.empty())
-        return change_copy(trunk_pp->change_get());
+        return trunk_pp->change_get();
     nstring_list parts;
     parts.split(version, ".");
     project *pp = trunk_pp;
@@ -52,8 +52,8 @@ version_to_change(project *trunk_pp, const nstring &version)
             assert(j == parts.size());
             long dn = n.substr(1, n.size() - 1).to_long();
             long cn = project_delta_number_to_change_number(pp, dn);
-            change::pointer cp = change_alloc(pp, cn);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(pp, cn);
+            cp->bind_existing();
             return cp;
         }
         if (n[0] == 'C')
@@ -61,16 +61,16 @@ version_to_change(project *trunk_pp, const nstring &version)
             assert(j == parts.size());
             long cn = n.substr(1, n.size() - 1).to_long();
             cn = magic_zero_encode(cn);
-            change::pointer cp = change_alloc(pp, cn);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(pp, cn);
+            cp->bind_existing();
             return cp;
         }
 
         assert(j < parts.size());
         long cn = n.to_long();
         cn = magic_zero_encode(cn);
-        change::pointer bp = change_alloc(pp, cn);
-        change_bind_existing(bp);
+        change::pointer bp = change::create(pp, cn);
+        bp->bind_existing();
         pp = pp->bind_branch(bp);
     }
 }
@@ -111,7 +111,6 @@ target_debian::gen_changelog(void)
         nstring v(p + 1);
         change::pointer cp = version_to_change(tpp, v);
         f2(cp);
-        change_free(cp);
     }
 }
 

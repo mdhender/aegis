@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2000-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2000-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -53,7 +53,7 @@ change_test_batch_fake(change::pointer cp, string_list_ty *wlp,
     //
     trace(("change_test_batch_fake(cp = %p, wlp = %p, up = %p, "
         "baseline_flag = %d, current = %d, total = %d, time_limit = %ld, "
-        "remaining = %p)\n{\n", cp, wlp, up.get(),
+        "remaining = %p)\n{\n", cp.get(), wlp, up.get(),
         baseline_flag, current, total, (long)time_limit, remaining));
     cstate_data = cp->cstate_get();
     run_test_command = change_run_test_command;
@@ -69,8 +69,8 @@ change_test_batch_fake(change::pointer cp, string_list_ty *wlp,
     // To minimize this, it is essential that they are
     // unresolved, and thus always trigger the automounter.
     //
-    dir = cp->pp->baseline_path_get();
-    if (!baseline_flag && !cp->bogus)
+    dir = cp->project_get()->baseline_path_get();
+    if (!baseline_flag && !cp->is_bogus())
     {
         switch (cstate_data->state)
         {
@@ -81,14 +81,14 @@ change_test_batch_fake(change::pointer cp, string_list_ty *wlp,
             break;
 
         case cstate_state_being_integrated:
-            dir = change_integration_directory_get(cp, 0);
+            dir = cp->integration_directory_get(0);
             break;
 
         case cstate_state_being_developed:
         case cstate_state_awaiting_review:
         case cstate_state_being_reviewed:
         case cstate_state_awaiting_integration:
-            dir = change_development_directory_get(cp, 0);
+            dir = cp->development_directory_get(0);
             break;
         }
     }
@@ -101,7 +101,7 @@ change_test_batch_fake(change::pointer cp, string_list_ty *wlp,
     //
     // one command per file
     //
-    for (j = 0; j < wlp->nstrings; ++j)
+    for (j = 0; j < wlp->size(); ++j)
     {
         string_ty       *fn;
         string_ty       *fn_abs;
@@ -126,7 +126,7 @@ change_test_batch_fake(change::pointer cp, string_list_ty *wlp,
         //
         // resolve the file name
         //
-        fn = wlp->string[j];
+        fn = (*wlp)[j];
         src_data = cp->file_find(nstring(fn), view_path_first);
         if (src_data)
         {
@@ -134,9 +134,9 @@ change_test_batch_fake(change::pointer cp, string_list_ty *wlp,
         }
         else
         {
-            src_data = cp->pp->file_find(fn, view_path_simple);
+            src_data = cp->project_get()->file_find(fn, view_path_simple);
             assert(src_data);
-            fn_abs = project_file_path(cp->pp, fn);
+            fn_abs = project_file_path(cp->project_get(), fn);
         }
         assert(fn_abs);
 

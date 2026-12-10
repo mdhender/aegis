@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -154,8 +154,6 @@ new_release_main(void)
     string_ty       *ip;
     string_ty       *bl;
     string_ty       *hp;
-    size_t          j;
-    size_t          k;
     pstate_ty       *pstate_data[2];
     string_ty       *s1;
     string_ty       *project_name[2];
@@ -171,7 +169,7 @@ new_release_main(void)
     user_ty::pointer pup;
     user_ty::pointer pup1;
     long            new_version_number[10];
-    int             new_version_number_length;
+    size_t          new_version_number_length;
     string_ty       *new_version_string;
     project      *version_pp[SIZEOF(new_version_number)];
     long            old_version_number[SIZEOF(new_version_number)];
@@ -374,8 +372,8 @@ new_release_main(void)
 
     if (project_name_count < 2)
     {
-        long            junk[10];
-        int             junk_length;
+        long junk[10];
+        size_t junk_length;
 
         //
         // Default the new project name from the old, when the
@@ -393,8 +391,8 @@ new_release_main(void)
         (
             &project_name[1],
             junk,
-            (int)SIZEOF(junk),
-            &junk_length
+            SIZEOF(junk),
+            junk_length
         );
     }
     else
@@ -407,8 +405,8 @@ new_release_main(void)
         (
             &project_name[1],
             new_version_number,
-            (int)SIZEOF(new_version_number),
-            &new_version_number_length
+            SIZEOF(new_version_number),
+            new_version_number_length
         );
     }
 
@@ -450,8 +448,8 @@ new_release_main(void)
             (
                 new_version_string->str_text,
                 new_version_number,
-                (int)SIZEOF(new_version_number),
-                &new_version_number_length,
+                SIZEOF(new_version_number),
+                new_version_number_length,
                 0
             );
         if (err)
@@ -469,7 +467,7 @@ new_release_main(void)
     // for the -major and -minor options, when they are not given
     // explicit numbers.
     //
-    for (j = 0; j < (size_t)new_version_number_length; ++j)
+    for (size_t j = 0; j < new_version_number_length; ++j)
     {
         switch (new_version_number[j])
         {
@@ -506,7 +504,7 @@ new_release_main(void)
             // (Usually these are the minor components,
             // after using the -major option.)
             //
-            for (k = j + 1; k < (size_t)new_version_number_length; ++k)
+            for (size_t k = j + 1; k < new_version_number_length; ++k)
             {
                 if (new_version_number[k] == NOT_GIVEN)
                     new_version_number[k] = 0;
@@ -586,7 +584,7 @@ new_release_main(void)
     project_version_previous_set(pp[1], project_version_get(pp[0]).get_ref());
 
     // administrators
-    for (j = 0;; ++j)
+    for (size_t j = 0;; ++j)
     {
         s1 = project_administrator_nth(pp[0], j);
         if (!s1)
@@ -595,7 +593,7 @@ new_release_main(void)
     }
 
     // developers
-    for (j = 0;; ++j)
+    for (size_t j = 0;; ++j)
     {
         s1 = project_developer_nth(pp[0], j);
         if (!s1)
@@ -604,7 +602,7 @@ new_release_main(void)
     }
 
     // reviewers
-    for (j = 0;; ++j)
+    for (size_t j = 0;; ++j)
     {
         s1 = project_reviewer_nth(pp[0], j);
         if (!s1)
@@ -613,7 +611,7 @@ new_release_main(void)
     }
 
     // integrators
-    for (j = 0;; ++j)
+    for (size_t j = 0;; ++j)
     {
         s1 = project_integrator_nth(pp[0], j);
         if (!s1)
@@ -733,7 +731,7 @@ new_release_main(void)
     // (attributes are inherited)
     //
     ppp = pp[1];
-    for (j = 0; j < (size_t)new_version_number_length; ++j)
+    for (size_t j = 0; j < new_version_number_length; ++j)
     {
         trace(("ppp = %8.8lX\n", (long)ppp));
         change_number = magic_zero_encode(new_version_number[j]);
@@ -746,8 +744,8 @@ new_release_main(void)
     // Add all of the files to the final branch.
     //
     change_number = project_next_change_number(ppp, 1);
-    cp = change_alloc(ppp, change_number);
-    change_bind_new(cp);
+    cp = change::create(ppp, change_number);
+    cp->bind_new();
     cstate_data = cp->cstate_get();
     scp = sub_context_new();
     sub_var_set_string(scp, "Name", project_name[0]);
@@ -763,16 +761,16 @@ new_release_main(void)
     // lots of fake history so we don't confuse
     // anything later with otherwise illegal state transitions
     //
-    chp = change_history_new(cp, up);
+    chp = cp->history_new(up);
     chp->what = cstate_history_what_new_change;
-    chp = change_history_new(cp, up);
+    chp = cp->history_new(up);
     chp->what = cstate_history_what_develop_begin;
-    chp = change_history_new(cp, up);
+    chp = cp->history_new(up);
     cstate_data->development_directory = os_edit_filename(0);
     chp->what = cstate_history_what_develop_end;
-    chp = change_history_new(cp, up);
+    chp = cp->history_new(up);
     chp->what = cstate_history_what_review_pass;
-    chp = change_history_new(cp, up);
+    chp = cp->history_new(up);
     chp->what = cstate_history_what_integrate_begin;
     cstate_data->state = cstate_state_being_integrated;
     bl = ppp->baseline_path_get();
@@ -794,7 +792,7 @@ new_release_main(void)
     //
     // add all of the files to the change
     //
-    for (j = 0;; ++j)
+    for (size_t j = 0;; ++j)
     {
         fstate_src_ty   *p_src_data;
         fstate_src_ty   *p1_src_data;
@@ -857,7 +855,7 @@ new_release_main(void)
     // Build all of the difference files,
     // and record the fingerprints.
     //
-    for (j = 0;; ++j)
+    for (size_t j = 0;; ++j)
     {
         fstate_src_ty   *src_data;
         string_ty       *original;
@@ -943,7 +941,7 @@ new_release_main(void)
     //
     // build history files
     //
-    for (j = 0;; ++j)
+    for (size_t j = 0;; ++j)
     {
         fstate_src_ty   *c_src_data;
         fstate_src_ty   *p_src_data;
@@ -984,7 +982,7 @@ new_release_main(void)
     cstate_data->integration_directory = 0;
     str_free(cstate_data->development_directory);
     cstate_data->development_directory = 0;
-    chp = change_history_new(cp, up);
+    chp = cp->history_new(up);
     chp->what = cstate_history_what_integrate_pass;
     cstate_data->delta_number = 1;
 
@@ -1012,7 +1010,7 @@ new_release_main(void)
     // creating a branch alters the pstate of the one above.
     //
     pp[1]->pstate_write();
-    for (j = 0; j < (size_t)new_version_number_length; ++j)
+    for (size_t j = 0; j < (size_t)new_version_number_length; ++j)
         version_pp[j]->pstate_write();
     cp->cstate_write();
     gonzo_gstate_write();
@@ -1027,13 +1025,12 @@ new_release_main(void)
     // verbose success message
     //
     project_verbose(pp[1], 0, i18n("new release complete"));
-    for (j = 0; j < (size_t)new_version_number_length; ++j)
+    for (size_t j = 0; j < new_version_number_length; ++j)
         project_verbose(version_pp[j], 0, i18n("new release complete"));
     str_free(project_name[0]);
-    project_free(pp[0]);
+    pp[0]->free();
     str_free(project_name[1]);
-    project_free(pp[1]);
-    change_free(cp);
+    pp[1]->free();
     trace(("}\n"));
 }
 

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -110,9 +110,7 @@ integrate_fail_list(void)
 static void
 check_directory(change::pointer cp)
 {
-    string_ty       *dir;
-
-    dir = change_integration_directory_get(cp, 1);
+    string_ty *dir = cp->integration_directory_get(true);
     os_become_orig();
     if (os_below_dir(dir, os_curdir()))
         change_fatal(cp, 0, i18n("leave int dir"));
@@ -329,8 +327,8 @@ integrate_fail_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // create the comments, if required
@@ -370,7 +368,7 @@ integrate_fail_main(void)
     // Change the state.
     // Add to the change's history.
     //
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_integrate_fail;
     if (!comment.empty())
         history_data->why = str_copy(comment.get_ref());
@@ -381,7 +379,7 @@ integrate_fail_main(void)
         str_free(cstate_data->delta_uuid);
         cstate_data->delta_uuid = 0;
     }
-    dir = str_copy(change_integration_directory_get(cp, 1));
+    dir = str_copy(cp->integration_directory_get(true));
     change_integration_directory_clear(cp);
     cstate_data->state = cstate_state_being_developed;
     cstate_data->minimum_integration = false;
@@ -515,8 +513,7 @@ integrate_fail_main(void)
     // verbose success message
     //
     change_verbose(cp, 0, i18n("integrate fail complete"));
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

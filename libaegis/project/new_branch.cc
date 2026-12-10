@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -86,8 +86,8 @@ project_new_branch(project *ppp, user_ty::pointer up, long change_number,
     // create the new branch.
     // validity of the branch number was checked elsewhere.
     //
-    cp = change_alloc(ppp, change_number);
-    change_bind_new(cp);
+    cp = change::create(ppp, change_number);
+    cp->bind_new();
     change_branch_new(cp);
     pp = ppp->bind_branch(cp);
 
@@ -112,21 +112,18 @@ project_new_branch(project *ppp, user_ty::pointer up, long change_number,
     //
     if (!topdir)
     {
-        sub_context_ty  *scp;
-
         topdir =
             str_format
             (
                 "%s/branch.%ld",
-                project_top_path_get(ppp, 0)->str_text,
+                ppp->top_path_get(false).c_str(),
                 magic_zero_decode(change_number)
             );
-        scp = sub_context_new();
-        sub_var_set_string(scp, "File_Name", topdir);
-        change_verbose(cp, scp, i18n("development directory \"$filename\""));
-        sub_context_delete(scp);
+        sub_context_ty sc;
+        sc.var_set_string("File_Name", topdir);
+        change_verbose(cp, &sc, i18n("development directory \"$filename\""));
     }
-    change_top_path_set(cp, topdir);
+    cp->top_path_set(topdir);
 
     //
     // Create the development directory.
@@ -155,11 +152,11 @@ project_new_branch(project *ppp, user_ty::pointer up, long change_number,
     // create the change history,
     // and advance the change to 'being developed'
     //
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_new_change;
     if (reason)
         history_data->why = str_copy(reason);
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_develop_begin;
     cstate_data = cp->cstate_get();
     cstate_data->state = cstate_state_being_developed;

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2006-2008, 2010 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -275,9 +275,9 @@ commit_unlink_symlinks(string_ty *path)
     //
     // For each file in the directory, unlink it IF it's a symlink.
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
-        s = os_path_cat(path, wl.string[j]);
+        s = os_path_cat(path, wl[j]);
         if (glue_lstat(s->str_text, &st))
         {
             sub_context_ty      *scp;
@@ -350,7 +350,6 @@ integrate_pass_main(void)
     cstate_ty       *cstate_data;
     string_ty       *old_baseline;
     string_ty       *new_baseline;
-    string_ty       *dev_dir;
     string_ty       *dev_name;
     cstate_history_ty *history_data;
     size_t          j;
@@ -458,8 +457,8 @@ integrate_pass_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // Take an advisory write lock on the appropriate row of the change
@@ -499,7 +498,7 @@ integrate_pass_main(void)
     //
     // add to history for state change
     //
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_integrate_pass;
     history_data->why = reason;
     tml.time_aeip = history_data->when;
@@ -538,7 +537,7 @@ integrate_pass_main(void)
     }
     assert(tml.time_aeib);
 
-    id = change_integration_directory_get(cp, 1);
+    id = cp->integration_directory_get(true);
 
     //
     // Set this environment variable for the integrate_pass_notify_command
@@ -644,7 +643,7 @@ integrate_pass_main(void)
                 //
                 if (j != 0 || change_file_nth(cp, 1, view_path_first))
                 {
-                    change_file_remove(cp, c_src_data->file_name);
+                    cp->file_remove(c_src_data->file_name);
                     removed_file.push_back(nstring(c_src_data->file_name));
                     --j;
                     continue;
@@ -1420,7 +1419,7 @@ integrate_pass_main(void)
     os_become_orig();
     cwd = os_curdir();
     os_become_undo();
-    if (os_below_dir(change_development_directory_get(cp, 1), cwd))
+    if (os_below_dir(cp->development_directory_get(1), cwd))
         change_fatal(cp, 0, i18n("leave dev dir"));
     if (os_below_dir(id, cwd))
         change_fatal(cp, 0, i18n("leave int dir"));
@@ -1475,7 +1474,7 @@ integrate_pass_main(void)
                     (
                         os_path_join
                         (
-                            change_integration_directory_get(cp, 1),
+                            cp->integration_directory_get(true),
                             p_src_data->file_name
                         )
                     );
@@ -1519,7 +1518,7 @@ integrate_pass_main(void)
     // Remove the fingerprints for each file.
     // Unlock each file.
     //
-    log_open(change_logfile_get(cp), pup, log_style);
+    log_open(cp->logfile_get(), pup, log_style);
     string_list_ty trashed;
     change_run_history_transaction_begin_command(cp);
     quit_action_history_transaction_abort aborter(cp);
@@ -2037,14 +2036,14 @@ integrate_pass_main(void)
         {
             fstate_src_ty   *src_data;
 
-            src_data = cp->pp->file_nth(j, view_path_extreme);
+            src_data = cp->project_get()->file_nth(j, view_path_extreme);
             if (!src_data)
                 break;
             change_run_history_label_command
             (
                 cp,
                 src_data,
-                project_version_get(cp->pp).get_ref()
+                project_version_get(cp->project_get()).get_ref()
             );
         }
     }
@@ -2073,9 +2072,9 @@ integrate_pass_main(void)
     //
     cstate_data->state = cstate_state_completed;
     change_build_times_clear(cp);
-    dev_dir = str_copy(change_top_path_get(cp, 1));
-    change_development_directory_clear(cp);
-    new_baseline = str_copy(change_integration_directory_get(cp, 1));
+    string_ty *dev_dir = cp->top_path_get(true).get_ref_copy();
+    cp->development_directory_clear();
+    new_baseline = str_copy(cp->integration_directory_get(true));
     id = str_copy(id);
     change_integration_directory_clear(cp);
     dev_name = cp->developer_name();
@@ -2086,11 +2085,9 @@ integrate_pass_main(void)
     //
     if (cstate_data->minimum_integration)
     {
-        string_ty       *dir;
-
-        dir = project_top_path_get(pp, 0);
+        nstring dir = pp->top_path_get(false);
         user_ty::become scoped(pp->get_user());
-        commit_unlink_symlinks(dir);
+        commit_unlink_symlinks(dir.get_ref());
     }
 
     //
@@ -2104,7 +2101,7 @@ integrate_pass_main(void)
             pp->baseline_path_get(true)->str_text,
             cstate_data->delta_number - 1
         );
-    new_baseline = change_integration_directory_get(cp, 1);
+    new_baseline = cp->integration_directory_get(true);
     project_become(pp);
     commit_rename(pp->baseline_path_get(true), old_baseline);
     commit_rename(new_baseline, pp->baseline_path_get(true));
@@ -2307,8 +2304,7 @@ integrate_pass_main(void)
     // verbose success message
     //
     change_verbose(cp, 0, i18n("integrate pass complete"));
-    change_free(cp);
-    project_free(pp);
+    pp->free();
 
     //
     // Give the tests time to finish removing the old baseline and

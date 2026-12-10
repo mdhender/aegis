@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
 
 
 cstate_architecture_times_ty *
-change_architecture_times_find(change::pointer cp, string_ty *un)
+change_architecture_times_find(const change::pointer &cp, string_ty *un)
 {
     cstate_ty       *cstate_data;
     size_t          j;
@@ -34,8 +34,7 @@ change_architecture_times_find(change::pointer cp, string_ty *un)
     // find this variant in the times list
     //
     trace(("change_architecture_times_find(cp = %p, un = %p)\n{\n",
-        cp, un));
-    assert(cp->reference_count >= 1);
+        cp.get(), un));
     cstate_data = cp->cstate_get();
     if (!cstate_data->architecture_times)
         cstate_data->architecture_times =

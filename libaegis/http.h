@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //      Copyright (C) 2007 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -155,31 +155,40 @@ void emit_change_href_n(project *pp, long change_number,
   * The emit_file_href function is used to print the leading <a> portion
   * of a file reference.
   *
-  * \param cp
+  * @param cp
   *     The change to work within.
-  * \param filename
+  * @param filename
   *     The name of the file being linked.
-  * \param modifier
+  * @param modifier
   *     extra equery elements
+  * @param omit_change_number
+  *     Bogus changes will have their change number suppressed.  There
+  *     are times when non-bogus also need their change number suppressed.
+  *     The commonest usage will be "false".
   */
 void emit_file_href(change::pointer cp, const nstring &filename,
-    const char *modifier);
+    const char *modifier, bool omit_change_number);
 
 /**
   * The emit_file_href function is used to print the leading <a> portion
   * of a file reference.
   *
-  * \param cp
+  * @param cp
   *     The change to work within.
-  * \param filename
+  * @param filename
   *     The name of the file being linked.
-  * \param modifier
+  * @param modifier
   *     extra equery elements
-  * \note
+  * @param omit_change_number
+  *     Bogus changes will have their change number suppressed.  There
+  *     are times when non-bogus also need their change number suppressed.
+  *     The commonest usage will be "false".
+  *
+  * @note
   *     This function will be DEPRECATED one day
   */
 void emit_file_href(change::pointer cp, string_ty *filename,
-    const char *modifier);
+    const char *modifier, bool omit_change_number);
 
 /**
   * The emit_rect_image function is used to print an &lt;img&gt; of a
@@ -216,11 +225,11 @@ void emit_rect_image_rgb(int width, int height, const char *color,
   * The modifier_test_and_clear function may be used to look for the
   * named modifier in the modifier list.
   *
-  * \param modifiers
+  * @param modifiers
   *     The modifiers specified for this web page GET.
-  * \param name
+  * @param name
   *     The name of the modifier to look for.
-  * \returns
+  * @returns
   *     true if the modifier is present, false if not
   */
 bool modifier_test(string_list_ty *modifiers, const char *name);
@@ -230,11 +239,11 @@ bool modifier_test(string_list_ty *modifiers, const char *name);
   * named modifier in the modifier list.  The modifier will be premoved
   * if it is found.
   *
-  * \param modifiers
+  * @param modifiers
   *     The modifiers specified for this web page GET.
-  * \param name
+  * @param name
   *     The name of the modifier to look for.
-  * \returns
+  * @returns
   *     true if the modifier is present, false if not
   */
 bool modifier_test_and_clear(string_list_ty *modifiers, const char *name);
@@ -242,9 +251,9 @@ bool modifier_test_and_clear(string_list_ty *modifiers, const char *name);
 /**
   * Insert an RSS icon image and link it to an RSS feed file.
   *
-  * \param pp
+  * @param pp
   *      The project details.
-  * \param rss_filename
+  * @param rss_filename
   *      The file name of the RSS feed file.  Not the full path.
   */
 void emit_rss_icon_with_link(project *pp, const nstring &rss_filename);
@@ -252,9 +261,9 @@ void emit_rss_icon_with_link(project *pp, const nstring &rss_filename);
 /**
   * Print RSS-related meta data.
   *
-  * \param pp
+  * @param pp
   *      The project details.
-  * \param rss_filename
+  * @param rss_filename
   *      The file name of the RSS feed file.  Not the full path.
   */
 void emit_rss_meta_data(project *pp, const nstring &rss_filename);

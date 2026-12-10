@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -253,19 +253,29 @@ arglex_parse_change_tok(string_ty **project_name_p, long *change_number_p,
                     no_such_uuid(pp, s);
                     // NOTREACHED
                 }
-                project_free(pp);
+                pp->free();
             }
             else
             {
                 if (!*project_name_p)
-                    *project_name_p = project_name_get(cp->pp).get_ref_copy();
-                else if (nstring(project_name) != project_name_get(cp->pp))
-                    duplicate_option_by_name(arglex_token_project, usage);
-                change_number = cp->number;
+                {
+                    *project_name_p =
+                        project_name_get(cp->project_get()).get_ref_copy();
+                }
+                else
+                {
+                    if
+                    (
+                        nstring(project_name)
+                    !=
+                        project_name_get(cp->project_get())
+                    )
+                        duplicate_option_by_name(arglex_token_project, usage);
+                }
+                change_number = cp->number_get();
                 if (change_number == 0)
                     change_number = MAGIC_ZERO;
-                change_free(cp);
-                project_free(pp);
+                pp->free();
                 project_name = *project_name_p;
                 break;
             }
@@ -283,8 +293,8 @@ arglex_parse_change_tok(string_ty **project_name_p, long *change_number_p,
                 pp->bind_existing();
                 pp2 = pp->find_branch(s->str_text);
                 project_name = project_name_get(pp2).get_ref_copy();
-                project_free(pp2);
-                project_free(pp);
+                pp2->free();
+                pp->free();
                 str_free(s);
             }
             else
@@ -310,8 +320,8 @@ arglex_parse_change_tok(string_ty **project_name_p, long *change_number_p,
                 project_name = project_name_get(pp2).get_ref_copy();
                 change_number =
                     project_delta_number_to_change_number(pp2, delta_number);
-                project_free(pp2);
-                project_free(pp);
+                pp2->free();
+                pp->free();
                 str_free(s);
             }
             else
@@ -326,7 +336,7 @@ arglex_parse_change_tok(string_ty **project_name_p, long *change_number_p,
                 pp->bind_existing();
                 change_number =
                     project_delta_number_to_change_number(pp, delta_number);
-                project_free(pp);
+                pp->free();
             }
             break;
         }
@@ -431,21 +441,30 @@ arglex_parse_change_with_branch(string_ty **project_name_p,
                     no_such_uuid(pp, s);
                     // NOTREACHED
                 }
-                project_free(pp);
+                pp->free();
                 pp = 0;
             }
             else
             {
                 if (!*project_name_p)
-                    *project_name_p = project_name_get(cp->pp).get_ref_copy();
-                else if (nstring(project_name) != project_name_get(cp->pp))
-                    duplicate_option_by_name(arglex_token_project, usage);
-                change_number = cp->number;
+                {
+                    *project_name_p =
+                        project_name_get(cp->project_get()).get_ref_copy();
+                }
+                else
+                {
+                    if
+                    (
+                        nstring(project_name)
+                    !=
+                        nstring(cp->project_get()->name_get())
+                    )
+                        duplicate_option_by_name(arglex_token_project, usage);
+                }
+                change_number = cp->number_get();
                 if (change_number == 0)
                     change_number = MAGIC_ZERO;
-                change_free(cp);
-                cp = 0;
-                project_free(pp);
+                pp->free();
                 pp = 0;
                 project_name = *project_name_p;
                 break;
@@ -497,8 +516,8 @@ arglex_parse_change_with_branch(string_ty **project_name_p,
                 //
                 change_number =
                     project_delta_number_to_change_number(pp2, delta_number);
-                project_free(pp2);
-                project_free(pp);
+                pp2->free();
+                pp->free();
             }
             else
             {
@@ -512,7 +531,7 @@ arglex_parse_change_with_branch(string_ty **project_name_p,
                 pp->bind_existing();
                 change_number =
                     project_delta_number_to_change_number(pp, delta_number);
-                project_free(pp);
+                pp->free();
             }
             break;
         }

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //      Copyright (C) 2007, 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -191,8 +191,8 @@ static void
 emit_project_attribute(project *pp, change::pointer cp, const char *cname)
 {
     if (!pp && cp)
-        pp = cp->pp;
-    if (pp && (!cp || cp->bogus))
+        pp = cp->project_get();
+    if (pp && (!cp || cp->is_bogus()))
         cp = pp->change_get();
     if (!cp)
         return;
@@ -277,7 +277,7 @@ void
 html_header(project *pp, change::pointer cp)
 {
     if (cp && !pp)
-        pp = cp->pp;
+        pp = cp->project_get();
 
     printf("Content-Type: text/html\n\n");
     printf("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\""
@@ -297,12 +297,12 @@ emit_change(change::pointer cp)
 {
     long            n;
 
-    emit_project(cp->pp);
-    if (cp->bogus)
+    emit_project(cp->project_get());
+    if (cp->is_bogus())
         return;
     printf(",<br>\nChange <a href=\"%s/", http_script_name());
-    html_escape_string(project_name_get(cp->pp));
-    n = magic_zero_decode(cp->number);
+    html_escape_string(project_name_get(cp->project_get()));
+    n = cp->number_get_mzd();
     printf(".C%ld/?menu\">%ld</a>", n, n);
 }
 
@@ -310,12 +310,12 @@ emit_change(change::pointer cp)
 void
 emit_change_but1(change::pointer cp)
 {
-    if (cp->bogus)
-        emit_project_but1(cp->pp);
+    if (cp->is_bogus())
+        emit_project_but1(cp->project_get());
     else
     {
-        emit_project(cp->pp);
-        printf(",<br>\nChange %ld", magic_zero_decode(cp->number));
+        emit_project(cp->project_get());
+        printf(",<br>\nChange %ld", cp->number_get_mzd());
     }
 }
 
@@ -445,10 +445,17 @@ emit_change_href_n(project *pp, long n, const char *modifier)
 void
 emit_change_href(change::pointer cp, const char *modifier)
 {
-    if (cp->bogus)
-        emit_project_href(cp->pp, "%s", modifier);
+    if (cp->is_bogus())
+        emit_project_href(cp->project_get(), "%s", modifier);
     else
-        emit_change_href_n(cp->pp, magic_zero_decode(cp->number), modifier);
+    {
+        emit_change_href_n
+        (
+            cp->project_get(),
+            cp->number_get_mzd(),
+            modifier
+        );
+    }
 }
 
 
@@ -456,8 +463,8 @@ void
 emit_change_uuid_href(change::pointer cp, const nstring &uuid,
     const nstring &prefix, const nstring &suffix)
 {
-    if (cp->bogus)
-        emit_project_href(cp->pp, "%s", "menu");
+    if (cp->is_bogus())
+        emit_project_href(cp->project_get(), "%s", "menu");
     else
     {
         assert(universal_unique_identifier_valid(cp->uuid_get()));
@@ -473,12 +480,12 @@ emit_change_uuid_href(change::pointer cp, const nstring &uuid,
 
 void
 emit_file_href(change::pointer cp, const nstring &filename,
-    const char *modifier)
+    const char *modifier, bool omit_change_number)
 {
     printf("<a href=\"%s/", http_script_name());
-    html_escape_string(project_name_get(cp->pp));
-    if (!cp->bogus)
-        printf(".C%ld", magic_zero_decode(cp->number));
+    html_escape_string(project_name_get(cp->project_get()));
+    if (!cp->is_bogus() && !omit_change_number)
+        printf(".C%ld", cp->number_get_mzd());
     printf("/");
     html_escape_string(filename);
     if (modifier && *modifier)
@@ -488,9 +495,10 @@ emit_file_href(change::pointer cp, const nstring &filename,
 
 
 void
-emit_file_href(change::pointer cp, string_ty *filename, const char *modifier)
+emit_file_href(change::pointer cp, string_ty *filename, const char *modifier,
+    bool omit_change_number)
 {
-    emit_file_href(cp, nstring(filename), modifier);
+    emit_file_href(cp, nstring(filename), modifier, omit_change_number);
 }
 
 
@@ -558,9 +566,9 @@ emit_rect_image_rgb(int width, int height, const char *color, int hspace)
 bool
 modifier_test(string_list_ty *modifiers, const char *name)
 {
-    for (size_t j = 0; j < modifiers->nstrings; ++j)
+    for (size_t j = 0; j < modifiers->size(); ++j)
     {
-        if (0 == strcasecmp(modifiers->string[j]->str_text, name))
+        if (0 == strcasecmp((*modifiers)[j]->str_text, name))
         {
             return true;
         }
@@ -572,11 +580,11 @@ modifier_test(string_list_ty *modifiers, const char *name)
 bool
 modifier_test_and_clear(string_list_ty *modifiers, const char *name)
 {
-    for (size_t j = 0; j < modifiers->nstrings; ++j)
+    for (size_t j = 0; j < modifiers->size(); ++j)
     {
-        if (0 == strcasecmp(modifiers->string[j]->str_text, name))
+        if (0 == strcasecmp((*modifiers)[j]->str_text, name))
         {
-            modifiers->remove(modifiers->string[j]);
+            modifiers->remove((*modifiers)[j]);
             return true;
         }
     }

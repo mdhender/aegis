@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1995-1999, 2001, 2002, 2004-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1995-1999, 2001, 2002, 2004-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -30,95 +30,104 @@ bool change_history_delta_validate(change::pointer , long);
 time_t change_history_delta_to_timestamp(struct project *, long);
 long change_history_timestamp_to_delta(struct project *, time_t);
 long change_history_delta_latest(change::pointer );
-long change_history_delta_by_name(change::pointer , string_ty *, int);
-long change_history_change_by_name(change::pointer , string_ty *, int);
-long change_history_change_by_delta(change::pointer , long);
+long change_history_delta_by_name(const change::pointer &cp,
+    string_ty *delta_name, bool errok);
+long change_history_change_by_name(const change::pointer &cp,
+    string_ty *delta_name, bool errok);
+long change_history_change_by_delta(const change::pointer &cp,
+    long delta_number);
 long change_history_change_by_timestamp(struct project *, time_t);
-void change_history_delta_name_delete(change::pointer , string_ty *);
-void change_history_delta_name_add(change::pointer , long, string_ty *);
+void change_history_delta_name_delete(const change::pointer &cp,
+    string_ty *delta_name);
+void change_history_delta_name_add(const change::pointer &cp, long delta_number,
+    string_ty *delta_name);
 long change_history_last_change_integrated(change::pointer );
 long change_current_integration_get(change::pointer );
-void change_current_integration_set(change::pointer , long);
+void change_current_integration_set(const change::pointer &cp, long number);
 long change_branch_next_delta_number(change::pointer );
 void change_copyright_years_now(change::pointer );
-void change_copyright_year_append(change::pointer , int);
-void change_copyright_years_merge(change::pointer , change::pointer );
-void change_copyright_years_slurp(change::pointer cp, int *ary, int ary_len_max,
-        int *ary_len);
-void change_copyright_years_get(change::pointer cp, int *ary, int ary_len_max,
-        int *ary_len);
-void change_branch_history_new(change::pointer cp, long dn, long cn,
-        string_ty *, time_t, bool);
-int change_branch_history_nth(change::pointer cp, long n, long *cnp, long *dnp,
-        struct string_list_ty *name);
+void change_copyright_year_append(const change::pointer &cp, int);
+void change_copyright_years_merge(const change::pointer &cp,
+    const change::pointer &cp2);
+void change_copyright_years_slurp(const change::pointer &cp, int *ary,
+    int ary_len_max, int *ary_len);
+void change_copyright_years_get(const change::pointer &cp, int *ary,
+    int ary_len_max, int *ary_len);
+void change_branch_history_new(const change::pointer &cp, long dn, long cn,
+    string_ty *, time_t, bool);
+int change_branch_history_nth(const change::pointer &cp, long n, long *cnp,
+    long *dnp, struct string_list_ty *name);
 
-bool change_branch_administrator_query(change::pointer , string_ty *);
-void change_branch_administrator_add(change::pointer , string_ty *);
-void change_branch_administrator_remove(change::pointer , string_ty *);
-string_ty *change_branch_administrator_nth(change::pointer , long);
-bool change_branch_developer_query(change::pointer , string_ty *);
-void change_branch_developer_add(change::pointer , string_ty *);
-void change_branch_developer_remove(change::pointer , string_ty *);
-string_ty *change_branch_developer_nth(change::pointer , long);
-bool change_branch_reviewer_query(change::pointer , string_ty *);
-void change_branch_reviewer_add(change::pointer , string_ty *);
-void change_branch_reviewer_remove(change::pointer , string_ty *);
-string_ty *change_branch_reviewer_nth(change::pointer , long);
-bool change_branch_integrator_query(change::pointer , string_ty *);
-void change_branch_integrator_add(change::pointer , string_ty *);
-void change_branch_integrator_remove(change::pointer , string_ty *);
-string_ty *change_branch_integrator_nth(change::pointer , long);
+bool change_branch_administrator_query(const change::pointer &cp, string_ty *);
+void change_branch_administrator_add(const change::pointer &cp, string_ty *);
+void change_branch_administrator_remove(const change::pointer &cp, string_ty *);
+string_ty *change_branch_administrator_nth(const change::pointer &cp, long n);
+bool change_branch_developer_query(const change::pointer &cp, string_ty *name);
+void change_branch_developer_add(const change::pointer &cp, string_ty *);
+void change_branch_developer_remove(const change::pointer &cp, string_ty *);
+string_ty *change_branch_developer_nth(const change::pointer &cp, long n);
+bool change_branch_reviewer_query(const change::pointer &cp, string_ty *name);
+void change_branch_reviewer_add(const change::pointer &cp, string_ty *);
+void change_branch_reviewer_remove(const change::pointer &cp, string_ty *name);
+string_ty *change_branch_reviewer_nth(const change::pointer &cp, long n);
+bool change_branch_integrator_query(const change::pointer &cp, string_ty *name);
+void change_branch_integrator_add(const change::pointer &cp, string_ty *);
+void change_branch_integrator_remove(const change::pointer &cp, string_ty *);
+string_ty *change_branch_integrator_nth(const change::pointer &cp, long n);
 
-void change_branch_change_add(change::pointer , long, int);
-void change_branch_change_remove(change::pointer , long);
-void change_branch_sub_branch_list_get(change::pointer , long **, size_t *);
-int change_branch_change_nth(change::pointer , long, long *);
-long change_branch_next_change_number(change::pointer cp, int skip);
-int change_branch_change_number_in_use(change::pointer , long);
+void change_branch_change_add(const change::pointer &cp, long change_number,
+    bool is_a_branch);
+void change_branch_change_remove(const change::pointer &cp, long number);
+void change_branch_sub_branch_list_get(const change::pointer &cp, long **list,
+    size_t *length);
+int change_branch_change_nth(const change::pointer &cp, long, long *);
+long change_branch_next_change_number(const change::pointer &cp, bool skip);
+bool change_branch_change_number_in_use(const change::pointer &cp, long number);
 
-void change_branch_umask_set(change::pointer , int);
+void change_branch_umask_set(const change::pointer &cp, int);
 int change_branch_umask_get(change::pointer );
-void change_branch_developer_may_review_set(change::pointer , bool);
+void change_branch_developer_may_review_set(const change::pointer &cp, bool);
 bool change_branch_developer_may_review_get(change::pointer );
-void change_branch_developer_may_integrate_set(change::pointer , bool);
+void change_branch_developer_may_integrate_set(const change::pointer &cp, bool);
 bool change_branch_developer_may_integrate_get(change::pointer );
-void change_branch_reviewer_may_integrate_set(change::pointer , bool);
+void change_branch_reviewer_may_integrate_set(const change::pointer &cp, bool);
 bool change_branch_reviewer_may_integrate_get(change::pointer );
-void change_branch_developers_may_create_changes_set(change::pointer , bool);
+void change_branch_developers_may_create_changes_set(const change::pointer &cp,
+    bool yesno);
 bool change_branch_developers_may_create_changes_get(change::pointer );
-void change_branch_forced_develop_begin_notify_command_set(change::pointer ,
-        string_ty *);
+void change_branch_forced_develop_begin_notify_command_set(
+    const change::pointer &cp, string_ty *text);
 string_ty *change_branch_forced_develop_begin_notify_command_get
    (change::pointer );
-void change_branch_develop_end_notify_command_set(change::pointer cp,
+void change_branch_develop_end_notify_command_set(const change::pointer &cp,
     string_ty *command);
 string_ty *change_branch_develop_end_notify_command_get(change::pointer );
-void change_branch_develop_end_undo_notify_command_set(change::pointer ,
-        string_ty *);
+void change_branch_develop_end_undo_notify_command_set(
+    const change::pointer &cp, string_ty *text);
 string_ty *change_branch_develop_end_undo_notify_command_get(change::pointer );
-void change_branch_review_begin_notify_command_set(change::pointer ,
+void change_branch_review_begin_notify_command_set(const change::pointer &cp,
         string_ty *);
 string_ty *change_branch_review_begin_notify_command_get(change::pointer );
-void change_branch_review_begin_undo_notify_command_set(change::pointer ,
-        string_ty *);
+void change_branch_review_begin_undo_notify_command_set(
+    const change::pointer &cp, string_ty *);
 string_ty *change_branch_review_begin_undo_notify_command_get(change::pointer );
-void change_branch_review_pass_notify_command_set(change::pointer cp,
+void change_branch_review_pass_notify_command_set(const change::pointer &cp,
     string_ty *command);
 string_ty *change_branch_review_pass_notify_command_get(change::pointer );
-void change_branch_review_pass_undo_notify_command_set(change::pointer ,
-        string_ty *);
+void change_branch_review_pass_undo_notify_command_set(
+    const change::pointer &cp, string_ty *);
 string_ty *change_branch_review_pass_undo_notify_command_get(change::pointer );
-void change_branch_review_fail_notify_command_set(change::pointer cp,
+void change_branch_review_fail_notify_command_set(const change::pointer &cp,
     string_ty *command);
 string_ty *change_branch_review_fail_notify_command_get(change::pointer );
-void change_branch_integrate_pass_notify_command_set(change::pointer ,
+void change_branch_integrate_pass_notify_command_set(const change::pointer &cp,
         string_ty *);
 string_ty *change_branch_integrate_pass_notify_command_get(change::pointer );
-void change_branch_integrate_fail_notify_command_set(change::pointer ,
-        string_ty *);
+void change_branch_integrate_fail_notify_command_set(const change::pointer &cp,
+    string_ty *);
 string_ty *change_branch_integrate_fail_notify_command_get(change::pointer );
-void change_branch_default_development_directory_set(change::pointer ,
-        string_ty *);
+void change_branch_default_development_directory_set(const change::pointer &cp,
+    string_ty *);
 string_ty *change_branch_default_development_directory_get(change::pointer );
 
 /**
@@ -130,7 +139,8 @@ string_ty *change_branch_default_development_directory_get(change::pointer );
   * @param yesno
   *     The state to set the attribute.
   */
-void change_branch_default_test_exemption_set(change::pointer cp, bool yesno);
+void change_branch_default_test_exemption_set(const change::pointer &cp,
+    bool yesno);
 
 /**
   * The change_branch_default_test_exemption_get function is used to
@@ -154,8 +164,8 @@ bool change_branch_default_test_exemption_get(change::pointer cp);
   * @param yesno
   *     The state to set the attribute.
   */
-void change_branch_default_test_regression_exemption_set(change::pointer cp,
-    bool yesno);
+void change_branch_default_test_regression_exemption_set(
+    const change::pointer &cp, bool yesno);
 
 /**
   * The change_branch_default_test_regression_exemption_get
@@ -170,20 +180,22 @@ void change_branch_default_test_regression_exemption_set(change::pointer cp,
 bool change_branch_default_test_regression_exemption_get(change::pointer cp);
 
 long change_branch_minimum_change_number_get(change::pointer );
-void change_branch_minimum_change_number_set(change::pointer , long);
+void change_branch_minimum_change_number_set(const change::pointer &cp,
+    long number);
 bool change_branch_reuse_change_numbers_get(change::pointer );
 long change_branch_minimum_branch_number_get(change::pointer );
-void change_branch_minimum_branch_number_set(change::pointer , long);
-void change_branch_reuse_change_numbers_set(change::pointer , bool);
+void change_branch_minimum_branch_number_set(const change::pointer &cp, long);
+void change_branch_reuse_change_numbers_set(const change::pointer &cp, bool);
 bool change_branch_skip_unlucky_get(change::pointer );
-void change_branch_skip_unlucky_set(change::pointer , bool);
+void change_branch_skip_unlucky_set(const change::pointer &cp, bool yesno);
 bool change_branch_compress_database_get(change::pointer );
-void change_branch_compress_database_set(change::pointer , bool);
+void change_branch_compress_database_set(const change::pointer &cp, bool);
 nstring change_version_get(change::pointer cp) DEPRECATED;
 int change_branch_develop_end_action_get(change::pointer );
-void change_branch_develop_end_action_set(change::pointer , int);
+void change_branch_develop_end_action_set(const change::pointer &cp, int);
 bool change_branch_protect_development_directory_get(change::pointer );
-void change_branch_protect_development_directory_set(change::pointer , bool);
+void change_branch_protect_development_directory_set(const change::pointer &cp,
+    bool);
 
 /**
   * The change_branch_uuid_find function is used to locate a change by

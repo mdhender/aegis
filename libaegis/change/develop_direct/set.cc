@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 1999, 2000, 2002-2009, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1999, 2000, 2002-2009, 2012, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/assert.h>
@@ -28,9 +27,18 @@
 
 
 void
-change_development_directory_set(change::pointer cp, string_ty *s)
+change::development_directory_set(string_ty *filename)
 {
-    cstate_ty       *cstate_data;
+    development_directory_set(nstring(filename));
+}
+
+
+void
+change::development_directory_set(const nstring &filename)
+{
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    trace(("this = %p\n", this));
+    trace_string(filename);
 
     //
     // To cope with automounters, directories are stored as given,
@@ -42,54 +50,38 @@ change_development_directory_set(change::pointer cp, string_ty *s)
     // cp->development_directory is resolved
     // cstate_data->development_directory is unresolved
     //
-    trace(("change_development_directory_set(cp = %p, s = \"%s\")\n{\n",
-        cp, s->str_text));
 
     // may only be applied to non-branches
     // assert(!cp->was_a_branch());
-    assert(cp->reference_count >= 1);
-    if (cp->development_directory_unresolved)
+    assert(valid());
+    if (development_directory_unresolved.size())
     {
-        sub_context_ty  *scp;
-
-        scp = sub_context_new();
-        sub_var_set_charstar
-        (
-            scp,
-            "Name",
-            arglex_token_name(arglex_token_directory)
-        );
-        fatal_intl(scp, i18n("duplicate $name option"));
+        sub_context_ty sc;
+        sc.var_set_charstar("Name", arglex_token_name(arglex_token_directory));
+        fatal_intl(&sc, i18n("duplicate $name option"));
         // NOTREACHED
-        sub_context_delete(scp);
     }
-    assert(s->str_text[0] == '/');
-    cp->top_path_unresolved = str_copy(s);
-    cp->top_path_resolved = 0;
-    cp->development_directory_unresolved = 0;
-    cp->development_directory_resolved = 0;
+    assert(filename[0] == '/');
+    top_path_unresolved = filename.get_ref_copy();
+    top_path_resolved = 0;
+    development_directory_unresolved.clear();
+    development_directory_resolved.clear();
 
     //
     // Now set the change appropriately.
     //
-    cstate_data = cp->cstate_get();
-    if (!cstate_data->development_directory)
+    cstate_ty *csdp = cstate_get();
+    if (!csdp->development_directory)
     {
-        string_ty       *dir;
-
-        dir = os_below_dir(project_Home_path_get(cp->pp), s);
-        if (dir)
-        {
-            if (!dir->str_length)
-            {
-                str_free(dir);
-                dir = str_from_c(".");
-            }
-            cstate_data->development_directory = str_copy(dir);
-        }
+        nstring h(project_Home_path_get(project_get()));
+        nstring dir = os_below_dir(h, filename);
+        if (dir.empty())
+            csdp->development_directory = filename.get_ref_copy();
         else
-            cstate_data->development_directory = str_copy(s);
-        str_free(dir);
+        {
+            dir = ".";
+            csdp->development_directory = dir.get_ref_copy();
+        }
     }
     trace(("}\n"));
 }

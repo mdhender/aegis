@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2002-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2002-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -26,93 +26,65 @@
 
 
 void
-change_bind_existing(change::pointer cp)
+change::bind_existing(void)
 {
-    change::pointer pcp;
-    cstate_ty       *pcsp;
-    cstate_branch_change_list_ty *lp;
-    size_t          j;
-
-    //
-    // verify the change number given on the command line
-    //
-    trace(("change_bind_existing(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
-    if (cp->number == TRUNK_CHANGE_NUMBER)
-    {
-        trace(("}\n"));
-        return;
-    }
-    pcp = cp->pp->change_get();
-    pcsp = pcp->cstate_get();
-    if (!pcsp->branch)
-    {
-        assert(0);
-        pcsp->branch = (cstate_branch_ty *)cstate_branch_type.alloc();
-    }
-    if (!pcsp->branch->change)
-    {
-        pcsp->branch->change =
-            (cstate_branch_change_list_ty *)
-            cstate_branch_change_list_type.alloc();
-    }
-    lp = pcsp->branch->change;
-    for (j = 0; j < lp->length; ++j)
-    {
-        if (lp->list[j] == cp->number)
-            break;
-    }
-    if (j >= lp->length)
-        change_fatal(cp, 0, i18n("unknown change"));
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    bind_existing_inner(false);
     trace(("}\n"));
 }
 
 
-int
-change_bind_existing_errok(change::pointer cp)
+bool
+change::bind_existing_errok(void)
 {
-    change::pointer pcp;
-    cstate_ty       *pcsp;
-    cstate_branch_change_list_ty *lp;
-    size_t          j;
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    return bind_existing_inner(true);
+    trace(("}\n"));
+}
+
+
+bool
+change::bind_existing_inner(bool errok)
+{
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
 
     //
     // verify the change number given on the command line
     //
-    trace(("change_bind_existing_errok(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
-    if (cp->number == TRUNK_CHANGE_NUMBER)
+    if (is_trunk())
     {
-        trace(("return 1;\n"));
+        trace(("return true;\n"));
         trace(("}\n"));
-        return 1;
+        return true;
     }
-    pcp = cp->pp->change_get();
-    pcsp = pcp->cstate_get();
+    change::pointer pcp = project_get()->change_get();
+    cstate_ty *pcsp = pcp->cstate_get();
     if (!pcsp->branch)
     {
         assert(0);
         pcsp->branch = (cstate_branch_ty *)cstate_branch_type.alloc();
     }
     if (!pcsp->branch->change)
+    {
         pcsp->branch->change =
             (cstate_branch_change_list_ty *)
             cstate_branch_change_list_type.alloc();
-    lp = pcsp->branch->change;
-    for (j = 0; j < lp->length; ++j)
-    {
-        if (lp->list[j] == cp->number)
-            break;
     }
-    if (j >= lp->length)
+    cstate_branch_change_list_ty *lp = pcsp->branch->change;
+    for (size_t j = 0; j < lp->length; ++j)
     {
-        trace(("return 0;\n"));
-        trace(("}\n"));
-        return 0;
+        if (lp->list[j] == number_get())
+        {
+            trace(("return true;\n"));
+            trace(("}\n"));
+            return true;
+        }
     }
-    trace(("return 1;\n"));
+    if (!errok)
+        change_fatal(this, NULL, i18n("unknown change"));
+    trace(("return false;\n"));
     trace(("}\n"));
-    return 1;
+    return false;
 }
 
 

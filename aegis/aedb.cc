@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2008, 2011-2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -217,7 +217,7 @@ develop_begin_main(void)
     // The is the "least surprizes" principle at work,
     // even though we could sometimes work this out for ourself.
     //
-    if (!cid.set())
+    if (!cid.is_set())
         fatal_intl(0, i18n("no change number"));
 
     //
@@ -275,7 +275,7 @@ develop_begin_main(void)
         );
         sub_context_delete(scp);
     }
-    change_development_directory_set(cid.get_cp(), os_canonify_dirname(devdir));
+    cid.get_cp()->development_directory_set(os_canonify_dirname(devdir));
 
     //
     // Make sure the development directory is reachangle by the project
@@ -295,7 +295,7 @@ develop_begin_main(void)
     //
     cstate_ty *cstate_data = cid.get_cp()->cstate_get();
     cstate_data->state = cstate_state_being_developed;
-    cstate_history_ty *history_data = change_history_new(cid.get_cp(), up);
+    cstate_history_ty *history_data = cid.get_cp()->history_new(up);
     history_data->what = cstate_history_what_develop_begin;
     if (admin_user)
     {
@@ -329,14 +329,14 @@ develop_begin_main(void)
     // run the develop begin command
     //
     trace(("mark\n"));
-    log_open(change_logfile_get(cid.get_cp()), up, log_style);
+    log_open(cid.get_cp()->logfile_get(), up, log_style);
     cid.get_cp()->run_develop_begin_early_command(up);
 
     //
     // Update user change table to include this change in the list of
     // changes being developed by this user.
     //
-    up->own_add(cid.get_pp(), cid.get_cp()->number);
+    up->own_add(cid.get_pp(), cid.get_cp()->number_get());
 
     //
     // Clear the time fields.

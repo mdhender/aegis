@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2008, 2011-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -291,7 +291,7 @@ main(int argc, char **argv)
         {
             sub_context_ty sc;
             sc.var_set_string("File_Name", s0);
-            if (cid.set())
+            if (cid.is_set())
                 change_fatal(cid.get_cp(), &sc, i18n("$filename unrelated"));
             else
                 project_fatal(cid.get_pp(), &sc, i18n("$filename unrelated"));
@@ -304,7 +304,12 @@ main(int argc, char **argv)
     //
     // emit the listing
     //
-    list(base_relative_names, cid.get_pp(), cid.set() ? cid.get_cp() : 0);
+    list
+    (
+        base_relative_names,
+        cid.get_pp(),
+        cid.is_set() ? cid.get_cp() : change::pointer()
+    );
 
     //
     // report success

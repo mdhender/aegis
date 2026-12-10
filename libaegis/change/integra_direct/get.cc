@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -26,19 +26,6 @@
 
 
 string_ty *
-change_integration_directory_get(change::pointer cp, int resolve)
-{
-    nstring s = cp->integration_directory_get(!!resolve);
-    //
-    // We return a copy of the string_ty* so the result can be
-    // free()ed.  This is to make the handling of strings more
-    // uniform.
-    //
-    return str_copy(s.get_ref());
-}
-
-
-nstring
 change::integration_directory_get(bool resolve)
 {
     //
@@ -51,35 +38,35 @@ change::integration_directory_get(bool resolve)
     trace(("change_integration_directory_get()\n{\n"));
     assert(reference_count >= 1);
     nstring result;
-    if (!integration_directory_unresolved)
+    if (integration_directory_unresolved.empty())
     {
-        string_ty *dir = cstate_get()->integration_directory;
-        if (!dir)
+        nstring dir(cstate_get()->integration_directory);
+        if (dir.empty())
             change_fatal(this, 0, i18n("no int dir"));
-        if (dir->str_text[0] == '/')
-            integration_directory_unresolved = str_copy(dir);
+        if (dir[0] == '/')
+            integration_directory_unresolved = dir;
         else
         {
             integration_directory_unresolved =
-                os_path_cat(project_Home_path_get(pp), dir);
+                os_path_cat(nstring(project_Home_path_get(pp)), dir);
         }
     }
     if (!resolve)
-        result = nstring(integration_directory_unresolved);
+        result = integration_directory_unresolved;
     else
     {
-        if (!integration_directory_resolved)
+        if (integration_directory_resolved.empty())
         {
             change_become(this);
             integration_directory_resolved =
-                os_pathname(integration_directory_unresolved, 1);
+                os_pathname(integration_directory_unresolved, true);
             change_become_undo(this);
         }
-        result = nstring(integration_directory_resolved);
+        result = integration_directory_resolved;
     }
-    trace(("result = %s\n", result.quote_c().c_str()));
+    trace_string(result);
     trace(("}\n"));
-    return result;
+    return result.get_ref_copy();
 }
 
 

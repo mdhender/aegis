@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2002-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2002-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -30,9 +30,7 @@
 static void
 waiting_callback(void *p)
 {
-    change::pointer cp;
-
-    cp = (change::pointer )p;
+    change::pointer cp((change *)p);
     if (user_ty::create()->lock_wait())
         change_verbose(cp, 0, i18n("waiting for lock"));
     else
@@ -41,16 +39,16 @@ waiting_callback(void *p)
 
 
 void
-change_cstate_lock_prepare(change::pointer cp)
+change_cstate_lock_prepare(const change::pointer &cp)
 {
-    trace(("change_cstate_lock_prepare(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
+    trace(("change_cstate_lock_prepare(cp = %p)\n{\n", cp.get()));
+    assert(cp->valid());
     lock_prepare_cstate
     (
-        project_name_get(cp->pp).get_ref(),
-        cp->number,
+        project_name_get(cp->project_get()).get_ref(),
+        cp->number_get(),
         waiting_callback,
-        (void *)cp
+        (void *)cp.get()
     );
     trace(("}\n"));
 }

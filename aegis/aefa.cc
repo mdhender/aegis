@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -406,7 +406,7 @@ file_attributes_report(void)
     col::pointer colp = col::open((string_ty *)0);
     nstring line1 =
         (
-            cid.get_cp()->number == TRUNK_CHANGE_NUMBER
+            cid.get_cp()->is_trunk()
         ?
             nstring::format
             (
@@ -549,7 +549,7 @@ file_attributes_report(void)
         &&
             psrc_data->locked_by
         &&
-            psrc_data->locked_by != cid.get_cp()->number
+            psrc_data->locked_by != cid.get_cp()->number_get()
         )
         {
             file_name_col->end_of_line();
@@ -898,7 +898,7 @@ file_attributes_main(void)
         {
             sub_context_ty sc(__FILE__, __LINE__);
             sc.var_set_string("Name", project_name_get(cid.get_pp()));
-            sc.var_set_long("Number", magic_zero_decode(cid.get_cp()->number));
+            sc.var_set_long("Number", cid.get_cp()->number_get_mzd());
             sc.var_set_string("File_Name", filename);
             io_comment_append
             (

@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 2000, 2002-2009, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2000, 2002-2009, 2012, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/assert.h>
@@ -28,15 +27,16 @@
 
 
 void
-change_top_path_set(change::pointer cp, string_ty *s)
+change::top_path_set(string_ty *s)
 {
-    change_top_path_set(cp, nstring(s));
+    top_path_set(nstring(s));
 }
 
+
 void
-change_top_path_set(change::pointer cp, const nstring  &s)
+change::top_path_set(const nstring &s)
 {
-    cstate_ty       *cstate_data;
+    trace(("%s\n{\n",  __PRETTY_FUNCTION__));
 
     //
     // To cope with automounters, directories are stored as given,
@@ -47,52 +47,47 @@ change_top_path_set(change::pointer cp, const nstring  &s)
     //
     // cp->top_path_resolved is resolved
     // cp->top_path_unresolved is unresolved
-    // cstate_data->development_directory is unresolved
+    // csdp->development_directory is unresolved
     //
-    trace(("change_top_path_set(cp = %p, s = \"%s\")\n{\n",
-        cp, s.c_str()));
+    trace(("this = %p\n", this));
+    trace_string(s);
 
     // May only be applied to new branches
     // assert(cp->was_a_branch());
-    assert(cp->reference_count >= 1);
-    if (cp->top_path_unresolved)
+    assert(reference_count >= 1);
+    if (top_path_unresolved)
     {
-        sub_context_ty  *scp;
-
-        scp = sub_context_new();
-        sub_var_set_charstar
+        sub_context_ty sc;
+        sc.var_set_charstar
         (
-            scp,
             "Name",
             arglex_token_name(arglex_token_directory)
         );
-        fatal_intl(scp, i18n("duplicate $name option"));
+        fatal_intl(&sc, i18n("duplicate $name option"));
         // NOTREACHED
-        sub_context_delete(scp);
     }
     assert(s[0] == '/');
-    cp->top_path_unresolved = s.get_ref_copy();
-    cp->development_directory_resolved = 0;
+    top_path_unresolved = s.get_ref_copy();
+    development_directory_resolved.clear();
+    development_directory_unresolved.clear();
 
     //
     // Now set the branch's development_directory atribute, which
     // points at top_path, not top_path/baseline.
     //
     // assert(cp->was_a_branch());
-    cstate_data = cp->cstate_get();
-    if (!cstate_data->development_directory)
+    cstate_ty *csdp = cstate_get();
+    if (!csdp->development_directory)
     {
-        nstring         dir;
-        string_ty       *tmp = project_Home_path_get(cp->pp);
-        nstring         home = nstring(tmp);
-        str_free(tmp);
+        nstring tmp(project_Home_path_get(pp));
+        nstring home = tmp;
 
-        dir = os_below_dir(os_canonify_dirname(home), s);
+        nstring dir = os_below_dir(os_canonify_dirname(home), s);
         trace_nstring(dir);
         if (!dir.empty())
-            cstate_data->development_directory = dir.get_ref_copy();
+            csdp->development_directory = dir.get_ref_copy();
         else
-            cstate_data->development_directory = s.get_ref_copy();
+            csdp->development_directory = s.get_ref_copy();
     }
     trace(("}\n"));
 }

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2006, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -34,7 +34,7 @@
 
 
 net_ty::net_ty() :
-    in(new input_stdin()),
+    in(input_stdin::create()),
     out(output_stdout::create()),
     rooted(0),
     response_queue_length(0),
@@ -159,7 +159,7 @@ net_ty::response_queue(response *rp)
 
 
 void
-net_ty::response_flush()
+net_ty::response_flush(void)
 {
     //
     // Write any pending responses to the client.
@@ -223,18 +223,17 @@ void
 net_ty::argumentx(string_ty *s)
 {
     assert(s);
-    if (argument_list.nstrings)
+    if (argument_list.size())
     {
         static string_ty *newline;
-        string_ty       **spp;
-        string_ty       *s2;
 
         if (!newline)
             newline = str_from_c("\n");
-        spp = argument_list.string + argument_list.nstrings - 1;
-        s2 = str_cat_three(*spp, newline, s);
-        str_free(*spp);
-        *spp = s2;
+        string_ty *sp = argument_list.back();
+        argument_list.pop_back();
+        string_ty *s2 = str_cat_three(sp, newline, s);
+        argument_list.push_back(s2);
+        str_free(s2);
     }
     else
         argument_list.push_back(s);
@@ -242,7 +241,7 @@ net_ty::argumentx(string_ty *s)
 
 
 void
-net_ty::accumulator_reset()
+net_ty::accumulator_reset(void)
 {
     argument_list.clear();
     if (file_info)
@@ -350,10 +349,10 @@ net_ty::set_updating_verbose(string_ty *s)
 }
 
 
-input
+input::pointer
 net_ty::in_crop(long length)
 {
-    return new input_crop(in, length);
+    return input_crop::create(in, length);
 }
 
 

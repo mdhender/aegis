@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -122,7 +122,7 @@ check_permissions(change::pointer cp, user_ty::pointer up)
         project      *pp;
 
         assert(hp->what == cstate_history_what_develop_end);
-        pp = cp->pp;
+        pp = cp->project_get();
         if (!project_reviewer_query(pp, up->name()))
             project_fatal(pp, 0, i18n("not a reviewer"));
         if
@@ -317,7 +317,7 @@ review_fail_main(void)
     // add to the change's history
     //
     cstate_data->state = cstate_state_being_developed;
-    cstate_history_ty *history_data = change_history_new(cp, up);
+    cstate_history_ty *history_data = cp->history_new(up);
     history_data->what = cstate_history_what_review_fail;
     if (!comment.empty())
         history_data->why = str_copy(comment.get_ref());
@@ -326,7 +326,7 @@ review_fail_main(void)
     // add it back into the user's change list
     //
     user_ty::pointer devup = user_ty::create(nstring(cp->developer_name()));
-    devup->own_add(pp, cp->number);
+    devup->own_add(pp, cp->number_get());
 
     //
     // go through the files in the change and unlock them
@@ -404,8 +404,7 @@ review_fail_main(void)
     // verbose success message
     //
     change_verbose(cp, 0, i18n("review fail complete"));
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

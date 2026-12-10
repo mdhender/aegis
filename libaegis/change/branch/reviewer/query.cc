@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,10 +24,10 @@
 
 
 bool
-change_branch_reviewer_query(change::pointer cp, string_ty *name)
+change_branch_reviewer_query(const change::pointer &cp, string_ty *name)
 {
     trace(("change_branch_reviewer_query(cp = %p, name = \"%s\")\n{\n",
-        cp, name->str_text));
+        cp.get(), name->str_text));
     cstate_ty *cstate_data = cp->cstate_get();
     assert(cstate_data->branch);
     if (!cstate_data->branch->reviewer)

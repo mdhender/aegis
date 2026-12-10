@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008 Peter Miller
+// Copyright (C) 2008, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -19,6 +19,7 @@
 #ifndef LIBAEGIS_META_CONTEXT_SEM_H
 #define LIBAEGIS_META_CONTEXT_SEM_H
 
+#include <libaegis/input.h>
 #include <libaegis/meta_context.h>
 
 class input; // forward
@@ -74,7 +75,7 @@ public:
       * @param type
       *     The type of data expected.
       */
-    void *parse_input(input &ifp, meta_type *type);
+    void *parse_input(const input::pointer &ifp, meta_type *type);
 
 protected:
     // See base class for documentation.
@@ -90,19 +91,19 @@ protected:
     void enumeration(const nstring &s);
 
     // See base class for documentation.
-    void list();
+    void list(void);
 
     // See base class for documentation.
-    void list_end();
+    void list_end(void);
 
     // See base class for documentation.
     void field(const nstring &name);
 
     // See base class for documentation.
-    void field_end();
+    void field_end(void);
 
     // See base class for documentation.
-    void end();
+    void end(void);
 
 private:
     struct sem_ty
@@ -134,7 +135,7 @@ private:
       * The sem_pop method is used to pop the top entry from the stack
       * of types being parsed.
       */
-    void sem_pop();
+    void sem_pop(void);
 
     /**
       * The copy constructor.  Do not use.
@@ -148,3 +149,4 @@ private:
 };
 
 #endif // LIBAEGIS_META_CONTEXT_SEM_H
+// vim: set ts=8 sw=4 et :

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2008, 2012 Peter Miller
+//      Copyright (C) 2002-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -55,7 +55,7 @@ change::run_copy_file_undo_command(string_list_ty *wlp,
     str_free(the_files);
     the_command = sc.substitute(this, the_command);
 
-    string_ty *dd = change_development_directory_get(this, 0);
+    string_ty *dd = development_directory_get(0);
     change_env_set(this, 0);
     user_ty::become scoped(up);
     os_execute(the_command, OS_EXEC_FLAG_NO_INPUT | OS_EXEC_FLAG_ERROK, dd);

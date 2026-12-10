@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1991-1994, 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1991-1994, 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -20,11 +20,12 @@
 #ifndef LIBAEGIS_META_PARSE_H
 #define LIBAEGIS_META_PARSE_H
 
+#include <libaegis/input.h>
 #include <libaegis/meta_type.h>
 
 void *parse(string_ty *, meta_type *);
 void *parse_env(const char *, meta_type *);
-void *parse_input(input &, meta_type *);
+void *parse_input(const input::pointer &ifp, meta_type *);
 
 #endif // LIBAEGIS_META_PARSE_H
 // vim: set ts=8 sw=4 et :

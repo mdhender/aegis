@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2002-2009, 2011-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -33,7 +33,7 @@
 #include <libaegis/file/event/list.h>
 #include <libaegis/fstate.fmtgen.h>
 #include <libaegis/help.h>
-#include <libaegis/input/file_text.h>
+#include <libaegis/input/file.h>
 #include <libaegis/os.h>
 #include <libaegis/output.h>
 #include <libaegis/patch.h>
@@ -131,7 +131,7 @@ column_list_append(column_list_t *clp, string_ty *formula, string_ty *heading,
 static string_ty *
 change_number_get(change::pointer cp)
 {
-    return str_format("%ld", magic_zero_decode(cp->number));
+    return str_format("%ld", cp->number_get_mzd());
 }
 
 
@@ -141,7 +141,6 @@ process(change_identifier &cid, string_ty *filename, line_list_t *buffer)
     size_t          j;
     file_event_list::pointer felp;
     string_ty       *prev_ifn;
-    int             prev_ifn_unlink;
     size_t          linum;
     string_ty       *output_file_name;
     patch_list_ty   *plp;
@@ -194,27 +193,24 @@ process(change_identifier &cid, string_ty *filename, line_list_t *buffer)
     //
     line_list_constructor(buffer);
     prev_ifn = 0;
-    prev_ifn_unlink = 0;
+    bool prev_ifn_unlink = false;
     for (j = 0; j < felp->size(); ++j)
     {
         trace(("j = %d of %d\n", (int)j, (int)felp->size()));
-        file_event      *fep;
-        string_ty       *ifn;
-        int             ifn_unlink;
-        input ifp;
+        input::pointer ifp;
         size_t          m;
 
         //
         // find the file within the change
         //
-        fep = felp->get(j);
+        file_event *fep = felp->get(j);
         assert(fep->get_src());
 
         //
         // What we do next depends on what the change did to the file.
         //
-        ifn = 0;
-        ifn_unlink = 0;
+        string_ty *ifn = 0;
+        bool ifn_unlink = false;
         switch (fep->get_src()->action)
         {
         case file_action_create:
@@ -225,9 +221,9 @@ process(change_identifier &cid, string_ty *filename, line_list_t *buffer)
                 fep->get_change()->version_get().c_str()));
             treat_as_create:
             line_list_clear(buffer);
-            ifn = project_file_version_path(pp, fep->get_src(), &ifn_unlink);
+            ifn = pp->file_version_path(fep->get_src(), ifn_unlink);
             os_become_orig();
-            ifp = input_file_text_open(ifn);
+            ifp = input_file::open_text(nstring(ifn));
             for (linum = 0;; ++linum)
             {
                 nstring s;
@@ -237,7 +233,7 @@ process(change_identifier &cid, string_ty *filename, line_list_t *buffer)
                 assert(buffer->item[linum].cp == fep->get_change());
                 assert(str_equal(buffer->item[linum].text, s.get_ref()));
             }
-            ifp.close();
+            ifp.reset();
             os_become_undo();
             break;
 
@@ -258,7 +254,7 @@ process(change_identifier &cid, string_ty *filename, line_list_t *buffer)
             //
             // generate the difference between the last edit and this edit.
             //
-            ifn = project_file_version_path(pp, fep->get_src(), &ifn_unlink);
+            ifn = pp->file_version_path(fep->get_src(), ifn_unlink);
             trace(("prev_ifn = \"%s\"\n", prev_ifn ? prev_ifn->str_text :
                 "NULL"));
             trace(("ifn = \"%s\"\n", ifn->str_text));
@@ -280,9 +276,9 @@ process(change_identifier &cid, string_ty *filename, line_list_t *buffer)
             // read the diff in as a patch
             //
             os_become_orig();
-            ifp = input_file_text_open(output_file_name);
+            ifp = input_file::open_text(nstring(output_file_name));
             plp = patch_read(ifp, 0);
-            ifp.close();
+            ifp.reset();
             os_become_undo();
             assert(plp);
 
@@ -350,7 +346,7 @@ process(change_identifier &cid, string_ty *filename, line_list_t *buffer)
             // annotate_diff_command.
             //
             os_become_orig();
-            ifp = input_file_text_open(ifn);
+            ifp = input_file::open_text(nstring(ifn));
             linum = 1;
             for (m = 0 ; m < buffer->length1; ++m, ++linum)
             {
@@ -386,7 +382,7 @@ process(change_identifier &cid, string_ty *filename, line_list_t *buffer)
                     assert(0);
                 }
             }
-            ifp.close();
+            ifp.reset();
             os_become_undo();
 #endif
             break;
@@ -575,14 +571,14 @@ emit(line_list_t *buffer, string_ty *outfilename, string_ty *filename,
         cp = columns.item + j;
         string_list_ty keys;
         cp->stp->keys(&keys);
-        ofp->need(keys.nstrings > 10 ? 10 : (int)keys.nstrings);
+        ofp->need(keys.size() > 10 ? 10 : (int)keys.size());
         keys.sort_version();
-        for (k = 0; k < keys.nstrings; ++k)
+        for (k = 0; k < keys.size(); ++k)
         {
             string_ty       *key;
             long            *data;
 
-            key = keys.string[k];
+            key = keys[k];
             data = (long int *)cp->stp->query(key);
             assert(key);
             if (!data)
@@ -624,14 +620,14 @@ emit(line_list_t *buffer, string_ty *outfilename, string_ty *filename,
         string_list_ty keys;
         file_stp->keys(&keys);
         keys.sort();
-        ofp->need(keys.nstrings > 10 ? 10 : (int)keys.nstrings);
-        for (j = 0; j < keys.nstrings; ++j)
+        ofp->need(keys.size() > 10 ? 10 : (int)keys.size());
+        for (j = 0; j < keys.size(); ++j)
         {
             string_ty       *key;
             long            *data;
             fstate_src_ty   *src;
 
-            key = keys.string[j];
+            key = keys[j];
             if (str_equal(key, filename))
                 continue;
             data = (long int *)file_stp->query(key);
@@ -754,7 +750,7 @@ annotate(void)
         }
         arglex();
     }
-    if (!cid.set())
+    if (!cid.is_set())
         cid.set_baseline();
     cid.command_line_check(usage);
     if (!filename)

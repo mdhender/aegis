@@ -1,20 +1,19 @@
 //
-//	aegis - project change supervisor
-//	Copyright (C) 1999-2006, 2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1999-2006, 2008, 2014 Peter Miller
 //
-//	This program is free software; you can redistribute it and/or modify
-//	it under the terms of the GNU General Public License as published by
-//	the Free Software Foundation; either version 3 of the License, or
-//	(at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//	This program is distributed in the hope that it will be useful,
-//	but WITHOUT ANY WARRANTY; without even the implied warranty of
-//	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//	GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//	You should have received a copy of the GNU General Public License
-//	along with this program. If not, see
-//	<http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef LIBAEGIS_WIDE_OUTPUT_H
@@ -81,7 +80,7 @@ public:
     inline void
     put_wc(wchar_t wc)
     {
-	if (buffer_position < buffer_end)
+        if (buffer_position < buffer_end)
             *buffer_position++ = wc;
         else
             overflow(wc);
@@ -121,7 +120,7 @@ public:
       * @returns
       *     the name of the destination
       */
-    virtual nstring filename() = 0;
+    virtual nstring filename(void) = 0;
 
     /**
       * The write method is used to write a set of wide charactres,
@@ -139,32 +138,32 @@ public:
       * date is transferred from the internal buffering and delivered to
       * the output file or destination.
       */
-    void flush();
+    void flush(void);
 
     /**
       * The page-width method is used to obtain the width (in printing
       * columns) of the output destination.
       */
-    virtual int page_width() = 0;
+    virtual int page_width(void) = 0;
 
     /**
       * The length method is used to obtain the length (in whole lines)
       * of the output destination.
       */
-    virtual int page_length() = 0;
+    virtual int page_length(void) = 0;
 
     /**
       * The end_of_line method is used to add a newline to the output
       * stream if the current position of the output is not at the
       * beginning of a line.
       */
-    void end_of_line();
+    void end_of_line(void);
 
     /**
       * The type_name method is used to return the name of the class of
       * output.  Useful for debugging.
       */
-    virtual const char *type_name() const = 0;
+    virtual const char *type_name(void) const = 0;
 
     /**
       * The register_delete_callback method is used to register a
@@ -201,7 +200,7 @@ protected:
       * The flush_inner method is called by the #flush method, after it
       * writes any buffered data via the #write_inner method.
       */
-    virtual void flush_inner() = 0;
+    virtual void flush_inner(void) = 0;
 
     /**
       * The end_of_line_inner method is used to do end-of-line
@@ -210,7 +209,7 @@ protected:
       * whether or not the output position is currently at the start of
       * a line.
       */
-    virtual void end_of_line_inner() = 0;
+    virtual void end_of_line_inner(void) = 0;
 
 private:
     /**
@@ -267,3 +266,4 @@ private:
 };
 
 #endif // LIBAEGIS_WIDE_OUTPUT_H
+// vim: set ts=8 sw=4 et :

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1995, 1997-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1995, 1997-1999, 2001-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -108,14 +108,14 @@ new_administrator_inner(project *pp, string_list_ty *wlp, int strict)
     //
     // check they they are OK users
     //
-    for (j = 0; j < wlp->nstrings; ++j)
+    for (j = 0; j < wlp->size(); ++j)
     {
         user_ty::pointer candidate;
 
         //
         // make sure the user isn't already there
         //
-        candidate = user_ty::create(nstring(wlp->string[j]));
+        candidate = user_ty::create(nstring((*wlp)[j]));
         if (project_administrator_query(pp, candidate->name()))
         {
             if (!strict)
@@ -150,12 +150,12 @@ new_administrator_inner(project *pp, string_list_ty *wlp, int strict)
     //
     // verbose success message
     //
-    for (j = 0; j < wlp->nstrings; ++j)
+    for (j = 0; j < wlp->size(); ++j)
     {
         sub_context_ty  *scp;
 
         scp = sub_context_new();
-        sub_var_set_string(scp, "Name", wlp->string[j]);
+        sub_var_set_string(scp, "Name", (*wlp)[j]);
         project_verbose(pp, scp, i18n("new administrator $name complete"));
         sub_context_delete(scp);
     }
@@ -220,7 +220,7 @@ new_administrator_main(void)
         }
         arglex();
     }
-    if (!wl.nstrings)
+    if (!wl.size())
     {
         error_intl(0, i18n("no user names"));
         new_administrator_usage();
@@ -242,21 +242,21 @@ new_administrator_main(void)
     {
         string_list_ty pl;
         pp->list_inner(pl);
-        for (size_t j = 0; j < pl.nstrings; ++j)
+        for (size_t j = 0; j < pl.size(); ++j)
         {
             project      *branch;
 
-            branch = project_alloc(pl.string[j]);
+            branch = project_alloc(pl[j]);
             branch->bind_existing();
             new_administrator_inner(branch, &wl, 0);
-            project_free(branch);
+            branch->free();
         }
     }
     else
     {
         new_administrator_inner(pp, &wl, 1);
     }
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

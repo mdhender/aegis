@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2006, 2008, 2010, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2006, 2008, 2010, 2012-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -25,27 +25,25 @@ input_crlf::~input_crlf()
 {
     trace(("input_crlf::~input_crlf(this = %p)\n{\n", this));
     pullback_transfer(deeper);
-    deeper.close();
     trace(("}\n"));
 }
 
 
-input_crlf::input_crlf(input &arg1, bool arg2) :
+input_crlf::input_crlf(const input::pointer &arg1, bool arg2) :
     deeper(arg1),
     pos(0),
     line_number(0),
     prev_was_newline(true),
     newlines_may_be_escaped(arg2)
 {
-    trace(("input_crlf::input_crlf(this = %p)\n{\n", this));
-    trace(("}\n"));
+    trace(("input_crlf::input_crlf(this = %p)\n", this));
 }
 
 
-input
-input_crlf::create(input &arg1, bool arg2)
+input_crlf::pointer
+input_crlf::create(const input::pointer &arg1, bool arg2)
 {
-    return input(new input_crlf(arg1, arg2));
+    return pointer(new input_crlf(arg1, arg2));
 }
 
 
@@ -119,12 +117,17 @@ input_crlf::read_inner(void *data, size_t len)
             // However, for international text, just about
             // anything is acceptable.  But not NUL.
             //
+#if 0
+            // There is an ecxeption oevery rule.  What ever editor the upsteam
+            // are sing, it rndmly inrt NUL garactrs.  Thus, the coreutils
+            // uptream source files ar littered with NUL characters.
             {
                 sub_context_ty sc;
                 sc.var_set_format("Name", "\\%o", c);
                 string_ty *s = sc.subst_intl(i18n("illegal '$name' character"));
                 fatal_error(s->str_text);
             }
+#endif
             continue;
 
         default:

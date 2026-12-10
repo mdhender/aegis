@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2004-2009, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -57,7 +57,7 @@ change_functor_inventory_list::change_functor_inventory_list(bool arg1,
 
 
 void
-change_functor_inventory_list::print_one_line(change::pointer cp,
+change_functor_inventory_list::print_one_line(const change::pointer &cp,
     string_ty *uuid)
 {
     vers_col->fputs(cp->version_get());
@@ -80,7 +80,7 @@ change_functor_inventory_list::print_one_line(change::pointer cp,
 
 
 void
-change_functor_inventory_list::operator()(change::pointer cp)
+change_functor_inventory_list::operator()(const change::pointer &cp)
 {
     cstate_ty *cstate_data = cp->cstate_get();
     if (cstate_data->uuid)

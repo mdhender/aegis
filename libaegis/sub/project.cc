@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -61,12 +61,30 @@ trunk_description_get(project *pp)
 }
 
 
+static nstring
+trunk_top_path_get(project *pp)
+{
+    return pp->trunk_get()->top_path_get(true);
+}
+
+
+static nstring
+project_top_path_get(project *pp)
+{
+    return pp->top_path_get(true);
+}
+
+
 static table_ty table[] =
 {
-    {"name", project_name_get, },
     {"description", project_description_get, },
-    {"trunk_name", trunk_name_get, },
+    {"name", project_name_get, },
+    {"top_path", project_top_path_get, },
     {"trunk_description", trunk_description_get, },
+    {"trunk_name", trunk_name_get, },
+    {"trunk_root", trunk_top_path_get, },
+    {"trunk_top_path", trunk_top_path_get, },
+    {"trunk_top_path", trunk_top_path_get, },
     {"version", project_version_short_get },
     {"version_long", project_version_get },
 };
@@ -90,7 +108,7 @@ find_func(const nstring &name)
     if (!result)
     {
         nstring guess = stp->query_fuzzy(name);
-        if (guess)
+        if (!guess.empty())
         {
             sub_context_ty sc;
             sc.var_set_string("Name", name);

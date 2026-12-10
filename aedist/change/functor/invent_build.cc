@@ -1,21 +1,20 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 2004, 2005 Walter Franzini
-//      Copyright (C) 2007, 2008, 2011, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2004, 2005 Walter Franzini
+// Copyright (C) 2007, 2008, 2011, 2012, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/assert.h>
@@ -30,23 +29,29 @@
 change_functor_inventory_builder::~change_functor_inventory_builder()
 {
     if (pp)
-        project_free(pp);
-    stp = 0;
+        pp->free();
+    pp = NULL;
+    stp = NULL;
 }
 
 
-change_functor_inventory_builder::change_functor_inventory_builder(bool arg1,
-        bool arg2, bool arg3, project *arg4, symtab<change> *arg5) :
-    change_functor(arg1, arg2),
-    inou(arg3),
-    stp(arg5),
-    pp(project_copy(arg4))
+change_functor_inventory_builder::change_functor_inventory_builder(
+    bool a_include_branches,
+    bool a_all_changes_flag,
+    bool a_ignore_uuid,
+    project *a_pp,
+    symtab<change> *a_stp
+) :
+    change_functor(a_include_branches, a_all_changes_flag),
+    inou(a_ignore_uuid),
+    stp(a_stp),
+    pp(a_pp->copy())
 {
 }
 
 
 void
-change_functor_inventory_builder::operator()(change::pointer cp)
+change_functor_inventory_builder::operator()(const change::pointer &cp)
 {
     cstate_ty *cstate_data = cp->cstate_get();
     assert(cstate_data);
@@ -62,7 +67,7 @@ change_functor_inventory_builder::operator()(change::pointer cp)
         // merge point to select, it should generate smaller (logical)
         // conflicts.
         //
-        change::pointer cp2 = stp->query(cstate_data->uuid);
+        change *cp2 = stp->query(nstring(cstate_data->uuid));
         if (cp2)
         {
             time_t cp2_ipass_when =
@@ -70,12 +75,15 @@ change_functor_inventory_builder::operator()(change::pointer cp)
             trace_time(cp2_ipass_when);
             if (cp_ipass_when > cp2_ipass_when)
             {
-                stp->assign(cstate_data->uuid, change_copy(cp));
-                change_free(cp2);
+                stp->assign(cstate_data->uuid, cp.get());
+                cp->reference_count_up();
             }
         }
         else
-            stp->assign(cstate_data->uuid, change_copy(cp));
+        {
+            stp->assign(cstate_data->uuid, cp.get());
+            cp->reference_count_up();
+        }
     }
 
     if (inou)
@@ -99,7 +107,7 @@ change_functor_inventory_builder::operator()(change::pointer cp)
             universal_unique_identifier_valid(ap->value)
         )
         {
-            change::pointer cp2 = stp->query(ap->value);
+            change *cp2 = stp->query(ap->value);
             if (cp2)
             {
                 time_t cp2_ipass_when =
@@ -107,13 +115,14 @@ change_functor_inventory_builder::operator()(change::pointer cp)
                 trace_time(cp2_ipass_when);
                 if (cp_ipass_when > cp2_ipass_when)
                 {
-                    stp->assign(ap->value, change_copy(cp));
-                    change_free(cp2);
+                    stp->assign(ap->value, cp2);
+                    cp2->reference_count_up();
                     continue;
                 }
             }
 
-            stp->assign(ap->value, change_copy(cp));
+            stp->assign(ap->value, cp.get());
+            cp->reference_count_up();
         }
     }
 }

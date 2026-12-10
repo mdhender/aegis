@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # aegis - project change supervisor.
-# Copyright (C) 2012 Peter Miller
+# Copyright (C) 2012, 2014 Peter Miller
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -128,7 +128,7 @@ Source: broken
 Section: utils
 Priority: optional
 Maintainer: maintainer@example.com
-Build-Depends: debhelper (>= 5)
+Build-Depends: autotools-dev, debhelper (>= 5), dh-autoreconf
 Standards-Version: 3.9.3
 
 Package: broken

@@ -1,7 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2007 Walter Franzini
-// Copyright (C) 2008, 2011, 2012 Peter Miller
+// Copyright (C) 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -64,10 +64,8 @@ public:
         const char *suffix, const char *fingerprint_suffix,
         const nstring_list &include_change, const nstring_list &exclude_change);
 
-    /**
-      * The operator() is run for each completed change with an UUID.
-      */
-    void operator()(change::pointer );
+    // See base class for docvumentation.
+    void operator()(const change::pointer &cp);
 
 private:
 

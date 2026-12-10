@@ -1,20 +1,19 @@
 //
-//	aegis - project change supervisor
-//	Copyright (C) 2005, 2006, 2008 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 2005, 2006, 2008, 2014 Peter Miller
 //
-//	This program is free software; you can redistribute it and/or modify
-//	it under the terms of the GNU General Public License as published by
-//	the Free Software Foundation; either version 3 of the License, or
-//	(at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//	This program is distributed in the hope that it will be useful,
-//	but WITHOUT ANY WARRANTY; without even the implied warranty of
-//	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//	GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//	You should have received a copy of the GNU General Public License
-//	along with this program. If not, see
-//	<http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef LIBAEGIS_SIMPVERSTOOL_H
@@ -73,7 +72,7 @@ public:
       *     available (may be slow, may use much memory).
       */
     simple_version_tool(const nstring &history_file_name,
-       	compression_algorithm_t comp_alg = compression_algorithm_not_set);
+        compression_algorithm_t comp_alg = compression_algorithm_not_set);
 
     /**
       * The checkin method is used to add another version to the file
@@ -136,7 +135,7 @@ public:
       *     understood to mean the head revision (the most recently
       *     checked in version).
       */
-    void checkout(output::pointer os, const nstring &version);
+    void checkout(const output::pointer &os, const nstring &version);
 
 private:
     /**
@@ -167,3 +166,4 @@ private:
 };
 
 #endif // LIBAEGIS_SIMPVERSTOOL_H
+// vim: set ts=8 sw=4 et :

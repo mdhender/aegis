@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -217,7 +217,7 @@ review_begin_main(void)
     if (cstate_data->state != cstate_state_being_reviewed)
     {
         cstate_data->state = cstate_state_being_reviewed;
-        history_data = change_history_new(cp, up);
+        history_data = cp->history_new(up);
         history_data->what = cstate_history_what_review_begin;
         history_data->why = reason;
     }
@@ -344,8 +344,7 @@ review_begin_main(void)
     // verbose success message
     //
     change_verbose(cp, 0, i18n("review begin complete"));
-    change_free(cp);
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

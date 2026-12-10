@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1995, 1996, 1999, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1995, 1996, 1999, 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -26,13 +26,12 @@
 rpt_value_fstate::~rpt_value_fstate()
 {
     trace(("rpt_value_fstate::~rpt_value_fstate(this = %p)\n", this));
-    if (cp)
-        change_free(cp);
+    cp .reset();
 }
 
 
 rpt_value_fstate::rpt_value_fstate(const change::pointer &a_cp) :
-    cp(change_copy(a_cp))
+    cp(a_cp)
 {
 }
 

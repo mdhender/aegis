@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2002-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2002-2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -27,26 +27,25 @@
 
 
 void
-change_become(change::pointer cp)
+change_become(const change::pointer &cp)
 {
-    trace(("change_become(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
-    project_become(cp->pp);
+    trace(("change_become(cp = %p)\n{\n", cp.get()));
+    project_become(cp->project_get());
     trace(("}\n"));
 }
 
 
 void
-change_become_undo(change::pointer cp)
+change_become_undo(const change::pointer &cp)
 {
     trace(("change_become_undo(cp)\n{\n"));
-    project_become_undo(cp->pp);
+    project_become_undo(cp->project_get());
     trace(("}\n"));
 }
 
 
 user_ty::pointer
-change::developer_user_get()
+change::developer_user_get(void)
 {
     nstring name(developer_name());
     user_ty::pointer up = user_ty::create(name);
@@ -59,7 +58,7 @@ change::developer_user_get()
 void
 change_developer_become(change::pointer cp)
 {
-    trace(("change_become(cp = %p)\n{\n", cp));
+    trace(("change_become(cp = %p)\n{\n", cp.get()));
     user_ty::pointer up = cp->developer_user_get();
     up->become_begin();
     trace(("}\n"));

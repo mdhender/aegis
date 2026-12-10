@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -34,7 +34,7 @@ list_state_file_name(change_identifier &cid, string_list_ty *)
     //
     // Print out the state file's path.
     //
-    printf("%s\n", cid.get_cp()->cstate_filename_get()->str_text);
+    printf("%s\n", cid.get_cp()->cstate_filename_get().c_str());
 }
 
 

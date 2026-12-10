@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2009, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -47,11 +47,16 @@ same_change(change::pointer cp1, change::pointer cp2)
 {
     if (cp1 == cp2)
         return true;
-    if (cp1->number != cp2->number)
+    if (cp1->number_get() != cp2->number_get())
         return false;
-    if (cp1->pp == cp2->pp)
+    if (cp1->project_get() == cp2->project_get())
         return true;
-    return str_equal(project_name_get(cp1->pp), project_name_get(cp2->pp));
+    return
+        str_equal
+        (
+            project_name_get(cp1->project_get()),
+            project_name_get(cp2->project_get())
+        );
 }
 
 
@@ -89,7 +94,7 @@ get_file_diff(change::pointer master_cp, string_ty *filename,
         //
         // Form the command to be executed.
         //
-        nstring qp = project_name_get(master_cp->pp).quote_shell();
+        nstring qp = project_name_get(master_cp->project_get()).quote_shell();
         string_ty *qf = str_quote_shell(filename);
         string_ty *command =
             str_format
@@ -98,7 +103,7 @@ get_file_diff(change::pointer master_cp, string_ty *filename,
                 configured_bindir(),
                 (unified ? "-unified" : (context ? "-context" : "")),
                 qp.c_str(),
-                magic_zero_decode(master_cp->number),
+                master_cp->number_get_mzd(),
                 rhs.quote_shell().c_str(),
                 qf->str_text
             );
@@ -124,7 +129,7 @@ get_file_diff(change::pointer master_cp, string_ty *filename,
     // Reconstruct the project file history.
     //
     time_t when = now();
-    project *pp = master_cp->pp;
+    project *pp = master_cp->project_get();
     project_file_roll_forward historian(pp, when, detailed);
 
     //
@@ -142,7 +147,7 @@ get_file_diff(change::pointer master_cp, string_ty *filename,
     printf("<h1 align=center>");
     emit_change(master_cp);
     printf(",<br>\nFile &ldquo;");
-    emit_file_href(master_cp, filename, "menu");
+    emit_file_href(master_cp, filename, "menu", false);
     html_encode_string(filename);
     printf("</a>&rdquo;,<br>Difference Table</h1>\n");
 
@@ -165,7 +170,15 @@ get_file_diff(change::pointer master_cp, string_ty *filename,
         file_event *fep = felp->get(0);
         assert(fep->get_src());
         if (fep->get_src())
-            emit_file_href(fep->get_change(), fep->get_src()->file_name, 0);
+        {
+            emit_file_href
+            (
+                fep->get_change(),
+                fep->get_src()->file_name,
+                NULL,
+                false
+            );
+        }
         nstring s = fep->get_change()->version_get();
         html_encode_charstar(s.c_str());
         if (fep->get_src())
@@ -209,12 +222,12 @@ get_file_diff(change::pointer master_cp, string_ty *filename,
     printf("There is also a ");
     if (detailed)
     {
-        emit_file_href(master_cp, filename, "diff");
+        emit_file_href(master_cp, filename, "diff", false);
         printf("less");
     }
     else
     {
-        emit_file_href(master_cp, filename, "diff+detailed");
+        emit_file_href(master_cp, filename, "diff+detailed", false);
         printf("more");
     }
     printf("</a> detailed version of this listing available.\n");
@@ -293,13 +306,31 @@ get_file_diff(change::pointer master_cp, string_ty *filename,
             {
                 nstring rs = x_fep->get_change()->version_get();
                 nstring target = nstring::format("diff+rhs=%s", rs.c_str());
-                emit_file_href(y_fep->get_change(), filename, target.c_str());
+                emit_file_href
+                (
+                    y_fep->get_change(),
+                    filename,
+                    target.c_str(),
+                    false
+                );
                 printf("diff</a> / ");
                 target = nstring::format("diff+rhs=%s+context", rs.c_str());
-                emit_file_href(y_fep->get_change(), filename, target.c_str());
+                emit_file_href
+                (
+                    y_fep->get_change(),
+                    filename,
+                    target.c_str(),
+                    false
+                );
                 printf("-c</a> / ");
                 target = nstring::format("diff+rhs=%s+unified", rs.c_str());
-                emit_file_href(y_fep->get_change(), filename, target.c_str());
+                emit_file_href
+                (
+                    y_fep->get_change(),
+                    filename,
+                    target.c_str(),
+                    false
+                );
                 printf("-u</a>");
             }
             if (x_strong || y_strong)
@@ -315,7 +346,15 @@ get_file_diff(change::pointer master_cp, string_ty *filename,
         printf("<td valign=top>");
         assert(y_fep->get_src());
         if (y_fep->get_src())
-            emit_file_href(y_fep->get_change(), y_fep->get_src()->file_name, 0);
+        {
+            emit_file_href
+            (
+                y_fep->get_change(),
+                y_fep->get_src()->file_name,
+                NULL,
+                false
+            );
+        }
         emit_edit_number(y_fep->get_change(), y_fep->get_src(), &historian);
         if (y_fep->get_src())
             printf("</a>");
@@ -337,12 +376,12 @@ get_file_diff(change::pointer master_cp, string_ty *filename,
     printf("There is also a ");
     if (detailed)
     {
-        emit_file_href(master_cp, filename, "diff");
+        emit_file_href(master_cp, filename, "diff", false);
         printf("less");
     }
     else
     {
-        emit_file_href(master_cp, filename, "diff+detailed");
+        emit_file_href(master_cp, filename, "diff+detailed", false);
         printf("more");
     }
     printf("</a> detailed version of this listing available.\n");

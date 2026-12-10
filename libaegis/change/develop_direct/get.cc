@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 1999-2002, 2004-2009, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1999-2002, 2004-2009, 2012, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/assert.h>
@@ -25,52 +24,47 @@
 
 
 string_ty *
-change_development_directory_get(change::pointer cp, int resolve)
+change::development_directory_get(bool resolve)
 {
-    string_ty   *result;
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    trace(("this = %p\n", this));
+    nstring result;
 
-    trace(("change_development_directory_get(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
     if (!resolve)
     {
-        if (!cp->development_directory_unresolved)
+        if (!development_directory_unresolved)
         {
-            result = change_top_path_get(cp, 0);
-            if (cp->was_a_branch())
-                result = str_format("%s/baseline",  result->str_text);
-            else
-                result = str_copy(result);
-            cp->development_directory_unresolved = result;
+            nstring top = top_path_get(false);
+            nstring tmp = top;
+            if (was_a_branch())
+                tmp += "/baseline";
+            development_directory_unresolved = tmp;
         }
-        //
-        // We return a copy of the string_ty* so the result can be
-        // freed.  This is to make the handling of strings more
-        // uniform.
-        //
-        result = str_copy(cp->development_directory_unresolved);
+
+        result = development_directory_unresolved;
     }
     else
     {
-        if (!cp->development_directory_resolved)
+        if (!development_directory_resolved)
         {
-            result = change_top_path_get(cp, 1);
-            if (cp->was_a_branch())
-                result = str_format("%s/baseline", result->str_text);
-            else
-                result = str_copy(result);
-            cp->development_directory_resolved = result;
+            nstring top = top_path_get(true);
+            nstring tmp = top;
+            if (was_a_branch())
+                tmp += "/baseline";
+            development_directory_resolved = tmp;
         }
-        //
-        // We return a copy of the string_ty* so the result can be
-        // freed.  This is to make the handling of strings more
-        // uniform.
-        //
-        result = str_copy(cp->development_directory_resolved);
+
+        result = development_directory_resolved;
     }
 
-    trace(("result = \"%s\"\n", result->str_text));
+    trace_string(result);
     trace(("}\n"));
-    return result;
+
+    //
+    // We return a copy of the string_ty* so the result can be freed.  This
+    // is to make the handling of strings more uniform.
+    //
+    return result.get_ref_copy();
 }
 
 

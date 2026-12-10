@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2005-2009, 2011-2013 Peter Miller
 // Copyright (C) 2006, 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -89,7 +89,7 @@ change::file_unchanged(fstate_src_ty *src_data, user_ty::pointer up)
     //
     // Get the path of the project file to be compared against.
     //
-    int blf_unlink = 0;
+    bool blf_unlink = false;
     string_ty *tmp = project_file_path(pp, psrc_data->file_name);
     nstring blf(tmp);
     str_free(tmp);
@@ -100,7 +100,7 @@ change::file_unchanged(fstate_src_ty *src_data, user_ty::pointer up)
     assert(blf_exists);
     if (!blf_exists)
     {
-        blf = nstring(project_file_version_path(pp, src_data, &blf_unlink));
+        blf = nstring(pp->file_version_path(src_data, blf_unlink));
         assert(!blf.empty());
     }
 

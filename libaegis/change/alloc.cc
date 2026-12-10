@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2000, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2000, 2002-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2007, 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -27,49 +27,46 @@
 
 
 change::pointer
-change_alloc(project *pp, long number)
+change::create(project *a_pp, long a_number)
 {
-    change::pointer cp;
-    size_t          n;
+    return pointer(new change(a_pp, a_number));
+}
 
-    trace(("change_alloc(pp = %p, number = %ld)\n{\n", pp,
-        number));
+
+change::change(project *a_pp, long a_number) :
+    architecture_name(0),
+    bogus(false),
+    cstate_data(0),
+    cstate_filename(),
+    cstate_is_a_new_file(false),
+    development_directory_resolved(),
+    development_directory_unresolved(),
+    fstate_data(0),
+    fstate_filename(),
+    fstate_is_a_new_file(false),
+    fstate_stp(0),
+    fstate_uuid_stp(0),
+    integration_directory_resolved(),
+    integration_directory_unresolved(),
+    lock_magic(0),
+    logfile(),
+    number(a_number),
+    pconf_data(0),
+    pfstate_data(0),
+    pfstate_filename(),
+    pfstate_stp(0),
+    pfstate_uuid_stp(0),
+    pp(a_pp->copy()),
+    project_specific_setenv_performed(false),
+    reference_count(1),
+    top_path_resolved(0),
+    top_path_unresolved(0)
+{
+    trace(("change::change(pp = %p, number = %ld)\n{\n", pp, number));
     assert(number >= 1 || number == MAGIC_ZERO);
-    cp = (change::pointer)mem_alloc(sizeof(change));
-    cp->reference_count = 1;
-    cp->pp = project_copy(pp);
-    cp->number = number;
-
-    cp->cstate_data = 0;
-    cp->cstate_filename = 0;
-    cp->cstate_is_a_new_file = 0;
-    cp->fstate_data = 0;
-    cp->fstate_stp = 0;
-    cp->fstate_uuid_stp = 0;
-    cp->fstate_filename = 0;
-    cp->pfstate_data = 0;
-    cp->pfstate_stp = 0;
-    cp->pfstate_uuid_stp = 0;
-    cp->pfstate_filename = 0;
-    cp->fstate_is_a_new_file = 0;
-
-    cp->architecture_name = 0;
-    cp->bogus = 0;
-    cp->top_path_unresolved = 0;
-    cp->top_path_resolved = 0;
-    cp->development_directory_unresolved = 0;
-    cp->development_directory_resolved = 0;
-    cp->integration_directory_unresolved = 0;
-    cp->integration_directory_resolved = 0;
-    cp->lock_magic = 0;
-    cp->logfile = 0;
-    cp->pconf_data = 0;
-    cp->project_specific_setenv_performed = false;
-    for (n = 0; n < SIZEOF(cp->file_list); ++n)
-            cp->file_list[n] = 0;
-    trace(("return %p;\n", cp));
+    for (size_t n = 0; n < SIZEOF(file_list); ++n)
+            file_list[n] = 0;
     trace(("}\n"));
-    return cp;
 }
 
 

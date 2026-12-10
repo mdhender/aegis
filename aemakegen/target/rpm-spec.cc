@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2010-2012 Peter Miller
+// Copyright (C) 2010-2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -509,7 +509,10 @@ target_rpm_spec::process3_end(void)
     {
         nstring_list files_bin = data.get_install_bin();
         files_bin.push_back(data.get_install_datadir());
-        files_bin.push_back(data.get_install_i18n());
+
+        // Put the i18n files in the binary package, if there is no shared lib.
+        if (!data.use_libtool())
+            files_bin.push_back(data.get_install_i18n());
 
         // not the "*.pc" or "*.la" files, they go in devel
         {
@@ -548,6 +551,10 @@ target_rpm_spec::process3_end(void)
             "%files libs\n"
             "%defattr (-,root,root,-)\n"
         );
+        // Put the i18n files in the runtime package, if there is one.
+        if (data.use_libtool())
+            files_libs.push_back(data.get_install_i18n());
+
         files_libs.sort();
         insert_directories(files_libs);
         for (size_t j = 0; j < files_libs.size(); ++j)

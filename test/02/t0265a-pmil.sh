@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # aegis - project change supervisor.
-# Copyright (C) 2012 Peter Miller
+# Copyright (C) 2012, 2014 Peter Miller
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -84,11 +84,18 @@ aegis -pa -file pa > log 2>&1
 if test $? -ne 0; then cat log; no_result; fi
 rm -f pa
 
+cat > bogus.nc.attr << fubar
+brief_description = "none";
+description = "none";
+cause = internal_enhancement;
+fubar
+test $? -eq 0 || no_result
+
 #
 # change set the first, establish project
 #
 activity="(10) new change 90"
-aegis -nc 10 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 10 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; no_result; fi
 aegis -db 10 -p $AEGIS_PROJECT -dir $work/c10 > log 2>&1
 if test $? -ne 0; then cat log; no_result; fi
@@ -145,7 +152,7 @@ AEGIS_PROJECT=$AEGIS_PROJECT.1
 export AEGIS_PROJECT
 
 activity="(11) new change 147"
-aegis -nc 11 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 11 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 11 -p $AEGIS_PROJECT -dir $work/1.c11 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -189,7 +196,7 @@ AEGIS_PROJECT=$AEGIS_PROJECT.2
 export AEGIS_PROJECT
 
 activity="(12) new change 191"
-aegis -nc 12 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 12 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 12 -p $AEGIS_PROJECT -dir $work/2.c12 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -353,7 +360,7 @@ AEGIS_PROJECT=$AEGIS_PROJECT.3
 export AEGIS_PROJECT
 
 activity="(13) new change 355"
-aegis -nc 13 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 13 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 13 -p $AEGIS_PROJECT -dir $work/3.c13 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -375,7 +382,7 @@ if test $? -ne 0; then cat log; fail; fi
 snapshot 3 13
 
 activity="(14) new change 377"
-aegis -nc 14 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 14 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 14 -p $AEGIS_PROJECT -dir $work/3.c14 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -556,7 +563,7 @@ AEGIS_PROJECT=$AEGIS_PROJECT.4
 export AEGIS_PROJECT
 
 activity="(15) new change 558"
-aegis -nc 15 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 15 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 15 -p $AEGIS_PROJECT -dir $work/4.c15 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -796,7 +803,7 @@ AEGIS_PROJECT=$AEGIS_PROJECT.5
 export AEGIS_PROJECT
 
 activity="(16) new change 798"
-aegis -nc 16 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 16 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 16 -p $AEGIS_PROJECT -dir $work/5.c16 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -818,7 +825,7 @@ if test $? -ne 0; then cat log; fail; fi
 snapshot 5 16
 
 activity="(17) new change 820"
-aegis -nc 17 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 17 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 17 -p $AEGIS_PROJECT -dir $work/5.c17 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -867,7 +874,7 @@ AEGIS_PROJECT=$AEGIS_PROJECT.6
 export AEGIS_PROJECT
 
 activity="(18) new change 869"
-aegis -nc 18 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 18 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 18 -p $AEGIS_PROJECT -dir $work/6.c18 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -890,7 +897,7 @@ snapshot 6 18
 
 
 activity="(19) new change 892"
-aegis -nc 19 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 19 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 19 -p $AEGIS_PROJECT -dir $work/6.c19 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -945,7 +952,7 @@ export AEGIS_PROJECT
 
 
 activity="(20) new change 947"
-aegis -nc 20 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 20 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 20 -p $AEGIS_PROJECT -dir $work/7.c20 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -968,7 +975,7 @@ snapshot 7 20
 
 
 activity="(21) new change 970"
-aegis -nc 21 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 21 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 21 -p $AEGIS_PROJECT -dir $work/7.c21 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -1008,7 +1015,7 @@ export AEGIS_PROJECT
 
 
 activity="(22) new change 1010"
-aegis -nc 22 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 22 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 22 -p $AEGIS_PROJECT -dir $work/8.c22 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
@@ -1031,7 +1038,7 @@ snapshot 8 22
 
 
 activity="(23) new change 1033"
-aegis -nc 23 -p $AEGIS_PROJECT > log 2>&1
+aegis -nc 23 -p $AEGIS_PROJECT -f bogus.nc.attr > log 2>&1
 if test $? -ne 0; then cat log; fail; fi
 aegis -db 23 -p $AEGIS_PROJECT -dir $work/8.c23 > log 2>&1
 if test $? -ne 0; then cat log; fail; fi

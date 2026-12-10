@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2007-2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -52,7 +52,6 @@ struct slink_info_ty
     }
 
     slink_info_ty() :
-        cp(0),
         pconf_data(0),
         style(0),
         umask(022)
@@ -79,7 +78,7 @@ check_symbolic_link_to_baseline(string_ty *path_rel, string_list_ty *stack,
     // We know it's a symbolic link.
     // We know it's in the development directory.
     //
-    nstring path_abs(os_path_cat(stack->string[0], path_rel));
+    nstring path_abs(os_path_cat(stack->front(), path_rel));
     nstring dest_abs(os_readlink(path_abs.get_ref()));
     if (dest_abs[0] != '/')
     {
@@ -342,7 +341,7 @@ is_an_aegis_symlink(string_ty *path_rel, string_list_ty *stack, int start)
     trace(("is_an_aegis_symlink(\"%s\", stack, %d)\n{\n",
            path_rel->str_text, start));
 
-    nstring path_abs(os_path_cat(stack->string[start], path_rel));
+    nstring path_abs(os_path_cat((*stack)[start], path_rel));
     nstring dest_abs(os_readlink(path_abs.get_ref()));
     if (dest_abs[0] != '/')
     {
@@ -361,9 +360,9 @@ is_an_aegis_symlink(string_ty *path_rel, string_list_ty *stack, int start)
         trace(("return false; /* special file */\n}\n"));
         return false;
     }
-    for (size_t c = start; c < stack->nstrings; ++c)
+    for (size_t c = start; c < stack->size(); ++c)
     {
-        nstring test_path(os_path_cat(stack->string[c], path_rel));
+        nstring test_path(os_path_cat((*stack)[c], path_rel));
         if (str_equal(test_path, dest_abs))
         {
             //
@@ -371,7 +370,7 @@ is_an_aegis_symlink(string_ty *path_rel, string_list_ty *stack, int start)
             //
             break;
         }
-        if (c == stack->nstrings-1)
+        if (c == stack->size()-1)
         {
             //
             // The destination file is not into the stack, so Aegis
@@ -420,12 +419,12 @@ maintain(void *p, dir_stack_walk_message_t msg, string_ty *path_rel,
     trace(("top_level_symlink = %d\n", top_level_symlink));
     depth &= ~TOP_LEVEL_SYMLINK;
     slink_info_ty *sip = (slink_info_ty *)p;
-    nstring path_abs(os_path_cat(sip->stack.string[0], path_rel));
+    nstring path_abs(os_path_cat(sip->stack.front(), path_rel));
     change::pointer cp = sip->cp;
 
     sip->up->become_end();
     fstate_src_ty *c_src = cp->file_find(nstring(path_rel), view_path_first);
-    project *pp = cp->pp;
+    project *pp = cp->project_get();
     project *ppp = (pp->is_a_trunk() ? 0 : pp->parent_get());
     if (cp->is_being_integrated())
     {
@@ -474,11 +473,11 @@ maintain(void *p, dir_stack_walk_message_t msg, string_ty *path_rel,
             break;
         if (!is_an_aegis_symlink(path_rel, &sip->stack, depth))
         {
-            nstring src_abs(os_path_cat(sip->stack.string[depth], path_rel));
+            nstring src_abs(os_path_cat(sip->stack[depth], path_rel));
             nstring path_target(os_readlink(src_abs.get_ref()));
             if (!os_exists(path_abs.get_ref()))
             {
-                os_mkdir_between(sip->stack.string[0], path_rel, 02755);
+                os_mkdir_between(sip->stack.front(), path_rel, 02755);
                 os_symlink(path_target.get_ref(), path_abs.get_ref());
             }
             if (sip->style->during_build_only)
@@ -588,7 +587,7 @@ maintain(void *p, dir_stack_walk_message_t msg, string_ty *path_rel,
                             os_unlink(path_abs.get_ref());
                             break;
                         }
-                        os_mkdir_between(sip->stack.string[0], path_rel, 02755);
+                        os_mkdir_between(sip->stack.front(), path_rel, 02755);
                         os_symlink_repair(origin.get_ref(), path_abs.get_ref());
                     }
                     break;
@@ -642,7 +641,7 @@ maintain(void *p, dir_stack_walk_message_t msg, string_ty *path_rel,
                             assert(!origin.empty());
                             os_mkdir_between
                             (
-                                sip->stack.string[0],
+                                sip->stack.front(),
                                 path_rel,
                                 02755
                             );
@@ -883,7 +882,7 @@ maintain(void *p, dir_stack_walk_message_t msg, string_ty *path_rel,
                 if (c_src->usage == file_usage_build)
                     break;
 
-                os_mkdir_between(sip->stack.string[0], path_rel, 02755);
+                os_mkdir_between(sip->stack.front(), path_rel, 02755);
                 if
                 (
                     !try_to_make_hard_link_to_baseline(path_abs, origin)
@@ -913,7 +912,7 @@ maintain(void *p, dir_stack_walk_message_t msg, string_ty *path_rel,
                 break;
             if (p_src->usage == file_usage_build)
                 break;
-            os_mkdir_between(sip->stack.string[0], path_rel, 02755);
+            os_mkdir_between(sip->stack.front(), path_rel, 02755);
 
             //
             // Note: we don't use dir_stack_find, there could be
@@ -974,8 +973,8 @@ maintain(void *p, dir_stack_walk_message_t msg, string_ty *path_rel,
             // since generalised to cover hard links and cipies as well.
             //
             trace(("derived file not at top\n"));
-            os_mkdir_between(sip->stack.string[0], path_rel, 02755);
-            nstring origin(os_path_cat(sip->stack.string[depth], path_rel));
+            os_mkdir_between(sip->stack.front(), path_rel, 02755);
+            nstring origin(os_path_cat(sip->stack[depth], path_rel));
             if
             (
                 (
@@ -1024,12 +1023,12 @@ maintain(void *p, dir_stack_walk_message_t msg, string_ty *path_rel,
 //
 
 void
-change_create_symlinks_to_baseline(change::pointer cp, user_ty::pointer up,
-    const work_area_style_ty &style)
+change_create_symlinks_to_baseline(const change::pointer &cp,
+    user_ty::pointer up, const work_area_style_ty &style)
 {
     slink_info_ty   si;
 
-    trace(("change_create_symlinks_to_baseline(cp = %p)\n{\n", cp));
+    trace(("change_create_symlinks_to_baseline(cp = %p)\n{\n", cp.get()));
     trace(("source_file_link = %d\n", style.source_file_link));
     trace(("source_file_symlink = %d\n", style.source_file_symlink));
     trace(("source_file_copy = %d\n", style.source_file_copy));
@@ -1058,7 +1057,7 @@ change_create_symlinks_to_baseline(change::pointer cp, user_ty::pointer up,
         derived_symlinks = new symtab<nstring>;
     trace(("during_build_only = %d\n", style.during_build_only));
     trace(("derived_at_start_only = %d\n", style.derived_at_start_only));
-    assert(cp->reference_count >= 1);
+    assert(cp->valid());
     change_verbose(cp, 0, i18n("creating symbolic links to baseline"));
 
     //
@@ -1068,9 +1067,9 @@ change_create_symlinks_to_baseline(change::pointer cp, user_ty::pointer up,
 #ifdef DEBUG
     {
         size_t          k;
-        for (k = 0; k < si.stack.nstrings; ++k)
-            trace(("si.stack.string[%ld] = \"%s\"\n", (long)k,
-                    si.stack.string[k]->str_text));
+        for (k = 0; k < si.stack.size(); ++k)
+            trace(("si.stack[%ld] = \"%s\"\n", (long)k,
+                    si.stack[k]->str_text));
     }
 #endif
 
@@ -1134,7 +1133,7 @@ unmaintain(void *p, dir_stack_walk_message_t msg, string_ty *path,
             // some other type of file.
             //
             trace(("mark\n"));
-            nstring path_abs(os_path_cat(sip->stack.string[0], path));
+            nstring path_abs(os_path_cat(sip->stack.front(), path));
             nstring dest(os_readlink(path_abs.get_ref()));
             nstring dest_rel(dir_stack_relative(&sip->stack, dest.get_ref()));
             //
@@ -1182,7 +1181,7 @@ unmaintain(void *p, dir_stack_walk_message_t msg, string_ty *path,
             // necessarily the right one).
             //
             trace(("mark\n"));
-            nstring path_abs(os_path_cat(sip->stack.string[0], path));
+            nstring path_abs(os_path_cat(sip->stack.front(), path));
             nstring dest(os_readlink(path_abs.get_ref()));
             nstring dest_rel(dir_stack_relative(&sip->stack, dest.get_ref()));
             if (!dest_rel.empty() && nstring(path) == dest_rel)
@@ -1203,11 +1202,12 @@ unmaintain(void *p, dir_stack_walk_message_t msg, string_ty *path,
             // grandparent files BUT not nuke project files from this branch.
             //
             trace(("mark\n"));
-            project *pp = sip->cp->pp;
+            project *pp = sip->cp->project_get();
             sip->up->become_end();
             if (sip->cp->is_being_integrated())
             {
-                change::pointer branch_cp = sip->cp->pp->change_get();
+                change::pointer branch_cp =
+                    sip->cp->project_get()->change_get();
                 if (branch_cp->file_find(nstring(path), view_path_first))
                 {
                     sip->up->become_begin();
@@ -1225,7 +1225,7 @@ unmaintain(void *p, dir_stack_walk_message_t msg, string_ty *path,
             sip->up->become_begin();
             if (p_src)
             {
-                nstring path_abs(os_path_join(sip->stack.string[0], path));
+                nstring path_abs(os_path_join(sip->stack.front(), path));
                 trace(("rm %s\n", path_abs.c_str()));
                 os_unlink(path_abs.get_ref());
             }
@@ -1237,12 +1237,12 @@ unmaintain(void *p, dir_stack_walk_message_t msg, string_ty *path,
 
 
 void
-change_remove_symlinks_to_baseline(change::pointer cp, user_ty::pointer up,
-    const work_area_style_ty &style)
+change_remove_symlinks_to_baseline(const change::pointer &cp,
+    user_ty::pointer up, const work_area_style_ty &style)
 {
     slink_info_ty   si;
 
-    if (cp->is_being_integrated() && cp->pp->is_a_trunk())
+    if (cp->is_being_integrated() && cp->project_get()->is_a_trunk())
         return;
     if
     (
@@ -1261,9 +1261,8 @@ change_remove_symlinks_to_baseline(change::pointer cp, user_ty::pointer up,
         return;
     if (!style.during_build_only)
         return;
-    trace(("change_remove_symlinks_to_baseline(cp = %p)\n{\n",
-        cp));
-    assert(cp->reference_count >= 1);
+    trace(("change_remove_symlinks_to_baseline(cp = %p)\n{\n", cp.get()));
+    assert(cp->valid());
     assert(derived_symlinks);
     change_verbose(cp, 0, i18n("removing symbolic links to baseline"));
 

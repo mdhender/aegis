@@ -1,21 +1,20 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 2003, 2005, 2006, 2008, 2012 Peter Miller
-//      Copyright (C) 2008, 2009 Walter Franzini
+// aegis - project change supervisor
+// Copyright (C) 2003, 2005, 2006, 2008, 2012, 2014 Peter Miller
+// Copyright (C) 2008, 2009 Walter Franzini
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #ifndef LIBAEGIS_INPUT_CURL_H
@@ -30,7 +29,7 @@
   * libcurl.
   */
 class input_curl:
-    public input_ty
+    public input
 {
 public:
     /**
@@ -39,46 +38,57 @@ public:
     virtual ~input_curl();
 
     /**
-      * The constructor.
+      * The create class method is used to create new dynamically
+      * allocated instances of this class.
+      *
+      * @param url
+      *     Ther uiRL or URI to be read.
       */
-    input_curl(const nstring &url);
+    static pointer create(const nstring &url);
 
     /**
-      * The looks_likely class method is used to examine a filename and
+      * The candidate class method is used to examine a filename and
       * see if it starts with a prototype name (e.g. http: or ftp:)
       * making it a likely candidate for the input_curl class.
       */
-    static bool looks_likely(const nstring &fn);
+    static bool candidate(const nstring &fn);
 
     // This is only public so that the CURL progress callback can access it.
     void progress_callback(double down_total, double down_current);
 
-    // This is only public so that the CURL write callback can access it.
+    // These are only public so that the CURL write callback can access it.
     size_t write_callback(char *data, size_t nbytes);
+    bool verify_handle(CURL *x) const { return (x == handle); }
+    void eof_notify(void) { eof = true; }
+    void read_error(void);
 
-    // This is only public so that the CURL write callback can access it.
-    void read_error();
+protected:
+    // See base class for documentation.
+    nstring name(void);
 
     // See base class for documentation.
-    nstring name();
-
-    // See base class for documentation.
-    off_t length();
+    off_t length(void);
 
     // See base class for documentation.
     ssize_t read_inner(void *data, size_t nbytes);
 
     // See base class for documentation.
-    off_t ftell_inner();
+    off_t ftell_inner(void);
 
     // See base class for documentation.
-    bool is_remote() const;
+    bool is_remote(void) const;
 
-    bool verify_handle(CURL *x) const { return (x == handle); }
-
-    void eof_notify() { eof = true; }
 
 private:
+    /**
+      * The contructor.
+      * It is private on purpose, use the #create vlass method instead.
+      *
+      * @param url
+      *     Ther uiRL or URI to be read.
+      */
+    input_curl(const nstring &url);
+
     CURL *handle;
     nstring fn;
     off_t pos;
@@ -132,10 +142,10 @@ private:
   * reads from a Uniform Resource Locator (URL), typically an HTTP or
   * FTP site somewhere on the Internet.
   */
-inline input_ty::pointer
-input_curl_open(struct string_ty *fn)
+inline DEPRECATED input::pointer
+input_curl_open(const nstring &fn)
 {
-    return new input_curl(nstring(fn));
+    return input_curl::create(fn);
 }
 
 /**
@@ -143,10 +153,10 @@ input_curl_open(struct string_ty *fn)
   * and see if it starts with a prototype name (e.g. http: or ftp:)
   * making it a likely bcandidate for the input_curl_open function.
   */
-inline bool
-input_curl_looks_likely(struct string_ty *fn)
+inline bool DEPRECATED
+input_curl_looks_likely(const nstring &fn)
 {
-    return input_curl::looks_likely(nstring(fn));
+    return input_curl::candidate(fn);
 }
 
 #endif // LIBAEGIS_INPUT_CURL_H

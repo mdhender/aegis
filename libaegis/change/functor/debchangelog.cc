@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008, 2009, 2012 Peter Miller
+// Copyright (C) 2008, 2009, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -53,7 +53,7 @@ safe_strftime(const char *fmt, time_t when)
 
 
 void
-change_functor_debchangelog::operator()(change::pointer cp)
+change_functor_debchangelog::operator()(const change::pointer &cp)
 {
     //
     // Aegis' branch numbering confuses dpkg-buildpackage, so only tell
@@ -79,7 +79,7 @@ change_functor_debchangelog::print(change::pointer cp,
     heading->fprintf
     (
         "%s (%s-1) unstable; urgency=low",
-        cp->pp->trunk_get()->name_get()->str_text,
+        cp->project_get()->trunk_get()->name_get()->str_text,
         cp->version_debian_get().c_str()
     );
     colp->eoln();

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -23,6 +23,7 @@
 
 #include <common/language.h>
 #include <common/nstring.h>
+#include <common/nstring/list.h>
 #include <common/sizeof.h>
 #include <common/symtab.h>
 #include <common/trace.h>
@@ -30,6 +31,8 @@
 #include <libaegis/change/attributes.h>
 #include <libaegis/change/branch.h>
 #include <libaegis/cstate.fmtgen.h>
+#include <libaegis/os.h>
+#include <libaegis/project.h>
 #include <libaegis/sub.h>
 #include <libaegis/sub/change/number.h>
 
@@ -37,7 +40,7 @@
 #define ONE_OR_MORE (-1)
 
 
-typedef nstring (*func_ptr)(change::pointer , const wstring_list &);
+typedef nstring (*func_ptr)(change::pointer cp, const wstring_list &args);
 struct table_ty
 {
     const char      *name;
@@ -49,7 +52,7 @@ struct table_ty
 static nstring
 change_number_get(change::pointer cp, const wstring_list &)
 {
-    return nstring::format("%ld", magic_zero_decode(cp->number));
+    return nstring::format("%ld", cp->number_get_mzd());
 }
 
 
@@ -139,7 +142,7 @@ get_development_directory(change::pointer cp, const wstring_list &)
     case cstate_state_being_integrated:
         break;
     }
-    return nstring(change_development_directory_get(cp, 0));
+    return nstring(cp->development_directory_get(0));
 }
 
 
@@ -170,7 +173,7 @@ get_integration_directory(change::pointer cp, const wstring_list &)
     cstate_ty *cstate_data = cp->cstate_get();
     if (cstate_data->state != cstate_state_being_integrated)
         return "";
-    return nstring(change_integration_directory_get(cp, 0));
+    return nstring(cp->integration_directory_get(0));
 }
 
 
@@ -292,12 +295,44 @@ get_rpm_version(change::pointer cp, const wstring_list &)
 }
 
 
+static nstring
+get_cstate_file(change::pointer cp, const wstring_list &)
+{
+    return cp->cstate_filename_get();
+}
+
+
+static nstring
+get_fstate_path(change::pointer cp, const wstring_list &)
+{
+    nstring_list path;
+    while (cp)
+    {
+        nstring filename = cp->fstate_filename_get();
+
+        // If an ancestor branch does not yet have an fstate-file;
+        // omit // it from the list, it will only upset the DMT.
+        os_become_orig();
+        if (os_exists(filename))
+            path.push_back(filename);
+        os_become_undo();
+
+        if (cp->is_trunk())
+            break;
+        cp = cp->project_get()->change_get();
+    }
+    return path.unsplit(":");
+}
+
+
 static table_ty table[] =
 {
     { "attribute", change_attribute_get, 1 },
     { "brief_description", get_brief_description, 0 },
     { "cause", get_cause, 0 },
+    { "cstate-file", get_cstate_file, 0 },
     { "completion_date", get_integrate_pass_date, ONE_OR_MORE },
+    { "cstate-file", get_cstate_file, 0 },
     { "date", get_integrate_pass_date, ONE_OR_MORE },
     { "debian-version", get_debian_version, 0 },
     { "delta", get_delta, 0 },
@@ -305,6 +340,7 @@ static table_ty table[] =
     { "description", get_brief_description, 0 },
     { "developer", get_developer, 0 },
     { "development_directory", get_development_directory, 0 },
+    { "fstate-path", get_fstate_path, 0 },
     { "integrate_pass_date", get_integrate_pass_date, ONE_OR_MORE },
     { "integration_directory", get_integration_directory, 0 },
     { "integrator", get_integrator, 0 },
@@ -412,7 +448,7 @@ sub_change_number(sub_context_ty *scp, const wstring_list &arg)
     trace(("sub_change()\n{\n"));
     change::pointer cp = sub_context_change_get(scp);
     wstring result;
-    if (!cp || cp->bogus)
+    if (!cp || cp->is_bogus())
     {
         scp->error_set(i18n("not valid in current context"));
         trace(("}\n"));

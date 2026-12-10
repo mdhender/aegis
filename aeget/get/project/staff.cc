@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -131,11 +131,11 @@ get_project_staff(project *pp, string_ty *, string_list_ty *)
     staff_member_ty *smp;
     size_t          j;
 
-    html_header(pp, 0);
+    html_header(pp, change::pointer());
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
     printf(" Staff</title></head><body>\n");
-    html_header_ps(pp, 0);
+    html_header_ps(pp, change::pointer());
     printf("<h1 align=center>\n");
     emit_project(pp);
     printf(",<br>\nList of Staff</h1>\n");
@@ -206,8 +206,8 @@ get_project_staff(project *pp, string_ty *, string_list_ty *)
         cstate_history_list_ty *hlp;
 
         change_number = bp->change->list[n];
-        cp = change_alloc(pp, change_number);
-        change_bind_existing(cp);
+        cp = change::create(pp, change_number);
+        cp->bind_existing();
         cstate_data = cp->cstate_get();
 
         hlp = cstate_data->history;
@@ -270,8 +270,6 @@ get_project_staff(project *pp, string_ty *, string_list_ty *)
             }
         }
         number_of_changes++;
-        change_free(cp);
-        cp = 0;
     }
     tmax = highwater.admin.count;
     if (tmax < highwater.developer.count)
@@ -299,12 +297,12 @@ get_project_staff(project *pp, string_ty *, string_list_ty *)
     printf("<th colspan=3>Reviewer</th>\n");
     printf("<th colspan=3>Integrator</th>\n");
     printf("<th colspan=3>Administrator</th></tr>\n");
-    for (n = 0; n < keys.nstrings; ++n)
+    for (n = 0; n < keys.size(); ++n)
     {
         user_ty::pointer up;
         int             width;
 
-        key = keys.string[n];
+        key = keys[n];
         smp = (staff_member_ty *)stp->query(key);
         assert(smp);
         if (!smp)
@@ -348,7 +346,7 @@ get_project_staff(project *pp, string_ty *, string_list_ty *)
         printf("</td></tr>\n");
     }
     printf("<tr class=\"even-group\">\n");
-    printf("<td colspan=13>Listed %ld staff.</td>\n", (long)keys.nstrings);
+    printf("<td colspan=13>Listed %ld staff.</td>\n", (long)keys.size());
     printf("</tr></table></div>\n");
     delete stp;
 
@@ -367,7 +365,7 @@ get_project_staff(project *pp, string_ty *, string_list_ty *)
     printf("Project Menu</a>\n");
     printf("]</p>\n");
 
-    html_footer(pp, 0);
+    html_footer(pp, change::pointer());
 }
 
 

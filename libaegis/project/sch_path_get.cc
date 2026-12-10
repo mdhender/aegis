@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -17,6 +17,7 @@
 //
 
 #include <common/nstring/list.h>
+#include <common/str_list.h>
 #include <libaegis/change.h>
 #include <libaegis/cstate.fmtgen.h>
 #include <libaegis/project/file.h>

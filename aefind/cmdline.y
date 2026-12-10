@@ -1,6 +1,6 @@
 /*
  * aegis - project change supervisor
- * Copyright (C) 1997-1999, 2001-2008, 2011, 2012 Peter Miller
+ * Copyright (C) 1997-1999, 2001-2008, 2011, 2012, 2014 Peter Miller
  * Copyright (C) 2007 Walter Franzini
  *
  * This program is free software; you can redistribute it and/or modify
@@ -245,9 +245,9 @@ stack_relative(string_ty *fn)
     os_become_undo();
 
     string_ty *s2 = 0;
-    for (size_t k = 0; k < stack->nstrings; ++k)
+    for (size_t k = 0; k < stack->size(); ++k)
     {
-        s2 = os_below_dir(stack->string[k], s1);
+        s2 = os_below_dir((*stack)[k], s1);
         if (s2)
             break;
     }
@@ -279,12 +279,12 @@ stack_nth(int n)
     trace(("%s\n", __PRETTY_FUNCTION__));
     assert(n >= 0);
     assert(stack);
-    assert(stack->nstrings);
+    assert(stack->size());
     if (!stack)
         return 0;
-    if (n < 0 || n >= (int)stack->nstrings)
+    if (n < 0 || n >= (int)stack->size())
         return 0;
-    return stack->string[n];
+    return (*stack)[n];
 }
 
 
@@ -400,7 +400,7 @@ cmdline_grammar(int argc, char **argv)
          */
         pp->search_path_get(stack, true);
 
-        cp = 0;
+        cp.reset();
         cstate_data = 0;
     }
     else
@@ -410,8 +410,8 @@ cmdline_grammar(int argc, char **argv)
          */
         if (!change_number)
             change_number = up->default_change(pp);
-        cp = change_alloc(pp, change_number);
-        change_bind_existing(cp);
+        cp = change::create(pp, change_number);
+        cp->bind_existing();
         cstate_data = cp->cstate_get();
 
         if (cstate_data->state == cstate_state_completed)
@@ -421,7 +421,7 @@ cmdline_grammar(int argc, char **argv)
              */
             pp->search_path_get(stack, true);
 
-            cp = 0;
+            cp.reset();
             cstate_data = 0;
         }
         else
@@ -451,7 +451,7 @@ cmdline_grammar(int argc, char **argv)
     assert(up);
     based =
         (
-            stack->nstrings >= 1
+            stack->size() >= 1
         &&
             (
                 up->relative_filename_preference
@@ -462,22 +462,22 @@ cmdline_grammar(int argc, char **argv)
                 uconf_relative_filename_preference_base
             )
         );
-    for (j = 0; j < path->nstrings; ++j)
+    for (j = 0; j < path->size(); ++j)
     {
         string_ty       *s0;
         string_ty       *s1;
         string_ty       *s2;
 
-        s0 = path->string[j];
+        s0 = (*path)[j];
         if (s0->str_text[0] == '/' || !based)
             s1 = str_copy(s0);
         else
-            s1 = os_path_join(stack->string[0], s0);
+            s1 = os_path_join(stack->front(), s0);
         str_free(s0);
         s2 = stack_relative(s1);
         assert(s2);
         str_free(s1);
-        path->string[j] = s2;
+        (*path)[j] = s2;
     }
 
     /*
@@ -503,8 +503,8 @@ cmdline_grammar(int argc, char **argv)
         printf("\n");
         fflush(stdout);
     }
-    for (j = 0; j < path->nstrings; ++j)
-        descend(path->string[j], resolve, walker, 0);
+    for (j = 0; j < path->size(); ++j)
+        descend((*path)[j], resolve, walker, 0);
 
     /*
      * None of the stuff is deleted.

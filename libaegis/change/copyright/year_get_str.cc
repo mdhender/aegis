@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008, 2012 Peter Miller
+// Copyright (C) 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -39,7 +39,7 @@ icmp(const void *va, const void *vb)
 
 
 nstring
-change::copyright_years_get_string()
+change::copyright_years_get_string(void)
 {
     //
     // Extract the copyright years from the project
@@ -47,11 +47,11 @@ change::copyright_years_get_string()
     //
     int ary[100]; // a century should be enough  :-)
     int ary_len;
-    project_copyright_years_get(this->pp, ary, SIZEOF(ary), &ary_len);
+    project_copyright_years_get(pp, ary, SIZEOF(ary), &ary_len);
     int ary_len2;
     change_copyright_years_get
     (
-        this,
+        change::pointer(this),
         ary + ary_len,
         (size_t)(SIZEOF(ary) - ary_len),
         &ary_len2

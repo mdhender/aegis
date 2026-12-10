@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -47,14 +47,13 @@ ugly(void)
 
 
 string_ty *
-change_file_whiteout(change::pointer cp, string_ty *name)
+change_file_whiteout(const change::pointer &cp, string_ty *name)
 {
     string_ty       *result;
     size_t          j, k;
     pconf_ty        *pconf_data;
 
     trace(("change_file_template(name = \"%s\")\n{\n", name->str_text));
-    assert(cp->reference_count >= 1);
     result = 0;
     pconf_data = change_pconf_get(cp, 0);
     if (!pconf_data->whiteout_template)

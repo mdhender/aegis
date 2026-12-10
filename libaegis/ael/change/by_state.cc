@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012-2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -93,7 +93,7 @@ list_changes_in_state_mask_by_user(change_identifier &cid, int state_mask,
     string_ty       *line2;
     symtab_ty       *attr_col_stp = 0;
 
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //
@@ -154,8 +154,8 @@ list_changes_in_state_mask_by_user(change_identifier &cid, int state_mask,
             long change_number = 0;
             if (!project_change_nth(cid.get_pp(), j, &change_number))
                 break;
-            change::pointer cp = change_alloc(cid.get_pp(), change_number);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(cid.get_pp(), change_number);
+            cp->bind_existing();
             cstate_ty *cstate_data = cp->cstate_get();
             if
             (
@@ -199,7 +199,6 @@ list_changes_in_state_mask_by_user(change_identifier &cid, int state_mask,
                     }
                 }
             }
-            change_free(cp);
         }
 
         description_col =
@@ -214,8 +213,8 @@ list_changes_in_state_mask_by_user(change_identifier &cid, int state_mask,
         long change_number = 0;
         if (!project_change_nth(cid.get_pp(), j, &change_number))
             break;
-        change::pointer cp = change_alloc(cid.get_pp(), change_number);
-        change_bind_existing(cp);
+        change::pointer cp = change::create(cid.get_pp(), change_number);
+        cp->bind_existing();
         cstate_ty *cstate_data = cp->cstate_get();
         if
         (
@@ -278,7 +277,6 @@ list_changes_in_state_mask_by_user(change_identifier &cid, int state_mask,
             }
             colp->eoln();
         }
-        change_free(cp);
     }
     if (attr_col_stp)
         delete attr_col_stp;

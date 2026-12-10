@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008 Peter Miller
+// Copyright (C) 2008, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -76,14 +76,14 @@ sem_field(const nstring &name)
 
 
 void
-sem_field_end()
+sem_field_end(void)
 {
     context->field_end();
 }
 
 
 void
-sem_parse(meta_context &ctx, input &ifp)
+sem_parse(meta_context &ctx, const input::pointer &ifp)
 {
     context = &ctx;
     lex_open_input(ifp);
@@ -97,7 +97,7 @@ sem_parse(meta_context &ctx, input &ifp)
 void
 sem_parse_file(meta_context &ctx, const nstring &filename)
 {
-    input ip = lex_iopen_file(filename);
+    input::pointer ip = lex_iopen_file(filename);
     sem_parse(ctx, ip);
 }
 
@@ -105,6 +105,9 @@ sem_parse_file(meta_context &ctx, const nstring &filename)
 void
 sem_parse_env(meta_context &ctx, const nstring &name)
 {
-    input ip = lex_iopen_env(name);
+    input::pointer ip = lex_iopen_env(name);
     sem_parse(ctx, ip);
 }
+
+
+// vim: set ts=8 sw=4 et :

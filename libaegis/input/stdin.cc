@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2006, 2008, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1999, 2003-2006, 2008, 2012, 2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/errno.h>
@@ -37,6 +36,29 @@ input_stdin::input_stdin() :
     pos(0),
     unbuffered(false)
 {
+}
+
+
+bool
+input_stdin::candidate(const nstring &fn)
+{
+    return
+        (
+            fn.empty()
+        ||
+            fn == "-"
+        ||
+            fn == "/dev/stdin"
+        ||
+            fn == "/dev/fd/0"
+        );
+}
+
+
+input_stdin::pointer
+input_stdin::create(void)
+{
+    return pointer(new input_stdin());
 }
 
 
@@ -77,21 +99,21 @@ input_stdin::read_inner(void *data, size_t len)
 
 
 off_t
-input_stdin::ftell_inner()
+input_stdin::ftell_inner(void)
 {
     return pos;
 }
 
 
 nstring
-input_stdin::name()
+input_stdin::name(void)
 {
     return standard_input();
 }
 
 
 off_t
-input_stdin::length()
+input_stdin::length(void)
 {
     struct stat st;
     if (fstat(fileno(stdin), &st) < 0)
@@ -103,7 +125,7 @@ input_stdin::length()
 
 
 void
-input_stdin::keepalive()
+input_stdin::keepalive(void)
 {
     //
     // This method is a hint that we are talking to a network socket,

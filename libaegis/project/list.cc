@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -29,8 +29,7 @@
 void
 project::list_inner(string_list_ty &wlr)
 {
-    trace(("project::list_inner(this = %p, wlr = %p)\n{\n",
-        this, &wlr));
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
 
     //
     // check each change
@@ -44,17 +43,14 @@ project::list_inner(string_list_ty &wlr)
     {
         long cn = lp[k];
         trace(("cn = %ld\n", cn));
-        change::pointer cp2 = change_alloc(this, cn);
-        change_bind_existing(cp2);
+        change::pointer cp2 = change::create(this, cn);
+        cp2->bind_existing();
         // active only
         if (cp2->is_a_branch())
         {
             project *pp2 = bind_branch(cp2);
             pp2->list_inner(wlr);
-            project_free(pp2);
         }
-        else
-            change_free(cp2);
     }
 
     //
@@ -88,10 +84,10 @@ project_list_get(string_list_ty *wlp)
     //
     // chase down each one, looking for branches
     //
-    for (size_t j = 0; j < toplevel.nstrings; ++j)
+    for (size_t j = 0; j < toplevel.size(); ++j)
     {
-        trace(("j = %d/%d\n", (int)j, (int)toplevel.nstrings));
-        string_ty *name = toplevel.string[j];
+        trace(("j = %d/%d\n", (int)j, (int)toplevel.size()));
+        string_ty *name = toplevel[j];
         trace(("name = \"%s\"\n", name->str_text));
         project *pp = project_alloc(name);
         pp->bind_existing();
@@ -112,7 +108,7 @@ project_list_get(string_list_ty *wlp)
         }
         else
             wlp->push_back(project_name_get(pp).get_ref());
-        project_free(pp);
+        pp->free();
     }
     trace(("}\n"));
 }

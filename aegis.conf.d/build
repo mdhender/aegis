@@ -1,6 +1,6 @@
 /*
  * aegis - project change supervisor
- * Copyright (C) 2012 Peter Miller
+ * Copyright (C) 2012, 2014 Peter Miller
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -63,7 +63,7 @@ integrate_begin_exceptions = [ "linux-*/bin/*" ];
  */
 build_time_adjust_notify_command =
     "set +e; "
-    "find . -name .cook.fp -print | while read f;do rm -f ${$}f;done; "
+    "find . -name .cook.fp -delete; "
     "cook -nl -st --fp-update"
     ;
 

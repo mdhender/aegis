@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -41,14 +41,14 @@ project_active(project *pp, int active_branch_ok)
     {
         if (!project_change_nth(pp, j, &change_number))
             break;
-        cp = change_alloc(pp, change_number);
-        change_bind_existing(cp);
+        cp = change::create(pp, change_number);
+        cp->bind_existing();
         if (cp->is_a_branch())
         {
-            p2 = pp->bind_branch(change_copy(cp));
+            p2 = pp->bind_branch(cp);
             n = project_active(p2, active_branch_ok);
             active += n;
-            project_free(p2);
+            p2->free();
 
             if (!active_branch_ok && !n)
             {
@@ -92,7 +92,6 @@ project_active(project *pp, int active_branch_ok)
                 break;
             }
         }
-        change_free(cp);
     }
     return active;
 }
@@ -123,9 +122,9 @@ project_active_check_branch(change::pointer cp, int brok)
 
     if (!cp->is_a_branch())
         return;
-    pp = cp->pp->bind_branch(change_copy(cp));
+    pp = cp->project_get()->bind_branch(cp);
     project_active_check(pp, brok);
-    project_free(pp);
+    pp->free();
 }
 
 

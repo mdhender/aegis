@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2005-2009, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -44,8 +44,8 @@ project_change_walk(project *pp, change_functor &func)
             if (!project_change_nth(pp, j, &cn))
                 break;
 
-            change::pointer cp = change_alloc(pp, cn);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(pp, cn);
+            cp->bind_existing();
             time_t when = cp->completion_timestamp();
             if (cp->was_a_branch())
             {
@@ -56,9 +56,9 @@ project_change_walk(project *pp, change_functor &func)
                 }
                 if (recurse_branches)
                 {
-                    project *sub_pp = pp->bind_branch(change_copy(cp));
+                    project *sub_pp = pp->bind_branch(cp);
                     project_change_walk(sub_pp, func);
-                    project_free(sub_pp);
+                    sub_pp->free();
                 }
             }
             else if (all_changes || cp->is_completed())
@@ -71,7 +71,6 @@ project_change_walk(project *pp, change_functor &func)
                     func(cp);
                 }
             }
-            change_free(cp);
         }
     }
     else
@@ -89,8 +88,8 @@ project_change_walk(project *pp, change_functor &func)
             if (!project_history_nth(pp, j, &cn, &dn, &name))
                 break;
 
-            change::pointer cp = change_alloc(pp, cn);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(pp, cn);
+            cp->bind_existing();
             time_t when = cp->completion_timestamp();
             if (cp->was_a_branch())
             {
@@ -101,9 +100,9 @@ project_change_walk(project *pp, change_functor &func)
                 }
                 if (recurse_branches)
                 {
-                    project *sub_pp = pp->bind_branch(change_copy(cp));
+                    project *sub_pp = pp->bind_branch(cp);
                     project_change_walk(sub_pp, func);
-                    project_free(sub_pp);
+                    sub_pp->free();
                 }
             }
             else
@@ -116,7 +115,6 @@ project_change_walk(project *pp, change_functor &func)
                     func(cp);
                 }
             }
-            change_free(cp);
         }
     }
     trace(("}\n"));

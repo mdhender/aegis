@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -32,7 +32,6 @@ int
 change_run_review_policy_command(change::pointer cp, user_ty::pointer up)
 {
     assert(lock_active());
-    assert(cp->reference_count >= 1);
     pconf_ty *pconf_data = change_pconf_get(cp, 0);
     assert(pconf_data);
     string_ty *the_command = pconf_data->review_policy_command;
@@ -50,7 +49,7 @@ change_run_review_policy_command(change::pointer cp, user_ty::pointer up)
     // Run the command and collect the exit status.
     //
     int flags = OS_EXEC_FLAG_NO_INPUT;
-    string_ty *dir = change_development_directory_get(cp, 1);
+    string_ty *dir = cp->development_directory_get(1);
     user_ty::become scoped(up);
     int result = os_execute_retcode(the_command, flags, dir);
     str_free(the_command);

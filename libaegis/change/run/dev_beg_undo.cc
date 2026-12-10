@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2008, 2012 Peter Miller
+// Copyright (C) 2002-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -34,7 +34,6 @@ change_run_develop_begin_undo_command(change::pointer cp, user_ty::pointer up)
     string_ty       *dir;
 
     assert(!lock_active());
-    assert(cp->reference_count >= 1);
     pconf_data = change_pconf_get(cp, 0);
     if (!pconf_data->develop_begin_undo_command)
         return;

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2009, 2010 Peter Miller
+// Copyright (C) 2009, 2010, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -42,7 +42,7 @@ public:
     change_functor_debcloses();
 
     // See base class for documentation.
-    void operator()(change::pointer cp);
+    void operator()(const change::pointer &cp);
 
     nstring_list get_result(void) const;
 
@@ -66,3 +66,4 @@ private:
 };
 
 #endif // LIBAEGIS_CHANGE_FUNCTOR_DEBCLOSES_H
+// vim: set ts=8 sw=4 et :

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2002, 2004-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2001, 2002, 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -21,11 +21,10 @@
 
 #include <common/ac/time.h>
 
-struct string_ty; // forward
-struct format_ty; // forward
+#include <aeimport/format.h>
 
-void config_file(struct string_ty *, struct format_ty *, time_t,
-    struct string_ty *);
+void config_file(const nstring &projet_name, const format::pointer &fmt,
+    time_t when, const nstring &cfg);
 
 #endif // AEIMPORT_CONFIG_FILE_H
 // vim: set ts=8 sw=4 et :

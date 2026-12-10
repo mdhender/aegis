@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -48,7 +48,7 @@ destructor(complete_ty *cp)
     complete_change_file_union_ty *this_thing;
 
     this_thing = (complete_change_file_union_ty *)cp;
-    change_free(this_thing->cp);
+    this_thing->cp.reset();
 }
 
 
@@ -81,9 +81,9 @@ perform(complete_ty *cp, shell_ty *sh)
         cwd = os_curdir();
         os_become_undo();
 
-        for (j = 0; j < search_path.nstrings; ++j)
+        for (j = 0; j < search_path.size(); ++j)
         {
-            tmp = os_below_dir(search_path.string[j], cwd);
+            tmp = os_below_dir(search_path[j], cwd);
             if (tmp)
             {
                 if (tmp->str_length)
@@ -96,7 +96,7 @@ perform(complete_ty *cp, shell_ty *sh)
                 break;
             }
         }
-        if (j >= search_path.nstrings)
+        if (j >= search_path.size())
         {
             //
             // They are in a weird place, assume base relative.
@@ -123,7 +123,7 @@ perform(complete_ty *cp, shell_ty *sh)
     //
     // Troll the names.
     //
-    for (j = 0; j < names.nstrings; ++j)
+    for (j = 0; j < names.size(); ++j)
     {
         string_ty       *name;
         struct stat     st;
@@ -134,7 +134,7 @@ perform(complete_ty *cp, shell_ty *sh)
         //
         // Make sure we like the name.
         //
-        name = names.string[j];
+        name = names[j];
         if (!str_leading_prefix(name, prefix_ent))
             continue;
 
@@ -146,7 +146,8 @@ perform(complete_ty *cp, shell_ty *sh)
         if (!this_thing->source_ok)
         {
             fstate_src_ty *src =
-                this_thing->cp->pp->file_find(path, view_path_extreme);
+                this_thing->cp->project_get()->file_find(path,
+                    view_path_extreme);
             if (src)
             {
                 str_free(path);

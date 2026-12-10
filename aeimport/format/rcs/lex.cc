@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2002, 2004-2008, 2012 Peter Miller
+// Copyright (C) 2001, 2002, 2004-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -19,19 +19,20 @@
 #include <common/quit.h>
 #include <common/sizeof.h>
 #include <common/stracc.h>
-#include <common/str_list.h>
+#include <common/nstring/accumulator.h>
+#include <common/nstring/list.h>
 #include <common/symtab.h>
 #include <common/trace.h>
 #include <libaegis/input/file.h>
 #include <libaegis/sub.h>
 
-#include <aeimport/format/rcs/gram.yacc.h> // must be after <common/str_list.h>
+#include <aeimport/format/rcs/gram.yacc.h> // after <common/nstring/list.h>
 #include <aeimport/format/rcs/lex.h>
 
-static input ip;
-static int      keyword_expected;
+static input::pointer ip;
+static bool keyword_expected;
 static symtab_ty *stp;
-static int      error_count;
+static int error_count;
 
 struct table_ty
 {
@@ -62,7 +63,7 @@ static table_ty table[] =
 
 
 void
-rcs_lex_open(string_ty *fn)
+rcs_lex_open(const nstring &fn)
 {
     if (!stp)
     {
@@ -71,11 +72,8 @@ rcs_lex_open(string_ty *fn)
         stp = new symtab_ty(SIZEOF(table));
         for (tp = table; tp < ENDOF(table); ++tp)
         {
-            string_ty       *name;
-
-            name = str_from_c(tp->name);
+            nstring name(tp->name);
             stp->assign(name, tp);
-            str_free(name);
         }
     }
 
@@ -87,8 +85,8 @@ rcs_lex_open(string_ty *fn)
     // Note that of there are errors, the error messages won't have
     // line numbers, because binary files don't do line numbers.
     //
-    ip = input_file_open(fn);
-    keyword_expected = 1;
+    ip = input_file::open(nstring(fn));
+    keyword_expected = true;
 }
 
 
@@ -97,40 +95,35 @@ rcs_lex_close(void)
 {
     if (error_count)
         quit(1);
-    ip.close();
+    ip.reset();
 }
 
 
 static void
-rcs_lex_error(sub_context_ty *scp, const char *s)
+rcs_lex_error(sub_context_ty *scp, const nstring &s)
 {
-    string_ty       *msg;
-
-    msg = subst_intl(scp, s);
+    change::pointer cp;
+    nstring msg = scp->substitute(cp, s);
 
     // re-use substitution context
-    sub_var_set_string(scp, "MeSsaGe", msg);
-    sub_var_set_string(scp, "File_Name", ip->name());
-    error_intl(scp, i18n("$filename: $message"));
-    str_free(msg);
+    scp->var_set_string("MeSsaGe", msg);
+    scp->var_set_string("File_Name", ip->name());
+    scp->error_intl(i18n("$filename: $message"));
 
     if (++error_count >= 20)
     {
         // re-use substitution context
-        sub_var_set_string(scp, "File_Name", ip->name());
-        fatal_intl(scp, i18n("$filename: too many errors"));
+        scp->var_set_string("File_Name", ip->name());
+        scp->fatal_intl(i18n("$filename: too many errors"));
     }
 }
 
 
 void
-format_rcs_gram_error(const char *s)
+format_rcs_gram_error(const char *text)
 {
-    sub_context_ty  *scp;
-
-    scp = sub_context_new();
-    rcs_lex_error(scp, s);
-    sub_context_delete(scp);
+    sub_context_ty sc;
+    rcs_lex_error(&sc, text);
 }
 
 
@@ -413,19 +406,17 @@ static ctab_ty ctab[] =
 int
 format_rcs_gram_lex(void)
 {
-    static stracc_t buffer;
-    int             c;
-    ctab_ty         d;
+    static nstring_accumulator buffer;
 
     for (;;)
     {
-        c = ip->getch();
+        int c = ip->getch();
         if (c < 0)
         {
             trace(("EOF\n"));
             return 0;
         }
-        d = ctab[c];
+        ctab_ty d = ctab[c];
         switch (d)
         {
         default:
@@ -457,23 +448,23 @@ format_rcs_gram_lex(void)
                 }
                 break;
             }
-            format_rcs_gram_lval.lv_string = buffer.mkstr();
+            format_rcs_gram_lval.lv_string = new nstring(buffer.mkstr());
             if (keyword_expected)
             {
                 table_ty *tp =
                     (table_ty *)
-                    stp->query(format_rcs_gram_lval.lv_string);
+                    stp->query(*format_rcs_gram_lval.lv_string);
                 if (tp)
                 {
-                    str_free(format_rcs_gram_lval.lv_string);
-                    format_rcs_gram_lval.lv_string = 0;
+                    delete format_rcs_gram_lval.lv_string;
+                    format_rcs_gram_lval.lv_string = NULL;
                     keyword_expected = 0;
-                    trace(("%s\n", tp->name));
+                    trace_string(tp->name);
                     return tp->value;
                 }
             }
-            trace(("IDENTIFIER \"%s\"\n",
-                format_rcs_gram_lval.lv_string->str_text));
+            trace(("IDENTIFIER %s\n",
+                format_rcs_gram_lval.lv_string->quote_c().c_str()));
             return IDENTIFIER;
 
         case ctab_is_digit:
@@ -497,9 +488,9 @@ format_rcs_gram_lex(void)
                 }
                 break;
             }
-            format_rcs_gram_lval.lv_string = buffer.mkstr();
-            trace(("NUMBER \"%s\"\n",
-                format_rcs_gram_lval.lv_string->str_text));
+            format_rcs_gram_lval.lv_string = new nstring(buffer.mkstr());
+            trace(("NUMBER %s\n",
+                format_rcs_gram_lval.lv_string->quote_c().c_str()));
             return NUMBER;
 
         case ctab_is_string:
@@ -524,8 +515,9 @@ format_rcs_gram_lex(void)
                 }
                 buffer.push_back(c);
             }
-            format_rcs_gram_lval.lv_string = buffer.mkstr();
-            trace(("STRING\n"));
+            format_rcs_gram_lval.lv_string = new nstring(buffer.mkstr());
+            trace(("STRING %s\n",
+                format_rcs_gram_lval.lv_string->quote_c().c_str()));
             return STRING;
 
         case ctab_is_colon:
@@ -533,7 +525,7 @@ format_rcs_gram_lex(void)
             return COLON;
 
         case ctab_is_semi:
-            keyword_expected = 1;
+            keyword_expected = true;
             trace(("SEMI\n"));
             return SEMI;
         }
@@ -544,7 +536,7 @@ format_rcs_gram_lex(void)
 void
 rcs_lex_keyword_expected(void)
 {
-    keyword_expected = 1;
+    keyword_expected = true;
 }
 
 

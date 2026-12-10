@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -33,7 +33,7 @@ outstanding_commentary(const string_list_ty &wl, long narch)
         str_free(s);
         s = 0;
     }
-    if (!wl.nstrings || wl.nstrings >= (size_t)narch)
+    if (!wl.size() || wl.size() >= (size_t)narch)
         s = str_from_c("");
     else
     {
@@ -42,8 +42,8 @@ outstanding_commentary(const string_list_ty &wl, long narch)
         string_ty       *t2;
         size_t          j;
 
-        t1 = str_format("\"%s\"", wl.string[0]->str_text);
-        for (j = 1; j < wl.nstrings; ++j)
+        t1 = str_format("\"%s\"", wl.front()->str_text);
+        for (j = 1; j < wl.size(); ++j)
         {
             scp = sub_context_new();
             sub_var_set_string(scp, "Name1", t1);
@@ -52,9 +52,9 @@ outstanding_commentary(const string_list_ty &wl, long narch)
                 scp,
                 "Name2",
                 "\"%s\"",
-                wl.string[j]->str_text
+                wl[j]->str_text
             );
-            if (j == wl.nstrings - 1)
+            if (j == wl.size() - 1)
                 t2 = subst_intl(scp, i18n("$name1 and $name2"));
             else
                 t2 = subst_intl(scp, i18n("$name1, $name2"));
@@ -75,13 +75,12 @@ outstanding_commentary(const string_list_ty &wl, long narch)
 
 
 const char *
-change_outstanding_builds(change::pointer cp, time_t t)
+change_outstanding_builds(const change::pointer &cp, time_t t)
 {
     cstate_ty       *cstate_data;
     cstate_architecture_times_ty *tp;
     size_t          j;
 
-    assert(cp->reference_count >= 1);
     cstate_data = cp->cstate_get();
     string_list_ty wl;
     for (j = 0; j < cstate_data->architecture->length; ++j)
@@ -100,13 +99,12 @@ change_outstanding_builds(change::pointer cp, time_t t)
 
 
 const char *
-change_outstanding_tests(change::pointer cp, time_t t)
+change_outstanding_tests(const change::pointer &cp, time_t t)
 {
     cstate_ty       *cstate_data;
     cstate_architecture_times_ty *tp;
     size_t          j;
 
-    assert(cp->reference_count >= 1);
     cstate_data = cp->cstate_get();
     string_list_ty wl;
     for (j = 0; j < cstate_data->architecture->length; ++j)
@@ -134,13 +132,12 @@ change_outstanding_tests(change::pointer cp, time_t t)
 
 
 const char *
-change_outstanding_tests_baseline(change::pointer cp, time_t t)
+change_outstanding_tests_baseline(const change::pointer &cp, time_t t)
 {
     cstate_ty       *cstate_data;
     cstate_architecture_times_ty *tp;
     size_t          j;
 
-    assert(cp->reference_count >= 1);
     cstate_data = cp->cstate_get();
     string_list_ty wl;
     for (j = 0; j < cstate_data->architecture->length; ++j)
@@ -168,13 +165,12 @@ change_outstanding_tests_baseline(change::pointer cp, time_t t)
 
 
 const char *
-change_outstanding_tests_regression(change::pointer cp, time_t t)
+change_outstanding_tests_regression(const change::pointer &cp, time_t t)
 {
     cstate_ty       *cstate_data;
     cstate_architecture_times_ty *tp;
     size_t          j;
 
-    assert(cp->reference_count >= 1);
     cstate_data = cp->cstate_get();
     string_list_ty wl;
     for (j = 0; j < cstate_data->architecture->length; ++j)

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1996, 1998, 1999, 2001-2008, 2012 Peter Miller
+// Copyright (C) 1991-1996, 1998, 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -33,13 +33,13 @@
 #include <libaegis/aer/value/integer.h>
 #include <libaegis/aer/value/real.h>
 #include <libaegis/aer/value/string.h>
-#include <libaegis/input/file_text.h>
+#include <libaegis/input/file.h>
 #include <libaegis/sub.h>
 #include <libaegis/aer/report.yacc.h> // must be last
 
 
-static input ip;
-static int      error_count;
+static input::pointer ip;
+static int error_count;
 extern aer_report_STYPE aer_report_lval;
 static nstring_accumulator buffer;
 static symtab_ty *stp;
@@ -155,7 +155,7 @@ void
 rpt_lex_open(string_ty *s)
 {
     reserved_init();
-    ip = input_file_text_open(s, true);
+    ip = input_file::open_text(nstring(s), true);
     error_count = 0;
 }
 
@@ -175,7 +175,7 @@ rpt_lex_close(void)
         // NOTREACHED
         sub_context_delete(scp);
     }
-    ip.close();
+    ip.reset();
 }
 
 
@@ -779,7 +779,7 @@ aer_lex_error(sub_context_ty &sc, const rpt_position::pointer &pp,
     assert(pp);
     pp->print_error(sc, fmt);
 
-    if (!ip.is_open())
+    if (ip)
         sc.fatal_intl(i18n("report aborted"));
 
     ++error_count;
@@ -799,7 +799,7 @@ rpt_lex_error(const rpt_position::pointer &pp, const char *fmt)
     assert(pp);
     pp->print_error(sc, fmt);
 
-    if (!ip.is_open())
+    if (ip)
         fatal_intl(&sc, i18n("report aborted"));
 
     ++error_count;
@@ -818,7 +818,7 @@ rpt_lex_error(const rpt_position::pointer &pp, const char *fmt)
 //
 #if 0
 static void
-fake()
+fake(void)
 {
     i18n("parse error"); // bison
     i18n("parse error; also virtual memory exceeded"); // bison

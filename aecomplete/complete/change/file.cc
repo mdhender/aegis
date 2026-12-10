@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -41,7 +41,7 @@ destructor(complete_ty *cp)
     complete_change_file_ty *this_thing;
 
     this_thing = (complete_change_file_ty *)cp;
-    change_free(this_thing->cp);
+    this_thing->cp.reset();
 }
 
 
@@ -73,9 +73,9 @@ perform(complete_ty *cop, shell_ty *sh)
         cwd = os_curdir();
         os_become_undo();
 
-        for (j = 0; j < search_path.nstrings; ++j)
+        for (j = 0; j < search_path.size(); ++j)
         {
-            tmp = os_below_dir(search_path.string[j], cwd);
+            tmp = os_below_dir(search_path[j], cwd);
             if (tmp)
             {
                 if (tmp->str_length)
@@ -88,7 +88,7 @@ perform(complete_ty *cop, shell_ty *sh)
                 break;
             }
         }
-        if (j >= search_path.nstrings)
+        if (j >= search_path.size())
         {
             //
             // They are in a weird place, assume base relative.

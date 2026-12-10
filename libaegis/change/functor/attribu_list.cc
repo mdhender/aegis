@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -48,7 +48,7 @@ change_functor_attribute_list::remember(string_ty *s)
 
 
 void
-change_functor_attribute_list::operator()(change::pointer cp)
+change_functor_attribute_list::operator()(const change::pointer &cp)
 {
     cstate_ty *cstate_data = cp->cstate_get();
     if (cstate_data->uuid)

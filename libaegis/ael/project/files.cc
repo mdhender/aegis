@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2009, 2011, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2009, 2011-2013 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -48,7 +48,7 @@ list_project_files(change_identifier &cid, string_list_ty *)
     // create the columns
     //
     col::pointer colp = col::open((string_ty *)0);
-    if (cid.set())
+    if (cid.is_set())
     {
         string_ty *line1 =
             str_format
@@ -92,7 +92,12 @@ list_project_files(change_identifier &cid, string_list_ty *)
                 continue;
             if (src_data->deleted_by && !option_verbose_get())
                 continue;
-            if (cid.set() && cid.get_cp()->file_find(src_data, view_path_first))
+            if
+            (
+                cid.is_set()
+            &&
+                cid.get_cp()->file_find(src_data, view_path_first)
+            )
                 continue;
             for (size_t k = 0; k < src_data->attribute->length; ++k)
             {
@@ -133,7 +138,7 @@ list_project_files(change_identifier &cid, string_list_ty *)
         trace(("src_data = %p\n", src_data));
         if (src_data->deleted_by && !option_verbose_get())
             continue;
-        if (cid.set() && cid.get_cp()->file_find(src_data, view_path_first))
+        if (cid.is_set() && cid.get_cp()->file_find(src_data, view_path_first))
             continue;
         if (option_terse_get())
         {

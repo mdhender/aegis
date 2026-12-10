@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002, 2005, 2006, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2002, 2005, 2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -33,32 +33,48 @@ class output_cpio:
     public output
 {
 public:
+    typedef aegis_shared_ptr<output_cpio> pointer;
+
     /**
       * The destructor.
       */
     virtual ~output_cpio();
 
     /**
-      * The constructor.
+      * The create class method is used to create new dynamically
+      * allocated instance of this class.
       *
-      * \param deeper
+      * @param deeper
       *     The underlying output to which the CPIO archive is to be
       *     written.
-      * \param mtime
+      * @param mtime
       *     The time stamp to attach to all archive members
       */
-    output_cpio(const output::pointer &deeper, time_t mtime);
+    static pointer create(const output::pointer &deeper, time_t mtime);
 
     /**
       * The child method is used to create a child archive.
       *
-      * \param name
+      * @param name
       *     The name of the file in the archive.
-      * \param len
+      * @param len
       *     The length of the archive.  Use -1 if you don't know and it
-      *     will be stached into memory until the length is known.
+      *     will be cached in memory until the length is known.
       */
     output::pointer child(const nstring &name, long len);
+
+private:
+    /**
+      * The constructor.
+      * It isd private on purpose, use the #create class method.
+      *
+      * @param deeper
+      *     The underlying output to which the CPIO archive is to be
+      *     written.
+      * @param mtime
+      *     The time stamp to attach to all archive members
+      */
+    output_cpio(const output::pointer &deeper, time_t mtime);
 
 protected:
     // See base class for documentation.

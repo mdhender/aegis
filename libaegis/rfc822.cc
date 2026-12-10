@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005, 2006, 2008-2010, 2012 Peter Miller
+// Copyright (C) 2005, 2006, 2008-2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -220,6 +220,7 @@ rfc822::get_ulong(const nstring &name)
     return strtoul(value.c_str(), 0, 10);
 }
 
+
 off_t
 rfc822::get_off_t(const nstring &name)
 {
@@ -236,7 +237,7 @@ rfc822::get_off_t(const nstring &name)
 
 
 static bool
-has_a_header(input &ifp)
+has_a_header(const input::pointer &ifp)
 {
     trace(("has_a_header()\n{\n"));
     bool result = false;
@@ -368,7 +369,7 @@ has_a_header(input &ifp)
 
 
 static bool
-is_binary(input &ifp)
+is_binary(const input::pointer &ifp)
 {
     //
     // We are looking for NULs, because gzipped files have
@@ -396,7 +397,7 @@ is_binary(input &ifp)
 
 
 void
-rfc822::load(input &source, bool maybe_not)
+rfc822::load(const input::pointer &source, bool maybe_not)
 {
     trace(("rfc822::load()\n{\n"));
 
@@ -414,7 +415,7 @@ rfc822::load(input &source, bool maybe_not)
         {
             trace(("looks like raw binary\n"));
         }
-        else if (input_base64::recognise(source))
+        else if (input_base64::candidate(source))
         {
             trace(("looks like base64\n"));
             set(nstring("content-transfer-encoding"), nstring("base64"));
@@ -432,8 +433,8 @@ rfc822::load(input &source, bool maybe_not)
     // Do the end-of-line wrapping transparently.
     //
     trace(("we expect to see a header\n"));
-    input ifp2 = input_crlf::create(source);
-    input ifp = new input_822wrap(ifp2);
+    input::pointer ifp2 = input_crlf::create(source);
+    input::pointer ifp = input_822wrap::create(ifp2);
 
     //
     // We are looking for RFC822 style header lines.
@@ -533,7 +534,7 @@ rfc822::load(input &source, bool maybe_not)
 void
 rfc822::load_from_file(const nstring &filename)
 {
-    input in = new input_file(filename, false, true);
+    input::pointer in = input_file::open(filename, false, true);
     load(in);
 }
 
@@ -582,7 +583,7 @@ rfc822::store_to_file(const nstring &filename)
 
 
 nstring
-rfc822::date()
+rfc822::date(void)
 {
     time_t now;
     time(&now);
@@ -608,7 +609,7 @@ rfc822::is_set(const nstring &name)
 
 
 void
-rfc822::clear()
+rfc822::clear(void)
 {
     database.clear();
 }

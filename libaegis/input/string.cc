@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -27,45 +27,52 @@ input_string::~input_string()
 }
 
 
-input_string::input_string(const nstring &arg) :
-    base(arg),
+input_string::input_string(const nstring &a_text) :
+    text(a_text),
     pos(0)
 {
+}
+
+
+input_string::pointer
+input_string::create(const nstring &a_text)
+{
+    return pointer(new input_string(a_text));
 }
 
 
 ssize_t
 input_string::read_inner(void *data, size_t len)
 {
-    if (pos >= base.size())
+    if (pos >= text.size())
         return 0;
-    size_t nbytes = base.size() - pos;
+    size_t nbytes = text.size() - pos;
     if (nbytes > len)
         nbytes = len;
-    memcpy(data, base.c_str() + pos, nbytes);
+    memcpy(data, text.c_str() + pos, nbytes);
     pos += nbytes;
     return nbytes;
 }
 
 
 off_t
-input_string::ftell_inner()
+input_string::ftell_inner(void)
 {
     return pos;
 }
 
 
 nstring
-input_string::name()
+input_string::name(void)
 {
     return "generated string";
 }
 
 
 off_t
-input_string::length()
+input_string::length(void)
 {
-    return base.size();
+    return text.size();
 }
 
 

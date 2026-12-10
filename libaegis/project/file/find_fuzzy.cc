@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2006, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -44,9 +44,9 @@ project::file_find_fuzzy(string_ty *file_name, view_path_ty as_view_path)
     //
     fstate_src_ty *best_src = 0;
     double best_weight = 0.6;
-    for (size_t j = 0; j < wlp->nstrings; ++j)
+    for (size_t j = 0; j < wlp->size(); ++j)
     {
-        string_ty *tmp = wlp->string[j];
+        string_ty *tmp = (*wlp)[j];
         double weight = fstrcmp(file_name->str_text, tmp->str_text);
         if (weight > best_weight)
         {

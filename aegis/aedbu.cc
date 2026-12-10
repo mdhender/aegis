@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2009, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2009, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -221,7 +221,7 @@ develop_begin_undo_main(void)
     //
     // remove the development directory
     //
-    nstring dd(change_development_directory_get(cid.get_cp(), 1));
+    nstring dd(cid.get_cp()->development_directory_get(1));
     if (cid.get_cp()->developer_user_get()->delete_file_query(dd, true, -1))
     {
         change_verbose(cid.get_cp(), 0, i18n("remove development directory"));
@@ -234,14 +234,14 @@ develop_begin_undo_main(void)
         //
         // tell the project to forget this change
         //
-        project_change_delete(cid.get_pp(), cid.get_cp()->number);
+        project_change_delete(cid.get_pp(), cid.get_cp()->number_get());
 
         //
         // delete the change state file
         //
         project_become(cid.get_pp());
         commit_unlink_errok(cid.get_cp()->cstate_filename_get());
-        commit_unlink_errok(change_fstate_filename_get(cid.get_cp()));
+        commit_unlink_errok(cid.get_cp()->fstate_filename_get());
         project_become_undo(cid.get_pp());
     }
     else
@@ -249,12 +249,7 @@ develop_begin_undo_main(void)
         //
         // add to history for state change
         //
-        history_data =
-            change_history_new
-            (
-                cid.get_cp(),
-                cid.get_cp()->developer_user_get()
-            );
+        history_data = cid.get_cp()->history_new(cid.get_up());
         history_data->what = cstate_history_what_develop_begin_undo;
         if (is_admin && !is_developer)
         {
@@ -290,7 +285,7 @@ develop_begin_undo_main(void)
         //
         // clear development directory field
         //
-        change_development_directory_clear(cid.get_cp());
+        cid.get_cp()->development_directory_clear();
 
         //
         // Write the change table row.
@@ -304,7 +299,7 @@ develop_begin_undo_main(void)
     //
     {
         user_ty::pointer devu = cid.get_cp()->developer_user_get();
-        devu->own_remove(cid.get_pp(), cid.get_cp()->number);
+        devu->own_remove(cid.get_pp(), cid.get_cp()->number_get());
         devu->ustate_write();
     }
 

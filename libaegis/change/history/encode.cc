@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -63,7 +63,7 @@ change_history_encode(change::pointer cp, fstate_src_ty *src, int *unlink_p)
     string_ty       *ofn3;
 
     trace(("change_history_encode(cp = %p, src->file_name = \"%s\")\n{\n",
-        cp, src->file_name->str_text));
+        cp.get(), src->file_name->str_text));
     *unlink_p = 1;
     if (!src->edit)
     {
@@ -177,7 +177,7 @@ change_history_encode(change::pointer cp, fstate_src_ty *src, int *unlink_p)
         os_symlink_or_copy(filename, ofn3);
     }
 
-    input ip = input_file_open(filename);
+    input::pointer ip = input_file::open(nstring(filename));
     str_free(filename);
 
     output::pointer op;
@@ -235,7 +235,7 @@ change_history_encode(change::pointer cp, fstate_src_ty *src, int *unlink_p)
         ascii_yuck = true;
         intl_yuck = true;
     }
-    ip.close();
+    ip.reset();
     op.reset();
     change_become_undo(cp);
 

@@ -1,7 +1,7 @@
 //
 //      aegis - project change supervisor
 //      Copyright (C) 2005-2008 Walter Franzini
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -175,9 +175,9 @@ pending_main(void)
     // Open the file (or URL) containing the inventory.
     //
     os_become_orig();
-    input ifp = input_file_open(ifn.get_ref());
-    ifp = input_bunzip2_open(ifp);
-    ifp = input_gunzip_open(ifp);
+    input::pointer ifp = input_file::open(ifn);
+    ifp = input_bunzip2::create_if_candidate(ifp);
+    ifp = input_gunzip::create_if_candidate(ifp);
     os_become_undo();
 
     //

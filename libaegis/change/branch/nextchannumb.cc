@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001, 2003-2008, 2012 Peter Miller
+//      Copyright (C) 2001, 2003-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -26,7 +26,7 @@
 
 
 long
-change_branch_next_change_number(change::pointer cp, int is_a_change)
+change_branch_next_change_number(const change::pointer &cp, bool is_a_change)
 {
     cstate_ty       *cstate_data;
     cstate_branch_change_list_ty *lp;
@@ -35,7 +35,7 @@ change_branch_next_change_number(change::pointer cp, int is_a_change)
     long            minchanum;
     int             reuse;
 
-    trace(("change_branch_next_change_number(cp = %p)\n{\n", cp));
+    trace(("change_branch_next_change_number(cp = %p)\n{\n", cp.get()));
     cstate_data = cp->cstate_get();
     assert(cstate_data->branch);
     if (!cstate_data->branch->change)

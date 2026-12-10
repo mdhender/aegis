@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1995-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1995-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -294,7 +294,7 @@ new_branch_main(void)
     // verbose success message
     //
     project_verbose_new_branch_complete(bp);
-    project_free(bp);
+    bp->free();
     trace(("}\n"));
 }
 

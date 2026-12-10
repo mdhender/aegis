@@ -1,20 +1,19 @@
 //
-//      aegis - project change supervisor
-//      Copyright (C) 1991, 1992, 1995, 1997, 2002-2006, 2008, 2012 Peter Miller
+// aegis - project change supervisor
+// Copyright (C) 1991-2014 Peter Miller
 //
-//      This program is free software; you can redistribute it and/or modify
-//      it under the terms of the GNU General Public License as published by
-//      the Free Software Foundation; either version 3 of the License, or
-//      (at your option) any later version.
+// This program is free software; you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation; either version 3 of the License, or (at
+// your option) any later version.
 //
-//      This program is distributed in the hope that it will be useful,
-//      but WITHOUT ANY WARRANTY; without even the implied warranty of
-//      MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//      GNU General Public License for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
 //
-//      You should have received a copy of the GNU General Public License
-//      along with this program. If not, see
-//      <http://www.gnu.org/licenses/>.
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see <http://www.gnu.org/licenses/>.
 //
 
 #include <common/ac/assert.h>
@@ -50,7 +49,7 @@
 #ifdef  DEBUG
 
 bool
-interval::valid()
+interval::valid(void)
     const
 {
     if (length > size)
@@ -125,7 +124,7 @@ interval::~interval()
 
 
 void
-interval::clear()
+interval::clear(void)
 {
     assert(valid());
     delete [] data;
@@ -173,6 +172,21 @@ interval::interval(data_t a_first, data_t a_last) :
     trace(("interval(%ld, %ld)\n", a_first, a_last));
     data[0] = a_first;
     data[1] = a_last + 1;
+    data[2] = 2;
+    assert(valid());
+}
+
+
+interval::interval(data_t n) :
+    length(2),
+    size(2),
+    scan_index(0),
+    scan_next_datum(0),
+    data(new data_t[3])
+{
+    trace(("interval(%ld)\n", n));
+    data[0] = n;
+    data[1] = n + 1;
     data[2] = 2;
     assert(valid());
 }
@@ -312,7 +326,7 @@ interval::append(data_t datum)
 //
 
 void
-interval::normalize()
+interval::normalize(void)
 {
     trace(("interval::normalize()\n{\n"));
     if (length == 0)
@@ -665,7 +679,7 @@ interval::member(data_t datum)
 //
 
 void
-interval::scan_begin()
+interval::scan_begin(void)
 {
     assert(valid());
     assert(!scan_index);
@@ -732,7 +746,7 @@ interval::scan_next(data_t &datum)
 //
 
 void
-interval::scan_end()
+interval::scan_end(void)
 {
     assert(valid());
     assert(scan_index & 1);
@@ -742,7 +756,7 @@ interval::scan_end()
 
 
 interval::data_t
-interval::first()
+interval::first(void)
     const
 {
     assert(valid());
@@ -752,7 +766,7 @@ interval::first()
 
 
 interval::data_t
-interval::last()
+interval::last(void)
     const
 {
     assert(valid());
@@ -762,7 +776,7 @@ interval::last()
 
 
 interval::data_t
-interval::second_last()
+interval::second_last(void)
     const
 {
     assert(valid());

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
   * from a string.
   */
 class input_string:
-    public input_ty
+    public input
 {
 public:
     /**
@@ -36,24 +36,38 @@ public:
     virtual ~input_string();
 
     /**
-      * The constructor.
+      * The create class method is used to create new dynamically
+      * allocated instances of this class.
+      *
+      * @param text
+      *     The string to be vonsumed as "input".
       */
-    input_string(const nstring &arg);
+    static pointer create(const nstring &text);
+
+protected:
+    // See base class for documentation.
+    nstring name(void);
 
     // See base class for documentation.
-    nstring name();
-
-    // See base class for documentation.
-    off_t length();
+    off_t length(void);
 
     // See base class for documentation.
     ssize_t read_inner(void *data, size_t nbytes);
 
     // See base class for documentation.
-    off_t ftell_inner();
+    off_t ftell_inner(void);
 
 private:
-    nstring base;
+    /**
+      * The constructor.
+      * It is private on purpose, use the #create vlass method instead.
+      *
+      * @param text
+      *     The string to be vonsumed as "input".
+      */
+    input_string(const nstring &text);
+
+    nstring text;
     size_t pos;
 
     /**

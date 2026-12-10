@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 2001, 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -67,7 +67,7 @@ sub_source(sub_context_ty *scp, const wstring_list &arg)
     //
     bool absolute = false;
     change::pointer cp = sub_context_change_get(scp);
-    if (!cp || cp->bogus)
+    if (!cp || cp->is_bogus())
     {
         project *pp = sub_context_project_get(scp);
         if (!pp)
@@ -132,7 +132,7 @@ sub_source(sub_context_ty *scp, const wstring_list &arg)
     // find the file's path
     //
     nstring fn = arg[1].to_nstring();
-    nstring s(change_file_source(cp, fn.get_ref()));
+    nstring s = cp->file_source(fn);
     if (s.empty())
     {
         scp->error_set(i18n("source file unknown"));
@@ -149,10 +149,10 @@ sub_source(sub_context_ty *scp, const wstring_list &arg)
     {
         string_list_ty search_path;
         if (cp->is_completed())
-            cp->pp->search_path_get(&search_path, false);
+            cp->project_get()->search_path_get(&search_path, false);
         else
             cp->search_path_get(&search_path, false);
-        nstring s2(os_below_dir(nstring(search_path.string[0]), s));
+        nstring s2(os_below_dir(nstring(search_path.front()), s));
         if (!s2.empty())
         {
             s = fn;

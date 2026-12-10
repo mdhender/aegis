@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2000, 2002-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2000, 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -42,7 +42,6 @@ project_test_run_list(project *pp, string_list_ty *wlp, user_ty::pointer up,
     bool progress_flag, time_t time_limit,
     const nstring_list &variable_assignments)
 {
-    change::pointer cp;
     batch_result_list_ty *result;
 
     //
@@ -53,10 +52,7 @@ project_test_run_list(project *pp, string_list_ty *wlp, user_ty::pointer up,
     trace(("project_run_test_list(pp = %p, wlp = %p, up = %p, "
         "progress_flag = %d, time_limit = %ld)\n{\n", pp, wlp,
         up.get(), progress_flag, (long)time_limit));
-    cp = change_alloc(pp, project_next_change_number(pp, 1));
-    change_bind_new(cp);
-    change_architecture_from_pconf(cp);
-    cp->bogus = 1;
+    change::pointer cp = change::create_bogus(pp);
 
     //
     // do each of the tests
@@ -72,7 +68,6 @@ project_test_run_list(project *pp, string_list_ty *wlp, user_ty::pointer up,
             time_limit,
             variable_assignments
         );
-    change_free(cp);
     trace(("return %p;\n", result));
     trace(("}\n"));
     return result;
@@ -87,11 +82,11 @@ change_test_run_list_inner(change::pointer cp, string_list_ty *wlp,
 {
     trace(("change_test_run_list_inner(cp = %p, wlp = %p, up = %p, "
         "baseline_flag = %d, current = %d, total = %d, time_limit = %ld, "
-        "countdown = %p)\n{\n", cp, wlp, up.get(),
+        "countdown = %p)\n{\n", cp.get(), wlp, up.get(),
         baseline_flag, current, total, (long)time_limit, countdown));
     pconf_ty *pconf_data = change_pconf_get(cp, 1);
     batch_result_list_ty *result = 0;
-    if (wlp->nstrings == 0)
+    if (wlp->size() == 0)
     {
         result = batch_result_list_new();
     }
@@ -139,7 +134,7 @@ calculate_average_elapsed(change::pointer cp, const nstring &attr_name)
     long n = 0;
     for (size_t j = 0; ; ++j)
     {
-        fstate_src_ty *src = cp->pp->file_nth(j, view_path_extreme);
+        fstate_src_ty *src = cp->project_get()->file_nth(j, view_path_extreme);
         if (!src)
             break;
 
@@ -178,10 +173,10 @@ calculate_eta(change::pointer cp, string_list_ty *wlp, long *countdown)
     nstring attr_name = "test/" + arch_name + "/elapsed";
     double average_elapsed = -1;
     double eta = 0;
-    for (size_t nn = 0; nn < wlp->nstrings; ++nn)
+    for (size_t nn = 0; nn < wlp->size(); ++nn)
     {
-        size_t n = wlp->nstrings - 1 - nn;
-        string_ty *fn = wlp->string[n];
+        size_t n = wlp->size() - 1 - nn;
+        string_ty *fn = (*wlp)[n];
         fstate_src_ty *src = cp->file_find(nstring(fn), view_path_simple);
         double secs = -1;
         assert(src);
@@ -223,7 +218,7 @@ change_test_run_list(change::pointer cp, string_list_ty *wlp,
     // Build an ETA based on the past performance of the tests on this
     // architecture.
     //
-    long *countdown = new long [wlp->nstrings];
+    long *countdown = new long [wlp->size()];
     calculate_eta(cp, wlp, countdown);
 
     //
@@ -243,7 +238,7 @@ change_test_run_list(change::pointer cp, string_list_ty *wlp,
         multiple = 12;
     }
 
-    if (wlp->nstrings <= multiple)
+    if (wlp->size() <= multiple)
     {
         batch_result_list_ty *result =
             change_test_run_list_inner
@@ -253,7 +248,7 @@ change_test_run_list(change::pointer cp, string_list_ty *wlp,
                 up,
                 baseline_flag,
                 0, // start
-                (progress_flag ? wlp->nstrings : 0),
+                (progress_flag ? wlp->size() : 0),
                 time_limit,
                 variable_assignments,
                 countdown
@@ -263,18 +258,18 @@ change_test_run_list(change::pointer cp, string_list_ty *wlp,
     }
     trace(("change_test_run_list(cp = %p, wlp = %p, up = %p, "
         "baseline_flag = %d, progress_flag = %d, time_limit = %ld)\n{\n",
-        cp, wlp, up.get(), baseline_flag, progress_flag,
+        cp.get(), wlp, up.get(), baseline_flag, progress_flag,
         (long)time_limit));
     batch_result_list_ty *result = batch_result_list_new();
     int persevere = up->persevere_preference(true);
-    for (size_t j = 0; j < wlp->nstrings; j += multiple)
+    for (size_t j = 0; j < wlp->size(); j += multiple)
     {
         size_t end = j + multiple;
-        if (end > wlp->nstrings)
-            end = wlp->nstrings;
+        if (end > wlp->size())
+            end = wlp->size();
         string_list_ty wl2;
         for (size_t k = j; k < end; ++k)
-            wl2.push_back(wlp->string[k]);
+            wl2.push_back((*wlp)[k]);
         batch_result_list_ty *result2 =
             change_test_run_list_inner
             (
@@ -283,7 +278,7 @@ change_test_run_list(change::pointer cp, string_list_ty *wlp,
                 up,
                 baseline_flag,
                 j,
-                (progress_flag ? wlp->nstrings : 0),
+                (progress_flag ? wlp->size() : 0),
                 time_limit,
                 variable_assignments,
                 countdown + j

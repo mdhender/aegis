@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,13 +24,13 @@
 
 
 void
-change_current_integration_set(change::pointer cp, long change_number)
+change_current_integration_set(const change::pointer &cp, long change_number)
 {
     cstate_ty       *cstate_data;
     cstate_branch_ty *bp;
 
     trace(("change_current_integration_set(cp = %p, "
-        "change_number = %ld)\n{\n", cp, change_number));
+        "change_number = %ld)\n{\n", cp.get(), change_number));
     assert(change_number >= 0 || change_number == MAGIC_ZERO);
     cstate_data = cp->cstate_get();
     bp = cstate_data->branch;

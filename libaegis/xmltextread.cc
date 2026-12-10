@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005-2008, 2012 Peter Miller
+// Copyright (C) 2005-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -45,11 +45,11 @@ xml_text_reader::~xml_text_reader()
     // there have been any errors during the parse.
     //
     close();
-    deeper.close();
+    deeper.reset();
 }
 
 
-xml_text_reader::xml_text_reader(input &arg1, bool arg2) :
+xml_text_reader::xml_text_reader(const input::pointer &arg1, bool arg2) :
     deeper(arg1),
     reader(0),
     number_of_errors(0),
@@ -84,7 +84,7 @@ xml_text_reader::read_callback(void *context, char *buffer, int len)
 int
 xml_text_reader::read_deeper(char *buffer, int len)
 {
-    if (!deeper.is_open())
+    if (!deeper)
         return 0;
     return deeper->read(buffer, len);
 }
@@ -100,11 +100,11 @@ xml_text_reader::close_callback(void *context)
 
 
 void
-xml_text_reader::close()
+xml_text_reader::close(void)
 {
     if (number_of_errors)
     {
-        assert(deeper.is_open());
+        assert(deeper);
         sub_context_ty sc;
         sc.var_set_string("File_Name", deeper->name());
         sc.var_set_long("Number", number_of_errors);
@@ -128,7 +128,7 @@ void
 xml_text_reader::error(const char *msg, xmlParserSeverities severity,
     xmlTextReaderLocatorPtr locator)
 {
-    assert(deeper.is_open());
+    assert(deeper);
     sub_context_ty sc;
     switch (severity)
     {
@@ -185,14 +185,14 @@ xmlReaderForIO(xmlInputReadCallback ioread, xmlInputCloseCallback ioclose,
 
 
 bool
-xml_text_reader::read()
+xml_text_reader::read(void)
 {
     int ret = xmlTextReaderRead(reader);
     if (ret < 0)
     {
         if (number_of_errors)
         {
-            assert(deeper.is_open());
+            assert(deeper);
             sub_context_ty sc;
             sc.var_set_string("File_Name", deeper->name());
             sc.var_set_long("Number", number_of_errors);
@@ -202,7 +202,7 @@ xml_text_reader::read()
         }
         sub_context_ty sc;
         string_ty *message = sc.subst_intl(i18n("syntax error"));
-        if (!deeper.is_open())
+        if (!deeper)
             sc.var_set_charstar("File_Name", "no file name available");
         else
             sc.var_set_string("File_Name", deeper->name());
@@ -240,7 +240,7 @@ xml_text_reader::process_node_end(bool)
 
 
 void
-xml_text_reader::parse()
+xml_text_reader::parse(void)
 {
     trace(("xml_text_reader::parse()\n{\n"));
     if (!reader)

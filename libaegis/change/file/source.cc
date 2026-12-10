@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2000, 2002-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2000, 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -25,39 +25,37 @@
 #include <libaegis/project/file.h>
 
 
-string_ty *
-change_file_source(change::pointer cp, string_ty *file_name)
+nstring
+change::file_source(const nstring &file_name)
 {
-    string_ty       *result;
-    cstate_ty       *cstate_data;
-    fstate_src_ty   *src;
-
     //
     // For changes which are not somewhere between `being developed'
     // and `being integrated' look in the project only.
     //
-    trace(("change_file_source(cp = %p, file_name = \"%s\")\n{\n",
-        cp, file_name->str_text));
-    cstate_data = cp->cstate_get();
+    trace(("change_file_source(this = %p, file_name = \"%s\")\n{\n",
+        this, file_name.c_str()));
+    cstate_ty *csdp = cstate_get();
     if
     (
-        cstate_data->state == cstate_state_awaiting_development
+        csdp->state == cstate_state_awaiting_development
     ||
-        cstate_data->state == cstate_state_completed
+        csdp->state == cstate_state_completed
     )
         goto projfile;
 
     //
     // see if the file is in the change
     //
-    src = cp->file_find(nstring(file_name), view_path_first);
-    if (src && !src->about_to_be_copied_by)
     {
-        result = cp->file_path(file_name);
-        assert(result);
-        trace(("return \"%s\";\n", result->str_text));
-        trace(("}\n"));
-        return result;
+        fstate_src_ty *src = file_find(nstring(file_name), view_path_first);
+        if (src && !src->about_to_be_copied_by)
+        {
+            nstring result = file_path(file_name);
+            assert(!result.empty());
+            trace(("return \"%s\";\n", result.c_str()));
+            trace(("}\n"));
+            return result;
+        }
     }
 
     //
@@ -65,18 +63,17 @@ change_file_source(change::pointer cp, string_ty *file_name)
     // the branch's baseline, then the path to it is in the
     // integration directory.
     //
-    if (cstate_data->state == cstate_state_being_integrated)
+    if (csdp->state == cstate_state_being_integrated)
     {
-        change::pointer pcp = cp->pp->change_get();
-        src = pcp->file_find(nstring(file_name), view_path_first);
+        change::pointer pcp = project_get()->change_get();
+        fstate_src_ty *src = pcp->file_find(file_name, view_path_first);
         if (src && !src->about_to_be_copied_by)
         {
-            string_ty       *id;
-
-            id = change_integration_directory_get(cp, 0);
-            result = os_path_cat(id, file_name);
-            assert(result);
-            trace(("return \"%s\";\n", result->str_text));
+            nstring id(integration_directory_get(false));
+            assert(!id.empty());
+            nstring result = os_path_cat(id, file_name);
+            assert(!result.empty());
+            trace(("return \"%s\";\n", result.c_str()));
             trace(("}\n"));
             return result;
         }
@@ -86,11 +83,11 @@ change_file_source(change::pointer cp, string_ty *file_name)
     // see if the file is in the project
     //
     projfile:
-    if (cp->pp->file_find(file_name, view_path_simple))
+    if (project_get()->file_find(file_name, view_path_simple))
     {
-        result = project_file_path(cp->pp, file_name);
-        assert(result);
-        trace(("return \"%s\";\n", result->str_text));
+        nstring result = project_file_path(project_get(), file_name);
+        assert(!result.empty());
+        trace(("return \"%s\";\n", result.c_str()));
         trace(("}\n"));
         return result;
     }
@@ -100,7 +97,8 @@ change_file_source(change::pointer cp, string_ty *file_name)
     //
     trace(("return NULL;\n"));
     trace(("}\n"));
-    return 0;
+    return nstring();
 }
+
 
 // vim: set ts=8 sw=4 et :

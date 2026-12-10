@@ -1,6 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2008 Walter Franzini
+// Copyright (C) 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -46,7 +47,7 @@ change_functor_file_find::change_functor_file_find(const nstring_list &arg1)
 
 
 void
-change_functor_file_find::operator()(change::pointer cp)
+change_functor_file_find::operator()(const change::pointer &cp)
 {
     //
     // We only need to consult OPEN changes and branches, since files
@@ -111,3 +112,6 @@ change_functor_file_find::query(const nstring &fn) const
         return 0;
     return uuid;
 }
+
+
+// vim: set ts=8 sw=4 et :

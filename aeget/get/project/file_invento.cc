@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -26,9 +26,8 @@ void
 get_project_file_inventory(project *pp, string_ty *filename,
     string_list_ty *modifier)
 {
-    change::pointer cp = change_bogus(pp);
+    change::pointer cp = change::create_bogus(pp);
     get_change_file_inventory(cp, filename, modifier);
-    change_free(cp);
 }
 
 

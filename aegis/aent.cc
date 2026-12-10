@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008-2010 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -93,17 +93,14 @@ new_test_list(void)
 static void
 new_test_main(void)
 {
+    trace(("\n{\n", __PRETTY_FUNCTION__));
+    change_identifier cid;
     cstate_ty       *cstate_data;
     string_ty       *s1;
     string_ty       *s2;
     fstate_src_ty   *src_data;
     int             manual_flag;
     int             automatic_flag;
-    string_ty       *project_name;
-    project      *pp;
-    long            change_number;
-    change::pointer cp;
-    user_ty::pointer up;
     long            n;
     size_t          j;
     size_t          k;
@@ -117,8 +114,6 @@ new_test_main(void)
     arglex();
     manual_flag = 0;
     automatic_flag = 0;
-    project_name = 0;
-    change_number = 0;
     log_style = log_style_append_default;
     string_list_ty wl;
     output_filename = 0;
@@ -146,17 +141,18 @@ new_test_main(void)
             automatic_flag = 1;
             break;
 
+        case arglex_token_baseline:
+        case arglex_token_branch:
         case arglex_token_change:
-            arglex();
-            // fall through...
-
+        case arglex_token_delta:
+        case arglex_token_delta_date:
+        case arglex_token_delta_from_change:
+        case arglex_token_development_directory:
+        case arglex_token_grandparent:
         case arglex_token_number:
-            arglex_parse_change(&project_name, &change_number, new_test_usage);
-            continue;
-
         case arglex_token_project:
-            arglex();
-            arglex_parse_project(&project_name, new_test_usage);
+        case arglex_token_trunk:
+            cid.command_line_parse(new_test_usage);
             continue;
 
         case arglex_token_file:
@@ -255,7 +251,8 @@ new_test_main(void)
         }
         arglex();
     }
-    if (change_number && output_filename)
+    cid.command_line_check(new_test_usage);
+    if (cid.is_set() && output_filename)
     {
         mutually_exclusive_options
         (
@@ -276,9 +273,8 @@ new_test_main(void)
     if (!manual_flag && !automatic_flag)
         automatic_flag = 1;
 
-
     //
-    // no-uuid conflicts whit uuid
+    // no-uuid conflicts with uuid
     //
     if (uuid && !use_uuid)
     {
@@ -294,36 +290,11 @@ new_test_main(void)
     //  It is an error if the -uuid switch is used and more that one
     //  file is nominated on the command line.
     //
-    if (uuid && wl.nstrings > 1)
+    if (uuid && wl.size() > 1)
     {
         error_intl(0, i18n("too many files"));
         new_test_usage();
     }
-
-    //
-    // locate project data
-    //
-    if (!project_name)
-    {
-        nstring pn = user_ty::create()->default_project();
-        project_name = str_copy(pn.get_ref());
-    }
-    pp = project_alloc(project_name);
-    str_free(project_name);
-    pp->bind_existing();
-
-    //
-    // locate user data
-    //
-    up = user_ty::create();
-
-    //
-    // locate change data
-    //
-    if (!change_number)
-        change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
 
     //
     // lock everything to avoid race conditions while searching the
@@ -331,22 +302,21 @@ new_test_main(void)
     // name.  This include locking the project state file for test
     // number.
     //
-    pp->trunk_get()->lock_prepare_everything();
+    cid.get_pp()->trunk_get()->lock_prepare_everything();
     lock_take();
-    cstate_data = cp->cstate_get();
-
-    log_open(change_logfile_get(cp), up, log_style);
+    cstate_data = cid.get_cp()->cstate_get();
+    log_open(cid.get_cp()->logfile_get(), cid.get_up(), log_style);
 
     //
     // It is an error if the change is not in the in_development state.
     // It is an error if the change is not assigned to the current user.
     //
     if (cstate_data->state != cstate_state_being_developed)
-        change_fatal(cp, 0, i18n("bad nt state"));
-    if (cp->is_a_branch())
-        change_fatal(cp, 0, i18n("bad nf branch"));
-    if (nstring(cp->developer_name()) != up->name())
-        change_fatal(cp, 0, i18n("not developer"));
+        change_fatal(cid.get_cp(), 0, i18n("bad nt state"));
+    if (cid.get_cp()->is_a_branch())
+        change_fatal(cid.get_cp(), 0, i18n("bad nf branch"));
+    if (nstring(cid.get_cp()->developer_name()) != cid.get_up()->name())
+        change_fatal(cid.get_cp(), 0, i18n("not developer"));
 
     //
     // It is an error if the UUID is already is use.
@@ -355,7 +325,7 @@ new_test_main(void)
     {
         fstate_src_ty   *src;
 
-        src = cp->file_find_uuid(uuid, view_path_simple);
+        src = cid.get_cp()->file_find_uuid(uuid, view_path_simple);
         if (src)
         {
             sub_context_ty  *scp;
@@ -363,40 +333,40 @@ new_test_main(void)
             scp = sub_context_new();
             sub_var_set_string(scp, "Other", src->file_name);
             sub_var_optional(scp, "Other");
-            change_fatal(cp, scp, i18n("bad ca, uuid duplicate"));
+            change_fatal(cid.get_cp(), scp, i18n("bad ca, uuid duplicate"));
             // NOTREACHED
         }
     }
 
     nerrs = 0;
-    if (wl.nstrings)
+    if (wl.size())
     {
         nstring_list search_path;
 
         //
         // Search path for resolving filenames.
         //
-        cp->search_path_get(search_path, true);
+        cid.get_cp()->search_path_get(search_path, true);
 
         //
         // Find the base for relative filenames.
         //
-        nstring base = search_path_base_get(search_path, up);
+        nstring base = search_path_base_get(search_path, cid.get_up());
 
         //
         // make sure each file named is unique
         //
         string_list_ty wl2;
-        for (j = 0; j < wl.nstrings; ++j)
+        for (j = 0; j < wl.size(); ++j)
         {
-            s1 = wl.string[j];
+            s1 = wl[j];
             if (s1->str_text[0] == '/')
                 s2 = str_copy(s1);
             else
                 s2 = os_path_join(base.get_ref(), s1);
-            up->become_begin();
+            cid.get_up()->become_begin();
             s1 = os_pathname(s2, 1);
-            up->become_end();
+            cid.get_up()->become_end();
             str_free(s2);
             s2 = 0;
             for (k = 0; k < search_path.size(); ++k)
@@ -411,8 +381,8 @@ new_test_main(void)
                 sub_context_ty  *scp;
 
                 scp = sub_context_new();
-                sub_var_set_string(scp, "File_Name", wl.string[j]);
-                change_fatal(cp, scp, i18n("$filename unrelated"));
+                sub_var_set_string(scp, "File_Name", wl[j]);
+                change_fatal(cid.get_cp(), scp, i18n("$filename unrelated"));
                 // NOTREACHED
                 sub_context_delete(scp);
             }
@@ -422,7 +392,7 @@ new_test_main(void)
 
                 scp = sub_context_new();
                 sub_var_set_string(scp, "File_Name", s2);
-                change_error(cp, scp, i18n("too many $filename"));
+                change_error(cid.get_cp(), scp, i18n("too many $filename"));
                 sub_context_delete(scp);
                 ++nerrs;
             }
@@ -438,10 +408,10 @@ new_test_main(void)
         //        - except removed files
         // 2. is not already part of the baseline
         //
-        for (j = 0; j < wl.nstrings; ++j)
+        for (j = 0; j < wl.size(); ++j)
         {
-            s1 = wl.string[j];
-            src_data = cp->file_find(nstring(s1), view_path_first);
+            s1 = wl[j];
+            src_data = cid.get_cp()->file_find(nstring(s1), view_path_first);
             if (src_data)
             {
                 sub_context_ty  *scp;
@@ -460,7 +430,7 @@ new_test_main(void)
 #endif
                     scp = sub_context_new();
                     sub_var_set_string(scp, "File_Name", s1);
-                    change_error(cp, scp, i18n("file $filename dup"));
+                    change_error(cid.get_cp(), scp, i18n("file $filename dup"));
                     sub_context_delete(scp);
                     ++nerrs;
                     break;
@@ -468,14 +438,19 @@ new_test_main(void)
             }
             else
             {
-                src_data = pp->file_find(s1, view_path_extreme);
+                src_data = cid.get_pp()->file_find(s1, view_path_extreme);
                 if (src_data)
                 {
                     sub_context_ty  *scp;
 
                     scp = sub_context_new();
                     sub_var_set_string(scp, "File_Name", s1);
-                    project_error(pp, scp, i18n("$filename in baseline"));
+                    project_error
+                    (
+                        cid.get_pp(),
+                        scp,
+                        i18n("$filename in baseline")
+                    );
                     sub_context_delete(scp);
                     ++nerrs;
                 }
@@ -493,13 +468,13 @@ new_test_main(void)
         s1 = 0;
         for (j = 0; j < 1000; ++j)
         {
-            n = project_next_test_number_get(pp);
-            s1 = change_new_test_filename_get(cp, n, !manual_flag);
+            n = project_next_test_number_get(cid.get_pp());
+            s1 = change_new_test_filename_get(cid.get_cp(), n, !manual_flag);
             if
             (
-                !cp->file_find(nstring(s1), view_path_first)
+                !cid.get_cp()->file_find(nstring(s1), view_path_first)
             &&
-                !pp->file_find(s1, view_path_extreme)
+                !cid.get_pp()->file_find(s1, view_path_extreme)
             )
                 break;
             s1 = 0;
@@ -513,24 +488,24 @@ new_test_main(void)
     //
     // check that each filename is OK
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         string_ty       *e;
         string_ty       *file_name;
         string_ty       *other;
 
-        file_name = wl.string[j];
-        if (cp->file_is_config(file_name))
+        file_name = wl[j];
+        if (cid.get_cp()->file_is_config(file_name))
         {
             sub_context_ty  *scp;
 
             scp = sub_context_new();
             sub_var_set_string(scp, "File_Name", file_name);
-            change_error(cp, scp, i18n("may not test $filename"));
+            change_error(cid.get_cp(), scp, i18n("may not test $filename"));
             sub_context_delete(scp);
             ++nerrs;
         }
-        other = change_file_directory_conflict(cp, file_name);
+        other = change_file_directory_conflict(cid.get_cp(), file_name);
         if (other)
         {
             sub_context_ty  *scp;
@@ -541,7 +516,7 @@ new_test_main(void)
             sub_var_optional(scp, "File_Name2");
             change_error
             (
-                cp,
+                cid.get_cp(),
                 scp,
                 i18n("file $filename directory name conflict")
             );
@@ -549,7 +524,7 @@ new_test_main(void)
             ++nerrs;
             continue;
         }
-        other = project_file_directory_conflict(pp, file_name);
+        other = project_file_directory_conflict(cid.get_pp(), file_name);
         if (other)
         {
             sub_context_ty  *scp;
@@ -560,14 +535,14 @@ new_test_main(void)
             sub_var_optional(scp, "File_Name2");
             project_error
             (
-                pp,
+                cid.get_pp(),
                 scp,
                 i18n("file $filename directory name conflict")
             );
             sub_context_delete(scp);
             ++nerrs;
         }
-        e = change_filename_check(cp, file_name);
+        e = change_filename_check(cid.get_cp(), file_name);
         if (e)
         {
             sub_context_ty  *scp;
@@ -579,7 +554,7 @@ new_test_main(void)
             //
             scp = sub_context_new();
             sub_var_set_string(scp, "MeSsaGe", e);
-            change_error(cp, scp, i18n("$message"));
+            change_error(cid.get_cp(), scp, i18n("$message"));
             sub_context_delete(scp);
             ++nerrs;
             str_free(e);
@@ -592,7 +567,7 @@ new_test_main(void)
         scp = sub_context_new();
         sub_var_set_long(scp, "Number", nerrs);
         sub_var_optional(scp, "Number");
-        change_fatal(cp, scp, i18n("new test failed"));
+        change_fatal(cid.get_cp(), scp, i18n("new test failed"));
         // NOTREACHED
         sub_context_delete(scp);
     }
@@ -600,9 +575,9 @@ new_test_main(void)
     //
     // create the files
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
-        change_file_template(cp, wl.string[j], up, use_template);
+        change_file_template(cid.get_cp(), wl[j], cid.get_up(), use_template);
     }
 
     //
@@ -610,17 +585,17 @@ new_test_main(void)
     //
     nstring_list files(wl);
     change_functor_file_find file_to_uuid(files);
-    project_inventory_walk(pp->trunk_get(), file_to_uuid);
-    for (j = 0; j < wl.nstrings; ++j)
+    project_inventory_walk(cid.get_pp()->trunk_get(), file_to_uuid);
+    for (j = 0; j < wl.size(); ++j)
     {
-        s1 = wl.string[j];
+        s1 = wl[j];
 
         //
         // If the file is already in the change (we checked for this
         // earlier) then it must be being removed, and we are replacing
         // it, so we can change its type.
         //
-        src_data = cp->file_find(nstring(s1), view_path_first);
+        src_data = cid.get_cp()->file_find(nstring(s1), view_path_first);
         if (src_data)
         {
             assert(src_data->action == file_action_remove);
@@ -647,10 +622,10 @@ new_test_main(void)
                     src_data->uuid = 0;
                 }
             }
-            change_file_remove(cp, s1);
+            cid.get_cp()->file_remove(s1);
         }
 
-        src_data = cp->file_new(s1);
+        src_data = cid.get_cp()->file_new(s1);
         src_data->action = file_action_create;
         if (manual_flag)
             src_data->usage = file_usage_manual_test;
@@ -675,7 +650,12 @@ new_test_main(void)
                     scp = sub_context_new();
                     sub_var_set_string(scp, "Other", src_data->file_name);
                     sub_var_optional(scp, "Other");
-                    change_fatal(cp, scp, i18n("bad ca, uuid duplicate"));
+                    change_fatal
+                    (
+                        cid.get_cp(),
+                        scp,
+                        i18n("bad ca, uuid duplicate")
+                    );
                     // NOTREACHED
                 }
 
@@ -716,7 +696,7 @@ new_test_main(void)
     // the number of files changed, or the version did,
     // so stomp on the validation fields.
     //
-    change_build_times_clear(cp);
+    change_build_times_clear(cid.get_cp());
 
     //
     // The change now has at least one test, so cancel any testing
@@ -724,13 +704,18 @@ new_test_main(void)
     // not the first change on this branch.)
     //
     cstate_data->test_exempt = false;
-    if (project_change_nth(pp, 0L, &n) && n != change_number)
+    if
+    (
+        project_change_nth(cid.get_pp(), 0L, &n)
+    &&
+        n != cid.get_change_number()
+    )
         cstate_data->test_baseline_exempt = false;
 
     //
     // update the copyright years
     //
-    change_copyright_years_now(cp);
+    change_copyright_years_now(cid.get_cp());
 
     //
     // If the file manifest of the change is altered (e.g. by aenf, aenfu,
@@ -738,7 +723,7 @@ new_test_main(void)
     // UUID is cleared.  This is because it is no longer the same change
     // as was received by aedist or aepatch, and the UUID is invalidated.
     //
-    change_uuid_clear(cp);
+    change_uuid_clear(cid.get_cp());
 
     //
     // If there is an output option,
@@ -752,7 +737,7 @@ new_test_main(void)
             string_ty       *fn;
 
             fn = str_from_c(output_filename);
-            user_ty::become scoped(up);
+            user_ty::become scoped(cid.get_up());
             file_from_string(fn, content, 0644);
             str_free(fn);
         }
@@ -762,16 +747,16 @@ new_test_main(void)
     }
 
     // remember we are about to
-    bool recent_integration = cp->run_project_file_command_needed();
+    bool recent_integration = cid.get_cp()->run_project_file_command_needed();
     if (recent_integration)
-        cp->run_project_file_command_done();
+        cid.get_cp()->run_project_file_command_done();
 
     //
     // update the state files
     // release the locks
     //
-    project_pstate_write_top(pp);
-    cp->cstate_write();
+    project_pstate_write_top(cid.get_pp());
+    cid.get_cp()->cstate_write();
     commit();
     lock_release();
 
@@ -779,21 +764,21 @@ new_test_main(void)
     // run the change file command
     // and the project file command if necessary
     //
-    cp->run_new_test_command(&wl, up);
+    cid.get_cp()->run_new_test_command(&wl, cid.get_up());
     if (recent_integration)
-        cp->run_project_file_command(up);
+        cid.get_cp()->run_project_file_command(cid.get_up());
 
     //
     // verbose success message
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         sub_context_ty  *scp;
 
         scp = sub_context_new();
-        s1 = wl.string[j];
+        s1 = wl[j];
         sub_var_set_string(scp, "File_Name", s1);
-        change_verbose(cp, scp, i18n("new test $filename complete"));
+        change_verbose(cid.get_cp(), scp, i18n("new test $filename complete"));
         sub_context_delete(scp);
     }
 
@@ -802,13 +787,11 @@ new_test_main(void)
     //
     if (edit != edit_not_set)
     {
-        nstring dd(change_development_directory_get(cp, 0));
+        nstring dd(cid.get_cp()->development_directory_get(0));
         nstring_list nfl(wl);
         os_edit(nfl, edit, dd);
     }
 
-    project_free(pp);
-    change_free(cp);
     trace(("}\n"));
 }
 

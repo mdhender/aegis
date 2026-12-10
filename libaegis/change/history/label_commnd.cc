@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2006-2008, 2012 Peter Miller
+//      Copyright (C) 2006-2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2002 John Darrington
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -54,9 +54,9 @@ change_run_history_label_command(change::pointer cp, fstate_src_ty *src,
     //      label
     //
     trace(("change_run_history_label_command(cp = %p, filename = \"%s\", "
-        "label = \"%s\")\n{\n", cp, src->file_name->str_text,
+        "label = \"%s\")\n{\n", cp.get(), src->file_name->str_text,
         label->str_text));
-    assert(cp->reference_count >= 1);
+    assert(cp->valid());
 
     pconf_data = change_pconf_get(cp, 0);
     if
@@ -85,7 +85,7 @@ change_run_history_label_command(change::pointer cp, fstate_src_ty *src,
     //
     // Get the path of the history file.
     //
-    hfn = project_history_filename_get(cp->pp, src);
+    hfn = project_history_filename_get(cp->project_get(), src);
     scp = sub_context_new();
     sub_var_set_string(scp, "History", hfn);
     str_free(hfn);
@@ -96,10 +96,10 @@ change_run_history_label_command(change::pointer cp, fstate_src_ty *src,
     the_command = substitute(scp, cp, the_command);
     sub_context_delete(scp);
     change_env_set(cp, 0);
-    hp = cp->pp->history_path_get();
-    project_become(cp->pp);
+    hp = cp->project_get()->history_path_get();
+    project_become(cp->project_get());
     os_execute(the_command, OS_EXEC_FLAG_NO_INPUT + OS_EXEC_FLAG_ERROK, hp);
-    project_become_undo(cp->pp);
+    project_become_undo(cp->project_get());
     str_free(the_command);
     trace(("}\n"));
 }

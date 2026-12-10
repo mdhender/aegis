@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2004-2008, 2012 Peter Miller
+// Copyright (C) 2004-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -39,9 +39,9 @@ get_change_history(change::pointer cp, string_ty *, string_list_ty *)
     //
     html_header(0, cp);
     printf("<title>Project\n");
-    html_encode_string(project_name_get(cp->pp));
-    if (!cp->bogus)
-        printf(", Change %ld", magic_zero_decode(cp->number));
+    html_encode_string(project_name_get(cp->project_get()));
+    if (!cp->is_bogus())
+        printf(", Change %ld", cp->number_get_mzd());
     printf(", History\n");
     printf("</title></head><body>\n");
 
@@ -139,11 +139,11 @@ get_change_history(change::pointer cp, string_ty *, string_list_ty *)
     printf("<div class=\"report-cmd\">\n");
     printf("A similar report may be obtained from the command line,");
     printf("with one of<blockquote><pre>ael change_history -p ");
-    html_encode_string(project_name_get(cp->pp));
-    printf(" -c %ld\n", magic_zero_decode(cp->number));
+    html_encode_string(project_name_get(cp->project_get()));
+    printf(" -c %ld\n", cp->number_get_mzd());
     printf("aer change_history -p ");
-    html_encode_string(project_name_get(cp->pp));
-    printf(" -c %ld", magic_zero_decode(cp->number));
+    html_encode_string(project_name_get(cp->project_get()));
+    printf(" -c %ld", cp->number_get_mzd());
     printf("</pre></blockquote></div>\n");
 
     //
@@ -152,11 +152,11 @@ get_change_history(change::pointer cp, string_ty *, string_list_ty *)
     printf("<hr>\n");
     printf("<p align=center class=\"navbar\">[\n");
     printf("<a href=\"%s/\">Project List</a> |\n", http_script_name());
-    emit_project_href(cp->pp, "menu");
+    emit_project_href(cp->project_get(), "menu");
     printf("Project Menu</a> |\n");
-    emit_project_href(cp->pp, "changes");
+    emit_project_href(cp->project_get(), "changes");
     printf("Change List</a>\n");
-    if (!cp->bogus)
+    if (!cp->is_bogus())
     {
         printf("| ");
         emit_change_href(cp, "menu");

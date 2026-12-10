@@ -1,6 +1,6 @@
 .\"
 .\" aegis - project change supervisor
-.\" Copyright (C) 2001, 2002, 2006-2009, 2012 Peter Miller
+.\" Copyright (C) 2001, 2002, 2006-2009, 2012, 2013 Peter Miller
 .\"
 .\" This program is free software; you can redistribute it and/or modify
 .\" it under the terms of the GNU General Public License as published by
@@ -95,4 +95,35 @@ You may need some transition time for your developers.  Either before or
 after you rename the project, you may want to consider adding a project
 alias (see \f[I]aenpa\fP(1) for more information) so that the project has
 "both" names for a while.
+.nh 2 "How to copy a project"
+.LP
+There are times when you want to copy a project, rather than rename it.
+.LP
+Step 1:
+Create a new project of the desired destination name
+.LP
+Step 2:
+Use aedist to recreate the baseline of the source project into the
+destination project
+.LP
+Step 3:
+Close the change set in the new project
+.LP
+Example:
+.RS
+.ft CW
+.nf
+aenpr \-p dst \-version .
+aedist \-p src \-bl \-s | \e
+    aedist \-p dst \-c 10 \-r
+aecd \-P dst
+aefinish
+cd
+aefinish \-p dst \-c 10
+.fi
+.ft R
+.RE
+.PP
+Another alternative is to use one of the example projects on the Aegis
+web site, which come in \f[I]aedist\fP(1) format.
 .\" vim: set ts=8 sw=4 et :

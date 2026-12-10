@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # aegis - project change supervisor
-# Copyright (C) 1994-1999, 2002, 2004-2008, 2011, 2012 Peter Miller
+# Copyright (C) 1994-1999, 2002, 2004-2008, 2011, 2012, 2014 Peter Miller
 # Copyright (C) 2005 Walter Franzini
 #
 # This program is free software; you can redistribute it and/or modify
@@ -685,7 +685,6 @@ if test $? -ne 0 ; then cat log; no_result; fi
 
 activity="check the content 683"
 LANG=C sort > $work/test.ok <<EOF
-$work/c3.d/etc/change-number
 $work/c3.d/etc/change-set
 $work/c3.d/etc/project-name
 $work/c3.d/src/Makefile

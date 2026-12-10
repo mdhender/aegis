@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002, 2005, 2006, 2008, 2010, 2012 Peter Miller
+// Copyright (C) 1999, 2002, 2005, 2006, 2008, 2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -26,13 +26,44 @@
   * into NL sequences.
   */
 class input_crlf:
-    public input_ty
+    public input
 {
 public:
     /**
       * The destructor.
       */
     virtual ~input_crlf();
+
+    /**
+      * The create class method is used to create new dynamically
+      * allocated instances of this class.
+      *
+      * @param deeper
+      *     The data source we are to filter.
+      * @param esc_nl
+      *     true if we are to operate in a mode where \\\n and \\\\r\\n
+      *     sequences are to be removed.
+      */
+    static pointer create(const input::pointer &deeper, bool esc_nl = false);
+
+protected:
+    // See base class for documentation.
+    nstring name(void);
+
+    // See base class for documentation.
+    off_t length(void);
+
+    // See base class for documentation.
+    void keepalive(void);
+
+    // See base class for documentation.
+    ssize_t read_inner(void *data, size_t nbytes);
+
+    // See base class for documentation.
+    off_t ftell_inner(void);
+
+    // See base class for documentation.
+    bool is_remote(void) const;
 
 private:
     /**
@@ -44,45 +75,13 @@ private:
       *     true if we are to operate in a mode where \\\n and \\\\r\\n
       *     sequences are to be removed.
       */
-    input_crlf(input &deeper, bool esc_nl);
+    input_crlf(const input::pointer &deeper, bool esc_nl);
 
-public:
-    /**
-      * The create class method is used to create new dynamically
-      * allocated instances of this class.
-      *
-      * @param deeper
-      *     The data source we are to filter.
-      * @param esc_nl
-      *     true if we are to operate in a mode where \\\n and \\\\r\\n
-      *     sequences are to be removed.
-      */
-    static input create(input &deeper, bool esc_nl = false);
-
-    // See base class for documentation.
-    nstring name();
-
-    // See base class for documentation.
-    off_t length();
-
-    // See base class for documentation.
-    void keepalive();
-
-    // See base class for documentation.
-    ssize_t read_inner(void *data, size_t nbytes);
-
-    // See base class for documentation.
-    off_t ftell_inner();
-
-    // See base class for documentation.
-    bool is_remote() const;
-
-private:
     /**
       * The deeper instance variable is used to remember the deeper
       * input source of this filter.
       */
-    input deeper;
+    input::pointer deeper;
 
     off_t pos;
     long line_number;

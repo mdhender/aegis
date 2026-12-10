@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2003-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2003-2008, 2011, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -55,15 +55,15 @@ get_file_activity(change::pointer master_cp, string_ty *filename,
         all = 1;
 
     //
-    // See if the is an activity listing (any changes using the file)
-    // or a conflict report (two or more changes using the file).
+    // See if this is an activity listing (any change sets using the file)
+    // or a conflict report (two or more change sets using the file).
     //
     conflict = 0;
-    for (j = 0; j < modifier->nstrings; ++j)
-        if (0 == strcasecmp(modifier->string[j]->str_text, "conflict"))
+    for (j = 0; j < modifier->size(); ++j)
+        if (0 == strcasecmp((*modifier)[j]->str_text, "conflict"))
             ++conflict;
 
-    pp = master_cp->pp;
+    pp = master_cp->project_get();
     html_header(pp, master_cp);
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
@@ -100,8 +100,8 @@ get_file_activity(change::pointer master_cp, string_ty *filename,
 
         if (!project_change_nth(pp, j, &change_number))
             break;
-        cp = change_alloc(pp, change_number);
-        change_bind_existing(cp);
+        cp = change::create(pp, change_number);
+        cp->bind_existing();
         cstate_data = cp->cstate_get();
         switch (cstate_data->state)
         {
@@ -134,7 +134,7 @@ get_file_activity(change::pointer master_cp, string_ty *filename,
                 src = change_file_nth(cp, file_num, view_path_first);
                 if (!src)
                     break;
-                if (all && !master_cp->bogus)
+                if (all && !master_cp->is_bogus())
                 {
                     //
                     // If a master change was specified, only consider files
@@ -164,14 +164,10 @@ get_file_activity(change::pointer master_cp, string_ty *filename,
                 clp->append(cp);
             }
 
-            //
-            // Don't change_free this change is we used any of its files.
-            //
             if (used)
                 continue;
             break;
         }
-        change_free(cp);
     }
 
     //
@@ -182,31 +178,31 @@ get_file_activity(change::pointer master_cp, string_ty *filename,
     key.sort();
     printf("<div class=\"information\"><table align=\"center\">\n");
     num_files = 0;
-    for (j = 0; j < key.nstrings; ++j)
+    for (j = 0; j < key.size(); ++j)
     {
         size_t          k;
         change_list_ty  *clp;
         string_ty       *the_file_name;
 
-        the_file_name = key.string[j];
+        the_file_name = key[j];
         clp = (change_list_ty *)stp->query(the_file_name);
         assert(clp);
         if (!clp)
             continue;
-        if (conflict && clp->length < 2)
+        if (conflict && clp->size() < 2)
             continue;
 
         ++num_files;
         printf("<tr class=\"odd-group\"><td colspan=8>\n");
-        emit_file_href(master_cp, the_file_name, "menu");
+        emit_file_href(master_cp, the_file_name, "menu", false);
         html_encode_string(the_file_name);
         printf("</a></td></tr>\n");
 
-        printf("<tr class=\"even-group\"><th>&nbsp;&nbsp;&nbsp;&nbsp;</ht>\n");
+        printf("<tr class=\"even-group\"><th>&nbsp;&nbsp;&nbsp;&nbsp;</th>\n");
         printf("<th>Action</th><th>Type</th><th>Edit</th><th>Change</th>\n");
         printf("<th>State</th><th>Description</th><th>&nbsp;</ht></tr>\n");
         num = 0;
-        for (k = 0; k < clp->length; ++k)
+        for (k = 0; k < clp->size(); ++k)
         {
             cstate_ty       *cstate_data;
             change::pointer cp;
@@ -231,7 +227,7 @@ get_file_activity(change::pointer master_cp, string_ty *filename,
             emit_edit_number(cp, src, 0);
             printf("</td><td valign=\"top\" align=\"right\">\n");
             emit_change_href(cp, "menu");
-            printf("%ld</a>", magic_zero_decode(cp->number));
+            printf("%ld</a>", cp->number_get_mzd());
             printf("</td>\n<td valign=\"top\">\n");
             html_encode_charstar(cstate_state_ename(cstate_data->state));
             if (cstate_data->state == cstate_state_being_developed)

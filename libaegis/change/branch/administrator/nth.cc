@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -24,14 +24,14 @@
 
 
 string_ty *
-change_branch_administrator_nth(change::pointer cp, long n)
+change_branch_administrator_nth(const change::pointer &cp, long n)
 {
     cstate_ty       *cstate_data;
     cstate_branch_administrator_list_ty *lp;
     string_ty       *result;
 
     trace(("change_branch_administrator_nth(cp = %p, n = %ld)\n{\n",
-        cp, n));
+        cp.get(), n));
     cstate_data = cp->cstate_get();
     assert(cstate_data->branch);
     if (!cstate_data->branch->administrator)

@@ -53,10 +53,10 @@
 #
 msgid ""
 msgstr ""
-"POT-Creation-Date: Tue Dec 04 13:01:24 EST 2012\n"
+"POT-Creation-Date: Sat Jun 21 16:08:02 EST 2014\n"
 "PO-Revision-Date: 2012-08-13\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ISO-8859-1\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 #
@@ -76,7 +76,7 @@ msgstr "$$$name la variable de entorno debe ser un nmero decimal positivo"
 #
 #       $Name           The -UUid switch
 #
-#: libaegis/help.cc:446
+#: libaegis/help.cc:445
 #, fuzzy
 msgid "$Name needs an uuid"
 msgstr "The $Name option needs to be given a valid UUID"
@@ -88,7 +88,7 @@ msgstr "The $Name option needs to be given a valid UUID"
 #
 #       $Name           The option name
 #
-#: libaegis/help.cc:434
+#: libaegis/help.cc:433
 #, fuzzy
 msgid "$Name needs url"
 msgstr "The $Name option needs to be given a valid URL"
@@ -101,7 +101,7 @@ msgstr "The $Name option needs to be given a valid URL"
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aede.cc:379 aegis/aeib.cc:1110 aegis/aeib.cc:1140 aegis/aerb.cc:292
+#: aegis/aede.cc:379 aegis/aeib.cc:1108 aegis/aeib.cc:1138 aegis/aerb.cc:292
 #: aegis/aerb.cc:317 aegis/aerp.cc:430 aegis/aerp.cc:454
 msgid "$filename altered"
 msgstr "se ha alterado el archivo \"$filename\""
@@ -121,7 +121,7 @@ msgstr "file \"$filename\" attributes changed"
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aenf.cc:630
+#: aegis/aenf.cc:631
 msgid "$filename bad nf type"
 msgstr ""
 "\"$filename\" el archivo es un tipo inadecuado de archivo. Usted puede "
@@ -140,7 +140,7 @@ msgstr ""
 #       $File_Name      The name of the test file.
 #       $ARCHitecture   The name of the architecture.
 #
-#: libaegis/change/test/batch.cc:362
+#: libaegis/change/test/batch.cc:365
 #, fuzzy
 msgid "$filename baseline fail, architecture $architecture, good"
 msgstr "test \"$filename\" on $architecture on baseline failed (as it should)"
@@ -154,7 +154,7 @@ msgstr "test \"$filename\" on $architecture on baseline failed (as it should)"
 #
 #       $File_Name      The name of the test file.
 #
-#: libaegis/change/test/batch.cc:372 libaegis/change/test/batch_fake.cc:195
+#: libaegis/change/test/batch.cc:375 libaegis/change/test/batch_fake.cc:195
 msgid "$filename baseline fail, good"
 msgstr "pruebe \"$filename\" en la lnea de fondo fallada (como l si)"
 
@@ -166,7 +166,7 @@ msgstr "pruebe \"$filename\" en la lnea de fondo fallada (como l si)"
 #       $File_Name      The name of the test file.
 #       $ARCHitecture   The name of the architecture.
 #
-#: libaegis/change/test/batch.cc:411
+#: libaegis/change/test/batch.cc:414
 #, fuzzy
 msgid "$filename baseline pass, architecture $architecture, not good"
 msgstr "test \"$filename\" on $architecture on baseline passed (it must fail)"
@@ -177,7 +177,7 @@ msgstr "test \"$filename\" on $architecture on baseline passed (it must fail)"
 #
 #       $File_Name      The name of the test file.
 #
-#: libaegis/change/test/batch.cc:421 libaegis/change/test/batch_fake.cc:216
+#: libaegis/change/test/batch.cc:424 libaegis/change/test/batch_fake.cc:216
 msgid "$filename baseline pass, not good"
 msgstr "pruebe \"$filename\" en la lnea de fondo pasada (debe fallar)"
 
@@ -224,7 +224,7 @@ msgstr ""
 # This progress message is issued when aed merges a file, and notifies the
 # user that the merge has taken place.
 #
-#: aegis/aed.cc:1493
+#: aegis/aed.cc:1492
 msgid "$filename diff3ed"
 msgstr ""
 "el archivo \"$filename\" era anticuado, ve \"$filename,d\" para la fuente "
@@ -235,7 +235,7 @@ msgstr ""
 #
 #       $File_Name      The name of the test file.
 #
-#: libaegis/change/test/batch.cc:392 libaegis/change/test/batch_fake.cc:202
+#: libaegis/change/test/batch.cc:395 libaegis/change/test/batch_fake.cc:202
 msgid "$filename fail"
 msgstr "pruebe \"$filename\" fallado"
 
@@ -246,7 +246,7 @@ msgstr "pruebe \"$filename\" fallado"
 #       $File_Name      The name of the test file.
 #       $ARCHitecture   The name of the architecture tesed on.
 #
-#: libaegis/change/test/batch.cc:388
+#: libaegis/change/test/batch.cc:391
 #, fuzzy
 msgid "$filename fail, architecture $architecture"
 msgstr "test \"$filename\" failed on $architecture"
@@ -258,7 +258,7 @@ msgstr "test \"$filename\" failed on $architecture"
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aede.cc:888 aegis/aemv.cc:236 aegis/aenf.cc:754 aegis/aent.cc:478
+#: aegis/aede.cc:888 aegis/aemv.cc:236 aegis/aenf.cc:755 aegis/aent.cc:452
 msgid "$filename in baseline"
 msgstr "el archivo \"$filename\" existe ya en el proyecto"
 
@@ -290,7 +290,7 @@ msgstr ""
 # This progress message is issued when aed merges a file, and notifies the
 # user that the merge has taken place.
 #
-#: aegis/aed.cc:1491
+#: aegis/aed.cc:1490
 msgid "$filename merged"
 msgstr ""
 "el archivo \"$filename\" era anticuado y se ha combinado con la versin "
@@ -334,7 +334,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: libaegis/change/test/batch.cc:483 libaegis/change/test/batch_fake.cc:244
+#: libaegis/change/test/batch.cc:486 libaegis/change/test/batch_fake.cc:244
 msgid "$filename no result"
 msgstr ""
 "pruebe \"$filename\" no volvi ningn resultado; un cierto otro problema "
@@ -348,7 +348,7 @@ msgstr ""
 #       $File_Name      The name of the offending file.
 #       $ARCHitecture   The name of the architecture.
 #
-#: libaegis/change/test/batch.cc:479
+#: libaegis/change/test/batch.cc:482
 #, fuzzy
 msgid "$filename no result, architecture $architecture"
 msgstr ""
@@ -372,7 +372,7 @@ msgstr "archivo \"$filename\" no encontrado"
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aet.cc:904 aegis/aet.cc:988 aegis/aet.cc:1777
+#: aegis/aet.cc:904 aegis/aet.cc:988 aegis/aet.cc:1778
 msgid "$filename not test"
 msgstr "el archivo \"$filename\" no es una prueba"
 
@@ -381,7 +381,7 @@ msgstr "el archivo \"$filename\" no es una prueba"
 #
 #       $File_Name      The name of the test file.
 #
-#: libaegis/change/test/batch.cc:441 libaegis/change/test/batch_fake.cc:224
+#: libaegis/change/test/batch.cc:444 libaegis/change/test/batch_fake.cc:224
 msgid "$filename pass"
 msgstr "pruebe \"$filename\" pasado"
 
@@ -392,7 +392,7 @@ msgstr "pruebe \"$filename\" pasado"
 #       $File_Name      The name of the test file.
 #       $ARCHitecture   The name of the architecture.
 #
-#: libaegis/change/test/batch.cc:437
+#: libaegis/change/test/batch.cc:440
 #, fuzzy
 msgid "$filename pass, architecture $architecture"
 msgstr "test \"$filename\" passed on $architecture"
@@ -404,7 +404,7 @@ msgstr "test \"$filename\" passed on $architecture"
 #
 #       $File_Name      The name of the test file.
 #
-#: libaegis/change/test/batch.cc:463 libaegis/change/test/batch_fake.cc:235
+#: libaegis/change/test/batch.cc:466 libaegis/change/test/batch_fake.cc:235
 #, fuzzy
 msgid "$filename skipped"
 msgstr "test \"$filename\" skipped"
@@ -417,7 +417,7 @@ msgstr "test \"$filename\" skipped"
 #       $File_Name      The name of the test file.
 #       $ARCHitecture   The name of the architecture tesed on.
 #
-#: libaegis/change/test/batch.cc:459
+#: libaegis/change/test/batch.cc:462
 #, fuzzy
 msgid "$filename skipped, architecture $architecture"
 msgstr "test \"$filename\" skipped on $architecture"
@@ -429,7 +429,7 @@ msgstr "test \"$filename\" skipped on $architecture"
 #
 #       $File_Name      The offending file.
 #
-#: aegis/aede.cc:269 aegis/aede.cc:278 aegis/aeip.cc:634
+#: aegis/aede.cc:269 aegis/aede.cc:278 aegis/aeip.cc:633
 #, fuzzy
 msgid "$filename unchanged"
 msgstr ""
@@ -445,10 +445,10 @@ msgstr ""
 #
 #: aefind/cmdline.y:261 aefind/cmdline.y:262 aegis/aeb.cc:396
 #: aegis/aecp.cc:303 aegis/aecp.cc:1150 aegis/aecpu.cc:307 aegis/aed.cc:281
-#: aegis/aed.cc:972 aegis/aefa.cc:368 aegis/aemt.cc:346 aegis/aemtu.cc:292
-#: aegis/aemv.cc:521 aegis/aemv.cc:558 aegis/aemvu.cc:280 aegis/aenf.cc:542
-#: aegis/aenfu.cc:310 aegis/aent.cc:415 aegis/aentu.cc:326 aegis/aerm.cc:369
-#: aegis/aermu.cc:343 aegis/aet.cc:809 aegis/aet.cc:1676 aels/main.cc:295
+#: aegis/aed.cc:970 aegis/aefa.cc:368 aegis/aemt.cc:348 aegis/aemtu.cc:292
+#: aegis/aemv.cc:521 aegis/aemv.cc:558 aegis/aemvu.cc:280 aegis/aenf.cc:543
+#: aegis/aenfu.cc:311 aegis/aent.cc:385 aegis/aentu.cc:276 aegis/aerm.cc:370
+#: aegis/aermu.cc:313 aegis/aet.cc:809 aegis/aet.cc:1677 aels/main.cc:295
 #: aels/main.cc:297 libaegis/change/file/resolve_name.cc:112
 #, fuzzy
 msgid "$filename unrelated"
@@ -516,7 +516,7 @@ msgstr "$filename: $linenumber: C++ comment in a C file"
 #       $File_Name      The filename containg the message
 #       $Line_Number    The line number of the message
 #
-#: libaegis/sub.cc:474
+#: libaegis/sub.cc:473
 msgid "$filename: $linenumber: empty $${} substitution"
 msgstr "$filename: $linenumber: substitucin $${} vaca"
 
@@ -532,7 +532,7 @@ msgstr "$filename: $linenumber: substitucin $${} vaca"
 #       $Number         The number of unused substitution variables.
 #                       (Optional)
 #
-#: libaegis/sub.cc:1115
+#: libaegis/sub.cc:1114
 msgid ""
 "$filename: $linenumber: in substitution \"$message\" found unused variables"
 msgstr ""
@@ -551,7 +551,7 @@ msgstr ""
 #       $Name           The name of the unused substitution variable.
 #                       (optional)
 #
-#: libaegis/sub.cc:1089
+#: libaegis/sub.cc:1088
 msgid ""
 "$filename: $linenumber: in substitution \"$message\" variable \"$name\" "
 "unused"
@@ -571,7 +571,7 @@ msgstr ""
 #       $Name           The name of the offending substitution.
 #       $Message        What was wrong with it.
 #
-#: libaegis/sub.cc:505 libaegis/sub.cc:528 libaegis/sub.cc:558
+#: libaegis/sub.cc:504 libaegis/sub.cc:527 libaegis/sub.cc:557
 msgid "$filename: $linenumber: substitution $${$name} failed: $message"
 msgstr "$filename: $linenumber: substitucin $${$name} fallada: $message"
 
@@ -582,7 +582,7 @@ msgstr "$filename: $linenumber: substitucin $${$name} fallada: $message"
 #       $File_Name      The filename containg the message
 #       $Line_Number    The line number of the message
 #
-#: libaegis/sub.cc:899
+#: libaegis/sub.cc:898
 msgid "$filename: $linenumber: unterminated $${} \\ sequence"
 msgstr "$filename: $linenumber: unterminated $${} \\ secuencia"
 
@@ -593,7 +593,7 @@ msgstr "$filename: $linenumber: unterminated $${} \\ secuencia"
 #       $File_Name      The filename containg the message
 #       $Line_Number    The line number of the message
 #
-#: libaegis/sub.cc:860
+#: libaegis/sub.cc:859
 msgid "$filename: $linenumber: unterminated $${} quotes"
 msgstr "$filename: $linenumber: unterminated $${} cotizaciones"
 
@@ -601,7 +601,7 @@ msgstr "$filename: $linenumber: unterminated $${} cotizaciones"
 # This error message is issued when a substitution function is formed
 # incorrectly.  See (+++) above.
 #
-#: libaegis/sub.cc:827
+#: libaegis/sub.cc:826
 msgid "$filename: $linenumber: unterminated $${} substitution"
 msgstr "$filename: $linenumber: unterminated $${} la substitucin"
 
@@ -611,7 +611,7 @@ msgstr "$filename: $linenumber: unterminated $${} la substitucin"
 #       $File_Name      The name of the file being read or parsed.
 #       $Message        The error message, formed previously.
 #
-#: aeimport/format/rcs/lex.cc:114 aeimport/format/sccs/lex.cc:68
+#: aeimport/format/rcs/lex.cc:111 aeimport/format/sccs/lex.cc:67
 #: libaegis/aer/pos.cc:123 libaegis/input/fatal_error.cc:31
 #: libaegis/input/fatal_error.cc:43 libaegis/meta_lex.cc:694
 #: libaegis/xmltextread.cc:151 libaegis/xmltextread.cc:210
@@ -625,7 +625,7 @@ msgstr "$filename: $message"
 #
 #       $File_Name      The name of the offending file
 #
-#: libaegis/change/pconf/get.cc:810
+#: libaegis/change/pconf/get.cc:813
 msgid "$filename: arch needs name and pattern"
 msgstr ""
 "$filename: las arquitecturas se deben especificar como un nombre y un patrn"
@@ -653,7 +653,7 @@ msgstr ""
 #       $Number1        The checksum in the history header.
 #       $Number2        The checksum calculated when reading the data.
 #
-#: libaegis/input/verify_check.cc:62
+#: libaegis/input/verify_check.cc:72
 #, fuzzy
 msgid "$filename: checksum mismatch ($number1 != $number2)"
 msgstr "$filename: checksum mismatch ($number1 != $number2)"
@@ -669,14 +669,14 @@ msgstr "$filename: checksum mismatch ($number1 != $number2)"
 #: libaegis/attrlistveri.cc:46 libaegis/attrlistveri.cc:61
 #: libaegis/change/attributes/verify.cc:35
 #: libaegis/change/attributes/verify.cc:46
-#: libaegis/change/build/run_dev_com.cc:53
-#: libaegis/change/build/run_int_com.cc:54 libaegis/change/cstate/get.cc:206
-#: libaegis/change/cstate/get.cc:225 libaegis/change/cstate/get.cc:244
-#: libaegis/change/diff/run_diff.cc:107 libaegis/change/diff/run_diff3.cc:94
-#: libaegis/change/diff/run_merge.cc:94 libaegis/change/file/fstate.cc:164
+#: libaegis/change/build/run_dev_com.cc:52
+#: libaegis/change/build/run_int_com.cc:53 libaegis/change/cstate/get.cc:203
+#: libaegis/change/cstate/get.cc:222 libaegis/change/cstate/get.cc:241
+#: libaegis/change/diff/run_diff.cc:106 libaegis/change/diff/run_diff3.cc:93
+#: libaegis/change/diff/run_merge.cc:93 libaegis/change/file/fstate.cc:164
 #: libaegis/change/file/fstate.cc:181 libaegis/change/file/fstate.cc:198
 #: libaegis/change/history/create_comma.cc:141
-#: libaegis/change/history/get_command.cc:157
+#: libaegis/change/history/get_command.cc:158
 #: libaegis/change/history/put_command.cc:136
 #: libaegis/change/history/query_comman.cc:73 libaegis/change/pconf/get.cc:62
 #: libaegis/change/pconf/get.cc:157 libaegis/change/pconf/get.cc:174
@@ -708,12 +708,12 @@ msgstr ""
 #                       absolute path, but not always.
 #       $FieLD_Name     The name of the absent field.
 #
-#: aegis/aeip.cc:1599 libaegis/change/cstate/get.cc:81
-#: libaegis/change/cstate/get.cc:157 libaegis/change/cstate/get.cc:171
-#: libaegis/change/cstate/get.cc:185 libaegis/change/file/metrics/get.cc:38
+#: aegis/aeip.cc:1598 libaegis/change/cstate/get.cc:76
+#: libaegis/change/cstate/get.cc:154 libaegis/change/cstate/get.cc:168
+#: libaegis/change/cstate/get.cc:182 libaegis/change/file/metrics/get.cc:38
 #: libaegis/change/file/metrics/get.cc:50 libaegis/change/pconf/get.cc:281
-#: libaegis/change/test/batch.cc:271 libaegis/change/test/batch.cc:301
-#: libaegis/change/test/batch.cc:326 libaegis/project.cc:255
+#: libaegis/change/test/batch.cc:274 libaegis/change/test/batch.cc:304
+#: libaegis/change/test/batch.cc:329 libaegis/project.cc:255
 #: libaegis/project/pstate/get.cc:65
 msgid "$filename: corrupted \"$field_name\" field"
 msgstr "$filename: \"$field_name\" campo corrompido"
@@ -842,7 +842,7 @@ msgstr "the \"$filename\" file contains unprintable characters (line $number)"
 # This error message is issued by aesvt when the file header within a
 # history file is not in a legal RFC822 format.
 #
-#: libaegis/rfc822.cc:484
+#: libaegis/rfc822.cc:485
 #, fuzzy
 msgid "$filename: malformed RFC 822 header line"
 msgstr "$filename: malformed RFC 822 header line"
@@ -882,7 +882,7 @@ msgstr "$filename: el modo es $number1, debe ser $number2"
 #
 #: aede-policy/validation/authors.cc:139
 #: aede-policy/validation/debian-copyr.cc:140
-#: aede-policy/validation/files/copyright.cc:171
+#: aede-policy/validation/files/copyright.cc:277
 #, fuzzy
 msgid "$filename: no current copyright notice"
 msgstr ""
@@ -940,7 +940,7 @@ msgstr "$filename: el dueo es $number1, debe ser $number2"
 #
 #       $File_Name      The name of the file being read or parsed.
 #
-#: aeimport/format/rcs/lex.cc:121 aeimport/format/sccs/lex.cc:75
+#: aeimport/format/rcs/lex.cc:117 aeimport/format/sccs/lex.cc:73
 #: libaegis/aer/lex.cc:789 libaegis/aer/lex.cc:809 libaegis/meta_lex.cc:700
 msgid "$filename: too many errors"
 msgstr "$filename: tambin muchos errores fatales, abortados"
@@ -964,7 +964,7 @@ msgstr ""
 # aede-policy for the escape-hyphen policy, and it finds an unescaped
 # hyphen (minus) character.
 #
-#: aede-policy/validation/files/escapehyphen.cc:206
+#: aede-policy/validation/files/escapehyphen.cc:204
 msgid "$filename: unescaped minus character"
 msgstr "$filename: unescaped minus character"
 
@@ -1002,7 +1002,7 @@ msgstr "$filename: version number \"$number\" not appropriate"
 #       $File_Name      The name of the history file.
 #       $Number         the offending version number
 #
-#: libaegis/input/svt_checkout.cc:90
+#: libaegis/input/svt_checkout.cc:92
 #, fuzzy
 msgid "$filename: version $number not found"
 msgstr "$filename: version \"$number\" not found"
@@ -1016,8 +1016,8 @@ msgstr "$filename: version \"$number\" not found"
 #       $Number1        The calculated correct value.
 #       $Number2        The present incorrect value.
 #
-#: aede-policy/validation/version-info.cc:334
-#: aede-policy/validation/version-info.cc:348
+#: aede-policy/validation/version-info.cc:335
+#: aede-policy/validation/version-info.cc:349
 #, fuzzy
 msgid "$filename: version should be $number1, not $number2"
 msgstr "$filename: version should be $number1, not $number2"
@@ -1220,11 +1220,11 @@ msgstr "$function: specifier desconocido del formato '$name'"
 #
 #       $Message        The message to be issued.
 #
-#: aefind/cmdline.y:205 aegis/aede.cc:468 aegis/aenf.cc:648 aegis/aent.cc:582
+#: aefind/cmdline.y:205 aegis/aede.cc:468 aegis/aenf.cc:649 aegis/aent.cc:557
 #: libaegis/aer/value/error.cc:99 libaegis/aer/value/error.cc:101
-#: libaegis/change/error.cc:57 libaegis/change/fatal.cc:57
-#: libaegis/change/verbose.cc:57 libaegis/change/warning.cc:65
-#: libaegis/os/execute_retc.cc:213 libaegis/undo/item/message.cc:40
+#: libaegis/change/error.cc:56 libaegis/change/fatal.cc:56
+#: libaegis/change/verbose.cc:56 libaegis/change/warning.cc:64
+#: libaegis/os/execute_retc.cc:214 libaegis/undo/item/message.cc:40
 msgid "$message"
 msgstr "$message"
 
@@ -1309,7 +1309,7 @@ msgstr "$name trabe no disponible"
 #
 #       $Name           The name of the offending option.
 #
-#: libaegis/help.cc:410
+#: libaegis/help.cc:409
 msgid "$name needs dir"
 msgstr "$name la opcin se debe seguir por una trayectoria del directorio"
 
@@ -1319,7 +1319,7 @@ msgstr "$name la opcin se debe seguir por una trayectoria del directorio"
 #
 #       $Name           The name of the offending option.
 #
-#: libaegis/help.cc:398
+#: libaegis/help.cc:397
 msgid "$name needs file"
 msgstr "$name la opcin se debe seguir por un nombre del archivo"
 
@@ -1329,7 +1329,7 @@ msgstr "$name la opcin se debe seguir por un nombre del archivo"
 #
 #       $Name           The name of the offending option.
 #
-#: libaegis/help.cc:422
+#: libaegis/help.cc:421
 msgid "$name needs files"
 msgstr "$name la opcin se debe seguir por unos o ms nombres del archivo"
 
@@ -1339,7 +1339,7 @@ msgstr "$name la opcin se debe seguir por unos o ms nombres del archivo"
 #
 #       $Name           The name of the offending option.
 #
-#: libaegis/help.cc:386
+#: libaegis/help.cc:385
 msgid "$name needs name"
 msgstr "$name la opcin se debe seguir por un nombre"
 
@@ -1349,7 +1349,7 @@ msgstr "$name la opcin se debe seguir por un nombre"
 #
 #       $Name           The name of the offending option.
 #
-#: libaegis/help.cc:362
+#: libaegis/help.cc:361
 msgid "$name needs number"
 msgstr "$name la opcin se debe seguir por un nmero"
 
@@ -1359,7 +1359,7 @@ msgstr "$name la opcin se debe seguir por un nmero"
 #
 #       $Name           The name of the offending option.
 #
-#: libaegis/help.cc:374
+#: libaegis/help.cc:373
 msgid "$name needs string"
 msgstr "$name la opcin se debe seguir por una secuencia"
 
@@ -1422,7 +1422,7 @@ msgstr "$value1 ** $value2: $errno"
 # version of Aegis compiled without the DEBUG define in common/main.h
 # turned on.
 #
-#: aefind/cmdline.y:1138 libaegis/help.cc:246
+#: aefind/cmdline.y:1138 libaegis/help.cc:245
 msgid "-TRace needs DEBUG"
 msgstr ""
 "Advertencia: la opcin del -TRace es solamente eficaz cuando se compila la "
@@ -1434,7 +1434,7 @@ msgstr ""
 #       $Number1        the current AEGIS_USER_GID setting
 #       $Number2        the current AEGIS_MIN_GID setting
 #
-#: libaegis/gonzo.cc:100
+#: libaegis/gonzo.cc:99
 msgid "AEGIS_USER_GID ($number1) vs AEGIS_MIN_GID ($number2) misconfigured"
 msgstr ""
 "Mis-se ha configurado este programa.  El AEGIS_USER_GID (definido "
@@ -1448,7 +1448,7 @@ msgstr ""
 #       $Number1        the current AEGIS_USER_UID setting
 #       $Number2        the current AEGIS_MIN_UID setting
 #
-#: libaegis/gonzo.cc:85
+#: libaegis/gonzo.cc:84
 msgid "AEGIS_USER_UID ($number1) vs AEGIS_MIN_UID ($number2) misconfigured"
 msgstr ""
 "Mis-se ha configurado este programa.  El AEGIS_USER_UID (definido "
@@ -1461,7 +1461,7 @@ msgstr ""
 #
 #       $Name           The name of the old project.
 #
-#: aegis/aenrls.cc:755
+#: aegis/aenrls.cc:753
 msgid "New release derived from $name."
 msgstr "El nuevo lanzamiento deriv de $name."
 
@@ -1515,7 +1515,7 @@ msgstr "camino absoluto requerido"
 # This verbose message is issued when aeipass is updating the modification
 # times of all the files in the integration directory.
 #
-#: aegis/aeip.cc:2151
+#: aegis/aeip.cc:2148
 msgid "adjust file modification times"
 msgstr "adjusting file modification times"
 
@@ -1548,7 +1548,7 @@ msgstr ""
 # given the -keep option without the -directory option.  It doesn't know
 # what to keep.
 #
-#: aegis/aenpr.cc:543
+#: aegis/aenpr.cc:539
 msgid "aenpr -keep needs -dir"
 msgstr ""
 "la aegis - el Nuevo-Proyecto `-Guarda' opcin requiere la opcin del `-"
@@ -1567,7 +1567,7 @@ msgstr "alias el lazo detect"
 # test, and all the test numbers appear to have been consumed.  This error
 # message should be impossible.
 #
-#: aegis/aent.cc:508
+#: aegis/aent.cc:483
 msgid "all test numbers used"
 msgstr "aparece que se han consumido todos los nmeros de la prueba"
 
@@ -1575,7 +1575,7 @@ msgstr "aparece que se han consumido todos los nmeros de la prueba"
 # This error message is issued when an unknown substitution is
 # referenced.  See (+++) above.
 #
-#: libaegis/sub.cc:518
+#: libaegis/sub.cc:517
 msgid "ambiguous substitution name"
 msgstr "nombre ambiguo de la substitucin"
 
@@ -1601,7 +1601,7 @@ msgstr "aadiendo el registro \"$filename\""
 # This progress message is issued when aeib copies the source files form
 # the development directory into the integration directory.
 #
-#: aegis/aeib.cc:1202
+#: aegis/aeib.cc:1200
 msgid "apply change to integration directory"
 msgstr "aplicacin del cambio al directorio de la integracin"
 
@@ -1612,8 +1612,8 @@ msgstr "aplicacin del cambio al directorio de la integracin"
 #
 #       $Name           The offending architecture name.
 #
-#: libaegis/change/architecture/check.cc:66
-#: libaegis/change/architecture/name.cc:82
+#: libaegis/change/architecture/check.cc:65
+#: libaegis/change/architecture/name.cc:81
 msgid "architecture \"$name\" forbidden"
 msgstr ""
 "arquitectura \"$name\" prohibida, usted no puede realizar este comando en "
@@ -1627,7 +1627,7 @@ msgstr ""
 #
 #       $Name           The offending architecture name.
 #
-#: libaegis/change/architecture/name.cc:98
+#: libaegis/change/architecture/name.cc:97
 msgid "architecture \"$name\" unknown"
 msgstr "arquitectura \"$name\" desconocido"
 
@@ -1639,7 +1639,7 @@ msgstr "arquitectura \"$name\" desconocido"
 #
 #       $Name           The name of the offending architecture.
 #
-#: libaegis/change/architecture/check.cc:81
+#: libaegis/change/architecture/check.cc:80
 msgid "architecture \"$name\" unlisted"
 msgstr ""
 "la arquitectura \"$name\" aparece en las cualidades del cambio, pero no se "
@@ -1651,7 +1651,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: aetar/output/tar_child.cc:97 libaegis/output/cpio_child.cc:84
+#: libaegis/output/cpio_child.cc:84 libaegis/output/tar_child.cc:96
 msgid "archive member $filename changed size"
 msgstr ""
 "archive el tamao $filename cambiante miembro durante el proceso, "
@@ -1774,7 +1774,7 @@ msgstr ""
 # This error message is issued when an aed command is used on a branch
 # which is not in the 'being integrated' state.
 #
-#: aegis/aed.cc:158 aegis/aed.cc:809
+#: aegis/aed.cc:158 aegis/aed.cc:807
 msgid "bad branch diff"
 msgstr ""
 "este rama est en '$state' el estado, l debe estar en 'being integarted' "
@@ -1812,7 +1812,7 @@ msgstr "usted no puede hacer una estructura parcial en \"$state\" el estado"
 # This error message is issued when a developer who is not an administrator
 # attempts to grant an architecture exemption to a change.
 #
-#: aegis/aeca.cc:928 aegis/aenc.cc:522
+#: aegis/aeca.cc:928 aegis/aenc.cc:521
 msgid "bad ca, no arch exempt"
 msgstr ""
 "solamente un administrador del proyecto puede conceder exenciones de la "
@@ -1822,7 +1822,7 @@ msgstr ""
 # This error message is issued when a user who is not an administrator
 # attempts to grant a test exemption to a change.
 #
-#: aegis/aeca.cc:867 aegis/aenc.cc:509
+#: aegis/aeca.cc:867 aegis/aenc.cc:508
 msgid "bad ca, no test exempt"
 msgstr ""
 "solamente los administradores del proyecto pueden eximir cambios de la prueba"
@@ -1843,7 +1843,7 @@ msgstr ""
 # attributes to include an architecture not named in the project
 # 'config' file.
 #
-#: aegis/aeca.cc:913 aegis/aenc.cc:539
+#: aegis/aeca.cc:913 aegis/aenc.cc:538
 msgid "bad ca, unknown architecture"
 msgstr ""
 "la arquitectura contiene las variaciones no enumeradas en el archivo del "
@@ -1867,8 +1867,8 @@ msgstr "the UUID of this change has already been set"
 #       $Other  The version of change using the specified UUID.
 #               Optional.
 #
-#: aegis/aeca.cc:405 aegis/aenf.cc:493 aegis/aenf.cc:952 aegis/aent.cc:366
-#: aegis/aent.cc:678
+#: aegis/aeca.cc:405 aegis/aenf.cc:493 aegis/aenf.cc:954 aegis/aent.cc:336
+#: aegis/aent.cc:657
 #, fuzzy
 msgid "bad ca, uuid duplicate"
 msgstr "the UUID specified is already is use by $other"
@@ -1897,7 +1897,7 @@ msgstr ""
 # This error message is issued when an attempt is made to clean a change
 # which is not in the 'being developed' state.
 #
-#: aegis/aeclean.cc:448
+#: aegis/aeclean.cc:424
 msgid "bad clean state"
 msgstr ""
 "este cambio est en '$state' el estado, l debe estar en 'being developed' "
@@ -1929,7 +1929,7 @@ msgstr ""
 # This error message is issued when an aecpu command is used directly on
 # a branch.  Branches may only be altered via a change.
 #
-#: aegis/aecpu.cc:252 aegis/aemtu.cc:245 aegis/aemvu.cc:234 aegis/aermu.cc:293
+#: aegis/aecpu.cc:252 aegis/aemtu.cc:245 aegis/aemvu.cc:234 aegis/aermu.cc:262
 msgid "bad cp undo branch"
 msgstr ""
 "usted no puede quitar archivos de un rama directamente, usted debe crear un "
@@ -1983,7 +1983,7 @@ msgstr ""
 # This error message is issued when aede is invokes on a change which is
 # not in the 'being developed' state.
 #
-#: aede-policy/policy.cc:125 aegis/aede.cc:197
+#: aede-policy/policy.cc:131 aegis/aede.cc:197
 msgid "bad de state"
 msgstr ""
 "este cambio est en '$state' el estado, l debe estar en 'being developed' "
@@ -2025,7 +2025,7 @@ msgstr ""
 # This error message is issued when an aeib command is used on a change
 # which is not in the 'awaiting integration' state.
 #
-#: aegis/aeib.cc:906
+#: aegis/aeib.cc:904
 msgid "bad ib state"
 msgstr ""
 "este cambio est en '$state' estado, l debe en 'awaiting integration' para "
@@ -2045,7 +2045,7 @@ msgstr ""
 # This error message is issued when an aed command used on a change
 # which is not in the 'being developed' or 'being integrated' state.
 #
-#: aegis/aed.cc:816
+#: aegis/aed.cc:814
 msgid "bad idiff state"
 msgstr ""
 "este cambio est en '$state' el estado, debe estar en 'being developed' o "
@@ -2055,7 +2055,7 @@ msgstr ""
 # This error message is issued when aeifail is invoked for a change which
 # is not in the 'being integrated' state.
 #
-#: aegis/aeif.cc:134
+#: aegis/aeif.cc:132
 msgid "bad if state"
 msgstr ""
 "este cambio est en '$state' el estado, l debe estar en 'being integrated' "
@@ -2065,7 +2065,7 @@ msgstr ""
 # This error message is issued when an aeipass command is invoked on a
 # change which is not in the 'being integrated' state.
 #
-#: aegis/aeip.cc:487
+#: aegis/aeip.cc:486
 msgid "bad ip state"
 msgstr ""
 "este cambio est en '$state' el estado, l debe estar en 'being integarted' "
@@ -2078,7 +2078,7 @@ msgstr ""
 #       $Outstanding    A list of outstanding architectures to be built,
 #                       or empty if all are outstanding.  (Optional)
 #
-#: aegis/aeip.cc:1287
+#: aegis/aeip.cc:1286
 msgid "bad ip, build required"
 msgstr ""
 "este cambio debe terminar con xito una 'aegis -Build' $outstanding antes de "
@@ -2091,7 +2091,7 @@ msgstr ""
 #       $Outstanding    A list of outstanding architectures to be tested,
 #                       or empty if all are outstanding.  (Optional)
 #
-#: aegis/aeip.cc:1319
+#: aegis/aeip.cc:1318
 msgid "bad ip, test -bl required"
 msgstr ""
 "este cambio debe terminar con xito una 'aegis -Test -BaseLine' $outstanding "
@@ -2104,7 +2104,7 @@ msgstr ""
 #       $Outstanding    A list of outstanding architectures to be tested,
 #                       or empty if all are outstanding.  (Optional)
 #
-#: aegis/aeip.cc:1339
+#: aegis/aeip.cc:1338
 msgid "bad ip, test -reg required"
 msgstr ""
 "este cambio debe terminar con xito una 'aegis -Test -REGression' "
@@ -2117,7 +2117,7 @@ msgstr ""
 #       $Outstanding    A list of outstanding architectures to be tested,
 #                       or empty if all are outstanding.  (Optional)
 #
-#: aegis/aeip.cc:1303
+#: aegis/aeip.cc:1302
 msgid "bad ip, test required"
 msgstr ""
 "este cambio debe terminar con xito una 'aegis -Test' $outstanding antes de "
@@ -2160,7 +2160,7 @@ msgstr ""
 # 'being developed' state.  You must use a change on the branch for
 # that.
 #
-#: aegis/aemt.cc:291 aegis/aenf.cc:476 aegis/aent.cc:347 aegis/aerm.cc:319
+#: aegis/aemt.cc:292 aegis/aenf.cc:476 aegis/aent.cc:317 aegis/aerm.cc:319
 msgid "bad nf branch"
 msgstr ""
 "usted no puede agregar archivos en un rama directamente, usted debe crear un "
@@ -2182,7 +2182,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aenfu.cc:433
+#: aegis/aenfu.cc:434
 msgid "bad nf undo $filename"
 msgstr ""
 "el archivo \"$filename\" no fue agregado a este cambio usando 'aegis -"
@@ -2193,7 +2193,7 @@ msgstr ""
 # 'being developed' state.  You must use a change on the branch for
 # that.
 #
-#: aegis/aenfu.cc:260 aegis/aentu.cc:276
+#: aegis/aenfu.cc:260 aegis/aentu.cc:225
 msgid "bad nfu branch"
 msgstr ""
 "usted no puede quitar archivos de un rama directamente, usted debe crear un "
@@ -2215,7 +2215,7 @@ msgstr ""
 # onwards.  The New_ReLeaSe command is only used to convert the old
 # branch-less style to the new branch style.
 #
-#: aegis/aenrls.cc:349
+#: aegis/aenrls.cc:347
 msgid "bad nrls, too modern"
 msgstr ""
 "La comando `aegis -New_ReLeaSe' el se puede utilizar solamente para "
@@ -2226,7 +2226,7 @@ msgstr ""
 # This error message is issued when aent is invoked fro a change which
 # is not in the 'being developed' state.
 #
-#: aegis/aent.cc:345
+#: aegis/aent.cc:315
 msgid "bad nt state"
 msgstr ""
 "este cambio est en '$state' el estado, l debe estar en 'being developed' "
@@ -2238,7 +2238,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aentu.cc:451
+#: aegis/aentu.cc:413
 msgid "bad nt undo $filename"
 msgstr ""
 "el archivo \"$filename\" no fue agregado a este cambio usando 'aegis -"
@@ -2248,7 +2248,7 @@ msgstr ""
 # This error message is issued when aentu is invoked for a change which
 # is not in the 'being developed' state.
 #
-#: aegis/aentu.cc:274
+#: aegis/aentu.cc:223
 msgid "bad ntu state"
 msgstr ""
 "este cambio est en '$state' el estado, l debe estar en 'being developed' "
@@ -2279,7 +2279,7 @@ msgstr ""
 #
 #       $File_Name      The offending file name pattern.
 #
-#: libaegis/change/file/template.cc:57 libaegis/change/file/whiteout.cc:82
+#: libaegis/change/file/template.cc:57 libaegis/change/file/whiteout.cc:81
 msgid "bad pattern $filename"
 msgstr "el patrn del nombre de fichero \"$filename\" es ilegal"
 
@@ -2339,7 +2339,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aermu.cc:464
+#: aegis/aermu.cc:446
 msgid "bad rm undo $filename"
 msgstr ""
 "el archivo \"$filename\" no fue agregado a este cambio usando 'aegis -"
@@ -2349,7 +2349,7 @@ msgstr ""
 # This error message is issued when aermu is invoked for a change which
 # is not in the 'being developed' state.
 #
-#: aegis/aermu.cc:291
+#: aegis/aermu.cc:260
 msgid "bad rmu state"
 msgstr ""
 "este cambio est en '$state' el estado, l debe estar en 'being developed' "
@@ -2375,7 +2375,7 @@ msgstr ""
 # This fatal error message is issued when there would be no files in
 # the distributed change set.
 #
-#: aedist/send.cc:1446 aepatch/send.cc:570 aerevml/send.cc:884
+#: aedist/send.cc:1344 aepatch/send.cc:570 aerevml/send.cc:884
 #: aetar/send.cc:492
 msgid "bad send no files"
 msgstr "no hay archivos a distribuir"
@@ -2384,7 +2384,7 @@ msgstr "no hay archivos a distribuir"
 # This fatal error message is issued when a change is not in a suitable
 # state from which to make a distribution change set.
 #
-#: aedist/send.cc:873 libaegis/change/identifi_sub/get_historia.cc:58
+#: aedist/send.cc:760 libaegis/change/identifi_sub/get_historia.cc:58
 msgid "bad send state"
 msgstr ""
 "este cambio est en $state el estado; debe estar en un estado ms ltimo que se "
@@ -2406,8 +2406,8 @@ msgstr ""
 #
 #       $Number         The offending version number.
 #
-#: aegis/aenpr.cc:443 aegis/aenrls.cc:461 aeimport/import.cc:278
-#: libaegis/project.cc:821
+#: aegis/aenpr.cc:439 aegis/aenrls.cc:459 aeimport/import.cc:262
+#: libaegis/project.cc:879
 msgid "bad version $number"
 msgstr "el nmero de versin \"$number\" es invlido"
 
@@ -2445,14 +2445,14 @@ msgstr ""
 #
 # This fatal error message is issued when a lock is not available.
 #
-#: libaegis/project.cc:569
+#: libaegis/project.cc:585
 msgid "baseline read lock not available"
 msgstr "bloqueo de lectura de la lnea de fondo no disponible"
 
 #
 # This fatal error message is issued when a lock is not available.
 #
-#: libaegis/project.cc:608
+#: libaegis/project.cc:624
 msgid "baseline write lock not available"
 msgstr "la lnea de fondo el bloqueo en escritura no disponible"
 
@@ -2465,7 +2465,7 @@ msgstr "la lnea de fondo el bloqueo en escritura no disponible"
 #       $Total          Total number of tests
 #       $REMaining      Estimated number of seconds remaining.
 #
-#: libaegis/change/test/batch.cc:215
+#: libaegis/change/test/batch.cc:218
 msgid "batch test from $current to $last of $total"
 msgstr "pruebas ${current} to ${last} de $total, ${date %H:%M}, ETA $remaining"
 
@@ -2553,7 +2553,7 @@ msgstr ""
 # This error message is issued when aenc or aenbr are issued against a
 # project branch which is no longer in the `being developed' state.
 #
-#: aegis/aeclone.cc:292 aegis/aenbr.cc:212 aegis/aenc.cc:335
+#: aegis/aeclone.cc:196 aegis/aenbr.cc:212 aegis/aenc.cc:335
 msgid "branch completed"
 msgstr ""
 "usted puede crear solamente cambios y los ramas en los ramas que son "
@@ -2591,7 +2591,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aeip.cc:1107
+#: aegis/aeip.cc:1106
 msgid "build trashed $filename"
 msgstr ""
 "La estructura aparece haber modificado \"$filename\" el archivo de fuente. "
@@ -2608,7 +2608,7 @@ msgstr ""
 #
 #       $File_Name      The name of the source file.
 #
-#: libaegis/file.cc:95
+#: libaegis/file.cc:94
 msgid "cat $filename: $errno"
 msgstr "cat \"$filename\": $errno"
 
@@ -2616,7 +2616,7 @@ msgstr "cat \"$filename\": $errno"
 # This information message is issued when Aegis is about to execute a
 # command, to tell the user where the command is to be executed.
 #
-#: libaegis/os/execute_retc.cc:64
+#: libaegis/os/execute_retc.cc:63
 msgid "cd $filename"
 msgstr "cd $filename"
 
@@ -2626,8 +2626,8 @@ msgstr "cd $filename"
 #
 #       $Message        The message to be issued.
 #
-#: libaegis/arglex/change.cc:186 libaegis/change/error.cc:63
-#: libaegis/change/fatal.cc:63 libaegis/change/verbose.cc:63
+#: libaegis/arglex/change.cc:186 libaegis/change/error.cc:62
+#: libaegis/change/fatal.cc:62 libaegis/change/verbose.cc:63
 #: libaegis/change/warning.cc:71
 msgid "change $change: $message"
 msgstr "cambio $change: $message"
@@ -2638,7 +2638,7 @@ msgstr "cambio $change: $message"
 #
 #       $Number         The offending change's number.
 #
-#: aeannotate/annotate.cc:159 libaegis/project/change2delta.cc:43
+#: aeannotate/annotate.cc:158 libaegis/project/change2delta.cc:43
 msgid "change $number not completed"
 msgstr ""
 "cambie $number est en \"$state\" el estado; debe estar en el estado "
@@ -2650,8 +2650,8 @@ msgstr ""
 #
 #       $Number         The offending change number.
 #
-#: aefind/cmdline.y:1187 aegis/aecp.cc:702 aegis/aed.cc:628 aegis/aentu.cc:196
-#: libaegis/arglex/change.cc:226 libaegis/arglex/change.cc:404
+#: aefind/cmdline.y:1187 aegis/aecp.cc:702 aegis/aed.cc:626
+#: libaegis/arglex/change.cc:226 libaegis/arglex/change.cc:414
 msgid "change $number out of range"
 msgstr "cambie $number fuera de la gama, l debe ser un nmero positivo pequeo"
 
@@ -2662,7 +2662,7 @@ msgstr "cambie $number fuera de la gama, l debe ser un nmero positivo pequeo"
 #
 #       $Number         The offending change number.
 #
-#: aegis/aeclone.cc:340 aegis/aenc.cc:415
+#: aegis/aenc.cc:414
 msgid "change $number used"
 msgstr ""
 "el nmero de cambio $number se ha utilizado ya, elige por favor otro; o no "
@@ -2672,7 +2672,7 @@ msgstr ""
 # This message is issued when aedist --receive cancells a change because
 # the change is alreday present in the repository.  No action required.
 #
-#: aedist/receive.cc:816 aedist/receive.cc:2494 aepatch/receive.cc:1237
+#: aedist/receive.cc:840 aedist/receive.cc:2544 aepatch/receive.cc:1234
 msgid "change already present"
 msgstr ""
 "Este cambio ha estado cancelado porque el sistema del cambio est ya presente "
@@ -2729,7 +2729,7 @@ msgstr "la propiedad cambi de usuario \"$original\" al usuario \"$target\""
 #
 # This message is issued when an aeclean command completes successfully.
 #
-#: aegis/aeclean.cc:786
+#: aegis/aeclean.cc:772
 msgid "clean complete"
 msgstr "limpie terminado"
 
@@ -2738,7 +2738,7 @@ msgstr "limpie terminado"
 #
 #       $ORiginal       The login the original change.  (Optional)
 #
-#: aegis/aeclone.cc:883
+#: aegis/aeclone.cc:830
 msgid "clone complete"
 msgstr "la copia del cambio $original termin"
 
@@ -2747,7 +2747,7 @@ msgstr "la copia del cambio $original termin"
 #
 #       $File_Name      The name of the offending file.
 #
-#: libaegis/input/file.cc:48 libaegis/output/file.cc:49
+#: libaegis/input/file.cc:49 libaegis/output/file.cc:50
 msgid "close $filename: $errno"
 msgstr "cierre \"$filename\": $errno"
 
@@ -2760,7 +2760,7 @@ msgstr "cierre \"$filename\": $errno"
 #       $File_Name1     The name of the source file.
 #       $File_Name2     The name of the destination file.
 #
-#: libaegis/file.cc:156
+#: libaegis/file.cc:155
 msgid "cmp $filename1 $filename2: $errno"
 msgstr "cmp \"$filename1\" \"$filename2\": $errno"
 
@@ -2779,7 +2779,7 @@ msgstr "coloree el componente $number fuera de la gama, l debe ser 0 a 255"
 #       $Command        The offending command.
 #       $Number         The exit status of the child.
 #
-#: libaegis/os/execute.cc:77
+#: libaegis/os/execute.cc:78
 msgid "command \"$command\" exit status $number"
 msgstr "comando \"$command\" estado de salida $number"
 
@@ -2818,7 +2818,7 @@ msgstr "comando \"$command\" terminado cerca $signal (base descargada)"
 #
 # This error message is issued when the command line is too short.
 #
-#: libaegis/help.cc:294
+#: libaegis/help.cc:293
 msgid "command line too short"
 msgstr "lnea de comando demasiado corta"
 
@@ -2838,7 +2838,7 @@ msgstr "compression algorithm \"$name\" unknown"
 # This message is inserted into the top of the project config file
 # automatically created by aeimport.
 #
-#: aeimport/config_file.cc:100
+#: aeimport/config_file.cc:95
 msgid "configuration file hint"
 msgstr ""
 "Este archivo necesitar ser modificado para requisitos particulares para este "
@@ -2857,8 +2857,8 @@ msgstr ""
 #
 #       $Name           The offending encoding name.
 #
-#: aedist/open.cc:84 aepatch/slurp.cc:221 libaegis/output/conten_encod.cc:64
-#: test_cpio/main.cc:110
+#: aedist/open.cc:120 aepatch/slurp.cc:222 libaegis/output/conten_encod.cc:68
+#: test_cpio/main.cc:111
 msgid "content transfer encoding $name unknown"
 msgstr "desconocido de codificacin de la transferencia contenta \"$name\""
 
@@ -2866,7 +2866,7 @@ msgstr "desconocido de codificacin de la transferencia contenta \"$name\""
 # This progress message is issued for aecp file when aecp completes
 # successfully.
 #
-#: aegis/aecp.cc:490 aegis/aecp.cc:1816
+#: aegis/aecp.cc:490 aegis/aecp.cc:1821
 msgid "copied $filename"
 msgstr "el archivo \"$filename\" copi"
 
@@ -2874,7 +2874,7 @@ msgstr "el archivo \"$filename\" copi"
 # This progress message is issued when aenrls creates a copy of the
 # baseline in the new project.
 #
-#: aegis/aenrls.cc:851
+#: aegis/aenrls.cc:849
 msgid "copy baseline"
 msgstr "lnea de fondo de copiado"
 
@@ -2882,7 +2882,7 @@ msgstr "lnea de fondo de copiado"
 # This progress message is issued when aeib creates a copy of
 # the baseline to construct the integration directory.
 #
-#: aegis/aeib.cc:1190
+#: aegis/aeib.cc:1188
 msgid "copy baseline to integration directory"
 msgstr "lnea de fondo de copiado al directorio de la integracin"
 
@@ -2890,7 +2890,7 @@ msgstr "lnea de fondo de copiado al directorio de la integracin"
 # This progress message is issued when copying the change source files
 # during an aechown command.
 #
-#: aegis/aechown.cc:316 aegis/aeclone.cc:476
+#: aegis/aechown.cc:316 aegis/aeclone.cc:366
 msgid "copy change source files"
 msgstr "archivos de fuente de copiado del cambio"
 
@@ -2901,7 +2901,7 @@ msgstr "archivos de fuente de copiado del cambio"
 #       $Number         The number of files copied.
 #                       (Optional)
 #
-#: aegis/aecp.cc:1860
+#: aegis/aecp.cc:1865
 msgid "copy file complete"
 msgstr "${plural $number copiado $number archiva el archivo }"
 
@@ -2921,7 +2921,7 @@ msgstr "archivo \"$filename\" que es modificado no ms de largo"
 # This progress message is issued by aeimport when it starts to copy the
 # history fierls from the old repository into the project history tree.
 #
-#: aeimport/import.cc:526
+#: aeimport/import.cc:508
 msgid "copy history files"
 msgstr ""
 "Archivos de historia de copiado del depsito externo en rbol de la historia "
@@ -2935,7 +2935,7 @@ msgstr ""
 #       $File_Name1     The name of the source file.
 #       $File_Name2     The name of the destination file.
 #
-#: libaegis/file.cc:80
+#: libaegis/file.cc:79
 msgid "cp $filename1 $filename2: $errno"
 msgstr "cp \"$filename1\" \"$filename2\": $errno"
 
@@ -2953,7 +2953,7 @@ msgstr "cree \"$filename\": $errno"
 # This progress message is issued when Aegis creates the symbolic links
 # from the development directory which point to the baseline.
 #
-#: libaegis/change/build/symlinks.cc:1062
+#: libaegis/change/build/symlinks.cc:1061
 #, fuzzy
 msgid "creating symbolic links to baseline"
 msgstr ""
@@ -2967,7 +2967,7 @@ msgstr ""
 #
 #       $Number         The change number of the current integration.
 #
-#: aegis/aeib.cc:933
+#: aegis/aeib.cc:931
 msgid "currently integrating $number"
 msgstr ""
 "el cambio $number es la integracin actualmente activa, slo una integracin se "
@@ -2988,8 +2988,7 @@ msgstr "la secuencia \"$name\" no parece una fecha"
 # which is in the future.  Unlike times in the past, the answer could
 # change at a later date.  This is Damon Poole's "time safe" property.
 #
-#: aedist/send.cc:827 aegis/aecp.cc:1007
-#: libaegis/change/identifi_sub/set_change.cc:71
+#: aegis/aecp.cc:1007 libaegis/change/identifi_sub/set_change.cc:104
 msgid "date in the future"
 msgstr ""
 "Advertencia: La fecha del delta especificada es en el futuro. Este mismo "
@@ -3018,8 +3017,7 @@ msgstr ""
 #
 #       $Number         The offending delta number.
 #
-#: aedist/send.cc:528 aegis/aecp.cc:649
-#: libaegis/change/identifi_sub/cmd_lin_par.cc:83
+#: aegis/aecp.cc:649 libaegis/change/identifi_sub/cmd_lin_par.cc:83
 msgid "delta $number out of range"
 msgstr "delta $number fuera de la gama, debe ser un nmero positivo pequeo"
 
@@ -3054,7 +3052,7 @@ msgstr "el usuario \"$user\" ha comenzado el desarrollo"
 #
 # This progress message is issued when aedbu completes successfully.
 #
-#: aegis/aedbu.cc:335
+#: aegis/aedbu.cc:330
 msgid "develop begin undo complete"
 msgstr "no ms de largo siendo convertido"
 
@@ -3070,7 +3068,7 @@ msgstr "error $number encontrado, este cambio permanece en '$state' el estado"
 #
 # This progress message is issued when aedeu completes successfully.
 #
-#: aegis/aedeu.cc:337
+#: aegis/aedeu.cc:339
 msgid "develop end undo complete"
 msgstr "desarrollo reasumido"
 
@@ -3078,7 +3076,7 @@ msgstr "desarrollo reasumido"
 # This error message is issued when a developer attempts to integrate her
 # own change, and the project is configured to disallow this.
 #
-#: aegis/aeib.cc:913
+#: aegis/aeib.cc:911
 msgid "developer may not integrate"
 msgstr "el revelador de un cambio puede tambin no integrarlo"
 
@@ -3119,8 +3117,8 @@ msgstr "desarrollo terminado"
 #       $File_Name      The absolute path of the generated development
 #                       directory.
 #
-#: aegis/aechown.cc:289 aegis/aeclone.cc:433 aegis/aedb.cc:274
-#: libaegis/project/new_branch.cc:126
+#: aegis/aechown.cc:289 aegis/aeclone.cc:319 aegis/aedb.cc:274
+#: libaegis/project/new_branch.cc:124
 msgid "development directory \"$filename\""
 msgstr "directorio del desarrollo \"$filename\""
 
@@ -3131,7 +3129,7 @@ msgstr "directorio del desarrollo \"$filename\""
 #       $Number         The number of errors found.
 #                       (Optional)
 #
-#: aegis/aed.cc:377 aegis/aed.cc:1020
+#: aegis/aed.cc:377 aegis/aed.cc:1018
 msgid "diff fail"
 msgstr "error $number encontrados, ningunos archivos eran differenced"
 
@@ -3140,7 +3138,7 @@ msgstr "error $number encontrados, ningunos archivos eran differenced"
 # differenced.  Can occur in both the 'being developed' and 'being
 # integrated' states.
 #
-#: aegis/aede.cc:558 aegis/aeip.cc:715
+#: aegis/aede.cc:558 aegis/aeip.cc:714
 msgid "diff required"
 msgstr ""
 "este cambio debe terminar con xito una 'aegis -Diff' antes de que pueda "
@@ -3149,7 +3147,7 @@ msgstr ""
 #
 # This progress message is issued when the aed command completes successfully.
 #
-#: aegis/aed.cc:2000
+#: aegis/aed.cc:1984
 msgid "difference complete"
 msgstr "diferencia completa"
 
@@ -3170,10 +3168,10 @@ msgstr "el directorio debe ser relativo (no debe comenzar con /)"
 #       $Number         The number of files found in the directory
 #                       (Optional)
 #
-#: aegis/aecp.cc:1077 aegis/aecp.cc:1221 aegis/aecpu.cc:373 aegis/aemt.cc:396
-#: aegis/aemtu.cc:358 aegis/aemvu.cc:335 aegis/aenf.cc:602 aegis/aenfu.cc:366
-#: aegis/aentu.cc:384 aegis/aerm.cc:429 aegis/aermu.cc:399 aegis/aet.cc:872
-#: aegis/aet.cc:1738
+#: aegis/aecp.cc:1077 aegis/aecp.cc:1221 aegis/aecpu.cc:373 aegis/aemt.cc:398
+#: aegis/aemtu.cc:358 aegis/aemvu.cc:335 aegis/aenf.cc:603 aegis/aenfu.cc:367
+#: aegis/aentu.cc:340 aegis/aerm.cc:430 aegis/aermu.cc:375 aegis/aet.cc:872
+#: aegis/aet.cc:1739
 msgid "directory $filename contains no relevant files"
 msgstr ""
 "el directorio \"$filename\" contiene $number el archivo probable de los "
@@ -3184,7 +3182,7 @@ msgstr ""
 # This progress message is issued when aeipass is deleting the
 # development directory and the old baseline directory.
 #
-#: aegis/aeip.cc:2289
+#: aegis/aeip.cc:2286
 msgid "discard old directories"
 msgstr "desecho de viejos directorios"
 
@@ -3200,7 +3198,7 @@ msgstr "divisin por cero"
 # options are used with the new modern better improved preferred -version
 # option.
 #
-#: aegis/aenpr.cc:371 aegis/aenrls.cc:324
+#: aegis/aenpr.cc:369 aegis/aenrls.cc:322
 msgid "don't mix old and new version options"
 msgstr ""
 "les -MAJor y -MINor comandante opciones de menor importancia son "
@@ -3212,9 +3210,9 @@ msgstr ""
 #
 #       $Name           The name of the offending option.
 #
-#: libaegis/change/develop_direct/set.cc:62
-#: libaegis/change/integra_direct/set.cc:56 libaegis/change/top_path/set.cc:69
-#: libaegis/help.cc:343 libaegis/project/home_path/set.cc:53
+#: libaegis/change/develop_direct/set.cc:61
+#: libaegis/change/integra_direct/set.cc:56 libaegis/change/top_path/set.cc:66
+#: libaegis/help.cc:342 libaegis/project/home_path/set.cc:53
 msgid "duplicate $name option"
 msgstr "opcin $name duplicada, usted puede dar solamente uno"
 
@@ -3269,7 +3267,7 @@ msgstr "de la variable de entorno \"$name\" no fijado"
 #
 #       $File_Name      The name of the offending file.
 #
-#: aeget/get/command.cc:44 libaegis/os/execute_retc.cc:226
+#: aeget/get/command.cc:44 libaegis/os/execute_retc.cc:227
 #: libaegis/output/pager.cc:126
 msgid "exec \"$filename\": $errno"
 msgstr "exec \"$filename\": $errno"
@@ -3380,7 +3378,7 @@ msgstr "el campo \"$name\" redefini"
 #
 #       $File_Name      The name of the offending file.
 #
-#: libaegis/change/file/name_check.cc:804
+#: libaegis/change/file/name_check.cc:769
 msgid "file \"$filename\" bombs filters"
 msgstr ""
 "el archivo \"$filename\" no es aceptable a los filtros del patrn del nombre "
@@ -3392,7 +3390,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aeclean.cc:582
+#: aegis/aeclean.cc:567
 msgid "file \"$filename\" does not exist"
 msgstr ""
 "el archivo \"$filename\" no existe, pero es un archivo de fuente del cambio"
@@ -3403,7 +3401,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: libaegis/change/file/name_check.cc:716
+#: libaegis/change/file/name_check.cc:695
 msgid "file \"$filename\" is log file"
 msgstr ""
 "archivo \"$filename\" nombre del archivo del registro de los duplicados"
@@ -3430,7 +3428,7 @@ msgstr ""
 #       $File_Name      The name of the offending file.
 #       $PArt           The directory part in question.
 #
-#: libaegis/change/file/name_check.cc:813
+#: libaegis/change/file/name_check.cc:777
 msgid "file \"$filename\" part \"$part\" bombs filters"
 msgstr ""
 "el archivo \"$filename\" elemento de la trayectoria \"$part\" no es "
@@ -3444,7 +3442,7 @@ msgstr ""
 #       $File_Name      The name of the offending file.
 #       $PArt           The directory part in question.
 #
-#: libaegis/change/file/name_check.cc:757
+#: libaegis/change/file/name_check.cc:730
 msgid "file \"$filename\" part \"$part\" contains illegal characters"
 msgstr ""
 "el archivo \"$filename\" elemento de la trayectoria \"$part\" contiene "
@@ -3457,7 +3455,7 @@ msgstr ""
 #       $File_Name      The name of the offending file.
 #       $PArt           The directory part in question.
 #
-#: libaegis/change/file/name_check.cc:789
+#: libaegis/change/file/name_check.cc:757
 msgid "file \"$filename\" part \"$part\" contains shell special characters"
 msgstr ""
 "el archivo \"$filename\" elemento de la trayectoria \"$part\" contiene "
@@ -3470,7 +3468,7 @@ msgstr ""
 #       $File_Name      The name of the offending file.
 #       $PArt           The directory part in question.
 #
-#: libaegis/change/file/name_check.cc:725
+#: libaegis/change/file/name_check.cc:703
 msgid "file \"$filename\" part \"$part\" is log file"
 msgstr ""
 "el archivo \"$filename\" elemento de la trayectoria \"$part\" duplica nombre "
@@ -3484,7 +3482,7 @@ msgstr ""
 #       $PArt           The directory part in question.
 #       $SUGgest        Suggested alternative.
 #
-#: libaegis/change/file/name_check.cc:623
+#: libaegis/change/file/name_check.cc:615
 msgid "file \"$filename\" part \"$part\" not suitable for DOS"
 msgstr ""
 "archive \"$filename\" el elemento de la trayectoria \"$part\" no conveniente "
@@ -3497,7 +3495,7 @@ msgstr ""
 #       $File_Name      The name of the offending file.
 #       $PArt           The directory part in question.
 #
-#: libaegis/change/file/name_check.cc:652
+#: libaegis/change/file/name_check.cc:642
 msgid "file \"$filename\" part \"$part\" not suitable for Windows"
 msgstr ""
 "archive \"$filename\" el elemento de la trayectoria \"$part\" no conveniente "
@@ -3513,7 +3511,7 @@ msgstr ""
 #                       (Optional)
 #       $SUGgest        Suggested abbreviated filename (optional).
 #
-#: libaegis/change/file/name_check.cc:696
+#: libaegis/change/file/name_check.cc:679
 msgid ""
 "file \"$filename\" part \"$part\" too long, suggest \"$suggest\" instead"
 msgstr ""
@@ -3529,7 +3527,7 @@ msgstr ""
 #                       (Optional)
 #       $SUGgest        Suggested abbreviated filename (optional).
 #
-#: libaegis/change/file/name_check.cc:686
+#: libaegis/change/file/name_check.cc:670
 msgid "file \"$filename\" too long, suggest \"$suggest\" instead"
 msgstr ""
 "archive \"$filename\" demasiado de largo (cerca $number), sugiera \"$suggest"
@@ -3542,8 +3540,8 @@ msgstr ""
 #       $File_Name      The name of the offending file.
 #       $File_Name2     The name of the conflicting file.  (Optional)
 #
-#: aegis/aemv.cc:188 aegis/aemv.cc:206 aegis/aenf.cc:702 aegis/aenf.cc:718
-#: aegis/aent.cc:546 aegis/aent.cc:565
+#: aegis/aemv.cc:188 aegis/aemv.cc:206 aegis/aenf.cc:703 aegis/aenf.cc:719
+#: aegis/aent.cc:521 aegis/aent.cc:540
 msgid "file $filename directory name conflict"
 msgstr ""
 "el archivo \"$filename\" es ilegal, porque dara lugar a un conflicto del "
@@ -3555,8 +3553,8 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aemt.cc:435 aegis/aemv.cc:114 aegis/aemv.cc:221 aegis/aenf.cc:741
-#: aegis/aent.cc:463 aegis/aerm.cc:517
+#: aegis/aemt.cc:437 aegis/aemv.cc:114 aegis/aemv.cc:221 aegis/aenf.cc:742
+#: aegis/aent.cc:433 aegis/aerm.cc:518
 msgid "file $filename dup"
 msgstr "archivo \"$filename\" ya en cambio"
 
@@ -3566,9 +3564,9 @@ msgstr "archivo \"$filename\" ya en cambio"
 #
 #       $File_Name      The name of the offending file.
 #
-#: libaegis/change/file/name_check.cc:573
-#: libaegis/change/file/name_check.cc:589
-#: libaegis/change/file/name_check.cc:747
+#: libaegis/change/file/name_check.cc:570
+#: libaegis/change/file/name_check.cc:586
+#: libaegis/change/file/name_check.cc:721
 msgid "file name \"$filename\" contains illegal characters"
 msgstr "el nombre del archivo \"$filename\" contiene caracteres ilegales"
 
@@ -3578,7 +3576,7 @@ msgstr "el nombre del archivo \"$filename\" contiene caracteres ilegales"
 #
 #       $File_Name      The name of the offending file.
 #
-#: libaegis/change/file/name_check.cc:779
+#: libaegis/change/file/name_check.cc:748
 msgid "file name \"$filename\" contains shell special characters"
 msgstr ""
 "el nombre del archivo \"$filename\" contiene caracteres especiales de la "
@@ -3591,7 +3589,7 @@ msgstr ""
 #       $File_Name      The name of the offending file.
 #       $SUGgest        Suggested alternative file name.
 #
-#: libaegis/change/file/name_check.cc:613
+#: libaegis/change/file/name_check.cc:606
 msgid "file name \"$filename\" not suitable for DOS"
 msgstr ""
 "el nombre del archivo \"$filename\" no conveniente para el DOS, sugiere "
@@ -3603,7 +3601,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: libaegis/change/file/name_check.cc:642
+#: libaegis/change/file/name_check.cc:632
 msgid "file name \"$filename\" not suitable for Windows"
 msgstr "nombre del archivo \"$filename\" no conveniente para Windows"
 
@@ -3649,7 +3647,7 @@ msgstr ""
 # This progress message is issued when aeimport starts going through
 # the history information looking for change sets.
 #
-#: aeimport/import.cc:334
+#: aeimport/import.cc:317
 msgid "find change sets"
 msgstr ""
 "Buscar racimos de cambios a los archivos para interpolar el cambio fija..."
@@ -3708,7 +3706,7 @@ msgstr "para $name_list el architecture"
 #       $Number         The number of unknown architecture(s).
 #                       (Optional)
 #
-#: libaegis/change/architecture/check.cc:93
+#: libaegis/change/architecture/check.cc:92
 msgid "found unlisted architectures"
 msgstr ""
 "encontr $number architecture sin apuntar, corrigen las cualidades del cambio "
@@ -3755,7 +3753,7 @@ msgstr "desconocido $number del gid"
 #
 # This fatal error message is issued when a lock is not available.
 #
-#: libaegis/gonzo.cc:1052
+#: libaegis/gonzo.cc:1051
 msgid "global state lock not available"
 msgstr "cerradura global del estado no disponible"
 
@@ -3788,7 +3786,7 @@ msgstr "el grupo \"$name\" es demasiado privilegiado"
 #       $ERRNO          Overridden to contain the error string from zlib
 #                       (but sometimes not, because the real errno has it)
 #
-#: libaegis/input/bunzip2.cc:38 libaegis/input/gunzip.cc:57
+#: libaegis/input/bunzip2.cc:38 libaegis/input/gunzip.cc:58
 msgid "gunzip $filename: $errno"
 msgstr "mientras que descomprime la entrada del \"$filename\" archive: $errno"
 
@@ -3809,7 +3807,7 @@ msgstr "mientras que comprime la salida para \"$filename\" archive: $errno"
 # there are no files which are candidates of the options specified, or
 # the project may have no tests at all.
 #
-#: aegis/aet.cc:1124 aegis/aet.cc:1826
+#: aegis/aet.cc:1124 aegis/aet.cc:1827
 msgid "has no tests"
 msgstr ""
 "este cambio requiere pruebas antes de que este comando pueda ser utilizado"
@@ -3832,7 +3830,7 @@ msgstr "adding the first version to the history of the \"$filename\" file"
 #
 #       $name           The offending format name.
 #
-#: aeimport/format/find.cc:58
+#: aeimport/format/find.cc:111
 msgid "history format \"$name\" unknown"
 msgstr "formato \"$name\" desconocido de la historia"
 
@@ -3844,7 +3842,7 @@ msgstr "formato \"$name\" desconocido de la historia"
 # $File_Name    The name of the source file.
 # $Edit         The version to be extracted (optional)
 #
-#: libaegis/change/history/get_command.cc:103
+#: libaegis/change/history/get_command.cc:104
 #, fuzzy
 msgid "history get $filename"
 msgstr "historical version $edit of the \"$filename\" file being recreated"
@@ -3864,7 +3862,7 @@ msgstr "history of the \"$filename\" file head revision being labeled"
 #
 # This fatal error message is issued when a lock is not available.
 #
-#: libaegis/project.cc:635
+#: libaegis/project.cc:651
 msgid "history lock not available"
 msgstr "cerradura de la historia no disponible"
 
@@ -3898,7 +3896,7 @@ msgstr ""
 #
 #       $Name           The offending character, as a C octal escape sequence.
 #
-#: libaegis/input/crlf.cc:125
+#: libaegis/input/crlf.cc:127
 msgid "illegal '$name' character"
 msgstr "\"$name\" carcter ilegal"
 
@@ -4187,7 +4185,7 @@ msgstr "substraccin ilegal ($name1 - $name2)"
 #
 # This progress message is issued when aeimport completed successfully.
 #
-#: aeimport/reconstruct.cc:188
+#: aeimport/reconstruct.cc:173
 msgid "import complete"
 msgstr "la importacin termin con xito"
 
@@ -4219,7 +4217,7 @@ msgstr "nombre de la informacin de la versin \"$name\" ambiguo ($name_list)"
 # You must not name files, and thus you must difference all files in the
 # change.
 #
-#: aegis/aed.cc:937
+#: aegis/aed.cc:935
 msgid "int must diff all"
 msgstr ""
 "cuando differencing un cambio en 'being integrated' estado usted no puede "
@@ -4283,7 +4281,7 @@ msgstr ""
 #
 # This progress message is issued when aeib complete successfully.
 #
-#: aegis/aeib.cc:1346
+#: aegis/aeib.cc:1344
 msgid "integrate begin complete"
 msgstr "la integracin ha comenzado"
 
@@ -4291,21 +4289,21 @@ msgstr "la integracin ha comenzado"
 # This verbose message is issued when integrate begin undo completes
 # successfully.
 #
-#: aegis/aeibu.cc:279
+#: aegis/aeibu.cc:278
 msgid "integrate begin undo complete"
 msgstr "integre comienzan deshacen completo, cambio vuelto '$state' al estado"
 
 #
 # This progress message is issued when aeifail completes successfully.
 #
-#: aegis/aeif.cc:517
+#: aegis/aeif.cc:515
 msgid "integrate fail complete"
 msgstr "integracin fallada, vuelta al revelador"
 
 #
 # This progress message is issued when aeipass completes successfully.
 #
-#: aegis/aeip.cc:2309
+#: aegis/aeip.cc:2306
 msgid "integrate pass complete"
 msgstr "integre el paso"
 
@@ -4315,7 +4313,7 @@ msgstr "integre el paso"
 #
 #       $Number         Number of fatal errors found.
 #
-#: aegis/aeip.cc:1354
+#: aegis/aeip.cc:1353
 msgid "integrate pass fail"
 msgstr "error $number encontrado, este cambio permanece en '$state' el estado"
 
@@ -4347,8 +4345,8 @@ msgstr "interrumpido cerca $signal"
 #
 # This message is issued when a function is called with incorrect arguments.
 #
-#: libaegis/aer/expr/func.cc:77 libaegis/sub/change/number.cc:365
-#: libaegis/sub/change/number.cc:386
+#: libaegis/aer/expr/func.cc:77 libaegis/sub/change/number.cc:401
+#: libaegis/sub/change/number.cc:422
 msgid "invalid function arguments"
 msgstr ""
 "esta llamada de la funcin tiene el nmero incorrecto o el tipo de discusiones"
@@ -4369,7 +4367,7 @@ msgstr ""
 # Some UNIX will allow to delete an active directory, and some will
 # not, so it is an error.
 #
-#: aegis/aeip.cc:1428
+#: aegis/aeip.cc:1427
 msgid "leave baseline"
 msgstr "deje por favor el directorio de la lnea de fondo"
 
@@ -4379,7 +4377,7 @@ msgstr "deje por favor el directorio de la lnea de fondo"
 # Some UNIX will allow to delete an active directory, and some will
 # not, so it is an error.
 #
-#: aegis/aeip.cc:1424
+#: aegis/aeip.cc:1423
 msgid "leave dev dir"
 msgstr "deje por favor el directorio del desarrollo"
 
@@ -4389,7 +4387,7 @@ msgstr "deje por favor el directorio del desarrollo"
 # Some UNIX will allow to delete an active directory, and some will
 # not, so it is an error.
 #
-#: aegis/aeibu.cc:243 aegis/aeif.cc:118 aegis/aeip.cc:1426
+#: aegis/aeibu.cc:242 aegis/aeif.cc:116 aegis/aeip.cc:1425
 msgid "leave int dir"
 msgstr "deje por favor el directorio de la integracin"
 
@@ -4397,7 +4395,7 @@ msgstr "deje por favor el directorio de la integracin"
 # This progress message is issued when aeib creates a virtual copy of
 # the baseline to construct the integration directory.
 #
-#: aegis/aeib.cc:1180
+#: aegis/aeib.cc:1178
 msgid "link baseline to integration directory"
 msgstr "ligar la lnea de fondo al directorio de la integracin"
 
@@ -4407,7 +4405,7 @@ msgstr "ligar la lnea de fondo al directorio de la integracin"
 #       $File_Name1     The name of the source file.
 #       $File_Name1     The name of the destination file.
 #
-#: libaegis/change/build/symlinks.cc:208 libaegis/os/link.cc:42
+#: libaegis/change/build/symlinks.cc:207 libaegis/os/link.cc:42
 msgid "link(\"$filename1\", \"$filename2\"): $errno"
 msgstr "link(\"$filename1\", \"$filename2\"): $errno"
 
@@ -4433,7 +4431,7 @@ msgstr "el valor de la lista requiri (fue dado $name)"
 #
 # This fatal error message is issued when a lock is not available.
 #
-#: libaegis/change/cstate/lock_prepare.cc:39
+#: libaegis/change/cstate/lock_prepare.cc:37
 #: libaegis/project/lock/prepare.cc:37 libaegis/user/ustate_lock.cc:55
 msgid "lock not available"
 msgstr "trabe no disponible"
@@ -4476,7 +4474,7 @@ msgstr "lstat $filename: $errno"
 #
 # $filename     The name of the offending file.
 #
-#: aegis/aemt.cc:468
+#: aegis/aemt.cc:470
 msgid "make $filename transparent, fail, too deep"
 msgstr ""
 "no es posible hacer $filename transparente porque no est presente en el "
@@ -4489,7 +4487,7 @@ msgstr ""
 #
 # $filename     The name of the offending file.
 #
-#: aegis/aemt.cc:527
+#: aegis/aemt.cc:529
 msgid "make $filename transparent, fail, too shallow"
 msgstr ""
 "no es posible hacer $filename transparente porque no est tambin presente en "
@@ -4501,7 +4499,7 @@ msgstr ""
 #
 # $filename     The name of the offending file.
 #
-#: aegis/aemt.cc:506
+#: aegis/aemt.cc:508
 msgid "make $filename transparent, fail, trunk"
 msgstr ""
 "no es posible hacer $filename transparente porque est en el tronco, usted "
@@ -4511,7 +4509,7 @@ msgstr ""
 # This error message is issued when aemt is invoked for a change which
 # is not in the 'being developed' state.
 #
-#: aegis/aemt.cc:289
+#: aegis/aemt.cc:290
 msgid "make transparent bad state"
 msgstr ""
 "este cambio est en '$state' el estado, l debe estar en 'being developed' "
@@ -4523,7 +4521,7 @@ msgstr ""
 #
 # $number       The number of files (optional).
 #
-#: aegis/aemt.cc:720
+#: aegis/aemt.cc:713
 msgid "make transparent complete"
 msgstr "la fabricacin $number de archiva transparente"
 
@@ -4590,7 +4588,7 @@ msgstr "no puede asignar a un miembro de la lista ($name1[$name2 ])"
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aerm.cc:496
+#: aegis/aerm.cc:497
 msgid "may not remove $filename"
 msgstr "el archivo \"$filename\" no puede ser quitado"
 
@@ -4601,7 +4599,7 @@ msgstr "el archivo \"$filename\" no puede ser quitado"
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aent.cc:529
+#: aegis/aent.cc:504
 msgid "may not test $filename"
 msgstr "el archivo \"$filename\" puede no ser una prueba"
 
@@ -4610,7 +4608,7 @@ msgstr "el archivo \"$filename\" puede no ser una prueba"
 #
 #       $Name           The name of the -Edit option.
 #
-#: libaegis/os/edit.cc:57 libaegis/os/edit/filenames.cc:57
+#: libaegis/os/edit.cc:63 libaegis/os/edit/filenames.cc:57
 msgid "may not use $name in the background"
 msgstr "no puede utilizar $name en el fondo"
 
@@ -4620,7 +4618,7 @@ msgstr "no puede utilizar $name en el fondo"
 #       $Number         The number of files merged.
 #                       (Optional)
 #
-#: aegis/aed.cc:1504
+#: aegis/aed.cc:1503
 msgid "merge complete"
 msgstr "file $number combinado, nueva 'aegis -Build' requiri"
 
@@ -4630,7 +4628,7 @@ msgstr "file $number combinado, nueva 'aegis -Build' requiri"
 #
 #       $Name           The offending command line argument.
 #
-#: libaegis/help.cc:300
+#: libaegis/help.cc:299
 msgid "misplaced \"$name\" option"
 msgstr "\"\" $name opcin colocada mal en la lnea de comando"
 
@@ -4640,7 +4638,7 @@ msgstr "\"\" $name opcin colocada mal en la lnea de comando"
 #
 #       $File_Name      The offending command line argument.
 #
-#: libaegis/help.cc:275
+#: libaegis/help.cc:274
 msgid "misplaced file name (\"$filename\")"
 msgstr "nombre del archivo colocado mal (\"$filename\") en lnea de comando"
 
@@ -4650,7 +4648,7 @@ msgstr "nombre del archivo colocado mal (\"$filename\") en lnea de comando"
 #
 #       $Number         The offending command line argument.
 #
-#: libaegis/help.cc:282
+#: libaegis/help.cc:281
 msgid "misplaced number ($number)"
 msgstr "nmero colocado mal ($number) en la lnea de comando"
 
@@ -4783,7 +4781,7 @@ msgstr "creado"
 #
 # This progress message is issued when aencu completes successfully.
 #
-#: aegis/aedbu.cc:337 aegis/aencu.cc:217
+#: aegis/aedbu.cc:332 aegis/aencu.cc:217
 msgid "new change undo complete"
 msgstr "quitado"
 
@@ -4799,7 +4797,7 @@ msgstr "el usuario \"$name\" ahora es revelador"
 #
 # This progress message is issued when aenf completes successfully
 #
-#: aegis/aenf.cc:1091
+#: aegis/aenf.cc:1093
 msgid "new file $filename completed"
 msgstr "el archivo \"$filename\" agreg"
 
@@ -4810,7 +4808,7 @@ msgstr "el archivo \"$filename\" agreg"
 #
 #       $File_Name      The name of the offending file.
 #
-#: libaegis/change/file/template.cc:232
+#: libaegis/change/file/template.cc:234
 msgid "new file $filename not created"
 msgstr "el archivo \"$filename\" no fue creado"
 
@@ -4819,7 +4817,7 @@ msgstr "el archivo \"$filename\" no fue creado"
 #
 #       $File_Name      The name of a removed file.
 #
-#: aegis/aenfu.cc:545
+#: aegis/aenfu.cc:546
 msgid "new file undo $filename complete"
 msgstr "el archivo nuevo \"$filename\" quit"
 
@@ -4832,7 +4830,7 @@ msgstr "el archivo nuevo \"$filename\" quit"
 #       $Number         Number of fatal errors found.
 #                       (Optional)
 #
-#: aegis/aenfu.cc:445
+#: aegis/aenfu.cc:446
 msgid "new file undo fail"
 msgstr ""
 "encontr $number error fatal, ningunos archivos fueron quitados del cambio"
@@ -4856,7 +4854,7 @@ msgstr "creado"
 #
 # This progress message is issued when aenrls completes successfully.
 #
-#: aegis/aenrls.cc:1029 aegis/aenrls.cc:1031
+#: aegis/aenrls.cc:1027 aegis/aenrls.cc:1029
 msgid "new release complete"
 msgstr "creado"
 
@@ -4872,7 +4870,7 @@ msgstr "el usuario \"$name\" ahora es un revisor"
 #
 # This progress message is issued when aent completes successfully.
 #
-#: aegis/aent.cc:796
+#: aegis/aent.cc:781
 msgid "new test $filename complete"
 msgstr "archivo \"$filename\" nueva prueba"
 
@@ -4885,7 +4883,7 @@ msgstr "archivo \"$filename\" nueva prueba"
 #       $Number         Number of fatal errors found.
 #                       (Optional)
 #
-#: aegis/aent.cc:595
+#: aegis/aent.cc:570
 msgid "new test failed"
 msgstr ""
 "encontr $number error fatal, ningunas nuevas pruebas fueron agregados al "
@@ -4896,7 +4894,7 @@ msgstr ""
 #
 #       $File_Name      The name of the test removed.
 #
-#: aegis/aentu.cc:563
+#: aegis/aentu.cc:529
 msgid "new test undo $filename complete"
 msgstr "el archivo \"$filename\" nueva prueba deshace"
 
@@ -4909,7 +4907,7 @@ msgstr "el archivo \"$filename\" nueva prueba deshace"
 #       $Number         Number of fatal errors found.
 #                       (Optional)
 #
-#: aegis/aentu.cc:463
+#: aegis/aentu.cc:425
 msgid "new test undo fail"
 msgstr ""
 "encontr $number error fatal, ningunas pruebas fueron quitados del cambio"
@@ -4939,8 +4937,8 @@ msgstr "usted no puede mover \"$filename\" el archivo encima de s mismo"
 #: aemakegen/target/debian/control.cc:232 aemakegen/target/factory.cc:72
 #: libaegis/aer/expr/name.cc:133 libaegis/introspector/enumeration.cc:84
 #: libaegis/introspector/structure.cc:72 libaegis/meta_context/sem.cc:231
-#: libaegis/meta_context/sem.cc:330 libaegis/sub/change/number.cc:344
-#: libaegis/sub/project.cc:98 libaegis/sub/user.cc:112
+#: libaegis/meta_context/sem.cc:330 libaegis/sub/change/number.cc:380
+#: libaegis/sub/project.cc:116 libaegis/sub/user.cc:112
 msgid "no \"$name\", guessing \"$guess\""
 msgstr ""
 "el nombre \"$name\" es indefinido, conjeturando que usted signific \"$guess"
@@ -4953,12 +4951,12 @@ msgstr ""
 #
 #       $File_Name      The offending file name.
 #
-#: aeannotate/annotate.cc:180 aediff/diff.cc:261 aediff/diff.cc:285
+#: aeannotate/annotate.cc:179 aediff/diff.cc:261 aediff/diff.cc:285
 #: aegis/aecp.cc:340 aegis/aecp.cc:1329 aegis/aecpu.cc:418 aegis/aed.cc:308
-#: aegis/aed.cc:341 aegis/aed.cc:1005 aegis/aefa.cc:127 aegis/aemt.cc:473
-#: aegis/aemtu.cc:405 aegis/aemv.cc:143 aegis/aemvu.cc:382 aegis/aenfu.cc:421
-#: aegis/aentu.cc:439 aegis/aerm.cc:542 aegis/aermu.cc:452 aegis/aet.cc:966
-#: aegis/aet.cc:1757 libaegis/change/identifi_sub/file_revisio.cc:108
+#: aegis/aed.cc:341 aegis/aed.cc:1003 aegis/aefa.cc:127 aegis/aemt.cc:475
+#: aegis/aemtu.cc:405 aegis/aemv.cc:143 aegis/aemvu.cc:382 aegis/aenfu.cc:422
+#: aegis/aentu.cc:401 aegis/aerm.cc:543 aegis/aermu.cc:434 aegis/aet.cc:966
+#: aegis/aet.cc:1758 libaegis/change/identifi_sub/file_revisio.cc:108
 #: libaegis/change/identifi_sub/filerevuuid.cc:88
 msgid "no $filename"
 msgstr "el archivo \"$filename\" es desconocido"
@@ -4970,7 +4968,7 @@ msgstr "el archivo \"$filename\" es desconocido"
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aed.cc:1245 aegis/aede.cc:628 aegis/aede.cc:748
+#: aegis/aed.cc:1243 aegis/aede.cc:628 aegis/aede.cc:748
 #: libaegis/change/file/promote.cc:148
 msgid "no $filename in baseline"
 msgstr "archivo \"$filename\" no ms de largo en lnea de fondo"
@@ -4985,9 +4983,9 @@ msgstr "archivo \"$filename\" no ms de largo en lnea de fondo"
 #                       the user may have meant.
 #
 #: aediff/diff.cc:255 aediff/diff.cc:279 aegis/aecp.cc:336 aegis/aecp.cc:1325
-#: aegis/aecpu.cc:415 aegis/aefa.cc:122 aegis/aemt.cc:449 aegis/aemtu.cc:402
-#: aegis/aemv.cc:133 aegis/aemvu.cc:379 aegis/aenfu.cc:412 aegis/aentu.cc:430
-#: aegis/aerm.cc:533 aegis/aermu.cc:443 aegis/aet.cc:957
+#: aegis/aecpu.cc:415 aegis/aefa.cc:122 aegis/aemt.cc:451 aegis/aemtu.cc:402
+#: aegis/aemv.cc:133 aegis/aemvu.cc:379 aegis/aenfu.cc:413 aegis/aentu.cc:391
+#: aegis/aerm.cc:534 aegis/aermu.cc:424 aegis/aet.cc:957
 #: libaegis/change/identifi_sub/file_revisio.cc:104
 msgid "no $filename, closest is $guess"
 msgstr ""
@@ -5060,9 +5058,9 @@ msgstr "no build is required for changes to this project"
 # This error message is issued when a command which requires an explicit
 # change number is not given one.
 #
-#: aegis/aechown.cc:178 aegis/aeclone.cc:230 aegis/aedb.cc:221
+#: aegis/aechown.cc:178 aegis/aedb.cc:221
 #: libaegis/change/identifi_sub/erro_no_chan.cc:28
-#: libaegis/user/default.cc:241
+#: libaegis/user/default.cc:240
 msgid "no change number"
 msgstr "usted debe dar el nmero de cambio explcitamente a este comando"
 
@@ -5070,7 +5068,7 @@ msgstr "usted debe dar el nmero de cambio explcitamente a este comando"
 # This fatal error message is issued when a user attempts to perform a
 # cross branch merge on a change in the "being integrated" state.
 #
-#: aegis/aed.cc:885
+#: aegis/aed.cc:883
 msgid "no cross branch int merge"
 msgstr ""
 "usted no puede realizar una fusin cruzada del rama en un cambio en '$state' "
@@ -5081,8 +5079,8 @@ msgstr ""
 #
 #       $Name           The offending delta name.
 #
-#: aegis/aecp.cc:1021 libaegis/change/history/delta_name/by.cc:90
-#: libaegis/change/history/delta_name/to_change.cc:90
+#: aegis/aecp.cc:1021 libaegis/change/history/delta_name/by.cc:89
+#: libaegis/change/history/delta_name/to_change.cc:89
 #: libaegis/project/delta2change.cc:57
 msgid "no delta $name"
 msgstr "nombre \"$name\" desconocido del delta"
@@ -5093,8 +5091,8 @@ msgstr "nombre \"$name\" desconocido del delta"
 #       $Name           The offending delta name.
 #       $Guess          The closest matching known delta name.
 #
-#: libaegis/change/history/delta_name/by.cc:77
-#: libaegis/change/history/delta_name/to_change.cc:77
+#: libaegis/change/history/delta_name/by.cc:76
+#: libaegis/change/history/delta_name/to_change.cc:76
 msgid "no delta $name, closest is $guess"
 msgstr ""
 "el nombre \"$name\" desconocido del delta, lo ms cerca posible est \"$guess\""
@@ -5104,7 +5102,7 @@ msgstr ""
 #
 #       $Number         The offending delta number.
 #
-#: libaegis/change/history/delta2change.cc:53
+#: libaegis/change/history/delta2change.cc:52
 msgid "no delta $number"
 msgstr "desconocido $number del delta"
 
@@ -5133,7 +5131,7 @@ msgstr ""
 # development directory of a change, but the change is in a state which
 # has no development directory.
 #
-#: libaegis/change/top_path/get.cc:51
+#: libaegis/change/top_path/get.cc:46
 msgid "no dev dir"
 msgstr ""
 "este cambio est en '$state' el estado, all no es ningn directorio del "
@@ -5144,7 +5142,7 @@ msgstr ""
 # This information message is issued when the aed command is run for a
 # change which is in a project configured not to use aed.
 #
-#: aegis/aed.cc:185 aegis/aed.cc:1527
+#: aegis/aed.cc:185 aegis/aed.cc:1526
 #, fuzzy
 msgid "no diff required"
 msgstr ""
@@ -5166,11 +5164,11 @@ msgstr "no puede nombrar directorios y utilizar la opcin $name"
 # This error message is issued when a command which requires file names
 # on the command line is not given any.
 #
-#: aeannotate/annotate.cc:761 aegis/aecp.cc:211 aegis/aecp.cc:802
+#: aeannotate/annotate.cc:757 aegis/aecp.cc:211 aegis/aecp.cc:802
 #: aegis/aecpu.cc:210 aegis/aecpu.cc:447 aegis/aefa.cc:216 aegis/aefa.cc:819
-#: aegis/aefa.cc:1085 aegis/aemt.cc:247 aegis/aemtu.cc:203 aegis/aemtu.cc:434
+#: aegis/aefa.cc:1085 aegis/aemt.cc:248 aegis/aemtu.cc:203 aegis/aemtu.cc:434
 #: aegis/aemvu.cc:192 aegis/aenf.cc:231 aegis/aenf.cc:402 aegis/aenfu.cc:216
-#: aegis/aentu.cc:232 aegis/aerm.cc:258 aegis/aermu.cc:249
+#: aegis/aentu.cc:206 aegis/aerm.cc:258 aegis/aermu.cc:243
 #: aesubunit/subunit.cc:206
 msgid "no file names"
 msgstr "no se especific ningunos nombres del archivo en la lnea de comando"
@@ -5190,7 +5188,7 @@ msgstr "no pueden los archivos conocidos y utilizar la opcin $name"
 # This error message is issued when an otherwise valid command is
 # used for a change which does not yet have any files attached to it.
 #
-#: aegis/aeb.cc:261 aegis/aed.cc:913 aegis/aede.cc:201
+#: aegis/aeb.cc:261 aegis/aed.cc:911 aegis/aede.cc:201
 msgid "no files"
 msgstr ""
 "este cambio no tiene ningn archivo, usted debe agregar alguno antes de que "
@@ -5251,7 +5249,7 @@ msgstr "no history file name specified"
 # This fatal error message is issued when aeimport finds no history
 # files in the directory tree specified on the command line.
 #
-#: aeimport/import.cc:312
+#: aeimport/import.cc:295
 msgid "no history files found"
 msgstr ""
 "ningunos archivos de historia encontraron debajo del directorio especificado"
@@ -5281,7 +5279,7 @@ msgstr "no input file name specified"
 # integration directory of a change, but the change is in a state which
 # has no integration directory.
 #
-#: libaegis/change/integra_direct/get.cc:58
+#: libaegis/change/integra_direct/get.cc:45
 msgid "no int dir"
 msgstr ""
 "este cambio est en '$state' el estado, all no es ningn directorio de la "
@@ -5292,7 +5290,7 @@ msgstr ""
 # change in the 'being integrated' state.  The integrator has no mandate
 # to fix things, and so a merge in this state is illegal.
 #
-#: aegis/aed.cc:897
+#: aegis/aed.cc:895
 msgid "no int merge"
 msgstr "un cambio en 'being intergated' estado no puede ser combinado"
 
@@ -5308,7 +5306,7 @@ msgstr "ningn nombre de la lista especific"
 # log file name of a change, but the change is in a state which
 # has no log file.
 #
-#: libaegis/change/logfile/get.cc:49
+#: libaegis/change/logfile/get.cc:47
 msgid "no log file"
 msgstr ""
 "este cambio est en '$state' el estado, all no es ningn fichero de diario"
@@ -5317,7 +5315,7 @@ msgstr ""
 # This error message is issued when the user gives a merge option to
 # aed, as well as the -anticipate option.
 #
-#: aegis/aed.cc:748
+#: aegis/aed.cc:746
 msgid "no merge anticipate"
 msgstr "usted no puede especificar una opcin de la fusin con opcin -anticipate"
 
@@ -5330,7 +5328,7 @@ msgstr "usted no puede especificar una opcin de la fusin con opcin -anticipate"
 #       $Number         Number of fatal errors found.
 #                       (Optional)
 #
-#: aegis/aenf.cc:226 aegis/aenf.cc:397 aegis/aenf.cc:677 aegis/aenf.cc:764
+#: aegis/aenf.cc:226 aegis/aenf.cc:397 aegis/aenf.cc:678 aegis/aenf.cc:765
 msgid "no new files"
 msgstr "encontr $number error fatal, ningunos archivos nuevos agregados"
 
@@ -5348,9 +5346,9 @@ msgstr "no output file name specified"
 # This error message is issued when a command which requires an explicit
 # project name is not given one.
 #
-#: aegis/aenbr.cc:203 aegis/aenc.cc:326 aegis/aenpa.cc:126 aegis/aenpr.cc:364
-#: aegis/aenrls.cc:319 aegis/aermpr.cc:126 aegis/aerpa.cc:129
-#: aeimport/import.cc:247 libaegis/user/default.cc:405
+#: aegis/aenbr.cc:203 aegis/aenc.cc:326 aegis/aenpa.cc:126 aegis/aenpr.cc:362
+#: aegis/aenrls.cc:317 aegis/aermpr.cc:126 aegis/aerpa.cc:129
+#: aeimport/import.cc:231 libaegis/user/default.cc:403
 msgid "no project name"
 msgstr "usted debe dar el nombre del proyecto explcitamente a este comando"
 
@@ -5422,7 +5420,7 @@ msgstr "ningunos nombres del usuario especificaron"
 #       $Name2          The name of a command line option.
 #       $Name3          The name of a command line option.
 #
-#: libaegis/help.cc:331
+#: libaegis/help.cc:330
 msgid "not $name1 and $name2 and $name3 together"
 msgstr ""
 "$name1 y $name2 y $name3 las opciones son mutuamente exclusiva, slo uno "
@@ -5435,7 +5433,7 @@ msgstr ""
 #       $Name1          The name of a command line option.
 #       $Name2          The name of a command line option.
 #
-#: libaegis/help.cc:317
+#: libaegis/help.cc:316
 msgid "not $name1 and $name2 together"
 msgstr ""
 "$name1 y $name2 las opciones es mutuamente la exclusiva, slo uno puede ser "
@@ -5474,7 +5472,7 @@ msgstr "el usuario \"$user\" no es un revisor"
 #: aegis/aechown.cc:217 aegis/aedb.cc:203 aegis/aedbu.cc:203 aegis/aedn.cc:158
 #: aegis/aena.cc:106 aegis/aenbr.cc:232 aegis/aenbru.cc:188
 #: aegis/aenbru.cc:226 aegis/aenc.cc:114 aegis/aencu.cc:190 aegis/aend.cc:106
-#: aegis/aeni.cc:106 aegis/aenpa.cc:144 aegis/aenrls.cc:362 aegis/aenrv.cc:106
+#: aegis/aeni.cc:106 aegis/aenpa.cc:144 aegis/aenrls.cc:360 aegis/aenrv.cc:106
 #: aegis/aepa.cc:111 aegis/aera.cc:106 aegis/aerd.cc:106 aegis/aeri.cc:106
 #: aegis/aermpr.cc:185 aegis/aerpa.cc:161 aegis/aerrv.cc:106
 #: aelock/lock.cc:103
@@ -5494,7 +5492,7 @@ msgstr "you must give an even number of files to this command"
 # This error message is issued when a command which requires integrator
 # privileges is run, and the user is not an integrator.
 #
-#: aegis/aeib.cc:904
+#: aegis/aeib.cc:902
 msgid "not an integrator"
 msgstr "el usuario \"$user\" no es un integrador"
 
@@ -5503,11 +5501,11 @@ msgstr "el usuario \"$user\" no es un integrador"
 # change which is in the being developed state, but the requesting user
 # is not the change's developer.
 #
-#: aegis/aeb.cc:259 aegis/aeclean.cc:450 aegis/aecp.cc:985 aegis/aecpu.cc:254
-#: aegis/aed.cc:177 aegis/aed.cc:826 aegis/aedbu.cc:201 aegis/aede.cc:199
-#: aegis/aemt.cc:293 aegis/aemtu.cc:247 aegis/aemv.cc:456 aegis/aemvu.cc:236
-#: aegis/aenf.cc:478 aegis/aenfu.cc:262 aegis/aent.cc:349 aegis/aentu.cc:278
-#: aegis/aerm.cc:321 aegis/aermu.cc:295 aegis/aet.cc:711
+#: aegis/aeb.cc:259 aegis/aeclean.cc:426 aegis/aecp.cc:985 aegis/aecpu.cc:254
+#: aegis/aed.cc:177 aegis/aed.cc:824 aegis/aedbu.cc:201 aegis/aede.cc:199
+#: aegis/aemt.cc:294 aegis/aemtu.cc:247 aegis/aemv.cc:456 aegis/aemvu.cc:236
+#: aegis/aenf.cc:478 aegis/aenfu.cc:262 aegis/aent.cc:319 aegis/aentu.cc:227
+#: aegis/aerm.cc:321 aegis/aermu.cc:264 aegis/aet.cc:711
 msgid "not developer"
 msgstr ""
 "el usuario \"$user\" no es el revelador, slo el usuario \"$developer\" puede "
@@ -5527,8 +5525,8 @@ msgstr "debe tener por lo menos un administrador siempre"
 # change which is in the 'being integrated' state, but the requesting user
 # is not the change's integrator.
 #
-#: aegis/aeb.cc:271 aegis/aed.cc:821 aegis/aeibu.cc:180 aegis/aeif.cc:136
-#: aegis/aeip.cc:489 aegis/aet.cc:735
+#: aegis/aeb.cc:271 aegis/aed.cc:819 aegis/aeibu.cc:180 aegis/aeif.cc:134
+#: aegis/aeip.cc:488 aegis/aet.cc:735
 msgid "not integrator"
 msgstr ""
 "el usuario \"$user\" no es el integrador, slo el usuario \"$integrator\" "
@@ -5550,19 +5548,19 @@ msgstr ""
 # This error message is issued when a substitution function is called
 # incorrectly.  See (+++) above.
 #
-#: libaegis/sub/architecture.cc:67 libaegis/sub/base_relativ.cc:70
-#: libaegis/sub/base_relativ.cc:93 libaegis/sub/change/active_direc.cc:42
+#: libaegis/sub/architecture.cc:67 libaegis/sub/base_relativ.cc:71
+#: libaegis/sub/base_relativ.cc:94 libaegis/sub/change/active_direc.cc:42
 #: libaegis/sub/change/attribute.cc:35 libaegis/sub/change/delta.cc:62
 #: libaegis/sub/change/develo_direc.cc:63
 #: libaegis/sub/change/develop_list.cc:36 libaegis/sub/change/developer.cc:60
 #: libaegis/sub/change/files.cc:61 libaegis/sub/change/integr_direc.cc:63
-#: libaegis/sub/change/integrator.cc:59 libaegis/sub/change/number.cc:417
-#: libaegis/sub/change/number.cc:463 libaegis/sub/change/reviewer.cc:59
+#: libaegis/sub/change/integrator.cc:59 libaegis/sub/change/number.cc:453
+#: libaegis/sub/change/number.cc:499 libaegis/sub/change/reviewer.cc:59
 #: libaegis/sub/change/reviewr_list.cc:36 libaegis/sub/change/state.cc:57
 #: libaegis/sub/change/version.cc:81 libaegis/sub/change/version.cc:93
 #: libaegis/sub/copyri_owner.cc:38 libaegis/sub/copyri_years.cc:65
 #: libaegis/sub/histo_direc.cc:62 libaegis/sub/history_path.cc:45
-#: libaegis/sub/history_path.cc:68 libaegis/sub/project.cc:133
+#: libaegis/sub/history_path.cc:68 libaegis/sub/project.cc:151
 #: libaegis/sub/project/adminis_list.cc:66 libaegis/sub/project/baseline.cc:61
 #: libaegis/sub/project/develop_list.cc:65
 #: libaegis/sub/project/integra_list.cc:65
@@ -5577,9 +5575,9 @@ msgstr "invlido en contexto actual"
 #
 #       $File_Name      The name of the offending file.
 #
-#: aesubunit/subunit.cc:71 libaegis/gif/open.cc:480 libaegis/input/file.cc:125
+#: aesubunit/subunit.cc:71 libaegis/gif/open.cc:480 libaegis/input/file.cc:130
 #: libaegis/lock.cc:578 libaegis/lock.cc:1198 libaegis/os/edit/string.cc:42
-#: libaegis/output/file.cc:192 libaegis/safe_freopen.cc:38
+#: libaegis/output/file.cc:193 libaegis/safe_freopen.cc:38
 msgid "open $filename: $errno"
 msgstr "brase \"$filename\": $errno"
 
@@ -5590,7 +5588,7 @@ msgstr "brase \"$filename\": $errno"
 #
 #       $File_Name      The name of the offending file.
 #
-#: libaegis/input/curl.cc:621
+#: libaegis/input/curl.cc:628
 #, fuzzy
 msgid "open $filename: no curl library"
 msgstr ""
@@ -5616,7 +5614,7 @@ msgstr "este cambio est en '$state' el estado"
 #
 #       $Number         Number of changes outstanding.  (Optional)
 #
-#: libaegis/project/active.cc:113
+#: libaegis/project/active.cc:112
 msgid "outstanding changes"
 msgstr ""
 "all son $number cambio excepcional $number de los cambios de; usted no puede "
@@ -5734,7 +5732,7 @@ msgstr "program \"$filename\" does not have a manual page"
 #
 #       $File_Name      The absolute path of the project home directory.
 #
-#: aegis/aenrls.cc:548 libaegis/project/verbose/directory.cc:32
+#: aegis/aenrls.cc:546 libaegis/project/verbose/directory.cc:32
 msgid "proj dir $filename"
 msgstr "directorio del proyecto \"$filename\""
 
@@ -5766,7 +5764,7 @@ msgstr "this project requires relevant tests before this command may be used"
 # This is the format of project messages (error, fatal and verbose).
 # Change messages also pass through this format indirectly.
 #
-#: libaegis/project.cc:977 libaegis/project.cc:1011 libaegis/project.cc:1045
+#: libaegis/project.cc:1030 libaegis/project.cc:1064 libaegis/project.cc:1098
 msgid "project \"$project\": $message"
 msgstr "proyecto \"$project\": $message"
 
@@ -5839,8 +5837,8 @@ msgstr "las cualidades cambiaron"
 #
 #: aefind/descend.cc:119 aegis/aeip.cc:271 aels/list.cc:163
 #: aesubunit/subunit.cc:90 libaegis/dir.cc:88 libaegis/dir_stack.cc:192
-#: libaegis/gif/open.cc:81 libaegis/input/curl.cc:515
-#: libaegis/input/file.cc:150 libaegis/input/stdin.cc:71
+#: libaegis/gif/open.cc:81 libaegis/input/curl.cc:522
+#: libaegis/input/file.cc:154 libaegis/input/stdin.cc:93
 #: libaegis/os/magic_file.cc:69
 msgid "read $filename: $errno"
 msgstr "ledo \"$filename\": $errno"
@@ -5861,7 +5859,7 @@ msgstr "ledo \"$filename\": error del formato"
 # history files, and reading each one to extract the history information
 # it will use to reconstruct the changes.
 #
-#: aeimport/import.cc:301
+#: aeimport/import.cc:284
 msgid "read history files"
 msgstr ""
 "archivos de historia de la lectura para aprender cuando cada archivo fue "
@@ -5881,7 +5879,7 @@ msgstr "readlink \"$filename\": $errno"
 # This progress message is issued when aeimport starts to checkout the
 # head revision of each history file to form the baseline of the project.
 #
-#: aeimport/reconstruct.cc:156
+#: aeimport/reconstruct.cc:145
 msgid "reconstruct baseline"
 msgstr ""
 "comprobacin fuera de las revisiones principales de archivos importados para "
@@ -5931,7 +5929,7 @@ msgstr "quitar el directorio del desarrollo"
 #
 #       $File_Name      The name of the file to be removed.
 #
-#: aegis/aerm.cc:643
+#: aegis/aerm.cc:644
 msgid "remove file $filename complete"
 msgstr "archivo \"$filename\" que es quitado"
 
@@ -5944,7 +5942,7 @@ msgstr "archivo \"$filename\" que es quitado"
 #       $Number         Number of fatal errors found.
 #                       (Optional)
 #
-#: aegis/aemt.cc:610 aegis/aerm.cc:576
+#: aegis/aemt.cc:603 aegis/aerm.cc:577
 msgid "remove file fail"
 msgstr ""
 "encontr $number error fatal, ningunos archivos fueron agregados al cambio"
@@ -5954,7 +5952,7 @@ msgstr ""
 #
 #       $File_Name      The name of the file to be removed.
 #
-#: aegis/aermu.cc:576
+#: aegis/aermu.cc:562
 msgid "remove file undo $filename complete"
 msgstr "archivo \"$filename\" que es quitado no ms de largo"
 
@@ -5967,7 +5965,7 @@ msgstr "archivo \"$filename\" que es quitado no ms de largo"
 #       $Number         Number of fatal errors found.
 #                       (Optional)
 #
-#: aegis/aermu.cc:478
+#: aegis/aermu.cc:460
 msgid "remove file undo fail"
 msgstr ""
 "encontr $number error fatal, ningunos archivos fueron quitados del cambio"
@@ -5976,7 +5974,7 @@ msgstr ""
 # This progress message is issued when removing the integration
 # directory during an aeibu command.
 #
-#: aegis/aeibu.cc:251
+#: aegis/aeibu.cc:250
 msgid "remove integration directory"
 msgstr "quitar el directorio de la integracin"
 
@@ -6033,7 +6031,7 @@ msgstr "el usuario \"$name\" es no ms largo un revisor"
 # This progress message is issued when Aegis removes the symbolic links
 # from the development directory which point to the baseline.
 #
-#: libaegis/change/build/symlinks.cc:1268
+#: libaegis/change/build/symlinks.cc:1267
 #, fuzzy
 msgid "removing symbolic links to baseline"
 msgstr ""
@@ -6073,7 +6071,7 @@ msgstr "informe abortado"
 # This error message is issued when a substitution function is called
 # incorrectly.  See (+++) above.
 #
-#: libaegis/sub/addpathsuffi.cc:37 libaegis/sub/change/number.cc:360
+#: libaegis/sub/addpathsuffi.cc:37 libaegis/sub/change/number.cc:396
 #: libaegis/sub/expr.cc:38
 msgid "requires at least one argument"
 msgstr "requiere por lo menos una discusin"
@@ -6082,14 +6080,14 @@ msgstr "requiere por lo menos una discusin"
 # This error message is issued when a substitution function is called
 # incorrectly.  See (+++) above.
 #
-#: libaegis/sub/base_relativ.cc:82 libaegis/sub/capitalize.cc:56
+#: libaegis/sub/base_relativ.cc:83 libaegis/sub/capitalize.cc:56
 #: libaegis/sub/change/attribute.cc:42 libaegis/sub/change/developer.cc:86
-#: libaegis/sub/change/integrator.cc:86 libaegis/sub/change/number.cc:378
+#: libaegis/sub/change/integrator.cc:86 libaegis/sub/change/number.cc:414
 #: libaegis/sub/change/reviewer.cc:86 libaegis/sub/dirname.cc:55
 #: libaegis/sub/dirname_rel.cc:55 libaegis/sub/downcase.cc:56
 #: libaegis/sub/getenv.cc:56 libaegis/sub/history_path.cc:57
 #: libaegis/sub/identifier.cc:57 libaegis/sub/length.cc:33
-#: libaegis/sub/namemax.cc:35 libaegis/sub/project.cc:153
+#: libaegis/sub/namemax.cc:35 libaegis/sub/project.cc:171
 #: libaegis/sub/project/adminis_list.cc:74
 #: libaegis/sub/project/develop_list.cc:73
 #: libaegis/sub/project/integra_list.cc:73
@@ -6112,7 +6110,7 @@ msgstr "requiere una o dos discusiones"
 # This error message is issued when a substitution function is called
 # incorrectly.  See (+++) above.
 #
-#: libaegis/sub/change/number.cc:384 libaegis/sub/substr.cc:33
+#: libaegis/sub/change/number.cc:420 libaegis/sub/substr.cc:33
 msgid "requires three arguments"
 msgstr "requiere tres discusiones"
 
@@ -6120,7 +6118,7 @@ msgstr "requiere tres discusiones"
 # This error message is issued when a substitution function is called
 # incorrectly.  See (+++) above.
 #
-#: libaegis/sub/change/number.cc:381 libaegis/sub/left.cc:33
+#: libaegis/sub/change/number.cc:417 libaegis/sub/left.cc:33
 #: libaegis/sub/right.cc:33 libaegis/sub/split.cc:33
 #: libaegis/sub/unsplit.cc:33 libaegis/sub/zero_pad.cc:36
 msgid "requires two arguments"
@@ -6130,7 +6128,7 @@ msgstr "requiere dos discusiones"
 # This error message is issued when a substitution function is called
 # incorrectly.  See (+++) above.
 #
-#: libaegis/sub/change/number.cc:363 libaegis/sub/substitute.cc:39
+#: libaegis/sub/change/number.cc:399 libaegis/sub/substitute.cc:39
 #: libaegis/sub/switch.cc:34
 msgid "requires two or more arguments"
 msgstr "requiere dos o ms discusiones"
@@ -6139,7 +6137,7 @@ msgstr "requiere dos o ms discusiones"
 # This error message is issued when a substitution function is called
 # incorrectly.  See (+++) above.
 #
-#: libaegis/sub/plural.cc:35 libaegis/sub/plural_forms.cc:130
+#: libaegis/sub/plural.cc:35 libaegis/sub/plural_forms.cc:135
 msgid "requires two or three arguments"
 msgstr "requiere dos o tres discusiones"
 
@@ -6147,10 +6145,10 @@ msgstr "requiere dos o tres discusiones"
 # This error message is issued when a substitution function is called
 # incorrectly.  See (+++) above.
 #
-#: libaegis/sub.cc:204 libaegis/sub/architecture.cc:57
+#: libaegis/sub.cc:203 libaegis/sub/architecture.cc:57
 #: libaegis/sub/binary_direc.cc:54 libaegis/sub/change/active_direc.cc:34
 #: libaegis/sub/change/delta.cc:54 libaegis/sub/change/develo_direc.cc:55
-#: libaegis/sub/change/integr_direc.cc:55 libaegis/sub/change/number.cc:375
+#: libaegis/sub/change/integr_direc.cc:55 libaegis/sub/change/number.cc:411
 #: libaegis/sub/change/version.cc:71 libaegis/sub/common_direc.cc:55
 #: libaegis/sub/copyri_owner.cc:44 libaegis/sub/copyri_years.cc:58
 #: libaegis/sub/data_directo.cc:55 libaegis/sub/diff.cc:32
@@ -6167,7 +6165,7 @@ msgstr "requiere las discusiones cero"
 # fingerprints are absent, and restarting the integration will cause
 # them to be created.
 #
-#: aegis/aeip.cc:1010
+#: aegis/aeip.cc:1009
 msgid "restart integration after upgrade"
 msgstr ""
 "ningn cambio debe estar en $state el estado cuando se aumenta la aegis "
@@ -6215,7 +6213,7 @@ msgstr "paso de la revisin rescindido"
 # This error message is issued when a reviewer attempts to integrate
 # a change she reviewed, and the project is configured to disallow this.
 #
-#: aegis/aeib.cc:920
+#: aegis/aeib.cc:918
 msgid "reviewer may not integrate"
 msgstr "el revisor de un cambio puede tambin no integrarlo"
 
@@ -6223,7 +6221,7 @@ msgstr "el revisor de un cambio puede tambin no integrarlo"
 # This progress message is issued when aeifail is removing the
 # integration directory.
 #
-#: aegis/aeif.cc:477
+#: aegis/aeif.cc:475
 msgid "rm int dir"
 msgstr "quitar el directorio de la integracin"
 
@@ -6319,7 +6317,7 @@ msgstr "desconocido del archivo de fuente"
 # This is the name of the program's standard input.  The place input
 # from getchar (et al) comes from.
 #
-#: libaegis/input/stdin.cc:50
+#: libaegis/input/stdin.cc:72
 msgid "standard input"
 msgstr "la entrada estndar"
 
@@ -6338,7 +6336,7 @@ msgstr "la salida estndar"
 #
 #: aefind/descend.cc:76 aefind/descend.cc:85 aels/list.cc:116 aels/list.cc:124
 #: libaegis/aer/func/mtime.cc:124 libaegis/aer/value/pstate.cc:89
-#: libaegis/change/build/symlinks.cc:333 libaegis/dir.cc:72
+#: libaegis/change/build/symlinks.cc:332 libaegis/dir.cc:72
 #: libaegis/dir_stack.cc:115 libaegis/dir_stack.cc:153
 #: libaegis/os/become.cc:116 libaegis/os/chmod/query.cc:54
 #: libaegis/os/ck_path_trav.cc:97 libaegis/os/executable.cc:53
@@ -6357,7 +6355,7 @@ msgstr "stat $filename: $errno"
 #       $File_Name1     The name of the source file.
 #       $File_Name1     The name of the destination file.
 #
-#: libaegis/change/build/symlinks.cc:261 libaegis/os/symlink/symlink.cc:56
+#: libaegis/change/build/symlinks.cc:260 libaegis/os/symlink/symlink.cc:56
 msgid "symlink(\"$filename1\", \"$filename2\"): $errno"
 msgstr "symlink(\"$filename1\", \"$filename2\"): $errno"
 
@@ -6410,7 +6408,7 @@ msgstr "una anchura de la lengeta de $number est fuera de gama"
 #      $Total          Total number of tests
 #      $REMaining      Estimated number of seconds remaining.
 #
-#: libaegis/change/test/batch.cc:207 libaegis/change/test/batch_fake.cc:123
+#: libaegis/change/test/batch.cc:210 libaegis/change/test/batch_fake.cc:123
 msgid "test $current of $total"
 msgstr "prueba $current de $total, ${date %H:%M }, ETA $remaining"
 
@@ -6455,7 +6453,7 @@ msgstr ""
 #
 #       $Name   The name of the -LIBrary option.
 #
-#: libaegis/gonzo.cc:433
+#: libaegis/gonzo.cc:432
 msgid "test mode needs $name"
 msgstr ""
 "No haba $name opcin especificada.  Esto es obligatorio en modo de la \"prueba"
@@ -6550,7 +6548,7 @@ msgstr "el nombre \"$name\" es indefinido"
 # into the future.  Commonest sighting is when aeipass needs to sleep.
 # Also used as a debug message, only visable when DEBUG is defined.
 #
-#: aegis/aeip.cc:2249 libaegis/os/throttle.cc:71
+#: aegis/aeip.cc:2246 libaegis/os/throttle.cc:71
 msgid "throttling $number seconds"
 msgstr ""
 "el dormir $number second para dar un plazo de tiempos de las modificaciones "
@@ -6575,7 +6573,7 @@ msgstr ""
 #
 #       $number         The offending date and time.
 #
-#: libaegis/project/file/roll_forward.cc:616
+#: libaegis/project/file/roll_forward.cc:611
 #, fuzzy
 msgid "time $number after branch"
 msgstr ""
@@ -6590,7 +6588,7 @@ msgstr ""
 #
 #       $number         The offending date and time.
 #
-#: libaegis/project/file/roll_forward.cc:600
+#: libaegis/project/file/roll_forward.cc:595
 #, fuzzy
 msgid "time $number before branch"
 msgstr ""
@@ -6612,12 +6610,12 @@ msgstr "demasiado pocos archivos nombrados"
 #       $File_Name      The name of the offending file.
 #
 #: aegis/aeb.cc:410 aegis/aecp.cc:1198 aegis/aecp.cc:1232 aegis/aecpu.cc:342
-#: aegis/aecpu.cc:385 aegis/aed.cc:583 aegis/aemt.cc:374 aegis/aemt.cc:408
+#: aegis/aecpu.cc:385 aegis/aed.cc:581 aegis/aemt.cc:376 aegis/aemt.cc:410
 #: aegis/aemtu.cc:326 aegis/aemtu.cc:370 aegis/aemvu.cc:311 aegis/aemvu.cc:347
-#: aegis/aenf.cc:550 aegis/aenfu.cc:342 aegis/aenfu.cc:380 aegis/aent.cc:425
-#: aegis/aentu.cc:360 aegis/aentu.cc:398 aegis/aerm.cc:399 aegis/aerm.cc:449
-#: aegis/aermu.cc:375 aegis/aermu.cc:413 aegis/aet.cc:845 aegis/aet.cc:934
-#: aegis/aet.cc:997 aegis/aet.cc:1709 aegis/aet.cc:1788
+#: aegis/aenf.cc:551 aegis/aenfu.cc:343 aegis/aenfu.cc:381 aegis/aent.cc:395
+#: aegis/aentu.cc:315 aegis/aentu.cc:354 aegis/aerm.cc:400 aegis/aerm.cc:450
+#: aegis/aermu.cc:350 aegis/aermu.cc:389 aegis/aet.cc:845 aegis/aet.cc:934
+#: aegis/aet.cc:997 aegis/aet.cc:1710 aegis/aet.cc:1789
 msgid "too many $filename"
 msgstr "archivo \"$filename\" nombrado ms de una vez"
 
@@ -6641,8 +6639,8 @@ msgstr "muchos directorios especificaron tambin"
 # This error message is issued when too many file names are specified on
 # the command line.
 #
-#: aeannotate/annotate.cc:686 aegis/aefa.cc:207 aegis/aenf.cc:412
-#: aegis/aent.cc:299 aesubunit/subunit.cc:215 libaegis/help/toomanyfiles.cc:27
+#: aeannotate/annotate.cc:682 aegis/aefa.cc:207 aegis/aenf.cc:412
+#: aegis/aent.cc:295 aesubunit/subunit.cc:215 libaegis/help/toomanyfiles.cc:27
 msgid "too many files"
 msgstr "tambin muchos nombres del archivo especificados"
 
@@ -6666,7 +6664,7 @@ msgstr "muchos nombres de la lista especificaron tambin"
 # This error message is issued when there are too many project names
 # specified on the command line.
 #
-#: aegis/aenpa.cc:113 aegis/aenrls.cc:205
+#: aegis/aenpa.cc:113 aegis/aenrls.cc:203
 msgid "too many proj name"
 msgstr "tambin muchos nombres del proyecto especificados"
 
@@ -6694,8 +6692,8 @@ msgstr "usuario \"$name\" nombrado ms de una vez"
 #
 #       $Message        The message to be issued.
 #
-#: libaegis/change/error.cc:59 libaegis/change/fatal.cc:59
-#: libaegis/change/verbose.cc:59 libaegis/change/warning.cc:67
+#: libaegis/change/error.cc:58 libaegis/change/fatal.cc:58
+#: libaegis/change/verbose.cc:58 libaegis/change/warning.cc:66
 msgid "trunk: $message"
 msgstr "tronco: $message"
 
@@ -6765,7 +6763,7 @@ msgstr "recuperacin inacabada: rmdir $filename"
 #
 #       $Name           The offending command line argument.
 #
-#: libaegis/help.cc:289
+#: libaegis/help.cc:288
 msgid "unknown \"$name\" option"
 msgstr "desconocido \"$name\" opcin en la lnea de comando"
 
@@ -6782,7 +6780,7 @@ msgstr "desconocido '$name' escape"
 # This error message is issued when an unknown change is referred to.
 # The change number will be given in the surrounding "wrapper".
 #
-#: libaegis/arglex/change.cc:172 libaegis/change/bind/existing.cc:66
+#: libaegis/arglex/change.cc:172 libaegis/change/bind/existing.cc:84
 msgid "unknown change"
 msgstr "no hay cambio o rama de este nmero sabido a este proyecto"
 
@@ -6797,7 +6795,7 @@ msgstr "incapaz determinar la cscara que ha solicitado la terminacin"
 # This error message is issued when an unknown substitution is
 # referenced.  See (+++) above.
 #
-#: libaegis/sub.cc:495
+#: libaegis/sub.cc:494
 msgid "unknown substitution name"
 msgstr "nombre desconocido de la substitucin"
 
@@ -6806,8 +6804,8 @@ msgstr "nombre desconocido de la substitucin"
 # is referenced.  See (+++) above.
 #
 #: libaegis/sub/change/developer.cc:74 libaegis/sub/change/integrator.cc:74
-#: libaegis/sub/change/number.cc:434 libaegis/sub/change/reviewer.cc:74
-#: libaegis/sub/project.cc:145 libaegis/sub/project/adminis_list.cc:87
+#: libaegis/sub/change/number.cc:470 libaegis/sub/change/reviewer.cc:74
+#: libaegis/sub/project.cc:163 libaegis/sub/project/adminis_list.cc:87
 #: libaegis/sub/project/develop_list.cc:86
 #: libaegis/sub/project/integra_list.cc:86
 #: libaegis/sub/project/reviewe_list.cc:85 libaegis/sub/user.cc:157
@@ -6925,7 +6923,7 @@ msgstr ""
 #       $Name1          The quoted user name.
 #       $Name2          The quoted group name.
 #
-#: libaegis/os/execute_retc.cc:85
+#: libaegis/os/execute_retc.cc:84
 msgid "user $name1, group $name2"
 msgstr "usuario $name1, grupo $name2"
 
@@ -6964,7 +6962,7 @@ msgstr "valor del tipo $name requerido"
 #
 #       $number The offending version number.
 #
-#: libaegis/project.cc:846
+#: libaegis/project.cc:901
 msgid "version $number not a branch"
 msgstr "el de la versin \"$number\" no es un rama"
 
@@ -6982,7 +6980,7 @@ msgstr "para cerradura $name que espera"
 # This progress message is issued when Aegis is waiting for a project
 # baseline read lock.  This message is issued with a project indicator.
 #
-#: libaegis/project.cc:567
+#: libaegis/project.cc:583
 msgid "waiting for baseline read lock"
 msgstr ""
 "para cerradura compartida de la lnea de fondo que espera; esto es porque hay "
@@ -6992,7 +6990,7 @@ msgstr ""
 # This progress message is issued when Aegis is waiting for a project
 # baseline write lock.  This message is issued with a project indicator.
 #
-#: libaegis/project.cc:606
+#: libaegis/project.cc:622
 msgid "waiting for baseline write lock"
 msgstr ""
 "para cerradura exclusiva de la lnea de fondo que espera; esto es porque hay "
@@ -7002,7 +7000,7 @@ msgstr ""
 # This progress message is issued when Aegis is waiting for a global state
 # lock.  The global state remembers project names and where they are.
 #
-#: libaegis/gonzo.cc:1050
+#: libaegis/gonzo.cc:1049
 msgid "waiting for global state lock"
 msgstr "para cerradura del ndice de la localizacin del proyecto que espera"
 
@@ -7010,7 +7008,7 @@ msgstr "para cerradura del ndice de la localizacin del proyecto que espera"
 # This progress message is issued when Aegis is waiting for a project
 # history lock.  This message is issued with a project indicator.
 #
-#: libaegis/project.cc:633
+#: libaegis/project.cc:649
 msgid "waiting for history lock"
 msgstr ""
 "para cerradura de la historia que espera; esto es porque hay una \"aegis -"
@@ -7020,7 +7018,7 @@ msgstr ""
 # This progress message is issued when Aegis is waiting for a lock.
 # This message is seen often, usually with a change or project indicator.
 #
-#: libaegis/change/cstate/lock_prepare.cc:37
+#: libaegis/change/cstate/lock_prepare.cc:35
 #: libaegis/project/lock/prepare.cc:35 libaegis/user/ustate_lock.cc:45
 msgid "waiting for lock"
 msgstr "para cerradura que espera"
@@ -7060,7 +7058,7 @@ msgstr ""
 #
 #       $filename       The name of the offending file.
 #
-#: aedist/receive.cc:2098
+#: aedist/receive.cc:2142
 msgid "warning: $filename patch not used"
 msgstr ""
 "advertencia: el remiendo para \"$filename\" no podra ser utilizado, as que "
@@ -7078,7 +7076,7 @@ msgstr ""
 #       $File_Name2     The filename of the new project configuration file
 #                       default.
 #
-#: aegis/aenf.cc:854 aegis/aenf.cc:924
+#: aegis/aenf.cc:856 aegis/aenf.cc:926
 #, fuzzy
 msgid "warning: $filename1 deprecated, use $filename2 file instead"
 msgstr ""
@@ -7092,7 +7090,7 @@ msgstr ""
 #
 #       $MeSsaGe        The message to be printed as a warning.
 #
-#: libaegis/change/warning.cc:52
+#: libaegis/change/warning.cc:51
 #, fuzzy
 msgid "warning: $message"
 msgstr "advertencia: $message"
@@ -7105,7 +7103,7 @@ msgstr "advertencia: $message"
 #       $Name1  The name of the AEGIS environment variable.
 #       $Name2  The name of the AEGIS_PATH environment variable.
 #
-#: libaegis/gonzo.cc:400
+#: libaegis/gonzo.cc:399
 msgid "warning: $name1 is obsolete, use $name2 environment variable"
 msgstr ""
 "advertencia: $name1 la variable de entorno es obsoleta, utiliza por favor "
@@ -7117,8 +7115,8 @@ msgstr ""
 #       $Name1          The name of the obsolete option.
 #       $Name2          The name of the preferred option.
 #
-#: aedist/send.cc:573 aedist/send.cc:604 aegis/aenpr.cc:265 aegis/aenpr.cc:296
-#: aegis/aenrls.cc:275
+#: aedist/send.cc:514 aedist/send.cc:545 aegis/aenpr.cc:263 aegis/aenpr.cc:294
+#: aegis/aenrls.cc:273
 msgid "warning: $name1 obsolete, use $name2 option"
 msgstr ""
 "advertencia: $name1 la opcin es obsoleta, por favor $name2 la opcin en futuro"
@@ -7140,7 +7138,7 @@ msgstr "advertencia: chmod(\"$filename\", $arg): $errno"
 #       $Command        The offending command.
 #       $Number         The exit status of the child.
 #
-#: libaegis/os/execute_retc.cc:237
+#: libaegis/os/execute_retc.cc:238
 msgid "warning: command \"$command\" exit status $number"
 msgstr "advertencia: comando \"$command\" estado de salida $number"
 
@@ -7152,7 +7150,7 @@ msgstr "advertencia: comando \"$command\" estado de salida $number"
 #       $Number         The number of files requiring merging.
 #                       (Optional)
 #
-#: aegis/aeclean.cc:651
+#: aegis/aeclean.cc:637
 msgid "warning: diffable files"
 msgstr "advertencia: all $number los archivos que necesitan de ser differenced"
 
@@ -7172,7 +7170,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aeclean.cc:629
+#: aegis/aeclean.cc:615
 msgid "warning: file \"$filename\" needs diff"
 msgstr "advertencia: el archivo \"$filename\" necesita ser differenced"
 
@@ -7182,7 +7180,7 @@ msgstr "advertencia: el archivo \"$filename\" necesita ser differenced"
 #
 #       $File_Name      The name of the offending file.
 #
-#: aegis/aeclean.cc:534
+#: aegis/aeclean.cc:511
 msgid "warning: file \"$filename\" needs merge"
 msgstr "advertencia: el archivo \"$filename\" necesita ser combinado"
 
@@ -7194,7 +7192,7 @@ msgstr "advertencia: el archivo \"$filename\" necesita ser combinado"
 #       $Number         The number of seconds into the future.
 #                       (Optional)
 #
-#: aegis/aeip.cc:2274
+#: aegis/aeip.cc:2271
 msgid "warning: file times in future"
 msgstr ""
 "advertencia: los tiempos de la modificacin del archivo amplan $number second "
@@ -7225,7 +7223,7 @@ msgstr ""
 #       $Number         The number of files requiring merging.
 #                       (Optional)
 #
-#: aegis/aeclean.cc:643 aegis/aed.cc:1517
+#: aegis/aeclean.cc:629 aegis/aed.cc:1516
 msgid "warning: mergable files"
 msgstr ""
 "advertencia: all son $number los archivos que necesitan que se combinan"
@@ -7251,7 +7249,7 @@ msgstr ""
 #       $Name1          The name of a command line option.
 #       $Name2          The name of a command line option.
 #
-#: aegis/aeca.cc:671 aegis/aefa.cc:836 aegis/aeif.cc:304 aegis/aenc.cc:317
+#: aegis/aeca.cc:671 aegis/aefa.cc:836 aegis/aeif.cc:302 aegis/aenc.cc:317
 #: aegis/aepa.cc:284 aegis/aerf.cc:279
 msgid "warning: no $name1, assuming $name2"
 msgstr "advertencia: ningn $name1 haber especificado, el asumir $name2 deseado"
@@ -7270,7 +7268,7 @@ msgstr ""
 # This warning is issued when a received file could have a Trojan horse
 # attack in it, but the use said to keep going.
 #
-#: aedist/receive.cc:2297 aepatch/receive.cc:1250
+#: aedist/receive.cc:2344 aepatch/receive.cc:1247
 msgid "warning: potential trojan, proceeding anyway"
 msgstr ""
 "Advertencia: Este cambio contiene los archivos que podran recibir un ataque "
@@ -7281,8 +7279,8 @@ msgstr ""
 # This warning is issued when a received file could have a Trojan horse
 # attack in it.
 #
-#: aedist/receive.cc:2354 aedist/receive.cc:2566 aepatch/receive.cc:1268
-#: aepatch/receive.cc:1327
+#: aedist/receive.cc:2400 aedist/receive.cc:2614 aepatch/receive.cc:1265
+#: aepatch/receive.cc:1324
 msgid "warning: potential trojan, review before completing development"
 msgstr ""
 "Advertencia: Este cambio contiene los archivos que podran recibir un ataque "
@@ -7295,7 +7293,7 @@ msgstr ""
 #
 #       $File_Name      The name of the directory to be removed.
 #
-#: aegis/aeclean.cc:158 libaegis/dir/functor/rmdir_bg.cc:60
+#: aegis/aeclean.cc:159 libaegis/dir/functor/rmdir_bg.cc:60
 #: libaegis/os/rmdir/bg.cc:39 libaegis/os/rmdir/errok.cc:40
 #: libaegis/os/rmdir/tree.cc:39
 msgid "warning: rmdir $filename: $errno"
@@ -7348,7 +7346,7 @@ msgstr "advertencia: desate \"$filename\": $errno"
 #       $Name           The name of the -File option,
 #                       assuming option names will be internationalized RSN
 #
-#: aegis/aeca.cc:514 aegis/aeif.cc:179 aegis/aenc.cc:174 aegis/aepa.cc:185
+#: aegis/aeca.cc:514 aegis/aeif.cc:177 aegis/aenc.cc:174 aegis/aepa.cc:185
 #: aegis/aerf.cc:166
 msgid "warning: use $name option"
 msgstr ""
@@ -7389,7 +7387,7 @@ msgstr ""
 #
 #       $File_Name      The name of the offending file.
 #
-#: libaegis/output/file.cc:87 libaegis/output/pager.cc:162
+#: libaegis/output/file.cc:88 libaegis/output/pager.cc:162
 #: libaegis/output/stdout.cc:104
 msgid "write $filename: $errno"
 msgstr "escriba \"$filename\": $errno"

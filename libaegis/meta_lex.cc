@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1996, 1998, 1999, 2001-2008, 2010, 2012 Peter Miller
+// Copyright (C) 1991-1996, 1998, 1999, 2001-2008, 2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -43,28 +43,28 @@
   * The source global variable is used to remember the managed input
   * stream if the currently being parsed meta-data file.
   */
-static input source;
+static input::pointer source;
 
 static int error_count;
 extern gram_STYPE gram_lval;
 static nstring_accumulator buffer;
 
 
-input
+input::pointer
 lex_iopen_file(const nstring &filename)
 {
     //
     // Open the underlying binary file.
     //
-    input fp = input_file_open(filename);
+    input::pointer fp = input_file::open(filename);
 
     //
     // Decompress the input stream.  If it *isn't* compressed, this
     // incurs NO overhead, because the gunzip code gets itself out
     // of the way, and returns the original fp.
     //
-    fp = input_gunzip_open(fp);
-    fp = input_bunzip2_open(fp);
+    fp = input_gunzip::create_if_candidate(fp);
+    fp = input_bunzip2::create_if_candidate(fp);
 
     //
     // Get rid of CRLF sequences in the input.
@@ -77,17 +77,17 @@ lex_iopen_file(const nstring &filename)
 }
 
 
-input
+input::pointer
 lex_iopen_env(const nstring &name)
 {
-    return input_env_open(name);
+    return input_env::create(name);
 }
 
 
 void
-lex_open_input(input &ifp)
+lex_open_input(const input::pointer &ifp)
 {
-    assert(!source.is_open());
+    assert(!source);
     source = ifp;
 }
 
@@ -95,7 +95,7 @@ lex_open_input(input &ifp)
 void
 lex_close(void)
 {
-    assert(source.is_open());
+    assert(source);
     if (error_count)
     {
         sub_context_ty  *scp;
@@ -107,7 +107,7 @@ lex_close(void)
         fatal_intl(scp, i18n("$filename: has errors"));
         // NOTREACHED
     }
-    source.close();
+    source.reset();
 }
 
 
@@ -712,16 +712,12 @@ lex_error(sub_context_ty *scp, const char *s)
 }
 
 
-string_ty *
+nstring
 lex_position(void)
 {
-    static string_ty *s;
-
-    if (source.is_open())
-        return source->name().get_ref();
-    if (!s)
-        s = str_from_c("end-of-input");
-    return s;
+    if (source)
+        return source->name();
+    return "end-of-input";
 }
 
 

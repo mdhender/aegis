@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999-2001, 2003-2009, 2012 Peter Miller
+//      Copyright (C) 1999-2001, 2003-2009, 2012, 2014 Peter Miller
 //      Copyright (C) 2008, 2009 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -66,8 +66,8 @@ change_run_history_put_command(change::pointer cp, fstate_src_ty *src)
     //  DO NOT use this as the name of the history file.
     //
     trace(("change_run_history_put_command(cp = %p, "
-        "filename = \"%s\")\n{\n", cp, src->file_name->str_text));
-    assert(cp->reference_count >= 1);
+        "filename = \"%s\")\n{\n", cp.get(), src->file_name->str_text));
+    assert(cp->valid());
 
     //
     // Inform the user of what we are doing, just in case they can't
@@ -98,8 +98,8 @@ change_run_history_put_command(change::pointer cp, fstate_src_ty *src)
     //
     // Get the path of the history file.
     //
-    hp = cp->pp->history_path_get();
-    hfn = project_history_filename_get(cp->pp, src);
+    hp = cp->project_get()->history_path_get();
+    hfn = project_history_filename_get(cp->project_get(), src);
     sub_var_set_string(scp, "History", hfn);
     hfnr = os_below_dir(hp, hfn);
     str_free(hfn);
@@ -145,7 +145,7 @@ change_run_history_put_command(change::pointer cp, fstate_src_ty *src)
     the_command = substitute(scp, cp, the_command);
     sub_context_delete(scp);
     change_env_set(cp, 0);
-    project_become(cp->pp);
+    project_become(cp->project_get());
     os_mkdir_between(hp, hfnr, 02755);
     str_free(hfnr);
     mtime = os_mtime_actual(name_of_encoded_file);
@@ -167,7 +167,7 @@ change_run_history_put_command(change::pointer cp, fstate_src_ty *src)
     assert(src->edit);
     if (unlink_encoded_file)
         os_unlink(name_of_encoded_file);
-    project_become_undo(cp->pp);
+    project_become_undo(cp->project_get());
     str_free(name_of_encoded_file);
 
     //

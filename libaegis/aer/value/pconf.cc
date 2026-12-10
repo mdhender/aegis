@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2008, 2012 Peter Miller
+//      Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -28,12 +28,12 @@
 
 rpt_value_pconf::~rpt_value_pconf()
 {
-    change_free(cp);
+    cp.reset();
 }
 
 
 rpt_value_pconf::rpt_value_pconf(const change::pointer &a_cp) :
-    cp(change_copy(a_cp))
+    cp(a_cp)
 {
 }
 

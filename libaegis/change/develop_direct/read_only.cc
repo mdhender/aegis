@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2002-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2002-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -148,7 +148,7 @@ func(void *arg, dir_walk_message_ty msg, string_ty *path,
             // read-only.  It remonds the developer to aecp the file
             // first.
             //
-            src = aux->cp->pp->file_find(rpath, view_path_simple);
+            src = aux->cp->project_get()->file_find(rpath, view_path_simple);
             if (src)
                 mode &= ~0222;
         }
@@ -190,11 +190,11 @@ change_development_directory_chmod_read_only(change::pointer cp)
 
     auxilliary aux;
     aux.cp = cp;
-    aux.dd = change_development_directory_get(cp, 0);
+    aux.dd = cp->development_directory_get(0);
     aux.umask = cp->umask_get();
     aux.up = user_ty::create(nstring(cp->developer_name()));
     aux.uid = aux.up->get_uid();
-    aux.protect = project_protect_development_directory_get(cp->pp);
+    aux.protect = project_protect_development_directory_get(cp->project_get());
     if (aux.protect)
         change_verbose(cp, 0, i18n("making dev dir read only"));
     aux.up->become_begin();

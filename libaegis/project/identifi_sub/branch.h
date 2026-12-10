@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011-2013 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -70,7 +70,7 @@ public:
         usage_t usage);
 
     // See base class for documentation.
-    bool set() const;
+    bool is_set(void) const;
 
 private:
     /**

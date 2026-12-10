@@ -1,7 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2005 Matthew Lee
-// Copyright (C) 2007-2009, 2012 Peter Miller
+// Copyright (C) 2007-2009, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -307,8 +307,8 @@ rss_item::handle_change(change::pointer cp)
         nstring::format
         (
             "/%s.C%ld/?menu",
-            project_name_get(cp->pp).c_str(),
-            cp->number
+            project_name_get(cp->project_get()).c_str(),
+            cp->number_get()
         );
 }
 

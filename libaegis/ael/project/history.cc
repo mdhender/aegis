@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012-2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -48,7 +48,7 @@ list_project_history(change_identifier &cid, string_list_ty *)
     int             left;
 
     trace(("list_project_history()\n{\n"));
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //
@@ -96,15 +96,15 @@ list_project_history(change_identifier &cid, string_list_ty *)
 
         if (!project_history_nth(cid.get_pp(), j, &cn, &dn, &name))
             break;
-        if (!option_terse_get() && name.nstrings)
+        if (!option_terse_get() && name.size())
         {
             colp->need(4);
-            name_col->fprintf("Name%s: ", (name.nstrings == 1 ? "" : "s"));
-            for (k = 0; k < name.nstrings; ++k)
+            name_col->fprintf("Name%s: ", (name.size() == 1 ? "" : "s"));
+            for (k = 0; k < name.size(); ++k)
             {
                 if (k)
                     name_col->fputs(", ");
-                name_col->fprintf("\"%s\"", name.string[k]->str_text);
+                name_col->fprintf("\"%s\"", name[k]->str_text);
             }
 
             //
@@ -118,8 +118,8 @@ list_project_history(change_identifier &cid, string_list_ty *)
         delta_col->fprintf("%4ld", dn);
         if (!option_terse_get())
         {
-            change::pointer cp = change_alloc(cid.get_pp(), cn);
-            change_bind_existing(cp);
+            change::pointer cp = change::create(cid.get_pp(), cn);
+            cp->bind_existing();
             cstate_ty *cstate_data = cp->cstate_get();
             time_t t =
                 cstate_data->history->list
@@ -130,7 +130,6 @@ list_project_history(change_identifier &cid, string_list_ty *)
             change_col->fprintf("%4ld", magic_zero_decode(cn));
             assert(cstate_data->brief_description);
             description_col->fputs(cstate_data->brief_description);
-            change_free(cp);
         }
         colp->eoln();
     }

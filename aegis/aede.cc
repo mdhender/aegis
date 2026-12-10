@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-2012 Peter Miller
+// Copyright (C) 1991-2012, 2014 Peter Miller
 // Copyright (C) 2008, 2011 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -946,7 +946,7 @@ develop_end_main(void)
     (
         (entire_source_hide || local_source_hide)
     &&
-        /* see lib/en/man1/aeca.1 */
+        // see lib/en/man1/aeca.1
         !change_attributes_find_boolean(cid.get_cp(), "aeget:inventory:hide")
     )
     {
@@ -1155,7 +1155,7 @@ develop_end_main(void)
         change_fatal(cid.get_cp(), scp, i18n("develop end fail"));
         sub_context_delete(scp);
     }
-    dd = str_copy(change_development_directory_get(cid.get_cp(), 1));
+    dd = str_copy(cid.get_cp()->development_directory_get(1));
     str_free(dd);
 
     //
@@ -1167,7 +1167,7 @@ develop_end_main(void)
     // add to history for state change
     // Advance the change to the being-reviewed state.
     //
-    history_data = change_history_new(cid.get_cp(), cid.get_up());
+    history_data = cid.get_cp()->history_new(cid.get_up());
     history_data->what = cstate_history_what_develop_end;
     cstate_data->state = cstate_state_being_reviewed;
     switch (project_develop_end_action_get(cid.get_pp()))

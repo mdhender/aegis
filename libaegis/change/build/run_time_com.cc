@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -26,17 +26,16 @@
 
 
 void
-change_run_build_time_adjust_notify_command(change::pointer cp)
+change_run_build_time_adjust_notify_command(const change::pointer &cp)
 {
     sub_context_ty  *scp;
     pconf_ty        *pconf_data;
     string_ty       *the_command;
     string_ty       *id;
 
-    assert(cp->reference_count >= 1);
-    assert(cp->cstate_data);
+    assert(cp->valid());
     // happens during aeipass, but after state is set to completed
-    assert(cp->cstate_data->state == cstate_state_completed);
+    assert(cp->is_completed());
     pconf_data = change_pconf_get(cp, 1);
     assert(pconf_data);
     the_command = pconf_data->build_time_adjust_notify_command;
@@ -47,11 +46,11 @@ change_run_build_time_adjust_notify_command(change::pointer cp)
     the_command = substitute(scp, cp, the_command);
     sub_context_delete(scp);
 
-    id = change_integration_directory_get(cp, 0);
+    id = cp->integration_directory_get(false);
     change_env_set(cp, 1);
-    project_become(cp->pp);
+    project_become(cp->project_get());
     os_execute(the_command, OS_EXEC_FLAG_NO_INPUT, id);
-    project_become_undo(cp->pp);
+    project_become_undo(cp->project_get());
     str_free(the_command);
 }
 

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2001-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 2001-2006, 2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
 //      <http://www.gnu.org/licenses/>.
 //
 
-#include <libaegis/input/file_text.h>
+#include <libaegis/input/file.h>
 #include <libaegis/output/file.h>
 #include <libaegis/patch.h>
 #include <common/trace.h>
@@ -53,10 +53,10 @@ patch_apply(patch_ty *pp, string_ty *ifn, string_ty *ofn)
     else
     {
         //
-        // Read  the file into an array.
+        // Read the file into an array.
         //
         string_list_ty buffer;
-        input ifp = input_file_text_open(ifn);
+        input::pointer ifp = input_file::open_text(nstring(ifn));
         for (;;)
         {
             nstring s;
@@ -64,7 +64,7 @@ patch_apply(patch_ty *pp, string_ty *ifn, string_ty *ofn)
                 break;
             buffer.push_back(s.get_ref());
         }
-        ifp.close();
+        ifp.reset();
 
         //
         // Now work over the hunk list, looking for where they go.
@@ -83,7 +83,7 @@ patch_apply(patch_ty *pp, string_ty *ifn, string_ty *ofn)
             found = 0;
             min_line = 0;
             running_offset = 0;
-            for (size_t k = 1; k <= 2 * buffer.nstrings; ++k)
+            for (size_t k = 1; k <= 2 * buffer.size(); ++k)
             {
                 size_t          m;
                 int             idx;
@@ -104,7 +104,7 @@ patch_apply(patch_ty *pp, string_ty *ifn, string_ty *ofn)
                 idx = php->before.start_line_number - 1 + offset;
                 if (idx < (int)min_line)
                     continue;
-                if (idx + php->before.length > buffer.nstrings)
+                if (idx + php->before.length > buffer.size())
                     continue;
 
                 //
@@ -116,7 +116,7 @@ patch_apply(patch_ty *pp, string_ty *ifn, string_ty *ofn)
                     (
                         !str_equal
                         (
-                            buffer.string[idx + m],
+                            buffer[idx + m],
                             php->before.item[m].value
                         )
                     )
@@ -159,10 +159,10 @@ patch_apply(patch_ty *pp, string_ty *ifn, string_ty *ofn)
             (
                 curline < php->before.start_line_number
             &&
-                curline <= (int)buffer.nstrings
+                curline <= (int)buffer.size()
             )
             {
-                ofp->fputs(buffer.string[curline - 1]);
+                ofp->fputs(buffer[curline - 1]);
                 ofp->fputc('\n');
                 ++curline;
             }
@@ -182,9 +182,9 @@ patch_apply(patch_ty *pp, string_ty *ifn, string_ty *ofn)
         //
         // Emit anything left over.
         //
-        while (curline <= (int)buffer.nstrings)
+        while (curline <= (int)buffer.size())
         {
-            ofp->fputs(buffer.string[curline - 1]);
+            ofp->fputs(buffer[curline - 1]);
             ofp->fputc('\n');
             ++curline;
         }

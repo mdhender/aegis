@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2012 Peter Miller
+// Copyright (C) 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -69,7 +69,7 @@ validation_files_vim_mode::check(change::pointer cp, fstate_src_ty *src)
 
     os_become_orig();
     bool vim_mode_seen = false;
-    input ip = input_file_open(path);
+    input::pointer ip = input_file::open(path);
     for (;;)
     {
         nstring line;
@@ -87,7 +87,7 @@ validation_files_vim_mode::check(change::pointer cp, fstate_src_ty *src)
             }
         }
     }
-    ip.close();
+    ip.reset();
     os_become_undo();
     if (!vim_mode_seen)
     {

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2004-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2004-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -120,7 +120,7 @@ get_file_cause_density(change::pointer master_cp, string_ty *filename,
     //
     // Emit the page title.
     //
-    project *pp = master_cp->pp;
+    project *pp = master_cp->project_get();
     html_header(pp, master_cp);
     printf("<title>Project ");
     html_encode_string(project_name_get(pp));
@@ -164,8 +164,8 @@ get_file_cause_density(change::pointer master_cp, string_ty *filename,
     {
         cstate_branch_history_ty *hp =
             proj_cstate_data->branch->history->list[j];
-        change::pointer cp = change_alloc(pp, hp->change_number);
-        change_bind_existing(cp);
+        change::pointer cp = change::create(pp, hp->change_number);
+        cp->bind_existing();
         assert(cp->is_completed());
         cstate_ty *cstate_data = cp->cstate_get();
 
@@ -202,7 +202,6 @@ get_file_cause_density(change::pointer master_cp, string_ty *filename,
             cause_total[cstate_data->cause]++;
             action_total[src->action]++;
         }
-        change_free(cp);
     }
     nstring prefix;
     if (filename->str_length)
@@ -255,7 +254,8 @@ get_file_cause_density(change::pointer master_cp, string_ty *filename,
         (
             master_cp,
             full_file_name.get_ref(),
-            (is_a_dir ? "file+cause-density" : "file+menu")
+            (is_a_dir ? "file+cause-density" : "file+menu"),
+            false
         );
         html_encode_string(the_file_name);
         printf("</a>");

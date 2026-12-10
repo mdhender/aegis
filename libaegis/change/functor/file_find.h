@@ -1,7 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2008 Walter Franzini
-// Copyright (C) 2008 Peter Miller
+// Copyright (C) 2008, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -45,7 +45,7 @@ public:
     virtual ~change_functor_file_find();
 
     // See base class for documentation.
-    void operator()(change::pointer cp);
+    void operator()(const change::pointer &cp);
 
     /**
       * The query method is used to obtain the UUID already assigned
@@ -88,3 +88,4 @@ private:
 };
 
 #endif // LIBAEGIS_CHANGE_FUNCTOR_FILE_FIND_H
+// vim: set ts=8 sw=4 et :

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2007, 2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2007, 2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -174,14 +174,14 @@ user_ty::default_change(project *pp)
             long cn = 0;
             if (!project_change_nth(pp, j, &cn))
                 break;
-            change::pointer cp2 = change_alloc(pp, cn);
-            change_bind_existing(cp2);
+            change::pointer cp2 = change::create(pp, cn);
+            cp2->bind_existing();
             cstate_ty *cstate_data = cp2->cstate_get();
             switch (cstate_data->state)
             {
             case cstate_state_being_integrated:
                 {
-                    nstring d(change_integration_directory_get(cp2, 0));
+                    nstring d(cp2->integration_directory_get(false));
                     if (is_below(d, cwd))
                     {
                         change_number = cn;
@@ -195,7 +195,7 @@ user_ty::default_change(project *pp)
             case cstate_state_being_reviewed:
             case cstate_state_being_developed:
                 {
-                    nstring d(change_development_directory_get(cp2, 0));
+                    nstring d(cp2->development_directory_get(0));
                     if (is_below(d, cwd))
                     {
                         change_number = cn;
@@ -207,7 +207,6 @@ user_ty::default_change(project *pp)
             case cstate_state_completed:
                 break;
             }
-            change_free(cp2);
             if (change_number)
                 break;
         }
@@ -342,7 +341,7 @@ user_ty::default_project()
         if (is_below(d, cwd))
         {
             nstring result(names[j]);
-            project_free(pp);
+            pp->free();
             trace(("return %s;\n", result.quote_c().c_str()));
             trace(("}\n"));
             return result;
@@ -356,14 +355,14 @@ user_ty::default_project()
             long change_number = 0;
             if (!project_change_nth(pp, k, &change_number))
                 break;
-            change::pointer cp3 = change_alloc(pp, change_number);
-            change_bind_existing(cp3);
+            change::pointer cp3 = change::create(pp, change_number);
+            cp3->bind_existing();
             cstate_ty *cstate_data = cp3->cstate_get();
             switch (cstate_data->state)
             {
             case cstate_state_being_integrated:
                 {
-                    nstring id(change_integration_directory_get(cp3, 0));
+                    nstring id(cp3->integration_directory_get(false));
                     if (is_below(id, cwd))
                     {
                         nstring result(names[j]);
@@ -379,7 +378,7 @@ user_ty::default_project()
             case cstate_state_being_reviewed:
             case cstate_state_being_developed:
                 {
-                    nstring dd(change_development_directory_get(cp3, 0));
+                    nstring dd(cp3->development_directory_get(0));
                     if (is_below(dd, cwd))
                     {
                         nstring result(names[j]);
@@ -394,9 +393,8 @@ user_ty::default_project()
             case cstate_state_completed:
                 break;
             }
-            change_free(cp3);
         }
-        project_free(pp);
+        pp->free();
     }
 
     //

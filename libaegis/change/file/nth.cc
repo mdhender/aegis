@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2003-2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -33,7 +33,7 @@ change_file_nth(change::pointer cp, size_t n, view_path_ty as_view_path)
     //
     // Special case the absence of a view path, it's slightly faster.
     //
-    trace(("change_file_nth(cp = %p, n = %ld)\n{\n", cp, (long)n));
+    trace(("change_file_nth(cp = %p, n = %ld)\n{\n", cp.get(), (long)n));
     if (as_view_path == view_path_first)
     {
         fstate_ty       *fstate_data;
@@ -55,10 +55,10 @@ change_file_nth(change::pointer cp, size_t n, view_path_ty as_view_path)
     // do not free wlp, it's cached
     wlp = change_file_list_get(cp, as_view_path);
 
-    if (n < wlp->nstrings)
+    if (n < wlp->size())
     {
-        trace(("%s\n", wlp->string[n]->str_text));
-        src_data = cp->file_find(nstring(wlp->string[n]), as_view_path);
+        trace(("%s\n", (*wlp)[n]->str_text));
+        src_data = cp->file_find(nstring((*wlp)[n]), as_view_path);
 
         //
         // If this assert fails, it means that change_file_list_get and

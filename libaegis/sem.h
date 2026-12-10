@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008 Peter Miller
+// Copyright (C) 2008, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -20,9 +20,9 @@
 #define LIBAEGIS_SEM_H
 
 #include <common/nstring.h>
+#include <libaegis/input.h>
 
 class meta_context; // forward
-class input; // forward
 
 /**
   * The sem_integer function is called by the parser when an integer
@@ -98,7 +98,7 @@ void sem_field_end(void);
   * @param ifp
   *     The input stream to be parsed.
   */
-void sem_parse(meta_context &ctx, input &ifp);
+void sem_parse(meta_context &ctx, const input::pointer &ifp);
 
 /**
   * The sem_parse_file function is used to parse the given file, and
@@ -123,3 +123,4 @@ void sem_parse_file(meta_context &ctx, const nstring &filename);
 void sem_parse_env(meta_context &ctx, const nstring &name);
 
 #endif // LIBAEGIS_SEM_H
+// vim: set ts=8 sw=4 et :

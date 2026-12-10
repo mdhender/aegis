@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -188,7 +188,7 @@ move_file_undo_main(void)
         }
         arglex();
     }
-    if (!wl.nstrings)
+    if (!wl.size())
         fatal_intl(0, i18n("no file names"));
 
     //
@@ -213,8 +213,8 @@ move_file_undo_main(void)
     //
     if (!change_number)
         change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
 
     //
     // lock the change file
@@ -222,7 +222,7 @@ move_file_undo_main(void)
     change_cstate_lock_prepare(cp);
     lock_take();
 
-    log_open(change_logfile_get(cp), up, log_style);
+    log_open(cp->logfile_get(), up, log_style);
 
     //
     // It is an error if the change is not in the in_development state.
@@ -248,15 +248,15 @@ move_file_undo_main(void)
     //
     // Find the base for relative filenames.
     //
-    nstring base(search_path_base_get(search_path, up));
+    nstring base(search_path_base_get(nstring_list(search_path), up));
 
     string_list_ty wl2;
     number_of_errors = 0;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         string_list_ty  wl_in;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         if (s1->str_text[0] == '/')
             s2 = str_copy(s1);
         else
@@ -266,9 +266,9 @@ move_file_undo_main(void)
         up->become_end();
         str_free(s2);
         s2 = 0;
-        for (k = 0; k < search_path.nstrings; ++k)
+        for (k = 0; k < search_path.size(); ++k)
         {
-            s2 = os_below_dir(search_path.string[k], s1);
+            s2 = os_below_dir(search_path[k], s1);
             if (s2)
                 break;
         }
@@ -276,14 +276,14 @@ move_file_undo_main(void)
         if (!s2)
         {
             scp = sub_context_new();
-            sub_var_set_string(scp, "File_Name", wl.string[j]);
+            sub_var_set_string(scp, "File_Name", wl[j]);
             change_error(cp, scp, i18n("$filename unrelated"));
             sub_context_delete(scp);
             ++number_of_errors;
             continue;
         }
         change_file_directory_query(cp, s2, &wl_in, 0);
-        if (wl_in.nstrings)
+        if (wl_in.size())
         {
             int             used;
 
@@ -294,12 +294,12 @@ move_file_undo_main(void)
             // the aemv command.
             //
             used = 0;
-            for (k = 0; k < wl_in.nstrings; ++k)
+            for (k = 0; k < wl_in.size(); ++k)
             {
                 string_ty       *s3;
                 fstate_src_ty   *src_data;
 
-                s3 = wl_in.string[k];
+                s3 = wl_in[k];
                 src_data = cp->file_find(nstring(s3), view_path_first);
                 assert(src_data);
                 if (src_data && src_data->move)
@@ -326,7 +326,7 @@ move_file_undo_main(void)
                     sub_var_set_string(scp, "File_Name", s2);
                 else
                     sub_var_set_charstar(scp, "File_Name", ".");
-                sub_var_set_long(scp, "Number", (long)wl_in.nstrings);
+                sub_var_set_long(scp, "Number", (long)wl_in.size());
                 sub_var_optional(scp, "Number");
                 change_error
                 (
@@ -362,11 +362,11 @@ move_file_undo_main(void)
     // 1. is already part of the change
     // 2. is being moved by this change
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         fstate_src_ty   *src_data;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         src_data = cp->file_find(nstring(s1), view_path_first);
         if (!src_data)
         {
@@ -426,11 +426,11 @@ move_file_undo_main(void)
     // if it still exists.
     // Remove the difference file, too.
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         int             exists;
 
-        s1 = wl.string[j];
+        s1 = wl[j];
         s2 = cp->file_path(s1);
         assert(s2);
         up->become_begin();
@@ -486,12 +486,12 @@ move_file_undo_main(void)
     string_list_ty wl_nfu;
     string_list_ty wl_ntu;
     string_list_ty wl_rmu;
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         string_ty       *s;
         fstate_src_ty   *c_src;
 
-        s = wl.string[j];
+        s = wl[j];
         c_src = cp->file_find(nstring(s), view_path_first);
         assert(c_src);
         if (!c_src)
@@ -524,7 +524,7 @@ move_file_undo_main(void)
             wl_rmu.push_back(s);
             break;
         }
-        change_file_remove(cp, s);
+        cp->file_remove(s);
     }
 
     //
@@ -563,11 +563,11 @@ move_file_undo_main(void)
     // run the change file command
     // and the project file command if necessary
     //
-    if (wl_nfu.nstrings)
+    if (wl_nfu.size())
         cp->run_new_file_undo_command(&wl_nfu, up);
-    if (wl_ntu.nstrings)
+    if (wl_ntu.size())
         cp->run_new_file_undo_command(&wl_ntu, up);
-    if (wl_rmu.nstrings)
+    if (wl_rmu.size())
         cp->run_remove_file_undo_command(&wl_rmu, up);
     if (recent_integration)
         cp->run_project_file_command(up);
@@ -575,16 +575,15 @@ move_file_undo_main(void)
     //
     // verbose success message
     //
-    for (j = 0; j < wl.nstrings; ++j)
+    for (j = 0; j < wl.size(); ++j)
     {
         scp = sub_context_new();
-        sub_var_set_string(scp, "File_Name", wl.string[j]);
+        sub_var_set_string(scp, "File_Name", wl[j]);
         change_verbose(cp, scp, i18n("move file undo $filename complete"));
         sub_context_delete(scp);
     }
 
-    project_free(pp);
-    change_free(cp);
+    pp->free();
     trace(("}\n"));
 }
 

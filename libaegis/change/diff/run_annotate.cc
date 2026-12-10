@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2008, 2012 Peter Miller
+//      Copyright (C) 2002-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -72,12 +72,12 @@ change_run_annotate_diff_command(change::pointer cp, user_ty::pointer up,
     //
     trace(("change_run_annotate_diff_command(cp = %p, up = %p, "
         "original = \"%s\", input_file_name = \"%s\", "
-        "output_filename = \"%s\")\n{\n", cp, up.get(),
+        "output_filename = \"%s\")\n{\n", cp.get(), up.get(),
         original->str_text, input_file_name->str_text,
         output_filename->str_text));
     if (!diff_option)
         diff_option = "";
-    assert(cp->reference_count>=1);
+    assert(cp->valid());
     pconf_data = change_pconf_get(cp, 1);
     string_ty *dd = 0;
     switch (cp->cstate_get()->state)
@@ -86,11 +86,11 @@ change_run_annotate_diff_command(change::pointer cp, user_ty::pointer up,
     case cstate_state_awaiting_review:
     case cstate_state_being_reviewed:
     case cstate_state_awaiting_integration:
-        dd = change_development_directory_get(cp, 0);
+        dd = cp->development_directory_get(false);
         break;
 
     case cstate_state_being_integrated:
-        dd = change_integration_directory_get(cp, 0);
+        dd = cp->integration_directory_get(false);
         break;
 
     case cstate_state_awaiting_development:

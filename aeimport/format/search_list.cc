@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2002, 2004-2006, 2008, 2012 Peter Miller
+// Copyright (C) 2001, 2002, 2004-2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -22,88 +22,69 @@
 #include <aeimport/format/search_list.h>
 
 
-format_search_list_ty *
-format_search_list_new(void)
+format_search_list::~format_search_list()
 {
-    format_search_list_ty *fslp;
+    delete [] item;
+}
 
-    fslp = new format_search_list_ty;
-    fslp->item = 0;
-    fslp->length = 0;
-    fslp->maximum = 0;
-    return fslp;
+
+format_search_list::format_search_list(void) :
+    item(0),
+    length(0),
+    maximum(0)
+{
+}
+
+
+format_search_list::pointer
+format_search_list::create(void)
+{
+    return pointer(new format_search_list());
 }
 
 
 void
-format_search_list_delete(format_search_list_ty *fslp)
+format_search_list::append(format_search_ty *fsp)
 {
-    size_t          j;
-
-    for (j = 0; j < fslp->length; ++j)
-        format_search_delete(fslp->item[j]);
-    delete [] fslp->item;
-    fslp->item = 0;
-    fslp->length = 0;
-    fslp->maximum = 0;
-    delete fslp;
-}
-
-
-void
-format_search_list_append(format_search_list_ty *fslp, format_search_ty *fsp)
-{
-    if (fslp->length >= fslp->maximum)
+    if (length >= maximum)
     {
-        fslp->maximum = fslp->maximum * 2 + 8;
-        format_search_ty **new_item = new format_search_ty * [fslp->maximum];
-        for (size_t j = 0; j < fslp->length; ++j)
-            new_item[j] = fslp->item[j];
-        delete [] fslp->item;
-        fslp->item = new_item;
+        maximum = maximum * 2 + 8;
+        format_search_ty **new_item = new format_search_ty * [maximum];
+        for (size_t j = 0; j < length; ++j)
+            new_item[j] = item[j];
+        delete [] item;
+        item = new_item;
     }
-    fslp->item[fslp->length++] = fsp;
+    item[length++] = fsp;
 }
 
 
 void
-format_search_list_staff(format_search_list_ty *fslp, string_list_ty *slp)
+format_search_list::staff(nstring_list &sl)
 {
-    size_t          j;
-
-    for (j = 0; j < fslp->length; ++j)
-        format_search_staff(fslp->item[j], slp);
+    for (size_t j = 0; j < length; ++j)
+        format_search_staff(item[j], sl);
 }
 
-
-#ifdef DEBUG
 
 void
-format_search_list_validate(format_search_list_ty *fslp)
+format_search_list::validate(void)
 {
-    size_t          j;
-
-    for (j = 0; j < fslp->length; ++j)
-        format_search_validate(fslp->item[j]);
+    for (size_t j = 0; j < length; ++j)
+        format_search_validate(item[j]);
 }
-
-#endif
 
 
 format_search_ty *
-format_search_list_query(format_search_list_ty *fslp, string_ty *filename)
+format_search_list::query(const nstring &filename)
 {
-    size_t          j;
-
-    for (j = 0; j < fslp->length; ++j)
+    for (size_t j = 0; j < length; ++j)
     {
-        format_search_ty *fsp;
-
-        fsp = fslp->item[j];
-        if (str_equal(fsp->filename_logical, filename))
+        format_search_ty *fsp = item[j];
+        if (fsp->filename_logical == filename)
             return fsp;
     }
-    return 0;
+    return NULL;
 }
 
 

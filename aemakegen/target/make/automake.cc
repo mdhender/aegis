@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2007-2012 Peter Miller
+// Copyright (C) 2007-2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -512,7 +512,7 @@ target_make_automake::process3_end(void)
         print_assignment_sorted("BUILT_SOURCES", data.get_built_sources());
     }
 
-    print_comment("vim: set ts=8 sw=8 noet :");
+    print_comment("vi" "m: set ts=8 sw=8 noet :");
 }
 
 

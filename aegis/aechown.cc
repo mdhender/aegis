@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1994-1999, 2001-2009, 2012 Peter Miller
+// Copyright (C) 1994-1999, 2001-2009, 2012-2014 Peter Miller
 // Copyright (C) 2007, 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -174,7 +174,7 @@ change_owner_main(void)
         }
         arglex();
     }
-    if (!cid.set())
+    if (!cid.is_set())
         fatal_intl(0, i18n("no change number"));
     if (!new_developer)
         fatal_intl(0, i18n("no user name"));
@@ -252,12 +252,12 @@ change_owner_main(void)
         reason = str_format("%s\n%s", reason->str_text, reason2->str_text);
     else
         reason = reason2;
-    history_data = change_history_new(cid.get_cp(), up1);
+    history_data = cid.get_cp()->history_new(up1);
     history_data->what = cstate_history_what_develop_begin_undo;
     history_data->why = str_copy(reason);
-    history_data = change_history_new(cid.get_cp(), up2);
+    history_data = cid.get_cp()->history_new(up2);
     history_data->what = cstate_history_what_develop_begin;
-    history_data->why = reason;
+    history_data->why = str_copy(reason);
 
     //
     // Clear the build-time field.

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1997, 1999-2008, 2012 Peter Miller
+// Copyright (C) 1991-1997, 1999-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -153,9 +153,9 @@ change_directory_main(void)
 
     case cstate_state_being_integrated:
         if (!cid.get_devdir())
-            d = change_integration_directory_get(cid.get_cp(), 0);
+            d = cid.get_cp()->integration_directory_get(false);
         else
-            d = change_development_directory_get(cid.get_cp(), 0);
+            d = cid.get_cp()->development_directory_get(0);
         break;
 
     case cstate_state_awaiting_review:
@@ -170,7 +170,7 @@ change_directory_main(void)
     case cstate_state_awaiting_integration:
     case cstate_state_being_reviewed:
     case cstate_state_being_developed:
-        d = change_development_directory_get(cid.get_cp(), 0);
+        d = cid.get_cp()->development_directory_get(0);
         break;
     }
     assert(d);

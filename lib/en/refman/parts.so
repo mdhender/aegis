@@ -2,6 +2,7 @@
 .so lib/en/man1/ae-cvs-ci.1
 .so lib/en/man1/ae-repo-ci.1
 .so lib/en/man1/ae-sccs-put.1
+.so lib/en/man1/ae.1
 .so lib/en/man1/ae_c.1
 .so lib/en/man1/ae_diff2htm.1
 .so lib/en/man1/ae_p.1
@@ -29,12 +30,14 @@
 .so lib/en/man1/aedist.1
 .so lib/en/man1/aedn.1
 .so lib/en/man1/aeedit.1
+.so lib/en/man1/aeexport.1
 .so lib/en/man1/aefa.1
 .so lib/en/man1/aefind.1
 .so lib/en/man1/aefinish.1
 .so lib/en/man1/aefp.1
 .so lib/en/man1/aeget.1
 .so lib/en/man1/aegis.cgi.1
+.so lib/en/man1/aegource.1
 .so lib/en/man1/aegrep.1
 .so lib/en/man1/aeib.1
 .so lib/en/man1/aeibu.1
@@ -73,12 +76,12 @@
 .so lib/en/man1/aepa.1
 .so lib/en/man1/aepatch.1
 .so lib/en/man1/aepromptcmd.1
-.so lib/en/man1/aer.1
 .so lib/en/man1/aera.1
 .so lib/en/man1/aerb.1
 .so lib/en/man1/aerbu.1
 .so lib/en/man1/aerd.1
 .so lib/en/man1/aerect.1
+.so lib/en/man1/aereport.1
 .so lib/en/man1/aerevml.1
 .so lib/en/man1/aerfail.1
 .so lib/en/man1/aeri.1

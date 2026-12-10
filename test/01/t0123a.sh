@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 #       aegis - project change supervisor
-#       Copyright (C) 2001-2008, 2012 Peter Miller
+#       Copyright (C) 2001-2008, 2012, 2014 Peter Miller
 #       Copyright (C) 2008 Walter Franzini
 #
 #       This program is free software; you can redistribute it and/or modify
@@ -19,6 +19,9 @@
 #       <http://www.gnu.org/licenses/>.
 #
 
+TEST_SUBJECT='aeimport rcs'
+. test_funcs
+
 rcs -V > /dev/null
 if test $? -ne 0
 then
@@ -28,37 +31,6 @@ then
     echo
     exit 0
 fi
-
-unset AEGIS_PROJECT
-unset AEGIS_CHANGE
-unset AEGIS_PATH
-unset AEGIS
-umask 022
-
-LINES=24
-export LINES
-COLS=80
-export COLS
-
-USER=${USER:-${LOGNAME:-`whoami`}}
-
-work=${AEGIS_TMP:-/tmp}/$$
-PAGER=cat
-export PAGER
-AEGIS_FLAGS="delete_file_preference = no_keep; \
-        lock_wait_preference = always; \
-        diff_preference = automatic_merge; \
-        pager_preference = never; \
-        persevere_preference = all; \
-        log_file_preference = never;"
-export AEGIS_FLAGS
-AEGIS_THROTTLE=-1
-export AEGIS_THROTTLE
-
-here=`pwd`
-if test $? -ne 0 ; then exit 2; fi
-
-bin=$here/${1-.}/bin
 
 check_it()
 {
@@ -78,37 +50,7 @@ check_it()
         if test $? -ne 0; then fail; fi
 }
 
-pass()
-{
-        set +x
-        echo PASSED 1>&2
-        cd $here
-        find $work -type d -user $USER -exec chmod u+w {} \;
-        rm -rf $work
-        exit 0
-}
-fail()
-{
-        set +x
-        echo "FAILED test of the aeimport functionality ($activity)" 1>&2
-        cd $here
-        find $work -type d -user $USER -exec chmod u+w {} \;
-        rm -rf $work
-        exit 1
-}
-no_result()
-{
-        set +x
-        echo 'NO RESULT when testing the aeimport functionality ($activity)' \
-            1>&2
-        cd $here
-        find $work -type d -user $USER -exec chmod u+w {} \;
-        rm -rf $work
-        exit 2
-}
-trap \"no_result\" 1 2 3 15
-
-mkdir $work $work/lib
+mkdir -p $work $work/lib
 if test $? -ne 0 ; then no_result; fi
 chmod 777 $work/lib
 if test $? -ne 0 ; then no_result; fi
@@ -132,7 +74,7 @@ unset LANGUAGE
 #
 # test the aeimport functionality
 #
-mkdir src src/sub
+mkdir -p src src/sub
 if test $? -ne 0 ; then no_result; fi
 
 activity="create file1,v 138"
@@ -166,6 +108,8 @@ log
 @
 text
 @This is file1
+line 2
+line 3
 @
 
 
@@ -174,8 +118,7 @@ log
 @first
 @
 text
-@This is actually broken, but, hey,
-it will not be accessed by the test.
+@d2 2
 @
 fubar
 if test $? -ne 0 ; then no_result; fi
@@ -213,6 +156,7 @@ log
 @
 text
 @This is file2
+second line
 @
 
 
@@ -221,8 +165,7 @@ log
 @second
 @
 text
-@This is actually broken, but, hey,
-it will not be accessed by the test.
+@d2 1
 @
 fubar
 if test $? -ne 0 ; then no_result; fi
@@ -231,7 +174,7 @@ if test $? -ne 0 ; then no_result; fi
 # now that all the RCS files exist, read it all in and fake the changes
 #
 activity="import 233"
-$bin/aeimport src -p example -dir $workproj -lib $worklib -v > LOG 2>&1
+aeimport src -p example -dir $workproj -lib $worklib -v > LOG 2>&1
 if test $? -ne 0 ; then cat LOG; fail; fi
 
 #
@@ -539,8 +482,7 @@ check_it ok $workproj/info/change/0/001.branch/0/000.branch/0/010.fs
 activity="check cstate 1st 539"
 cat > ok << 'fubar'
 brief_description = "first";
-description = "first\n\
-";
+description = "first";
 cause = internal_enhancement;
 test_exempt = true;
 test_baseline_exempt = true;
@@ -619,8 +561,7 @@ check_it ok $workproj/info/change/0/001.branch/0/000.branch/0/011.fs
 activity="check cstate 619"
 cat > ok << 'fubar'
 brief_description = "second";
-description = "second\n\
-";
+description = "second";
 cause = internal_enhancement;
 test_exempt = true;
 test_baseline_exempt = true;
@@ -710,8 +651,7 @@ check_it ok $workproj/info/change/0/001.branch/0/000.branch/0/012.fs
 activity="check cstate 710"
 cat > ok << 'fubar'
 brief_description = "third";
-description = "third\n\
-";
+description = "third";
 cause = internal_enhancement;
 test_exempt = true;
 test_baseline_exempt = true;
@@ -790,6 +730,8 @@ check_it ok $workproj/info/change/0/001.branch/0/000.branch/0/013.fs
 activity="check file 790"
 cat > ok << 'fubar'
 This is file1
+line 2
+line 3
 fubar
 if test $? -ne 0 ; then no_result; fi
 
@@ -799,6 +741,7 @@ if test $? -ne 0 ; then fail; fi
 activity="check file 799"
 cat > ok << 'fubar'
 This is file2
+second line
 fubar
 if test $? -ne 0 ; then no_result; fi
 

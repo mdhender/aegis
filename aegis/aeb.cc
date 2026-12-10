@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -220,7 +220,7 @@ build_main(void)
     // Also take a read lock on the baseline, to ensure that it does
     // not change (aeip) for the duration of the build.
     //
-    if (!partial.nstrings)
+    if (!partial.size())
         change_cstate_lock_prepare(cid.get_cp());
     project_baseline_read_lock_prepare(cid.get_pp());
     lock_take();
@@ -269,7 +269,7 @@ build_main(void)
             cid.get_up()->name()
         )
             change_fatal(cid.get_cp(), 0, i18n("not integrator"));
-        if (partial.nstrings)
+        if (partial.size())
             change_fatal(cid.get_cp(), 0, i18n("bad build, partial"));
         integrating = true;
         break;
@@ -282,7 +282,7 @@ build_main(void)
         (
             cid.get_cp()->run_project_file_command_needed()
         ||
-            (!partial.nstrings && cid.get_cp()->file_promote())
+            (!partial.size() && cid.get_cp()->file_promote())
         )
     )
     {
@@ -332,7 +332,7 @@ build_main(void)
     // Resolve relative filenames into project filenames.
     // Do this after we know the change is in a buildable state.
     //
-    if (partial.nstrings)
+    if (partial.size())
     {
         nstring_list search_path;
         size_t  j;
@@ -356,12 +356,12 @@ build_main(void)
         // 4.   if neither, error
         //
         string_list_ty wl2;
-        for (j = 0; j < partial.nstrings; ++j)
+        for (j = 0; j < partial.size(); ++j)
         {
             //
             // leave variable assignments alone
             //
-            s1 = partial.string[j];
+            s1 = partial[j];
             if (strchr(s1->str_text, '='))
             {
                 wl2.push_back(s1);
@@ -392,7 +392,7 @@ build_main(void)
                 sub_context_ty  *scp;
 
                 scp = sub_context_new();
-                sub_var_set_string(scp, "File_Name", partial.string[j]);
+                sub_var_set_string(scp, "File_Name", partial[j]);
                 change_fatal(cid.get_cp(), scp, i18n("$filename unrelated"));
                 // NOTREACHED
                 sub_context_delete(scp);
@@ -467,7 +467,7 @@ build_main(void)
     if (cstate_data->state == cstate_state_being_integrated)
     {
         user_ty::pointer pup = project_user(cid.get_pp());
-        log_open(change_logfile_get(cid.get_cp()), pup, log_style);
+        log_open(cid.get_cp()->logfile_get(), pup, log_style);
 
         assert(pconf_data->integration_directory_style);
         work_area_style_ty style = *pconf_data->integration_directory_style;
@@ -487,7 +487,7 @@ build_main(void)
     }
     else
     {
-        log_open(change_logfile_get(cid.get_cp()), cid.get_up(), log_style);
+        log_open(cid.get_cp()->logfile_get(), cid.get_up(), log_style);
 
         assert(pconf_data->development_directory_style);
         work_area_style_ty style = *pconf_data->development_directory_style;
@@ -529,7 +529,7 @@ build_main(void)
             }
         }
 
-        if (partial.nstrings)
+        if (partial.size())
             change_verbose(cid.get_cp(), 0, i18n("partial build started"));
         else
             change_verbose(cid.get_cp(), 0, i18n("development build started"));
@@ -540,7 +540,7 @@ build_main(void)
             cid.get_up(),
             &partial
         );
-        if (partial.nstrings)
+        if (partial.size())
             change_verbose(cid.get_cp(), 0, i18n("partial build complete"));
         else
             change_verbose(cid.get_cp(), 0, i18n("development build complete"));
@@ -557,7 +557,7 @@ build_main(void)
     // (This will be used when validating developer sign off.)
     // Release advisory write lock on row of change table.
     //
-    if (!partial.nstrings)
+    if (!partial.size())
     {
         change_file_list_metrics_check(cid.get_cp());
         cid.get_cp()->cstate_write();

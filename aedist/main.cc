@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+// Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 // Copyright (C) 2007 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -70,6 +70,7 @@ main(int argc, char **argv)
     env_initialize();
     language_init();
     os_become_init_mortal();
+    os_interrupt_register();
 
     static arglex_dispatch_ty dispatch[] =
     {

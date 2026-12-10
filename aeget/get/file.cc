@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2003-2008, 2012 Peter Miller
+// Copyright (C) 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -42,7 +42,7 @@ static void
 project_handoff(change::pointer cp, string_ty *filename,
     string_list_ty *modifier)
 {
-    get_project(cp->pp, filename, modifier);
+    get_project(cp->project_get(), filename, modifier);
 }
 
 
@@ -82,19 +82,19 @@ whine(change::pointer cp, string_list_ty *modifier)
 {
     html_header(0, cp);
     printf("<title>Project ");
-    html_encode_string(project_name_get(cp->pp));
-    if (!cp->bogus)
-        printf(", Change %ld", magic_zero_decode(cp->number));
+    html_encode_string(project_name_get(cp->project_get()));
+    if (!cp->is_bogus())
+        printf(", Change %ld", cp->number_get_mzd());
     printf(",<br>\nPuzzlement</title></head><body>\n");
     html_header_ps(0, cp);
     printf("<h1 align=center>");
     emit_change(cp);
     printf(",<br>\nPuzzlement</h1>\n");
     printf("File information selector ");
-    if (modifier->nstrings)
+    if (modifier->size())
     {
         printf("&ldquo;<tt>");
-        html_encode_string(modifier->string[0]);
+        html_encode_string(modifier->front());
         printf("</tt>&rdquo; ");
     }
     printf("not recognised.\n");
@@ -115,7 +115,7 @@ whine(change::pointer cp, string_list_ty *modifier)
     printf("<hr>\n");
     printf("<p align=\"center\" class=\"navbar\">[\n");
     printf("<a href=\"%s/\">Project List</a> |\n", http_script_name());
-    emit_project_href(cp->pp, "menu");
+    emit_project_href(cp->project_get(), "menu");
     printf("Project Menu</a> |\n");
     emit_change_href(cp, "menu");
     printf("Change List</a> |\n");
@@ -133,7 +133,7 @@ get_file(change::pointer cp, string_ty *filename, string_list_ty *modifier)
     //
     // Look for the project modifier to report.
     //
-    if (modifier->nstrings >= 1)
+    if (modifier->size() >= 1)
     {
         for (const table_ty *tp = table; tp < ENDOF(table); ++tp)
         {

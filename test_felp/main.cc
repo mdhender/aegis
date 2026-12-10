@@ -1,7 +1,7 @@
 //
 // aegis - project change supervisor
 // Copyright (C) 2007, 2008 Walter Franzini
-// Copyright (C) 2009, 2012 Peter Miller
+// Copyright (C) 2009, 2012, 2013 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -81,7 +81,7 @@ main(int argc, char **argv)
 
     if (filename.empty())
         usage();
-    if (!change_id.set())
+    if (!change_id.is_set())
         usage();
 
     change::pointer cp = change_id.get_cp();

@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # aegis - project change supervisor.
-# Copyright (C) 2008, 2011, 2012 Peter Miller
+# Copyright (C) 2008, 2011, 2012, 2014 Peter Miller
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -192,7 +192,7 @@ fubar_alloc(void)
   this_thing = (fubar_ty *)mem_alloc(sizeof(fubar_ty));
   this_thing->reference_count = 1;
   this_thing->mask = 0;
-  this_thing->errpos = str_copy(lex_position());
+  this_thing->errpos = lex_position().get_ref_copy();
   this_thing->x = (fubar_x_ty)0;
   trace(("return %p;\n", this_thing));
   trace(("}\n"));

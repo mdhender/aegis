@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 2002-2008, 2011, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -31,8 +31,8 @@ project_change_number_to_delta_number(project *pp, long change_number)
     cstate_ty       *cstate_data;
     long            result;
 
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cp = change::create(pp, change_number);
+    cp->bind_existing();
     cstate_data = cp->cstate_get();
     if (cstate_data->state != cstate_state_completed)
     {
@@ -46,7 +46,6 @@ project_change_number_to_delta_number(project *pp, long change_number)
     }
     result = cstate_data->delta_number;
     assert(result);
-    change_free(cp);
     return result;
 }
 

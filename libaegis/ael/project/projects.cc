@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2011, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2011-2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -45,9 +45,9 @@ list_projects(change_identifier &cid, string_list_ty *)
     col::pointer colp;
 
     trace(("list_projects()\n{\n"));
-    if (cid.project_set())
+    if (cid.project_is_set())
         list_project_inappropriate();
-    if (cid.set())
+    if (cid.is_set())
         list_change_inappropriate();
 
     //
@@ -85,10 +85,10 @@ list_projects(change_identifier &cid, string_list_ty *)
     // list each project
     //
     trace(("mark\n"));
-    for (j = 0; j < name.nstrings; ++j)
+    for (j = 0; j < name.size(); ++j)
     {
-        trace(("j = %d/%d\n", (int)j, (int)name.nstrings));
-        project *pp = project_alloc(name.string[j]);
+        trace(("j = %d/%d\n", (int)j, (int)name.size()));
+        project *pp = project_alloc(name[j]);
         pp->bind_existing();
 
         trace(("mark\n"));
@@ -107,14 +107,14 @@ list_projects(change_identifier &cid, string_list_ty *)
                 // contains the trunk or branch
                 // baseline.
                 //
-                string_ty *top = project_top_path_get(pp, 0);
+                nstring top = pp->top_path_get(false);
                 dir_col->fputs(top);
 
                 desc_col->fputs(project_description_get(pp));
             }
         }
     trace(("mark\n"));
-        project_free(pp);
+        pp->free();
     trace(("mark\n"));
         colp->eoln();
     }

@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2003-2006, 2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2003-2006, 2008, 2012, 2014 Peter Miller
 //      Copyright (C) 2008 Walter Franzini
 //
 //      This program is free software; you can redistribute it and/or modify
@@ -22,14 +22,21 @@
 
 
 void
-input_ty::pushback_transfer(input &from)
+input::pushback_transfer(input *from)
 {
     from->pullback_transfer(this);
 }
 
 
 void
-input_ty::pullback_transfer(input_ty::pointer to)
+input::pushback_transfer(const input::pointer &from)
+{
+    from->pullback_transfer(this);
+}
+
+
+void
+input::pullback_transfer(input *to)
 {
     if (buffer_position < buffer_end)
     {
@@ -40,9 +47,13 @@ input_ty::pullback_transfer(input_ty::pointer to)
 
 
 void
-input_ty::pullback_transfer(input &to)
+input::pullback_transfer(const input::pointer &to)
 {
-    pullback_transfer(to.ref);
+    if (buffer_position < buffer_end)
+    {
+        to->unread(buffer_position, buffer_end - buffer_position);
+        buffer_position = buffer_end;
+    }
 }
 
 

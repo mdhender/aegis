@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002, 2003, 2005, 2006, 2008, 2012 Peter Miller
+// Copyright (C) 1999, 2002, 2003, 2005, 2006, 2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -21,6 +21,7 @@
 
 #include <libaegis/cstate.fmtgen.h>
 
+DEPRECATED // use change::cstate_improve instead
 void change_cstate_improve(cstate_ty *);
 
 #endif // LIBAEGIS_CHANGE_CSTATE_IMPROVE_H

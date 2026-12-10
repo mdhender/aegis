@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 1999, 2001-2008, 2012 Peter Miller
+//      Copyright (C) 1999, 2001-2008, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -21,13 +21,12 @@
 
 #include <common/now.h>
 #include <common/trace.h>
-#include <libaegis/change/architecture/find_variant.h>
 #include <libaegis/change.h>
 #include <libaegis/uname.h>
 
 
 void
-change_build_time_set(change::pointer cp)
+change_build_time_set(const change::pointer &cp)
 {
     size_t          j, k;
     cstate_architecture_times_ty *tp;
@@ -37,8 +36,7 @@ change_build_time_set(change::pointer cp)
     //
     // set the build_time in the change state.
     //
-    trace(("change_build_time_set(cp = %p)\n{\n", cp));
-    assert(cp->reference_count >= 1);
+    trace(("change_build_time_set(cp = %p)\n{\n", cp.get()));
     pconf_data = change_pconf_get(cp, 1);
     cstate_data = cp->cstate_get();
     cstate_data->build_time = now();

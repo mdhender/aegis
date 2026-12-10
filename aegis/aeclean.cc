@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1998-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1998-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2006, 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -85,12 +85,14 @@ clean_list(void)
 }
 
 
+class user; // forward
+
 struct clean_info_ty
 {
     string_ty       *dd;
     change::pointer cp;
-    bool            minimum;
     user_ty::pointer up;
+    bool            minimum;
     bool            verbose;
     bool            touch;
     const work_area_style_ty *style;
@@ -98,7 +100,6 @@ struct clean_info_ty
 
     clean_info_ty() :
         dd(0),
-        cp(0),
         minimum(false),
         verbose(false),
         touch(false),
@@ -180,7 +181,8 @@ clean_out_the_garbage(void *p, dir_walk_message_ty msg, string_ty *path,
             sip->style->source_file_symlink
         )
         {
-            fstate_src_ty *psrc = sip->cp->pp->file_find(s1, view_path_extreme);
+            fstate_src_ty *psrc =
+                sip->cp->project_get()->file_find(s1, view_path_extreme);
             if (psrc && psrc->usage != file_usage_build)
             {
                 delete_me = false;
@@ -257,7 +259,8 @@ clean_out_the_garbage(void *p, dir_walk_message_ty msg, string_ty *path,
             )
         )
         {
-            fstate_src_ty *psrc = sip->cp->pp->file_find(s1, view_path_extreme);
+            fstate_src_ty *psrc =
+                sip->cp->project_get()->file_find(s1, view_path_extreme);
             if (psrc && psrc->usage != file_usage_build)
             {
                 delete_me = false;
@@ -276,7 +279,7 @@ clean_out_the_garbage(void *p, dir_walk_message_ty msg, string_ty *path,
         &&
             sip->minimum
         &&
-            sip->cp->pp->file_find(s1, view_path_extreme)
+            sip->cp->project_get()->file_find(s1, view_path_extreme)
         )
             delete_me = false;
 
@@ -322,15 +325,12 @@ clean_out_the_garbage(void *p, dir_walk_message_ty msg, string_ty *path,
 static void
 clean_main(void)
 {
+    trace(("%s\n{\n", __PRETTY_FUNCTION__));
+    change_identifier cid;
     sub_context_ty  *scp;
     cstate_ty       *cstate_data;
     size_t          j;
-    string_ty       *project_name;
-    project      *pp;
-    long            change_number;
-    change::pointer cp;
     log_style_ty    log_style;
-    user_ty::pointer up;
     int             mergeable_files;
     int             diffable_files;
     fstate_src_ty   *p_src_data;
@@ -340,8 +340,6 @@ clean_main(void)
 
     trace(("clean_main()\n{\n"));
     arglex();
-    project_name = 0;
-    change_number = 0;
     log_style = log_style_snuggle_default;
     bool minimum = false;
     touch = -1;
@@ -354,17 +352,19 @@ clean_main(void)
             generic_argument(clean_usage);
             continue;
 
+        case arglex_token_baseline:
+        case arglex_token_branch:
         case arglex_token_change:
-            arglex();
-            // fall through...
-
+        case arglex_token_delta:
+        case arglex_token_delta_date:
+        case arglex_token_delta_from_change:
+        case arglex_token_development_directory:
+        case arglex_token_grandparent:
         case arglex_token_number:
-            arglex_parse_change(&project_name, &change_number, clean_usage);
-            continue;
-
         case arglex_token_project:
-            arglex();
-            arglex_parse_project(&project_name, clean_usage);
+        case arglex_token_string:
+        case arglex_token_trunk:
+            cid.command_line_parse(clean_usage);
             continue;
 
         case arglex_token_nolog:
@@ -407,54 +407,30 @@ clean_main(void)
         }
         arglex();
     }
-
-    //
-    // locate project data
-    //
-    if (!project_name)
-    {
-        nstring n = user_ty::create()->default_project();
-        project_name = str_copy(n.get_ref());
-    }
-    pp = project_alloc(project_name);
-    str_free(project_name);
-    pp->bind_existing();
-
-    //
-    // locate user data
-    //
-    up = user_ty::create();
-
-    //
-    // locate change data
-    //
-    if (!change_number)
-        change_number = up->default_change(pp);
-    cp = change_alloc(pp, change_number);
-    change_bind_existing(cp);
+    cid.command_line_check(clean_usage);
 
     //
     // lock on the appropriate row of the change table.
     //
-    change_cstate_lock_prepare(cp);
+    change_cstate_lock_prepare(cid.get_cp());
     lock_take();
 
     //
     // It is an error if the change is not in the being_developed state.
     // It is an error if the change is not assigned to the current user.
     //
-    cstate_data = cp->cstate_get();
+    cstate_data = cid.get_cp()->cstate_get();
     if (cstate_data->state != cstate_state_being_developed)
-        change_fatal(cp, 0, i18n("bad clean state"));
-    if (nstring(cp->developer_name()) != up->name())
-        change_fatal(cp, 0, i18n("not developer"));
+        change_fatal(cid.get_cp(), 0, i18n("bad clean state"));
+    if (nstring(cid.get_cp()->developer_name()) != cid.get_up()->name())
+        change_fatal(cid.get_cp(), 0, i18n("not developer"));
 
     os_throttle();
 
     //
     // open the log file
     //
-    log_open(change_logfile_get(cp), up, log_style);
+    log_open(cid.get_cp()->logfile_get(), cid.get_up(), log_style);
 
     //
     // look for files which need to be merged
@@ -471,7 +447,7 @@ clean_main(void)
         //
         // find the relevant change src data
         //
-        c_src_data = change_file_nth(cp, j, view_path_first);
+        c_src_data = change_file_nth(cid.get_cp(), j, view_path_first);
         if (!c_src_data)
             break;
 
@@ -513,14 +489,15 @@ clean_main(void)
         // If the edit numbers match (is up to date)
         // then do not merge this one.
         //
-        p_src_data = pp->file_find(c_src_data->file_name, view_path_extreme);
+        p_src_data =
+            cid.get_pp()->file_find(c_src_data->file_name, view_path_extreme);
         if (!p_src_data)
             continue;
 
         //
         // check for files which need to be merged
         //
-        if (!change_file_up_to_date(pp, c_src_data))
+        if (!change_file_up_to_date(cid.get_pp(), c_src_data))
         {
             //
             // this one needs merging
@@ -529,7 +506,7 @@ clean_main(void)
             sub_var_set_string(scp, "File_Name", c_src_data->file_name);
             change_verbose
             (
-                cp,
+                cid.get_cp(),
                 scp,
                 i18n("warning: file \"$filename\" needs merge")
             );
@@ -552,7 +529,11 @@ clean_main(void)
             (
                 c_src_data->move
             &&
-                cp->file_find(nstring(c_src_data->move), view_path_first)
+                cid.get_cp()->file_find
+                (
+                    nstring(c_src_data->move),
+                    view_path_first
+                )
             )
                 continue;
             break;
@@ -565,21 +546,26 @@ clean_main(void)
         //
         // build various paths
         //
-        path = cp->file_path(c_src_data->file_name);
+        path = cid.get_cp()->file_path(c_src_data->file_name);
         assert(path);
         trace_string(path->str_text);
 
         //
         // make sure the change source file even exists
         //
-        up->become_begin();
+        cid.get_up()->become_begin();
         exists = os_exists(path);
-        up->become_end();
+        cid.get_up()->become_end();
         if (!exists)
         {
             scp = sub_context_new();
             sub_var_set_string(scp, "File_Name", c_src_data->file_name);
-            change_error(cp, scp, i18n("file \"$filename\" does not exist"));
+            change_error
+            (
+                cid.get_cp(),
+                scp,
+                i18n("file \"$filename\" does not exist")
+            );
             sub_context_delete(scp);
             str_free(path);
             ++diffable_files;
@@ -603,28 +589,28 @@ clean_main(void)
 #ifndef DEBUG
         default:
 #endif
-            change_file_fingerprint_check(cp, c_src_data);
+            change_file_fingerprint_check(cid.get_cp(), c_src_data);
             break;
         }
 
         //
         // See if we need to diff the file
         //
-        if (change_diff_required(cp))
+        if (change_diff_required(cid.get_cp()))
         {
             path_d = str_format("%s,D", path->str_text);
             trace_string(path_d->str_text);
-            up->become_begin();
+            cid.get_up()->become_begin();
             ignore =
                 change_fingerprint_same(c_src_data->diff_file_fp, path_d, 0);
-            up->become_end();
+            cid.get_up()->become_end();
             if (!ignore)
             {
                 scp = sub_context_new();
                 sub_var_set_string(scp, "File_Name", c_src_data->file_name);
                 change_verbose
                 (
-                    cp,
+                    cid.get_cp(),
                     scp,
                     i18n("warning: file \"$filename\" needs diff")
                 );
@@ -640,15 +626,15 @@ clean_main(void)
         scp = sub_context_new();
         sub_var_set_long(scp, "Number", mergeable_files);
         sub_var_optional(scp, "Number");
-        change_verbose(cp, scp, i18n("warning: mergable files"));
+        change_verbose(cid.get_cp(), scp, i18n("warning: mergable files"));
         sub_context_delete(scp);
     }
-    if (diffable_files && change_diff_required(cp))
+    if (diffable_files && change_diff_required(cid.get_cp()))
     {
         scp = sub_context_new();
         sub_var_set_long(scp, "Number", diffable_files);
         sub_var_optional(scp, "Number");
-        change_verbose(cp, scp, i18n("warning: diffable files"));
+        change_verbose(cid.get_cp(), scp, i18n("warning: diffable files"));
         sub_context_delete(scp);
     }
 
@@ -656,7 +642,7 @@ clean_main(void)
     // now walk the change directory tree,
     // looking for files to throw away
     //
-    pconf_ty *pconf_data = change_pconf_get(cp, 0);
+    pconf_ty *pconf_data = change_pconf_get(cid.get_cp(), 0);
     assert(pconf_data->development_directory_style);
     work_area_style_ty style = *pconf_data->development_directory_style;
     if (minimum)
@@ -665,25 +651,25 @@ clean_main(void)
         style.derived_file_symlink = false;
         style.derived_file_copy = false;
     }
-    info.cp = cp;
+    info.cp = cid.get_cp();
     info.minimum = minimum;
     info.touch = (touch != 0);
-    info.up = up;
-    info.dd = change_development_directory_get(cp, 1);
+    info.up = cid.get_up();
+    info.dd = cid.get_cp()->development_directory_get(1);
     info.style = &style;
     info.exceptions = pconf_data->clean_exceptions;
-    up->become_begin();
+    cid.get_up()->become_begin();
     dir_walk(info.dd, clean_out_the_garbage, &info);
-    up->become_end();
+    cid.get_up()->become_end();
 
     //
     // Nuke the build time stamps.  This lets aepromptcmd and aefinish
     // operate correctly, and it surprizes users less, too.
     //
-    if (change_build_required(cp))
+    if (change_build_required(cid.get_cp()))
     {
-        change_build_times_clear(cp);
-        change_test_times_clear(cp);
+        change_build_times_clear(cid.get_cp());
+        change_test_times_clear(cid.get_cp());
     }
 
     //
@@ -691,7 +677,7 @@ clean_main(void)
     // removed its side effects.  This is specifically run INside
     // the locks.
     //
-    cp->run_develop_begin_early_command(up);
+    cid.get_cp()->run_develop_begin_early_command(cid.get_up());
 
     //
     // Re-run the change file command and the project file command,
@@ -705,7 +691,7 @@ clean_main(void)
     string_list_ty wl_mt;
     for (j = 0;; ++j)
     {
-        c_src_data = change_file_nth(cp, j, view_path_first);
+        c_src_data = change_file_nth(cid.get_cp(), j, view_path_first);
         if (!c_src_data)
             break;
         switch (c_src_data->action)
@@ -742,14 +728,14 @@ clean_main(void)
     }
 
     // remember that we are about to do it
-    cp->run_project_file_command_done();
+    cid.get_cp()->run_project_file_command_done();
 
     //
     // If the change row (or change file table) changed,
     // write it out.
     // Release advisory lock.
     //
-    cp->cstate_write();
+    cid.get_cp()->cstate_write();
     commit();
     lock_release();
 
@@ -758,35 +744,32 @@ clean_main(void)
     // removed its side effects.  This is specifically run outside
     // the locks.
     //
-    cp->run_develop_begin_command(up);
+    cid.get_cp()->run_develop_begin_command(cid.get_up());
 
-    if (wl_nf.nstrings)
-        cp->run_new_file_command(&wl_nf, up);
-    if (wl_nt.nstrings)
-        cp->run_new_test_command(&wl_nt, up);
-    if (wl_cp.nstrings)
-        cp->run_copy_file_command(&wl_cp, up);
-    if (wl_rm.nstrings)
-        cp->run_remove_file_command(&wl_rm, up);
-    if (wl_mt.nstrings)
-        cp->run_make_transparent_command(&wl_mt, up);
-    cp->run_project_file_command(up);
+    if (wl_nf.size())
+        cid.get_cp()->run_new_file_command(&wl_nf, cid.get_up());
+    if (wl_nt.size())
+        cid.get_cp()->run_new_test_command(&wl_nt, cid.get_up());
+    if (wl_cp.size())
+        cid.get_cp()->run_copy_file_command(&wl_cp, cid.get_up());
+    if (wl_rm.size())
+        cid.get_cp()->run_remove_file_command(&wl_rm, cid.get_up());
+    if (wl_mt.size())
+        cid.get_cp()->run_make_transparent_command(&wl_mt, cid.get_up());
+    cid.get_cp()->run_project_file_command(cid.get_up());
 
     //
     // create the symbolic links again, if required
     //
     if (!pconf_data->development_directory_style->during_build_only)
     {
-        change_create_symlinks_to_baseline(cp, up, style);
+        change_create_symlinks_to_baseline(cid.get_cp(), cid.get_up(), style);
     }
 
     //
     // verbose success message
     //
-    change_verbose(cp, 0, i18n("clean complete"));
-
-    change_free(cp);
-    project_free(pp);
+    change_verbose(cid.get_cp(), 0, i18n("clean complete"));
     trace(("}\n"));
 }
 

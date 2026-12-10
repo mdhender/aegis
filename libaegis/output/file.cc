@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2001, 2003-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2001, 2003-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008, 2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -26,6 +26,7 @@
 #include <common/trace.h>
 #include <libaegis/glue.h>
 #include <libaegis/os.h>
+#include <libaegis/output/bit_bucket.h>
 #include <libaegis/output/file.h>
 #include <libaegis/output/stdout.h>
 #include <libaegis/sub.h>
@@ -202,6 +203,8 @@ output_file::open(const nstring &fn, bool binary)
 {
     if (fn.empty() || fn == "-")
         return output_stdout::create();
+    if (fn == "/dev/null")
+        return output_bit_bucket::create();
     return pointer(new output_file(fn, binary));
 }
 

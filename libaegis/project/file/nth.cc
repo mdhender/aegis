@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999, 2002-2006, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 1999, 2002-2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -31,10 +31,10 @@ project::file_nth(size_t n, view_path_ty as_view_path)
     string_list_ty *wlp = file_list_get(as_view_path);
 
     fstate_src_ty *src_data = 0;
-    if (n < wlp->nstrings)
+    if (n < wlp->size())
     {
-        trace(("%s\n", wlp->string[n]->str_text));
-        src_data = file_find(wlp->string[n], as_view_path);
+        trace(("%s\n", (*wlp)[n]->str_text));
+        src_data = file_find((*wlp)[n], as_view_path);
 
         //
         // If this assert fails, it means that project::file_list_get and

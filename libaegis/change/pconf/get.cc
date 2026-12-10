@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1999-2008, 2010-2012 Peter Miller
+// Copyright (C) 1999-2008, 2010-2014 Peter Miller
 // Copyright (C) 2007-2009 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -343,23 +343,26 @@ set_pconf_symlink_exceptions_defaults(pconf_ty *pconf_data)
             &type_p
         );
     assert(type_p == &string_type);
-    *str_p = str_copy(change_logfile_basename());
+    *str_p = change::logfile_basename().get_ref_copy();
 }
 
 
-static input
-input_catenate_tricky(string_list_ty *filename)
+static input::pointer
+input_catenate_tricky(const string_list_ty &filename)
 {
-    assert(filename->nstrings >= 1);
-    input *fpl = new input[filename->nstrings];
-    for (size_t j = 0; j < filename->nstrings; ++j)
+    trace(("%s\n", __PRETTY_FUNCTION__));
+    assert(filename.size() >= 1);
+    input_catenate::deeper_t deeper;
+    for (size_t j = 0; j < filename.size(); ++j)
     {
-        input temp = input_file_open(filename->string[j]);
-        fpl[j] = input_crlf::create(temp);
+        nstring fn(filename[j]);
+        trace(("fn = %s\n", fn.quote_c().c_str()));
+        input::pointer temp = input_file::open_text(fn);
+        deeper.push_back(temp);
     }
-    input fp = new input_catenate(fpl, filename->nstrings, 1);
-    delete [] fpl;
-    return fp;
+    assert(filename.size() == deeper.size());
+    bool close_on_close = true;
+    return input_catenate::create(deeper, close_on_close);
 }
 
 
@@ -401,7 +404,7 @@ candidate(fstate_src_ty *src)
 static pconf_ty *
 pconf_read_by_usage_completed(change::pointer cp)
 {
-    trace(("pconf_read_by_usage_completed(cp = %p)\n{\n", cp));
+    trace(("pconf_read_by_usage_completed(cp = %p)\n{\n", cp.get()));
 
     //
     // Build the list of files.
@@ -423,7 +426,7 @@ pconf_read_by_usage_completed(change::pointer cp)
     // We may need to revisit this in future when we have change
     // (branch) delta pinning working.
     //
-    project *pp = cp->pp;
+    project *pp = cp->project_get();
     while (!pp->is_a_trunk() && pp->change_get()->is_completed())
         pp = pp->parent_get();
     for (size_t j = 0;; ++j)
@@ -452,7 +455,7 @@ pconf_read_by_usage_completed(change::pointer cp)
     // look for files with the right name
     // (this is the way Aegis used to do it).
     //
-    if (filename.nstrings < 1)
+    if (filename.size() < 1)
     {
         string_ty *s = str_from_c(THE_CONFIG_FILE_NEW);
         fstate_src_ty *src = pp->file_find(s, view_path_extreme);
@@ -497,9 +500,9 @@ pconf_read_by_usage_completed(change::pointer cp)
     // Read the configuration information.
     //
     project_become(pp);
-    input ifp = input_catenate_tricky(&filename);
+    input::pointer ifp = input_catenate_tricky(filename);
     pconf_ty *result = (pconf_ty *)parse_input(ifp, &pconf_type);
-    ifp.close();
+    ifp.reset();
     project_become_undo(pp);
 
     //
@@ -553,7 +556,7 @@ pconf_read_by_usage_completed(change::pointer cp)
             pconf_type.free((void *)result);
 
             project_become(pp);
-            ifp = input_catenate_tricky(&filename);
+            ifp = input_catenate_tricky(filename);
             result = (pconf_ty *)parse_input(ifp, &pconf_type);
             // as a side-effect, parse_input will delete ifp
             project_become_undo(pp);
@@ -571,9 +574,9 @@ pconf_read_by_usage_completed(change::pointer cp)
 static pconf_ty *
 pconf_read_by_usage(change::pointer cp)
 {
-    if (cp->bogus || cp->is_completed())
+    if (cp->is_bogus() || cp->is_completed())
         return pconf_read_by_usage_completed(cp);
-    trace(("pconf_read_by_usage(cp = %p)\n{\n", cp));
+    trace(("pconf_read_by_usage(cp = %p)\n{\n", cp.get()));
 
     //
     // Build the list of files.
@@ -600,8 +603,8 @@ pconf_read_by_usage(change::pointer cp)
         // file's version is not in a baseline any longer, and must be
         // extracted from history.
         //
-        int need_to_unlink = 0;
-        string_ty *s = change_file_version_path(cp, src, &need_to_unlink);
+        bool need_to_unlink = false;
+        string_ty *s = cp->file_version_path(src, need_to_unlink);
         assert(s);
         if (need_to_unlink)
         {
@@ -627,7 +630,7 @@ pconf_read_by_usage(change::pointer cp)
     // look for files with the right name
     // (this is the way Aegis used to do it).
     //
-    if (filename.nstrings < 1)
+    if (filename.size() < 1)
     {
         nstring fn = THE_CONFIG_FILE_NEW;
         fstate_src_ty *src = cp->file_find(fn, view_path_extreme);
@@ -642,7 +645,7 @@ pconf_read_by_usage(change::pointer cp)
         {
             string_ty *s = cp->file_path(src);
             if (!s)
-                s = project_file_path(cp->pp, src);
+                s = project_file_path(cp->project_get(), src);
             assert(s);
             filename.push_back(s);
             str_free(s);
@@ -672,9 +675,9 @@ pconf_read_by_usage(change::pointer cp)
     // Read the configuration information.
     //
     change_become(cp);
-    input ifp = input_catenate_tricky(&filename);
+    input::pointer ifp = input_catenate_tricky(filename);
     pconf_ty *result = (pconf_ty *)parse_input(ifp, &pconf_type);
-    ifp.close();
+    ifp.reset();
     change_become_undo(cp);
 
     //
@@ -716,7 +719,7 @@ pconf_read_by_usage(change::pointer cp)
 
             string_ty *s = cp->file_path(src);
             if (!s)
-                s = project_file_path(cp->pp, src);
+                s = project_file_path(cp->project_get(), src);
             assert(s);
             filename.push_back(s);
             str_free(s);
@@ -740,7 +743,7 @@ pconf_read_by_usage(change::pointer cp)
             pconf_type.free((void *)result);
 
             change_become(cp);
-            ifp = input_catenate_tricky(&filename);
+            ifp = input_catenate_tricky(filename);
             result = (pconf_ty *)parse_input(ifp, &pconf_type);
             // as a side-effect, parse_input will delete ifp
             change_become_undo(cp);
@@ -1053,13 +1056,12 @@ pconf_improve_more(change::pointer cp)
 
 
 pconf_ty *
-change_pconf_get(change::pointer cp, int required)
+change_pconf_get(const change::pointer &cp, bool required)
 {
-
-    trace(("change_pconf_get(cp = %p, required = %d)\n{\n", cp,
+    trace(("change_pconf_get(cp = %p, required = %d)\n{\n", cp.get(),
         required));
-    assert(cp->reference_count >= 1);
-    change_lock_sync(cp);
+    assert(cp->valid());
+    cp->lock_sync();
     if (!cp->pconf_data)
     {
         cp->pconf_data = pconf_read_by_usage(cp);
@@ -1067,18 +1069,15 @@ change_pconf_get(change::pointer cp, int required)
         {
             if (required)
             {
-                sub_context_ty *scp;
-
-                scp = sub_context_new();
-                sub_var_set_charstar(scp, "File_Name", THE_CONFIG_FILE_NEW);
+                sub_context_ty sc;
+                sc.var_set_charstar("File_Name", THE_CONFIG_FILE_NEW);
                 change_fatal
                 (
                     cp,
-                    scp,
+                    &sc,
                     i18n("you must create a \"$filename\" file")
                 );
                 // NOTREACHED
-                sub_context_delete(scp);
             }
             cp->pconf_data = (pconf_ty *)pconf_type.alloc();
             cp->pconf_data->errpos = str_from_c(THE_CONFIG_FILE_NEW);

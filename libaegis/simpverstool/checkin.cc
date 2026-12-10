@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2005, 2006, 2008, 2011, 2012 Peter Miller
+// Copyright (C) 2005, 2006, 2008, 2011, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -150,7 +150,7 @@ simple_version_tool::checkin(const nstring &input_file_name,
     //
     // We will need some information about it to put in the header.
     //
-    input in = new input_file(input_file_name);
+    input::pointer in = input_file::open(input_file_name);
 
     //
     // Build the header to write to the file.
@@ -229,11 +229,17 @@ simple_version_tool::checkin(const nstring &input_file_name,
             // excellent results that are obtain for smaller source
             // files.
             //
-            input old_hist_uncom = new input_file(history_file_name);
+            input::pointer old_hist_uncom =
+                input_file::open(history_file_name);
+
             // Check both algorithms for decompression, in case we are
             // looking at an older archive.
-            input temp = input_gunzip_open(old_hist_uncom);
-            input old_history_file = input_bunzip2_open(temp);
+            input::pointer temp =
+                input_gunzip::create_if_candidate(old_hist_uncom);
+            input::pointer old_history_file =
+                input_bunzip2::create_if_candidate(temp);
+
+            // do the copy
             os << old_history_file;
         }
     }

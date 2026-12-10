@@ -1,6 +1,6 @@
 //
 //      aegis - project change supervisor
-//      Copyright (C) 2002-2009, 2012 Peter Miller
+//      Copyright (C) 2002-2009, 2012, 2014 Peter Miller
 //
 //      This program is free software; you can redistribute it and/or modify
 //      it under the terms of the GNU General Public License as published by
@@ -76,7 +76,7 @@ sub_version(sub_context_ty *scp, const wstring_list &arg)
     }
 
     change::pointer cp = sub_context_change_get(scp);
-    if (!cp || cp->bogus)
+    if (!cp || cp->is_bogus())
     {
         scp->error_set(i18n("not valid in current context"));
         trace(("return NULL;\n"));

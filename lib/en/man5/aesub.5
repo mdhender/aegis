@@ -1,6 +1,6 @@
 '\" t
 .\" aegis - project change supervisor
-.\" Copyright (C) 1993-1995, 1997-2012 Peter Miller
+.\" Copyright (C) 1993-1995, 1997-2012, 2014 Peter Miller
 .\"
 .\" This program is free software; you can redistribute it and/or modify
 .\" it under the terms of the GNU General Public License as published by
@@ -53,13 +53,13 @@ ${name}
 The name in this form may contain any non\[hy]blank characters,
 and it may be subject to substitution.
 .TP 8n
-${name \fIarg\fP...}
+${name \f[I]arg\fP...}
 .br
 The name and the arguments in this form may contain any non\[hy]blank
 characters,
 and it may be subject to further substitution.
 Within the braces (\fB{\fP and \fB}\fP)
-pairs of single quote characters (\fB'\fP\fIblah blah\fP\fB'\fP)
+pairs of single quote characters (\fB'\fP\f[I]blah blah\fP\fB'\fP)
 may be used to insulate spaces and other special characters,
 or you may use the back quote (\fB\e\fP) to escape a single character.
 .TP 8n
@@ -104,7 +104,7 @@ The names of the various substitutions may be abbreviated.
 In the above examples,
 and in the lists which follow,
 the minimum abbreviation is the uppercase letters.
-All substitution name are case insensitive.
+All substitution names are case insensitive.
 .PP
 The above example could be abbreviated to
 .RS
@@ -115,6 +115,9 @@ history_query_command =
 .RE
 .PP
 Ambiguous abbreviations will result in a fatal error message.
+.SS Note
+Subsitution abbreviations are best avoided:
+they make the commands hard to read, and hard to maintain.
 .SH SUBSTITUTIONS
 There are many substitutions which are always understood,
 and some which are specific to the command being substituted.
@@ -139,7 +142,7 @@ Not available when the change is in the
 or
 .I "completed"
 states.
-This rather like the default behaviour of the \fIaecd\fP(1) command.
+This rather like the default behavior of the \f[I]aecd\fP(1) command.
 .br
 .TP 8n
 Add_Path_Suffix
@@ -153,7 +156,7 @@ with the ${search_path} substitution, below.
 Administrator_List
 .br
 Space separated list of the project's administrators.
-Takes an optional argument in the same form as the \fIuser\fP substitution.
+Takes an optional argument in the same form as the \f[I]user\fP substitution.
 .TP 8n
 ARCHitecture
 .br
@@ -166,7 +169,7 @@ field of
 .IR aepconf (5)
 for more information.
 When used in commands, you may need to surround this substitution with
-the \fIquote\fP substitution (see below), if any of your architecture
+the \f[I]quote\fP substitution (see below), if any of your architecture
 names contain shell special characters.
 .\" -------------------- B --------------------
 .TP 8n
@@ -193,7 +196,7 @@ to be a project source file.
 BINary_DIRectory
 .br
 The absolute path of Aegis' architecture\[hy]specific binary (executables)
-directory.  This corresponds to the \[lq]\fI./configure \-\-bindir\fP\[rq]
+directory.  This corresponds to the \[lq]\f[I]./configure \-\-bindir\fP\[rq]
 option when Aegis was built.  This is where most of the Aegis executable
 programs are installed.
 .\" -------------------- C --------------------
@@ -213,23 +216,32 @@ based on the argument it is given.
 attribute
 .RS
 This substitution takes an additional argument, the name of a change
-attribute (see \fIaeca\fP(1) and \fIaecattr\fP(5) for more information).
+attribute (see \f[I]aeca\fP(1) and \f[I]aecattr\fP(5) for more information).
 This returns the value listed in the change attributes, or the empty
 string if the change does not have the named attribute.
 .RE
 .TP 8n
+brief_description
+This returns the brief description of the change.
+(Only the first line, and at most 80 characters.)
+.TP 8n
 cause
 This returns the cause of the change.
 .TP 8n
-date \fIformat\fP
+cstate\[hy]file
+The returns ther absolute path of the change's cstate file.  Use
+this in your DMT as a dependency of files generated from change set
+meta\[hy]data.
+.TP 8n
+completion_date
+synonym for ${change date}
+.TP 8n
+date \f[I]format\fP
 This returns the completion date of the change.
-See \fIDATE\fP section for additional arguments.
+See \f[I]DATE\fP section for additional arguments.
 .TP 8n
 debian\[hy]version
 This returns a Debian\[hy]esque version stamp for the change.
-.TP 8n
-rpm\[hy]version
-This returns an RPM\[hy]esque version stamp for the change.
 .TP 8n
 delta
 This returns the delta number of the change.
@@ -239,7 +251,7 @@ delta_uuid
 This returns the delta UUID of the change, assigned on integrate pass, a
 globally unique identifier for the state of the project when this change
 was integrated (different for all repositories).
-Only valid for \fIbeing_integrated\fP and \fIcompleted\fI changes.
+Only valid for \f[I]being_integrated\fP and \f[I]completed\f[I] changes.
 .TP 8n
 description
 This returns the brief description of the change.
@@ -249,6 +261,12 @@ This returns the name of the developer of the change.
 .TP 8n
 development_directory
 This returns the development directory of the change.
+.TP 8n
+fstated\[hy]path
+This returns a colon\[hy]separated list of absolute file names containing
+file meta\[hy]data affecting the project.  This can be used as dependency
+information in your DMT, to keep meta\[hy]data generated by the DMT from file
+meta\[hy]data. See also \f[I]aelsf\fP(1).
 .TP 8n
 integrator
 This returns the name of the integrator of the change.
@@ -263,6 +281,9 @@ This returns the number of the change.
 reviewer
 This returns the name of the reviewer of the change.
 .TP 8n
+rpm\[hy]version
+This returns an RPM\[hy]esque version stamp for the change.
+.TP 8n
 state
 This returns the state of the change.
 .TP 8n
@@ -276,7 +297,7 @@ This returns the version of the change.
 Change_Attribute
 .RS
 This substitution takes exactly one argument.  This argument is a name
-of a change attribute (see \fIaeca\fP(1) and \fIaecattr\fP(5) for more
+of a change attribute (see \f[I]aeca\fP(1) and \f[I]aecattr\fP(5) for more
 information).  This returns the value listed in the change attributes,
 or the empty string if the change does not have the named attribute.
 .RE
@@ -286,19 +307,19 @@ Change_Files
 This is replaced by a space separated list of change file names.
 There are several qualifying arguments you can give to this substitution:
 .TP 8n
-\fIaction\fP
-You may give one or more file actions (e.g. \fImodify\fP).
+\f[I]action\fP
+You may give one or more file actions (e.g. \f[I]modify\fP).
 Only files with one of the actions will be returned.
 By default, all file actions are returned.
 .TP 8n
-\fItype\fP
-You may give one or more file types (e.g. \fIsource\fP).
+\f[I]type\fP
+You may give one or more file types (e.g. \f[I]source\fP).
 Only files with one of the types will be returned.
 By default, all file types are returned.
 .TP 8n
 not
 Inverts the sense of operations.
-For example \fI${change_files not remove}\fP will return the names of
+For example \f[I]${change_files not remove}\fP will return the names of
 all change files not being removed.
 .TP 8n
 quote
@@ -306,7 +327,7 @@ This does not affect which file are selected, but it causes the file
 names to be quoted if they contain shell meta\[hy]characters.
 .PP
 If you specify both actions and types, only files both qualifiers will
-be returned.  For example \fI${change_files modify test}\fP will return
+be returned.  For example \f[I]${change_files modify test}\fP will return
 only the names of automatic test files which are being modified.
 .RE
 .TP 8n
@@ -317,9 +338,9 @@ Note that this is different than the \f[CW]Developer_\%List\fP substitution.
 .TP 8n
 Change_Reviewer_List
 .br
-Space separated list of the change's reviewers since the last \fIdevelop
+Space separated list of the change's reviewers since the last \f[I]develop
 end\fP.  Note that this is different than the \f[CW]Reviewer_\%List\fP
-substitution.  Bt using the \fIreview_policy_command\fP field of the
+substitution.  But using the \f[I]review_policy_command\fP field of the
 project configuration file this value can have more than one reviewer,
 because this allows a project to require a change to need to be reviewed
 more than once before it can be integrated.
@@ -338,7 +359,7 @@ This list of years is maintained by
 .I aegis
 at integrate begin,
 and so is only guaranteed to be up\[hy]to\[hy]date
-in the'\fIbeing integrated\fP' state.
+in the'\f[I]being integrated\fP' state.
 Do not use this substitution in new file templates,
 it is not guaranteed to be up\[hy]to\[hy]date in the '\f[I]being
 developed\fP' state;
@@ -352,7 +373,7 @@ probably need to quote, it as well.
 DATa_DIRectory
 .br
 The absolute path of Aegis' architecture\[hy]neutral library directory.
-This corresponds to the \[lq]\fI./configure \-\-datadir\fP\[rq] option
+This corresponds to the \[lq]\f[I]./configure \-\-datadir\fP\[rq] option
 when Aegis was built.
 This is where most of the scripts included with Aegis are installed.
 .TP 8n
@@ -383,12 +404,12 @@ state.
 DEVeloper
 .br
 The name of the developer.
-Takes an optional argument in the same form as the \fIuser\fP substitution.
+Takes an optional argument in the same form as the \f[I]user\fP substitution.
 .TP 8n
 DEVeloper_List
 .br
 Space separated list of the project's developers.
-Takes an optional argument in the same form as the \fIuser\fP substitution.
+Takes an optional argument in the same form as the \f[I]user\fP substitution.
 Note that this is different than the \f[CW]Change_\%Developer\%List\fP
 substitution.
 .TP 8n
@@ -464,8 +485,8 @@ ERrno
 .br
 This substitution takes no arguments.
 The value of the substitution will be
-the value if the \fIerrno\fP variable provided by the system,
-as mapped through the \fIstrerror\fP function.
+the value if the \f[I]errno\fP variable provided by the system,
+as mapped through the \f[I]strerror\fP function.
 Thus you may give the users informative system error messages.
 .TP 8n
 EXpression
@@ -489,9 +510,9 @@ project.
 History_Path
 This substitution takes one argument, the name of a source file.  It
 is replaced by the absolute path of the history file for that source
-file.  Note that you may beed to massage the file name a little for
-you proticular history tool, just as the history commands in the
-\fIaegis.conf\fP file do.
+file.  Note that you may need to massage the file name a little for
+you particular history tool, just as the history commands in the
+\f[I]aegis.conf\fP file do.
 .br
 .br
 This substitution takes zero arguments.
@@ -521,12 +542,12 @@ Only available when the change is in the
 state or the
 .I "completed"
 state.
-Takes an optional argument in the same form as the \fIuser\fP substitution.
+Takes an optional argument in the same form as the \f[I]user\fP substitution.
 .TP 8n
 INTegrator_List
 .br
 Space separated list of the project's integrators.
-Takes an optional argument in the same form as the \fIuser\fP substitution.
+Takes an optional argument in the same form as the \f[I]user\fP substitution.
 .\" -------------------- J --------------------
 .\" -------------------- K --------------------
 .\" -------------------- L --------------------
@@ -547,14 +568,14 @@ the string to be measured.
 LIBrary
 .br
 The absolute path of Aegis' library directory.
-This corresponds to the \[lq]\fI./configure \-\-datadir\fP\[rq] option
+This corresponds to the \[lq]\f[I]./configure \-\-datadir\fP\[rq] option
 when Aegis was built.
 This substitution is deprecated \- please use ${datadir} instead.
 .TP 8n
 LIBrary_DIRectory
 .br
 The absolute path of Aegis' architecture\[hy]specific library directory.
-This corresponds to the \[lq]\fI./configure \-\-libdir\fP\[rq] option
+This corresponds to the \[lq]\f[I]./configure \-\-libdir\fP\[rq] option
 when Aegis was built.
 .\" -------------------- M --------------------
 .\" -------------------- N --------------------
@@ -591,11 +612,11 @@ This is mostly used to pluralize sentences in Germainic error messages.
 .TP 8n
 PLural_Forms
 .RS
-The \fIplural_forms\fP substitution is similar to the
-\fI${plural}\fP substitution, except that it reads and understands the
+The \f[I]plural_forms\fP substitution is similar to the
+\f[I]${plural}\fP substitution, except that it reads and understands the
 \f[CW]Plural\[hy]Forms:\fP header in the message catalogue.  This means that
 it understands a greater range of pluralization mechanisms than the simple
-\fI${plural}\fP substitution.
+\f[I]${plural}\fP substitution.
 (For a description of the \f[CW]Plural\[hy]Forms:\fP header,
 see the GNU Gettext manual.)
 .PP
@@ -603,7 +624,7 @@ The first argument is the number.  Second is the singular form
 (corresponding to the \f[CW]Plural\[hy]Forms:\fP expression evaluating to
 zero), the third and subsequent arguments are the various plural forms
 (corresponding to the \f[CW]Plural\[hy]Forms:\fP expression evaluating to 1,
-2, 3, \fIetc\fP.
+2, 3, \f[I]etc\fP.
 .PP
 The \f[CW]Plural\[hy]Forms:\fP expression is required evaluate to less than
 \f[CW]nplurals\fP.  If it does not, the second argument (the singular
@@ -611,8 +632,8 @@ form) is used.  If there are too few arguments to this substitution,
 the second argument (the singular form) is again used.
 .PP
 Note that in the default case (used for English and other Germanic
-languages), the arguments are the \fIreverse\fP of those expected by
-the \fI${plural}\fP substitution.
+languages), the arguments are the \f[I]reverse\fP of those expected by
+the \f[I]${plural}\fP substitution.
 .RE
 .TP 8n
 Project
@@ -628,12 +649,21 @@ description
 This returns the description of the project (the one which appears in
 the project listing).
 .TP 8n
+top_path
+This returns the absolute path of the top project directory,
+\f[I]i.e.\fP the directory above \[lq]baseline\[rq].
+.TP 8n
 trunk_name
-This returns the name of the trunk of the project (i.e. no branch
+This returns the name of the trunk of the project (\f[I]i.e.\fP no branch
 numbers included).
 .TP 8n
 trunk_description
 This returns the description of the trunk of the project.
+.TP 8n
+trunk_top_path
+This returns the absolute path of the very top\[hy]most project directory,
+\f[I]i.e.\fP the directory above all the meta\[hy]data and history and
+baselines.
 .TP 8n
 version
 This returns the version of the project.
@@ -644,8 +674,8 @@ This returns the version of the project, including the delta number.
 .TP 8n
 Project_Specific
 This substitution takes exactly one argument.  This argument is a name
-to be found in the project configuration file's \fIproject_\%specific\fP
-field (see \fIaepconf\fP(5) for more information).
+to be found in the project configuration file's \f[I]project_\%specific\fP
+field (see \f[I]aepconf\fP(5) for more information).
 This returns the value listed in the project configuration file.
 Unknown attributes will be replaced with the empty string.
 .\" -------------------- Q --------------------
@@ -691,12 +721,12 @@ Only available when the change is between the
 state and the
 .I "completed"
 state.
-Takes an optional argument in the same form as the \fIuser\fP substitution.
+Takes an optional argument in the same form as the \f[I]user\fP substitution.
 .TP 8n
 Reviewer_List
 .br
 Space separated list of the project's reviewers.
-Takes an optional argument in the same form as the \fIuser\fP substitution.
+Takes an optional argument in the same form as the \f[I]user\fP substitution.
 Note that this is different than the \f[CW]Change_\%Reviewer_\%List\fP
 substitution.
 .TP 8n
@@ -715,7 +745,7 @@ to the project trunk.
 .TP 8n
 Search_Path_Executable
 The Search_Path_Executable substitution is usually the same as the
-\fPSearch_Path\fP substitution.  However, during an \[lq]aegis \-Test
+\f[I]search_Path\fP substitution.  However, during an \[lq]aegis \-Test
 \-BaseLine\[rq] command, it contains the baseline as the first element,
 rather then the development directory or the integration directory.
 This is of most use when looking for executables and executable support
@@ -738,13 +768,13 @@ development\[hy]directory\[hy]relative pathname
 whenever possible,
 absolute will always result in an absolute path.
 The default is "Relative".
-(For the inverse mapping, see \fI${BAse_RElative}\fP, above.)
+(For the inverse mapping, see \f[I]${BAse_RElative}\fP, above.)
 .TP 8n
 SPLit
 This substitution may be used to split strings are specified separators.
 The first argument is the separator character to be used, subsequent
 arguments are strings to be split.  The result is the collection is
-split strings of the second a follwoing arguments, separated by spaces.
+split strings of the second a following arguments, separated by spaces.
 .TP 8n
 STate
 .br
@@ -790,8 +820,8 @@ filename section of the argument.
 .\" -------------------- U --------------------
 .TP 8n
 UNSplit
-This substitution may be used to reverse the effects of the \fIsplit\fP
-substitution.  The first arguments is a seaparator character, the second
+This substitution may be used to reverse the effects of the \f[I]split\fP
+substitution.  The first arguments is a separator character, the second
 and following arguments are strings to be joined together using the
 separator character.  The result is a single string.
 .TP 8n
@@ -833,17 +863,17 @@ If the change is in the
 state or the
 .I "completed"
 state,
-the version will be of the form "\fIa\fB.\fIb\fB.D\fIddd\fR",
+the version will be of the form "\f[I]a\fB.\f[I]b\fB.D\f[I]ddd\fR",
 where "a" is the project's major version number,
 "b" is the project's minor version number, and
 "ddd" is the change's delta number.
 If the change is in any other state,
-the version will be of the form "\fIa\fB.\fIb\fB.C\fIccc\fR",
+the version will be of the form "\f[I]a\fB.\f[I]b\fB.C\f[I]ccc\fR",
 where "ccc" is the change number.
 .TP 8n
 delta_uuid
 This variant gives the change's delta\[hy]UUID assigned at integrate pass.
-Only valid for \fIbeing_integrated\fP and \fIcompleted\fP changes.
+Only valid for \f[I]being_integrated\fP and \f[I]completed\fP changes.
 .RE
 .\" -------------------- W --------------------
 .\" -------------------- X --------------------
@@ -920,11 +950,11 @@ the Monday week of the year
 .TP 8n
 %x
 the date,
-as \fImmm dd yyyy\fP
+as \f[I]mmm dd yyyy\fP
 .TP 8n
 %X
 the time,
-as \fIhh:mm:ss\fP
+as \f[I]hh:mm:ss\fP
 .TP 8n
 %y
 the year of the century
@@ -940,7 +970,7 @@ produce random results,
 depending on the version of UNIX you are on.
 .SH SEE ALSO
 .TP 8n
-\fBaesub\fP(1)
+\f[B]aesub\fP(1)
 Substitute and print strings.
 .so lib/en/man1/z_cr.so
 .\" vim: set ts=8 sw=4 et :

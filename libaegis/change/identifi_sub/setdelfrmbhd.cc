@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2012 Peter Miller
+// Copyright (C) 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -28,7 +28,7 @@
 void
 change_identifier_subset::set_delta_from_branch_head(void)
 {
-    assert(!set());
+    assert(!is_set());
     const cstate_ty *cstate_data = get_pp()->change_get()->cstate_get();
     assert(cstate_data->branch);
     const cstate_branch_history_list_ty *lp = cstate_data->branch->history;

@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2001, 2003-2008, 2012 Peter Miller
+// Copyright (C) 2001, 2003-2008, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published
@@ -22,7 +22,7 @@
 
 
 void
-change_branch_default_test_exemption_set(change::pointer cp, bool n)
+change_branch_default_test_exemption_set(const change::pointer &cp, bool n)
 {
     cstate_ty *cstate_data = cp->cstate_get();
     cstate_branch_ty *bp = cstate_data->branch;

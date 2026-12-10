@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2008, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2008, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2006, 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -107,8 +107,8 @@ new_administrator_add(project *pp, user_ty::pointer candidate)
     pp->list_inner(wlp);
     for (size_t j = 0; j < wlp.size(); ++j)
     {
-        trace(("branch = %s;\n", wlp.string[j]->str_text));
-        project *branch = project_alloc(wlp.string[j]);
+        trace(("branch = %s;\n", wlp[j]->str_text));
+        project *branch = project_alloc(wlp[j]);
 
         branch->bind_existing();
 
@@ -124,7 +124,7 @@ new_administrator_add(project *pp, user_ty::pointer candidate)
             //      (the trunk change state is implicitly written)
             branch->pstate_write();
         }
-        project_free(branch);
+        branch->free();
     }
     trace(("return;\n"));
     trace(("}\n"));
@@ -144,12 +144,10 @@ new_project_main(void)
     string_ty       *bl;
     string_ty       *hp;
     string_ty       *ip;
-    long            version_number[10];
-    int             version_number_length;
+    long version_number[10];
+    size_t version_number_length;
     project         *version_pp[SIZEOF(version_number)];
     string_ty       *version_string;
-    long            j;
-    int             keep;
     pattr_ty        *pattr_data;
     edit_ty         edit;
 
@@ -158,7 +156,7 @@ new_project_main(void)
     project_name = 0;
     version_number_length = 0;
     version_string = 0;
-    keep = -1;
+    int keep = -1;
     pattr_data = 0;
     edit = edit_not_set;
     while (arglex_token != arglex_token_eoln)
@@ -395,8 +393,8 @@ new_project_main(void)
     (
         &project_name,
         version_number,
-        (int)SIZEOF(version_number),
-        &version_number_length
+        SIZEOF(version_number),
+        version_number_length
     );
     if (!project_name_ok(project_name))
         fatal_bad_project_name(project_name);
@@ -416,8 +414,6 @@ new_project_main(void)
     }
     if (version_string && version_string->str_length)
     {
-        int             err;
-
         if (keep)
         {
             mutually_exclusive_options
@@ -427,14 +423,14 @@ new_project_main(void)
                 new_project_usage
             );
         }
-        err =
+        int err =
             break_up_version_string
             (
                 version_string->str_text,
                 version_number,
-                (int)SIZEOF(version_number),
-                &version_number_length,
-                0
+                SIZEOF(version_number),
+                version_number_length,
+                false
             );
         if (err)
         {
@@ -632,7 +628,7 @@ new_project_main(void)
     }
     else
     {
-        for (j = 0; j < version_number_length; ++j)
+        for (size_t j = 0; j < version_number_length; ++j)
         {
             trace(("ppp = %8.8lX\n", (long)ppp));
             long change_number = magic_zero_encode(version_number[j]);
@@ -650,7 +646,7 @@ new_project_main(void)
         // pstate.
         //
         pp->pstate_write();
-        for (j = 0; j < version_number_length; ++j)
+        for (size_t j = 0; j < version_number_length; ++j)
             version_pp[j]->pstate_write();
     }
     gonzo_gstate_write();
@@ -665,10 +661,10 @@ new_project_main(void)
     // verbose success message
     //
     project_verbose_new_project_complete(pp);
-    for (j = 0; j < version_number_length; ++j)
+    for (size_t j = 0; j < version_number_length; ++j)
         project_verbose_new_branch_complete(version_pp[j]);
 
-    project_free(pp);
+    pp->free();
     trace(("}\n"));
 }
 

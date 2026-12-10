@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2006-2008, 2010, 2012 Peter Miller
+// Copyright (C) 2006-2008, 2010, 2012, 2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -71,7 +71,7 @@ validation_files_text::check(change::pointer cp, fstate_src_ty *src)
 
     os_become_orig();
     bool result = true;
-    input ip = input_file_open(path);
+    input::pointer ip = input_file::open(path);
     for (;;)
     {
         int c = ip->getch();
@@ -83,7 +83,7 @@ validation_files_text::check(change::pointer cp, fstate_src_ty *src)
             break;
         }
     }
-    ip.close();
+    ip.reset();
     os_become_undo();
     if (!result)
     {

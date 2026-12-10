@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 1991-1999, 2001-2009, 2011, 2012 Peter Miller
+// Copyright (C) 1991-1999, 2001-2009, 2011, 2012, 2014 Peter Miller
 // Copyright (C) 2008 Walter Franzini
 //
 // This program is free software; you can redistribute it and/or modify
@@ -117,7 +117,7 @@ check_permissions(change::pointer cp, user_ty::pointer up)
     }
     else
     {
-        pp = cp->pp;
+        pp = cp->project_get();
         if (!project_reviewer_query(pp, up->name()))
             project_fatal(pp, 0, i18n("not a reviewer"));
         if (change_reviewer_already(cp, up->name()))
@@ -301,7 +301,7 @@ review_pass_main(void)
     // add to the change's history
     //
     cstate_data->state = cstate_state_awaiting_integration;
-    history_data = change_history_new(cp, up);
+    history_data = cp->history_new(up);
     history_data->what = cstate_history_what_review_pass;
     if (!comment.empty())
         history_data->why = str_copy(comment.get_ref());

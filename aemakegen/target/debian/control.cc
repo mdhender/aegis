@@ -1,6 +1,6 @@
 //
 // aegis - project change supervisor
-// Copyright (C) 2008-2012 Peter Miller
+// Copyright (C) 2008-2014 Peter Miller
 //
 // This program is free software; you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -531,7 +531,9 @@ target_debian::fill_instance_variables(void)
         binary_package_files.push_back(data.get_install_mandir());
     binary_package_files.push_back(filter_bin(data.get_install_libdir()));
     binary_package_files.push_back(data.get_install_datadir());
-    binary_package_files.push_back(data.get_install_i18n());
+    // Put the i18n files in the binary package, if there is no runtime package.
+    if (!data.use_libtool())
+        binary_package_files.push_back(data.get_install_i18n());
 
     // doc files are for the "*-doc" package
     documentation_package_name = source_package_name + "-doc";
@@ -542,6 +544,9 @@ target_debian::fill_instance_variables(void)
     // runtime files are for shared libraries
     runtime_package_name = lib_root_name + data.get_version_info_major();
     runtime_package_files.push_back(filter_runtime(data.get_install_libdir()));
+    // Put the i18n files in the runtime package, if there is one.
+    if (data.use_libtool())
+        runtime_package_files.push_back(data.get_install_i18n());
 
     debug_package_name = runtime_package_name + "-dbg";
 
@@ -665,6 +670,8 @@ target_debian::gen_control(void)
         build_depends_list.remove(""); // common infelicity
     }
     build_depends_list.push_back_unique("debhelper (>= 5)");
+    build_depends_list.push_back_unique("dh-autoreconf");
+    build_depends_list.push_back_unique("autotools-dev");
     if (data.use_libtool())
         build_depends_list.push_back_unique("libtool");
     if (data.need_groff())
