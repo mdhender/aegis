@@ -1,0 +1,42 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1990-1994, 1997, 1999, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "fromto"
+This function requires at least two arguments.
+Fromto gives the user access to the pattern transformations available to
+.BR cook .
+The first argument is the "from" form,
+the second argument is the "to" form.
+All other arguments are mapped from one to the other.
+.H 3 "Example"
+Given a list of C source files,
+generate a list of object files as follows:
+.eB
+obj = [fromto %.c %.o [src]];
+.eE
+.H 3 "See Also"
+filter,
+filter_out,
+subst
+.P
+See the pattern matching chapter for more information about patterns.
+.H 3 "Match Mode"
+This function is affected by the selected match mode.
+See the \fIFile Name Patterns\fP chapter for details.
+.H 3 "Also Known As"
+patsubst

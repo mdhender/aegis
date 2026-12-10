@@ -1,0 +1,37 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1933, 1990-1992, 1996, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "home"
+This cookbook defined where certain directories are,
+and some common uses of those directories,
+relative to $HOME.
+.H 3 "variables"
+.VL 1i
+.LI home
+The current users' home directory.
+.LI bin
+The directory to place program binaries into.
+.LI include
+The directory to place include files into.
+.LI lib
+The directory to place libraries into.
+.LI cc_include_flags
+The [include] directory is appended to the search options.
+.LI cc_link_flags
+The [lib] directory is appended to the search options.
+.LE

@@ -1,0 +1,39 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 2007, 2008, 2010 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 17
+The [print] function has been enhanced so that it is now able to
+print more than one line, if you include a newline \en escape.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 15
+A problem with the Makefile has been fixed.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 16
+This change fixes a problem building the temp file name code
+which uses sprintf(). Basically, the code now uses snprintf()
+which is better and makes the problem go away.
+.\" ------------------------------------------------------------------------
+.\" Place all new text above this line.
+.SS Version 2.27 (2007-Mar-13)

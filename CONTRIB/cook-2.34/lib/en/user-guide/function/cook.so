@@ -1,0 +1,33 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1999, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "cook"
+This function requires one or more arguments,
+filenames to be tested to see if they are up-to-date,
+and be brought up-to-date if they are not.
+The result are true ("1") if the files are (now) up-to-date,
+or false ("") if they could not be built.
+.H 3 "Caveat"
+This will use as much of the cookbook as has been read in up to the
+point where this function is used.  This can mean that crucial recipes
+have yet to be parsed and instantiated.
+.P
+This function works one argument at a time.  This is slower than the
+main cookbook, which will pursue all targets simultaneously.
+.H 3 "See Also"
+cando, uptodate

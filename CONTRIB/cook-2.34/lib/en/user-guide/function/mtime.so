@@ -1,0 +1,39 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1990-1994, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "mtime"
+This function requires one argument,
+the name of a file to fetch the last-modified time of.
+The resulting wordlist is "" (false) is the file does not exist,
+or a string containing a (sortable) representation of the date and
+time the files were last modified.
+.H 3 "See Also"
+exists,
+mtime-seconds,
+sort_newest
+.H 2 "mtime-seconds"
+This function requires one argument, the name of a file to fetch the
+last-modified time of.  The resulting wordlist is "" (false) is the file
+does not exist, or a string containing number of seconds since the epoch
+that the files were last modified.
+This is more useful than [mtime] for doing arithmetic on.
+.H 3 "See Also"
+exists,
+expr,
+mtime,
+sort_newest

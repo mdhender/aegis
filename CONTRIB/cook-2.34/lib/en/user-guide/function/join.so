@@ -1,0 +1,40 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1994, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "join"
+The
+.I join
+function is used to join two sets of strings together,
+element by element.
+The argument list must contain an even number of arguments,
+with the first half joined pair-wise with the last half.
+There is no marker of any kind between the lists,
+so the user needs to ensure they are both the same length.
+.H 3 "Example"
+.TS
+center,tab(;);
+l l.
+Expression;Result
+_
+[join a b c d];ac bd
+[join a b];ab
+.TE
+.H 3 "See Also"
+basename,
+catenate,
+suffix

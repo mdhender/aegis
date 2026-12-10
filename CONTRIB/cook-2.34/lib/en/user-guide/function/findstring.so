@@ -1,0 +1,53 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1994, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "findstring"
+The findstring function is used to match a fixed string against a set
+of strings.
+This function takes at least one argument.
+The first argument is the fixed string,
+the second and subsequent arguments are matched against the first.
+The result contains one word for each of the second and subsequent arguments,
+each will either be the empty string (false) or the string to be matched,
+if a match was found.
+.H 3 Example
+.TS
+center,tab(;);
+l l.
+Expression;Result
+_
+[findstring a a b c];a "" ""
+[findstring a b c];"" ""
+.TE
+Quotes are for clarity,
+to emphasize the empty strings.
+Because the empty string is "false",
+this can be used in an
+.I if
+statement:
+.eB
+if [findstring fish [sources]] then
+        sources = [sources] hook.c;
+.eE
+.H 3 "See Also"
+filter-out,
+match,
+match_mask,
+patsubst,
+stringset,
+subst

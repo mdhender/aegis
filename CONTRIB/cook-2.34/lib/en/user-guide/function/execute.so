@@ -1,0 +1,42 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1990-1994, 1997, 2002, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "execute"
+This function requires at least one argument, and
+executes the command given by the arguments.
+If the executed command returns non-zero exit status
+the resulting value is "" (false),
+otherwise it is "1" (true).
+.P
+The command will not be echoed unless the -No_Silent option
+is specified on the command line.
+.H 3 "Caveat"
+This function is not often required as its
+functionality is available in a more useful form as recipe bodies.
+.H 3 "Example"
+To get access to a wide range of Unix command, such as \fItest\fP(1),
+you can use this function in conditionals
+.eB
+if [not [test -d fubar]] then
+{
+        rm -f fubar;
+        mkdir fubar;
+}
+.eE
+.H 3 "See Also"
+collect

@@ -1,0 +1,39 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1994, 1997, 1999, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "filter_out"
+This function requires one or more arguments.
+The first argument is a pattern,
+the second and later arguments are strings to match against this pattern.
+The resulting wordlist contains those arguments which
+did not match the pattern given as the first argument.
+.H 3 "Example"
+.TS
+tab(;),center;
+l l.
+Expression;Result
+_
+[filter_out %.c a.c a.o];a.o
+[filter_out %.cc a.c a.o];a.c a.o
+.TE
+.H 3 "Match Mode"
+This function is affected by the selected match mode.
+See the \fIFile Name Patterns\fP chapter for details.
+.H 3 "See Also"
+filter,
+stringset

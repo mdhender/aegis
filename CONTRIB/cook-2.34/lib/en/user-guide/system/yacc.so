@@ -1,0 +1,54 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1990-1993, 1996, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "yacc"
+This cookbook describes how to use yacc.
+.P
+You will have to add "-d" to the [yacc_flags] variable
+if you want %.h files generated.
+.P
+If a
+.I y.output
+file is constructed,
+it will be moved to
+.IR %.list .
+.H 3 "recipes"
+.VL 1i
+.LI "%.c %.h: %.y"
+Construct C source and header files from yacc source files.
+Applied if -d in [yacc_flags].
+.LI "%.c: %.y"
+Construct C source files from yacc source files.
+Applied if -d not in [yacc_flags].
+.LE
+.H 3 "variables"
+.VL 1i
+.LI yacc_src
+Yacc source files in the current directory.
+.LI dot_src
+Source files constructable in the current directory
+(unioned with existing setting, if necessary).
+.LI dot_obj
+Object files constructable in the current directory
+(unioned with existing setting, if necessary).
+.LI dot_clean
+Files which may be removed from the current directory in a clean target.
+.LI dot_lint_obj
+Lint object files constructable in the current directory
+(unioned with existing setting, if necessary).
+.LE

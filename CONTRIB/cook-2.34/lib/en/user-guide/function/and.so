@@ -1,0 +1,46 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1990-1994, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "and"
+This function requires at least two arguments,
+upon which it forms a logical conjunction.
+The value returned is "1" (true) if none of the arguments are "" (false),
+otherwise "" (false) is returned.
+.H 3 "Example"
+The following cookbook fragment shows
+how to use the [and] function in conditional recipes.
+.eB
+#if [and [defined change] [defined baseline]]
+\fI\&...do something...\fP
+#endif
+.eE
+This fragment will only
+.I "do something"
+if both the
+.I change
+and
+.I baseline
+variables are defined.
+.H 3 "Caveat"
+This function is rather clumsy,
+and probably needs to be replaced by a better syntax
+within the cookbook grammar itself.
+.P
+This function does not short-circuit evaluation.
+.H 3 "See Also"
+or, not

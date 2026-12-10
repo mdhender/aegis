@@ -1,0 +1,63 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 2000, 2001, 2004, 2007, 2008, 2010 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.\"
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 25
+When using file fingerprints, the way the \fI\&.cook.fp\fP file is
+written has been changed, so that the timestamp of the containing
+directory is modified much less often.  This is useul in combination
+with the \fIcook_bom\fP(1) utility.
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 21
+A bug has been fixed under Cygwin, where archive members were not being
+fingerprinted correctly.
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 20
+A bug has been fixed in the \f[CW][quote]\fP function.  It now quotes all
+\fIsh\fP(1), \fIcsh\fP(1) and \fIbash\fP(1) special characters correctly.
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 19
+A bug has been fixed in the \f[CW][uptodate]\fP function.
+It now works as advertised.
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 16
+There is a new \fIingredients-fingerprint\fP recipe flag.  This means
+that you can now cause a recipe to re-trigger when the ingredients list
+changes.  This is especially useful when a library has a file removed.
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 15
+The dependency graph can now have the edge types specified.  The \[lq]weak\[rq]
+edge type if useful for managing links, and the \[lq]exists\[rq] edge type
+is useful for managing version stamps.  See the User Guide for more
+information.
+.\" ------------------------------------------------------------------------
+.\" Place all new text above this line.
+.SS Version 2.16 (2000-Oct-25)

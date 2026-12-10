@@ -1,0 +1,43 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1990-1994, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "resolve"
+This builtin function is used to resolve file names when using the
+.I search_list
+variable to locate files.
+This builtin function produces resolved file names as output.
+This is useful when taking partial copies of a source
+to perform controlled updates.
+The targets of recipes are always cooked into the current directory.
+.H 3 "Example"
+This function is used in cookbooks
+which  use the
+.I search_list
+functionality:
+.eB
+search_list = . baseline;
+
+%.o: %.c
+{
+        [cc] [cc_flags] [addprefix -I [search_list]] [resolve %.c];
+}
+.eE
+.P
+The cookbooks distributed with Cook contain full support for the
+\f[CW]search_list\fP functionality.  They are a good source of examples
+of how to write recipes which take this into account.

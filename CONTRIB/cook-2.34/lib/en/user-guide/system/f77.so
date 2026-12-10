@@ -1,0 +1,49 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1996, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "f77"
+This cookbook describes how to work with Fortran files.
+.H 3 "recipes"
+.VL 1i
+.LI "%.o: %.f77"
+Construct object files form Fortran source files.
+.LE
+.H 3 "variables"
+.VL 1i
+.LI f77
+The Fortran compiler command.
+Not altered if already defined.
+.LI f77_flags
+Options to pass to the Fortran compiler command.
+Not altered if already defined.
+The default is "-O".
+.LI f77_src
+Fortran source files in the current directory.
+.LI dot_src
+Source files constructable in the current directory
+(unioned with existing setting, if necessary).
+.LI dot_obj
+Object files constructable in the current directory
+(unioned with existing setting, if necessary).
+.LI dot_clean
+Files which may be removed from the current directory in a clean target.
+.LE
+.H 3 "See Also"
+The ``library'' cookbook, for linking Fortran sources into a library.
+.br
+The ``program'' cookbook, for linking Fortran sources into a program.

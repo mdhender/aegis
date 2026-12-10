@@ -1,0 +1,37 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 2003, 2004, 2007, 2008, 2010 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 16
+Build problem encountered using newer bersions of GNU Bison mave been
+fixed.
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 15
+For Cook developers, there is now a \f[CW].ae\fP file on the web site.
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 12
+An error in the documentation of the \fIerrok\fP flag has been fixed.
+.\" ------------------------------------------------------------------------
+.\" Place all new text above this line.
+.SS Version 2.22 (2003-Feb-28)

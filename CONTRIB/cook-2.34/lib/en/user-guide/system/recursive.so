@@ -1,0 +1,34 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1996, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "recursive"
+This cookbook may be used to construct recursive cook directory structures,
+where the top-level cookbook only
+invokes cookbooks in deeper directories.
+.P
+All targets given to this cookbook result in
+all sub-directories containing a
+.I Howto.cook
+file having
+.B cook
+invoked with the same target.
+.H 3 "Recipes"
+The
+.I all
+recipe is defined, but it does nothing,
+it only exists to set the default target name.

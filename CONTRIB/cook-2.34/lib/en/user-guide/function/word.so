@@ -1,0 +1,46 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1994, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "word"
+The
+.I word
+function is used to extract a specific word from a list of words.
+The function requires at least one argument.
+The first argument is the number of the word to extract from the wordlist.
+The wordlist is the second and subsequent arguments.
+An empty list will be returned if you ask
+for an element off the end of the list.
+.H 3 "Example"
+.TS
+center,tab(;);
+l l.
+Expression;Result
+_
+[word 1 one two three];one
+[word 2 one two three];two
+[word 3 one two three];three
+[word 5 one two three];
+.TE
+.P
+The last element of a list of words
+may be extracted as:
+.eB
+last = [word [count [list]] [list]];
+.eE
+.H 3 "See Also"
+count, head

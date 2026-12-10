@@ -1,0 +1,44 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1994, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "subst"
+The
+.I subst
+function is used to perform string substitutions on its arguments.
+This function requires at least two arguments.
+The first argument is the "from" string,
+the second argument is the "to" string.
+All occurreneces of "from" are replaced with "to" in the third
+and subsequent arguments.
+.H 3 "Example"
+This is a literal replacement,
+not a pattern replacement:
+.TS
+center,tab(;);
+l l.
+Expression;Result
+_
+[subst buffalo cress water.buffalo];water.cress
+[subst .c .o test.c];test.o
+[subst .c .o stat.cache.c];stat.oache.o
+.TE
+Note that last case: it is not selective.
+.H 3 "See Also"
+filter,
+filter_out,
+patsubst

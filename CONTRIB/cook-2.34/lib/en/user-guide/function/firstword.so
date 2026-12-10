@@ -1,0 +1,55 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "firstword"
+This function requires zero or more arguments.
+The wordlist returned is empty if there were no arguments,
+or the first argument if there were arguments.
+.H 3 "Example"
+You can iterate along a list using the
+.I loop
+statement combined with the
+.I firstword
+and
+.I tail
+functions:
+.eB
+dirs = a b c d;
+src = ;
+
+tmp = [dirs];
+loop
+{
+        tmp_dir = [firstword [tmp]];
+        if [not [tmp_dir]] then
+                loopstop;
+        tmp = [tail [tmp]];
+        src = [src] [glob [tmp_dir]"/*.c"];
+}
+.eE
+More efficient ways exist to do this,
+this an example only.
+.H 3 "See Also"
+count,
+glob,
+fromto,
+prepost,
+tail,
+word
+.H 3 "Also Known As"
+head

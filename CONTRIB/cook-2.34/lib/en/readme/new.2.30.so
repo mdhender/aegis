@@ -1,0 +1,36 @@
+.\" cook - file construction tool
+.\" Copyright (C) 2007, 2008, 2010 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 3 of the License, or
+.\" (at your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License
+.\" along with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 17
+A build problem with the ./configure file has been fixed.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 12
+There is a new "set no-ctime" flag, for coping with Aegis
+penchant for making and breaking hard links.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 11
+The LICENSE file has been updated to match the licensing of the
+source code.
+.\" ------------------------------------------------------------------------
+.\" Place all new text above this line.
+.SS Version 2.30 (2007-Aug-21)

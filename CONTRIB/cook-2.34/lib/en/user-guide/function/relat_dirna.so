@@ -1,0 +1,43 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1998, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "relative_dirname"
+This function requires one or more arguments,
+the names of files which will have their directory parts extracted.
+.H 3 "Example"
+.TS
+center;
+l l.
+Expression      Result
+_
+[relative_dirname a]    .
+[relative_dirname a/b]  a
+[relative_dirname a/b/c]        a/b
+.TE
+See \fIdirname\fP if you want to climb the directory tree with repeated
+applications, \fIrelative_dirname\fP will continue to return ``.'' once
+the current directory is reached.
+.H 3 "See Also"
+basename,
+dirname,
+entryname,
+notdir,
+pathname,
+suffix
+.H 3 "Also Known As"
+reldir

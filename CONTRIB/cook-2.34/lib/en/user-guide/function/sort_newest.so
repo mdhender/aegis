@@ -1,0 +1,35 @@
+.\"
+.\"     cook - file construction tool
+.\"     Copyright (C) 1990-1994, 1997, 2007, 2008 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.H 2 "sort_newest"
+The arguments are sorted by file last-modified time,
+youngest to oldest.
+File names are resolved first (see the resolve function, below).
+Absent files will be sorted to the start of the list.
+.H 3 "Example"
+This function is often used to "shorten the wait" when building large project,
+so that the file you edited most recently is recompiled almost immediately:
+.eB
+src = [glob *.c];
+obj = [sort_newest [fromto %.c %.o [src]]];
+.eE
+.P
+This trick does not always work as expected,
+and can take significant time for little result.
+.H 3 "See Also"
+fromto, glob, sort
