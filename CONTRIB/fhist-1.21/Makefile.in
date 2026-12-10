@@ -474,10 +474,10 @@ common/sub/expr.$(OBJEXT): common/sub/expr.c common/ac/stdarg.h \
 
 common/sub/expr_gram.yacc.c common/sub/expr_gram.yacc.h: common/sub/expr_gram.y
 	$(YACC) -d common/sub/expr_gram.y
-	sed -e 's/[yY][yY]/sub_expr_gram_/g' -e '/<stdio.h>/d' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/sub_expr_gram_/g' -e '/<stdio.h>/d' -e \
 		'/<stdlib.h>/d' -e '/<stddef.h>/d' y.tab.c > \
 		common/sub/expr_gram.yacc.c
-	sed -e 's/[yY][yY]/sub_expr_gram_/g' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/sub_expr_gram_/g' -e \
 		's/Y_TAB_H/SUB_EXPR_GRAM_TAB_H/g' y.tab.h > \
 		common/sub/expr_gram.yacc.h
 	rm y.tab.c y.tab.h
