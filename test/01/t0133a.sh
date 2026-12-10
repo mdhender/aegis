@@ -225,7 +225,7 @@ diff_command =
         "set +e; diff -a $orig $i > $out; test $$? -le 1";
 diff3_command =
         "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-        echo '1,$$p' ) | ed - $mr > $out";
+        echo '1,$$p'; echo Q ) | ed - $mr > $out";
 end
 if test $? -ne 0 ; then no_result; fi
 

@@ -255,7 +255,7 @@ history_put_command = "aesvt -check-in -history ${quote $history} "
 history_query_command = "aesvt -query -history ${quote $history}";
 history_content_limitation = binary_capable;
 merge_command = "(diff3 -e $i $orig $mr | sed -e '/^w$$/d' -e '/^q$$/d'; \
-	echo '1,$$p' ) | ed - $i > $out";
+	echo '1,$$p'; echo Q ) | ed - $i > $out";
 patch_diff_command = "set +e; $diff -C0 -L $index -L $index $orig $i > $out; \
 test $$? -le 1";
 end

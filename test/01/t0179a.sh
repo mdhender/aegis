@@ -195,7 +195,7 @@ history_content_limitation = binary_capable;
 
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 merge_command = "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-	echo '1,$$p' ) | ed - $mr > $out";
+	echo '1,$$p'; echo Q ) | ed - $mr > $out";
 patch_diff_command = "set +e; diff -C0 -L $index -L $index $orig $i > $out; \
 test $$? -le 1";
 change_file_command = "echo $fl > change_file_command";
@@ -226,7 +226,7 @@ history_content_limitation = binary_capable;
 
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 merge_command = "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-	echo '1,$$p' ) | ed - $mr > $out";
+	echo '1,$$p'; echo Q ) | ed - $mr > $out";
 patch_diff_command = "set +e; diff -C0 -L $index -L $index $orig $i > $out; \
 test $$? -le 1";
 change_file_command = "echo $fl > change_file_command";
@@ -343,7 +343,7 @@ history_content_limitation = binary_capable;
 
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 merge_command = "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-	echo '1,$$p' ) | ed - $mr > $out";
+	echo '1,$$p'; echo Q ) | ed - $mr > $out";
 patch_diff_command = "set +e; diff -C0 -L $index -L $index $orig $i > $out; \
 test $$? -le 1";
 change_file_command = "echo $fl > change_file_command";
@@ -474,7 +474,7 @@ history_content_limitation = binary_capable;
 
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 merge_command = "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-	echo '1,$$p' ) | ed - $mr > $out";
+	echo '1,$$p'; echo Q ) | ed - $mr > $out";
 patch_diff_command = "set +e; diff -C0 -L $index -L $index $orig $i > $out; \
 test $$? -le 1";
 change_file_command = "echo $fl > change_file_command";

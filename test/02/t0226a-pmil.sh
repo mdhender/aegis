@@ -192,7 +192,7 @@ history_content_limitation = binary_capable;
 
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 diff3_command = "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-	echo '1,$$p' ) | ed - $mr > $out";
+	echo '1,$$p'; echo Q ) | ed - $mr > $out";
 link_integration_directory = true;
 project_specific = [ { name = "snafu"; value = "all's well that ends well"; } ];
 fubar

@@ -121,7 +121,7 @@ history_content_limitation = binary_capable;
 
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 diff3_command = "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-{TAB}echo '1,$$p' ) | ed - $mr > $out";
+{TAB}echo '1,$$p'; echo Q ) | ed - $mr > $out";
 link_integration_directory = true;
 fubar
 test $? -eq 0 || no_result
@@ -265,7 +265,7 @@ history_content_limitation = binary_capable;
 
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 diff3_command = "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-{TAB}echo '1,$$p' ) | ed - $mr > $out";
+{TAB}echo '1,$$p'; echo Q ) | ed - $mr > $out";
 link_integration_directory = true;
 fubar
 test $? -eq 0 || no_result
@@ -399,7 +399,7 @@ history_content_limitation = binary_capable;
 
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 diff3_command = "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-{TAB}echo '1,$$p' ) | ed - $mr > $out";
+{TAB}echo '1,$$p'; echo Q ) | ed - $mr > $out";
 link_integration_directory = true;
 fubar
 test $? -eq 0 || no_result
@@ -654,7 +654,7 @@ history_content_limitation = binary_capable;
 
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 diff3_command = "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-{TAB}echo '1,$$p' ) | ed - $mr > $out";
+{TAB}echo '1,$$p'; echo Q ) | ed - $mr > $out";
 link_integration_directory = true;
 fubar
 test $? -eq 0 || no_result

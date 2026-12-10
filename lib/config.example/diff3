@@ -39,10 +39,11 @@
  *
  * The diff3(1) man page documents the file order as "mine, older,
  * yours".  The diff3 -e option says to write output which can be used
- * as ed(1) input.
+ * as ed(1) input. The final Q discards changes to the editor buffer after
+ * the merged content has been printed.
  */
 merge_command =
 	"(diff3 -e ${quote $i} ${quote $orig} ${quote $mr} | "
-	"sed -e '/^w$$/d' -e '/^q$$/d'; echo '1,$$p' ) | "
+	"sed -e '/^w$$/d' -e '/^q$$/d'; echo '1,$$p'; echo Q ) | "
 	"ed - ${quote $i} > ${quote $out}"
 	;

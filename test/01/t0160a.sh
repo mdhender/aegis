@@ -198,7 +198,7 @@ if test $? -ne 0 ; then no_result; fi
 cat > $work/test.C010/config.d/misc << 'fubar'
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 diff3_command = "(diff3 -e $mr $orig $i | sed -e '/^w$$/d' -e '/^q$$/d'; \
-	echo '1,$$p' ) | ed - $mr > $out";
+	echo '1,$$p'; echo Q ) | ed - $mr > $out";
 fubar
 if test $? -ne 0 ; then no_result; fi
 

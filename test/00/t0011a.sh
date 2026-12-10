@@ -335,7 +335,7 @@ history_content_limitation = binary_capable;
 diff_command = "set +e; diff $orig $i > $out; test $$? -le 1";
 
 merge_command =
-    "(diff3 -e $i $orig $mr | sed -e '/^w$$/d' -e '/^q$$/d'; echo '1,$$p' ) "
+    "(diff3 -e $i $orig $mr | sed -e '/^w$$/d' -e '/^q$$/d'; echo '1,$$p'; echo Q ) "
     "| ed - $i > $out";
 TheEnd
 if test $? -ne 0 ; then fail; fi

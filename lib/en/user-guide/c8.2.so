@@ -100,7 +100,7 @@ file looks like this:
 merge_command =
   "(diff3 \-e $MostRecent $original  \e
    $input | sed \-e '/^w$$/d' \-e     \e
-   '/^q$$/d'; echo '1,$$p' ) | ed \- \e
+   '/^q$$/d'; echo '1,$$p'; echo Q ) | ed \- \e
    $MostRecent > $output";
 .E)
 .LP
