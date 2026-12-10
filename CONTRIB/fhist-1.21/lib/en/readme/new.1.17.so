@@ -1,0 +1,39 @@
+.\"
+.\"  fhist - file history and comparison tools
+.\"  Copyright (C) 2008-2010 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 3 of the License, or
+.\" (at your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License
+.\" along with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.\" ------------------------------------------------------------------------
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 16
+The .XX macro usage has been made conditional in the man pages,
+to silence Debian lintian warnings.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 15
+The use of naked "-" have been replaced with "\e-" for option
+introducers, "\e[hy]" for hyphens, and "\e[mi]" for minus signs,
+to silence Debian lintian warnings.
+.TP 2n
+.if n *
+.if t \(bu
+.\" Change 12
+The author's email address has been updated.
+.\" ------------------------------------------------------------------------
+.\" Add new text above this line.
+.SS Version 1.17 (2008-Jun-17)

@@ -1,0 +1,62 @@
+.\"
+.\"     fhist - file history and comparison tools
+.\"     Copyright (C) 1994, 1995, 1998, 2000, 2008-2010 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.br
+.ne 2i
+.SH COPYRIGHT
+.so etc/version.so
+.if t .ds C) \(co
+.if n .ds C) (C)
+\*(n) version \*(V)
+.br
+Copyright \*(C)
+.nr d) \n(.d
+\*(Y) Peter Miller;
+.if '\n(d)'\n(.d' .br
+.PP
+This program is derived from a work
+.br
+Copyright \*(C) 1990 David I. Bell.
+.PP
+This program is free software;
+you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation;
+either version 3 of the License,
+or (at your option) any later version.
+.PP
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY;
+without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the GNU General Public License for more details.
+.PP
+You should have received a copy of the GNU General Public License along
+with this program. If not, see <http://www.gnu.org/licenses/>.
+.br
+.ne 1i
+.SH AUTHORS
+.TS
+tab(;);
+l r l.
+Peter Miller;Web:;http://miller.emu.id.au/pmiller/
+/\e/\e*;E\[hy]Mail:;pmiller@opensource.org.au
+.sp
+David I. Bell;Web:;http://www.canb.auug.org.au/~dbell
+;E\[hy]Mail:;dbell@canb.auug.org.au
+.TE

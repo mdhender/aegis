@@ -1,0 +1,110 @@
+.hy 0
+.TS
+l r lw(2.5i) lw(2.5i).
+fcomp(1)	\*[Page*Of*fcomp(1)]	T{
+.ad r
+fcomp - file
+T}	T{
+.ad l
+compare
+T}
+fcomp(1)	\*[Page*Of*fcomp(1)]	T{
+.ad r
+
+T}	T{
+.ad l
+fcomp - file compare
+T}
+fhist(1)	\*[Page*Of*fhist(1)]	T{
+.ad r
+
+T}	T{
+.ad l
+fhist - file history
+T}
+fcomp(1)	\*[Page*Of*fcomp(1)]	T{
+.ad r
+fcomp -
+T}	T{
+.ad l
+file compare
+T}
+fhist(1)	\*[Page*Of*fhist(1)]	T{
+.ad r
+fhist -
+T}	T{
+.ad l
+file history
+T}
+fmerge(1)	\*[Page*Of*fmerge(1)]	T{
+.ad r
+fmerge - merge
+T}	T{
+.ad l
+files
+T}
+fmerge(1)	\*[Page*Of*fmerge(1)]	T{
+.ad r
+
+T}	T{
+.ad l
+fmerge - merge files
+T}
+fhist(1)	\*[Page*Of*fhist(1)]	T{
+.ad r
+fhist - file
+T}	T{
+.ad l
+history
+T}
+fcomp(1)	\*[Page*Of*fcomp(1)]	T{
+.ad r
+require_
+T}	T{
+.ad l
+index \{
+T}
+fhist(1)	\*[Page*Of*fhist(1)]	T{
+.ad r
+require_
+T}	T{
+.ad l
+index \{
+T}
+fmerge(1)	\*[Page*Of*fmerge(1)]	T{
+.ad r
+require_
+T}	T{
+.ad l
+index \{
+T}
+fmerge(1)	\*[Page*Of*fmerge(1)]	T{
+.ad r
+fmerge -
+T}	T{
+.ad l
+merge files
+T}
+fcomp(1)	\*[Page*Of*fcomp(1)]	T{
+.ad r
+
+T}	T{
+.ad l
+require_index \{
+T}
+fhist(1)	\*[Page*Of*fhist(1)]	T{
+.ad r
+
+T}	T{
+.ad l
+require_index \{
+T}
+fmerge(1)	\*[Page*Of*fmerge(1)]	T{
+.ad r
+
+T}	T{
+.ad l
+require_index \{
+T}
+.TE
+.ad b

@@ -1,0 +1,967 @@
+'\" t
+.\" fhist - file history and comparison tools
+.\" Copyright (C) 1993, 1994, 1998-2001, 2006, 2008-2010 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 3 of the License, or
+.\" (at your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License along
+.\" with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.ds n) fhist
+.TH \*(n) 1 FHist "Reference Manual"
+.SH NAME
+\*(n) \- file history
+.if require_index \{
+.XX "fhist(1)" "record file modification history"
+.\}
+.SH SYNOPSIS
+.B \*(n)
+.IR filename ...
+.IR option ...
+.sp
+.B \*(n)
+.B \-Help
+.sp
+.B \*(n)
+.B \-VERSion
+.SH DESCRIPTION
+The
+.I \*(n)
+program is used to keep track of the successive versions of a file.
+Using this program,
+you can remember all of your changes to a file,
+and get back any one of the old versions.
+The uses of this ability are:
+.TP 4m
+1.
+You can make a series of tentative edits to the file,
+and if necessary back up to the last "good" edit.
+.TP
+2.
+You can delete old subroutines and code from
+your file which are obsolete,
+but still be able to get them back in the future in case a need for them
+arises.
+.TP
+3.
+You can compare two versions of the file
+to see how you fixed some old problem,
+so that you can check up on the correctness of the fix at a later date.
+.TP
+4.
+You get a record of your remarks for each version,
+so that you can quickly know what bugs were fixed,
+and what features were implemented.
+.TP
+5.
+The date the file was last edited can be
+automatically stored in the file.
+.PP
+The
+.I \*(n)
+program manipulates modules.
+A module is simply any text file that you are
+interested in keeping versions of.
+For example,
+a source file
+.I "doit.c"
+is a module,
+and so is a documentation file
+.IR "howto.doc" .
+The module name includes the suffix of the file
+(as in the above examples).
+However,
+pathnames are not part of a module name,
+so that
+.I "/usr/dbell/bar.c"
+cannot be a legal module name.
+A module name is limited to 12 characters since the
+.I \*(n)
+program needs two extra characters for its own purpose.
+.SS Keyword Substitution
+It is possible to have information about the state of the file inserted
+into the file.  See the \fB\-Modify\fP and \fB\-No\[hy]Keywords\fP options,
+below, for more infromation.
+.SH OPTIONS
+The following options are understood:
+.TP 8n
+\fB\-Path\fP \fIpathname\fP
+.br
+.RS
+Modules are stored in a directory, called the module storage directory.
+The default directory is
+.IR "FHIST" ,
+and therefore is located relative to your current directory.
+This is convenient when you are in a directory containing many modules,
+and you want a local storage directory to contain just those modules.
+If you use the
+.B \-p
+option,
+then you can locate the storage directory anywhere you choose.
+This is useful if you choose to have
+a common storage directory for all of your files,
+independent of where they actually are used.
+.PP
+The files inside of the storage directory should not be changed by you.
+Doing so will probably corrupt your edit history,
+causing errors when you extract old revisions.
+For your information,
+though,
+each module is stored as two files in the directory.
+The one with the
+.I ".s"
+suffix is a copy of the newest version of the module,
+with one extra line at the beginning.
+The one with the
+.I ".e"
+suffix is the edit history of the module,
+and contains the information needed to extract
+previous revisions of the module.
+Thus if the edit history is ever corrupted,
+you will at least have the most recent version of the module.
+.RE
+.TP 8n
+\fB\-MaKe_Path\fP
+This option may be used to request that the path directory be created
+automatically if it does not yet exist.  This works for both the directory
+specified by the \-Path option, and for the default.  Intermediate
+directories will also be created if necessary.
+.TP 8n
+\fB\-BINary\fP
+This option may be used to specify that the file is binary, that it
+may contain NUL characters.  It is essential that you have consistent
+presence or absence of the \fB\-BINary\fP option for each file when
+combined with the \fB\-CReate\fP, \fB\-Update\fP, \fB\-Conditional_Update\fP
+and \fB\-Extract\fP options.  Failure to do so will produce inconsistent
+results.
+Note: this is different behaviour to the \fIfcomp\fP(1) option of the
+same name.
+Note: the \fB\-BINary\fP option does \fInot\fP imply the
+\fB\-No\[hy]Keywords\fP option.
+.TP 8n
+.B \-CReate
+.br
+.RS
+To use the
+.I \*(n)
+program for the first time,
+you need to create your storage directory.
+Therefore,
+.I cd
+to the directory where you want it to be,
+which is probably the directory containing the modules you
+want to save the revisions of.
+Then create the directory
+.I "FHIST"
+(or some other name if you don't want to use the default name).
+.PP
+To start using a module under
+.IR \*(n) ,
+you must first use the
+.B \-CReate
+option.
+This creates the initial edit for that module in the storage directory,
+with the contents of the specified module as the initial edit.
+Thus,
+if you have a source file
+.IR "prog.c" ,
+then the command:
+.RS
+.nf
+\*(n) prog.c \-create
+.fi
+.RE
+creates the initial edit of the module.
+As part of this process,
+you are asked to provide remarks about the file.
+These remarks can be seen later using the
+.B \-List
+option (described below).
+After the remarks have been typed,
+the contents of the file are then saved.
+You can then delete the file
+.I "prog.c"
+if desired,
+and
+.I \*(n)
+would be able to recreate it later.
+Or you can leave it there as the working copy of the module.
+.PP
+The
+.B \-CReate
+option may be combined with the
+.B \-Update
+or
+.B \-Conditional_Update
+options to create the file if required.
+.RE
+.TP 8n
+.B \-Update
+.br
+.RS
+To save another revision of the module,
+you use the
+.B \-Update
+option.
+This updates the files in the storage directory
+to include the latest changes.
+Remarks are again asked for so that you
+can document why you made this edit.
+Thus,
+to continue the example,
+after editing
+.IR "prog.c" ,
+the command:
+.RS
+.nf
+\*(n) prog.c \-u
+.fi
+.RE
+will save the changes as a new edit.
+This command compares the newest version
+of the module to the previous version,
+saves the differences in the
+.I ".e"
+file,
+and copies the new source to the
+.I ".s"
+file.
+At this point,
+you can once again delete the
+.I "prog.c"
+file if desired,
+and later get back either of the two versions of the program.
+.PP
+The
+.I \*(n)
+program handles quota or disk full problems
+during a create or update operation
+without damage occurring to the edit history files.
+If an edit cannot be completed because of such problems,
+the edit is backed out completely,
+and you will get an error message about the disk problem.
+There is no need for any error recovery in this case,
+other than retrying the update when more disk space is available.
+The
+.I \*(n)
+program also disables signals during the critical file operations,
+so you do not have to worry about damaging the edit history files
+because of attempts to quit out of the program.
+.PP
+The
+.B \-CReate
+option may be combined with the
+.B \-Update
+or
+.B \-Conditional_Update
+options to create the file if required.
+.RE
+.TP 8n
+\fB\-Input\fP \fIfilename\fP
+.br
+.RS
+In either the
+.B \-CReate
+or
+.B \-Update
+options,
+the file containing the new version of the module defaults to the
+same name as the module.
+In the example,
+the module
+.I "prog.c"
+was created and updated from the data in the file
+.IR "prog.c" .
+When you wish the data to come from some other file,
+you can use the
+.B \-Input
+option,
+which specifies the input file to use for the data.
+For example,
+if you wanted to update
+.IR "prog.c" ,
+but from a filename called
+.IR "newprog.c" ,
+then the command:
+.RS
+.nf
+\*(n) prog.c \-u \-i newprog.c
+.fi
+.RE
+would save a new revision of module
+.IR "prog.c" ,
+but with the data that was in the file
+.IR "newprog.c" .
+In this case,
+the file
+.I "prog.c"
+does not have to exist,
+and isn't referenced even if it did exist.
+Again,
+once the update is complete,
+you could delete the
+.I "newprog.c"
+file if desired and then later you can retrieve its contents.
+.RE
+.TP 8n
+.B \-Remarks
+.br
+.RS
+Remarks can be read from a file instead of from the terminal.
+The
+.B \-Remarks
+option can be used to specify a file name containing the remarks.
+If there is no file name following the
+.B \-Remarks
+option,
+then no remarks at all are used.
+The command:
+.RS
+.nf
+\*(n) prog.c \-u \-r
+.fi
+.RE
+would create a new revision of
+.I "prog.c"
+without asking for or saving any remarks about the edit.
+.RE
+.TP 8n
+\fB\-Remark_String\fP \fItext\fP
+It is also possible to specify the remarks directly on the command line.
+You may only use this option once.
+.TP 8n
+\fB\-Extract\fP [ \fIedit\fP ]
+.br
+.RS
+To retrieve a previous revision of a module,
+you specify the name of the module and use the
+.B \-Extract
+option to specify the edit number you want retrieved.
+Edit numbers are assigned sequentially starting with 1.
+Thus the initial version of the module has edit number 1,
+the first revision has edit number 2,
+and so on until the latest revision.
+If the
+.B \-Extract
+option is not used,
+or if no edit number is supplied for it,
+then the latest edit number is extracted.
+Therefore,
+this is the default action if no options at all are specified.
+.PP
+Edit numbers can also be zero,
+negative,
+or be a name with an optional offset.
+The number zero represents the latest edit number,
+and negative numbers indicate edit numbers backwards from the
+latest edit number.
+Edit names represent edit numbers whose name had been set by using the
+.B \-Name
+option.
+For example,
+if edit number 10 was associated with the name
+.IR "foo" ,
+then the edit name
+.I "foo"
+represents 10,
+.I "foo\[hy]4"
+represents edit number6,
+and
+.I "foo+2"
+represents edit number 12.
+The special reserved names
+.I "oldest"
+and
+.I "newest"
+refer to the oldest and newest versions of the
+module in the edit history.
+.PP
+As an example of retrievals,
+assume that you have saved ten versions of the
+module
+.IR "prog.c" .
+The following commands will then extract the versions of
+the file with the specified edit numbers:
+.TP 8n
+\*(n) prog.c
+version 10 (the latest)
+.TP 8n
+\*(n) prog.c \-e 9
+version 9 (the version just prior)
+.TP 8n
+\*(n) prog.c \-e oldest
+version 1 (the oldest version)
+.TP 8n
+\*(n) prog.c \-e \-2
+version 8 (latest version \- 2)
+.PP
+The output filename is again defaulted to the module name.
+So when the module
+.I "prog.c"
+is extracted,
+the specified version of the module is written to the
+.I "prog.c"
+file.
+.PP
+In order to prevent accidental overwriting of a file, the
+.I \*(n)
+program will by default ask you if overwriting is
+permitted if that would occur.
+A common mistake is to edit
+.IR "prog.c" ,
+and then try to update the module,
+but forget to specify the
+.B \-u
+option.
+Then the
+.I \*(n)
+program would try to extract the newest version of the module,
+and thus overwrite the file with the new changes.
+Asking the question allows you to notice your mistake,
+and prevent the overwriting.
+.RE
+.TP 8n
+\fB\-Output\fP \fIfilename\fP
+.br
+.RS
+You can change the output filename using the
+.B \-Output
+option.
+Thus,
+the command:
+.RS
+.nf
+\*(n) prog.c \-o newprog.c
+.fi
+.RE
+will extract the latest version of the module
+.IR "prog.c" ,
+and put it into
+the file
+.IR "newprog.c" .
+Once again,
+the file "prog.c" is ignored,
+whether or not it existed.
+.RE
+.TP 8n
+.B \-Force_Write
+.br
+This option will force overwriting of the file,
+thus never asking you if overwriting is permitted.
+This is often useful in shell scripts,
+or when you are
+.I sure
+that you want to overwrite any existing file.
+.TP 8n
+.B \-No_Write
+.br
+This option is the no\[hy]overwrite option,
+and will cause any existing files to
+.I not
+be overwritten,
+again without asking you.
+This is useful if you already have some of the
+modules in your directory, and you want to extract the rest of the
+modules without overwriting the ones you already have.
+Specifying both
+.B \-Fore_Write
+and
+.B \-No_Write
+is an error.
+.TP 8n
+\fB\-Terminal\fP [ \fIedit\fP ]
+.br
+This option is used to output an extracted module
+to the standard output,
+instead of writing it to a file.
+This is useful in order to view the beginning of a version of the file.
+This can be interrupted if you do not want to see the whole file.
+.TP 8n
+\fB\-Modify\fP \fInumber\fP
+.RS
+When extracting a file,
+the
+.I \*(n)
+program looks for and updates special character sequences
+in the first few lines of the file.
+These special sequences are used for documentation purposes,
+such as describing the edit number the file is from.
+For speed of extraction and updating,
+these sequences are usually limited to the first 25 lines of the file,
+since the
+.I \*(n)
+program then does not have to examine the entire file.
+The
+.B \-Modify
+option can be used to change the number of lines
+to be modified from the default value of 25.
+Specifying zero totally disables the special character sequences,
+whereas specifying a very large
+number will cause the sequences to be checked for each line of the file
+(and thus slow the
+.I \*(n)
+program down).
+.PP
+Each special sequence is of the form
+.B "[# keyword value, keyword value, ..., keyword value #]",
+where each
+.I "keyword"
+describes an item,
+and each
+.I "value"
+is the value for the preceding keyword.
+The keywords can be in upper or lower case,
+or both.
+The single space following the
+.BR "[#" ,
+following each comma,
+and preceding the
+.B "#]"
+must be present.
+If the sequence is wrong,
+an unknown keyword is used,
+the line is longer than 200 characters,
+or more than four keywords are used,
+then the whole line will not be changed.
+The current keywords which can be used are the following:
+.TP 8n
+edit
+The edit number
+.TP 8n
+date
+The date that the edit was created
+.TP 8n
+user
+The user name of the user who created the edit
+.TP 8n
+module
+The module name
+.PP
+In order to use this special character sequence,
+you simply insert it into your module inside of a comment
+(within the first few lines).
+When this is done,
+the value parts of the sequence can be null.
+For example,
+if you want to put a special sequence into a program called
+.IR "delete.c" ,
+then you could edit the first few lines as follows:
+.RS
+.nf
+/*
+ * Delete \- program to delete files
+ * [# Edit, Date #]
+ */
+.fi
+.RE
+When an extract is done,
+the proper edit number and date are
+automatically inserted as the new values.
+Thus,
+if you extract edit 23 of the module
+.I "delete.c"
+which had been created on 8 August 89,
+then the resulting file would begin:
+.RS
+.nf
+/*
+ * Delete \- program to delete files
+ * [# Edit 23, Date 8\[hy]Aug\[hy]89 #]
+ */
+.fi
+.RE
+.PP
+When updating a module,
+it is never necessary to edit these sequences,
+as any old values will be removed and replaced with the new ones.
+Also,
+when using the
+.B \-d
+or
+.B \-du
+options (described below),
+lines with these sequences compare as if the values were null,
+and thus will not cause spurious differences.
+.PP
+During an update,
+the special character sequences are read and any edit value
+found is compared against the current edit number of the module.
+If they differ,
+then the update fails.
+This provides an interlock check for the case
+of two users extracting the same version of a file,
+editing it,
+and then both updating it without knowledge of each other.
+In this case,
+the second user would fail,
+and then he can merge his edits with the previous user's
+edit and then retry the update.
+This checking is disabled if there is no
+special character sequence containing the edit keyword,
+the edit number value is null,
+or if the
+.B \-Forced_Update
+option is used to indicate that the check is not needed.
+.RE
+.TP 8n
+\fB\-No_Keywords\fP
+This option may be used to disable the use of the keyword special
+character sequences described above.  Text containing keyword sequences
+is treated as plain text.
+Note: the \fB\-No_Keywords\fP option does \fInot\fP imply the
+\fB\-BINary\fP option.
+.TP 8n
+\fB\-Name\fP \fIstring\fP
+.br
+This option is used to associate a
+name for the newest version of a module.
+It can be given along with the
+.BR \-CReate ,
+.BR \-Update ,
+or
+.B \-Difference_Update
+options,
+to specify a name for the new version of the module.
+It can also be given by itself in order to
+specify a name for the newest version of a module.
+Each edit number can have many names associated with it,
+so this will not remove any previously defined
+name for the edit.
+This option is useful to correlate many modules together.
+For example,
+when a new version of a program is ready to be released,
+you could give each module of the program the same name
+.IR "release1" .
+Then in the future,
+you can recreate the sources making up that
+release by extracting the edits with the name
+.I "release1"
+for every module.
+Edit names cannot begin with a digit,
+and cannot contain plus or minus signs.
+These rules prevent ambiguous
+parsing of edit numbers for the
+.BR \-Extract ,
+.BR \-Terminal ,
+.BR \-ALL ,
+and
+.BR \-List
+options.
+.TP 8n
+\fB\-List\fP [ \fIedit1\fP [ \fIedit2\fP ]]
+.br
+This option prints a list of edits for the module,
+giving the user name,
+date,
+user remarks,
+and names specified for the edits.
+If no edit number is supplied,
+then all edits are printed in reverse order.
+If a single edit number is supplied,
+then only that edit number is printed.
+If two edit numbers are supplied,
+then all edits in the specified range are printed.
+The output from this option defaults to the terminal.
+You can use the
+.B \-Output
+option to save the results to a file.
+.TP 8n
+\fB\-Difference\fP [ \fIedit1\fP [ \fIedit2\fP ]]
+.br
+.RS
+This
+option is used to display the differences
+between two versions of a module,
+or a file and a version of a module.
+There are three modes for this action,
+depending on how many edit numbers are supplied.
+These modes are illustrated by the following examples:
+.TP 8n
+\*(n) foo.c \-d
+Compare latest version against file "foo.c"
+.TP 8n
+\*(n) foo.c \-d 3
+Compare version 3 against file "foo.c"
+.TP 8n
+\*(n) foo.c \-d 3 4
+Compare version 3 against version 4
+.PP
+This option accepts the
+.B \-Input
+option to specify the file to be compared.
+When using the
+.B \-Difference
+option,
+the output defaults to the terminal.
+Therefore,
+you must use
+.B \-Output
+if you wish the differences saved to a file.
+Using
+.B \-Quick
+with
+.B \-Difference
+will only output a quick summary of the changes,
+instead of the detailed changes.
+This summary only supplies the number of lines inserted,
+deleted,
+and unchanged between the files.
+Using
+.B \-What
+with
+.B \-Difference
+will display all of both files,
+showing in detail what the differences are using change bars.
+.PP
+The
+.B \-Difference
+option may need to write one or two temporary files in order to extract
+old versions of a module to be compared.
+These files have names like
+.I T$n_nnn .
+They are deleted again just before differences are output,
+so that stopping the output before it is complete will not
+leave these files around.
+The temporary files are usually written to the current directory.
+If this is not reasonable because of permission or quota problems,
+then you can specify the directory for writing the temporary files into.
+This is done by defining the
+.I "TMPDIR"
+environment variable to be the path of the directory.
+.RE
+.TP 8n
+.B \-Difference_Update
+.br
+.RS
+This option combines the effects of the
+.B \-Difference
+and
+.B \-Update
+options.
+It displays the differences between a file
+and the latest version of a module.
+If there are any differences,
+it then proceeds to perform an update of the module with that file,
+asking for remarks as usual.
+This option is very useful when used with wildcarded module names.
+Then you can update just those modules which
+were changed by an edit session,
+and see the changes for each module before
+typing the appropriate remark for each module.
+.PP
+You may specify both of the
+.B \-Difference
+and
+.B \-Update
+options,
+or you may use this option.
+The results are identical.
+.RE
+.TP 8n
+.B \-Conditional_Update
+.br
+.RS
+This
+option conditionally updates a module.
+That is,
+it will only do an update if there are any differences between a
+file and the latest version of a module.
+This is convenient when related changes are made to many
+modules in a directory,
+and one command using wildcards can update just
+those modules that were changed.
+.PP
+The
+.B \-CReate
+option may be combined with the
+.B \-Update
+or
+.B \-Conditional_Update
+options to create the file if required.
+.RE
+.TP 8n
+.B \-CLean
+.br
+This option is used to remove files which
+match the newest versions of modules.
+If a file exists which matches the newest version of a module,
+then the file is deleted,
+otherwise it is kept.
+This option is used to clean up a work directory after building
+a new version of a product.
+This option is especially useful when used with the
+.B \-ALL
+option.
+It will also accept the
+.B \-Input
+option to specify a directory containing the files to be cleaned.
+.TP 8n
+.B \-CHeck
+.RS
+This option is used to find out if a file does not match the latest
+version of a module.
+If so,
+a message is given.
+If the file does match,
+no output occurs.
+This option is thus useful to determine which files
+have been modified and in need of updating.
+The
+.B \-ALL
+option is defaulted for this option,
+since it is usually used for all modules.
+For example,
+.RS
+.nf
+\*(n) \-CHeck
+.fi
+.RE
+will report on all files which are different than the latest modules.
+If
+.B \-Quick
+is specified,
+then the output will consist of the module names with
+no other output.
+This is useful for the backquote operator in shell scripts
+for referencing the modules which are out of date.
+The
+.B \-CHeck
+option will also accept the
+.B \-Input
+option.
+.RE
+.TP 8n
+\fB\-PRune\fP \fIedit\fP
+.RS
+This option is used to permanently remove
+early edits from an edit history.
+This is useful if you wish to cut down on the amount of disk space
+taken by an edit history file,
+or when you want to start another release of a file,
+and want a copy of the edit history file for that new release.
+The option takes an edit number to preserve,
+and all edits in the edit history file before
+that edit are deleted,
+and can no longer be referenced.
+For example,
+to keep only the current edit plus the previous 10 edits
+of the module
+.IR "file" ,
+you could use the command:
+.RS
+.nf
+\*(n) file \-prune \-10
+.fi
+.RE
+Since the
+.B \-PRune
+option is unrecoverable (unless backup files are available),
+the
+.I \*(n)
+program asks the user to verify that the prune is really wanted.
+The
+.B \-Forced_Update
+option can be used to bypass this verification.
+.RE
+.TP 8n
+.B \-ALL
+.RS
+This option can be used with any of the action options.
+It means perform the operation for all modules in
+the module storage directory.
+Alternatively,
+you can specify multiple module names on the command line,
+and the actions will be performed with those modules.
+You cannot specify both
+.B \-ALL
+and module names.
+.PP
+When using multiple modules or the
+.B \-ALL
+option,
+the
+.B \-Input
+and
+.B \-Output
+options have a slightly different meaning.
+In these cases,
+the
+.B \-Input
+and
+.B \-Output
+arguments are a directory name which contains filenames with
+the same name as the module names.
+If the argument is not a directory,
+then an error is given.
+This feature is useful for example,
+to extract all the modules and place them into some remote directory,
+as in:
+.RS
+.nf
+\*(n) \-all \-e \-o tempdir
+.fi
+.RE
+.PP
+You should be careful when specifying numeric edit numbers for multiple
+modules.
+Most probably,
+a particular edit number is not appropriate for multiple modules,
+since changes corresponding to a particular edit number
+are not usually related.
+Using named edits avoids these problems.
+As an example,
+if you wanted to extract every module which had an edit
+that was named
+.IR "rev3" ,
+then you could use the command:
+.RS
+.nf
+\*(n) \-all \-e rev3
+.fi
+.RE
+.PP
+Some other useful examples of commands which use multiple modules are:
+.RS
+.nf
+\*(n) *.c \-create
+\*(n) \-check \-all
+\*(n) \-cu \-all
+.fi
+.RE
+.RE
+.TP 8n
+.B \-Verbose
+.RS
+This option can be specified with any other action,
+and outputs status information about the progress of the action.
+This is useful for debugging of problems,
+or just for amusement when the system is slow or a large file
+is being processed.
+It accepts a numeric argument to indicate the verbosity for output.
+The levels are as follows:
+.TP 4n
+0
+No output at all (except for errors).
+.TP 4n
+1
+Single\[hy]line output describing action (default).
+.TP 4n
+2
+Detailed status as action proceeds.
+.RE
+.so lib/en/man1/o_help.so
+.so lib/en/man1/o_version.so
+.so lib/en/man1/o__rules.so
+.so lib/en/man1/z_fne.so
+.so lib/en/man1/z_binary.so
+.so lib/en/man1/z_exit.so
+.so lib/en/man1/z_ref.so
+.so lib/en/man1/z_cr.so

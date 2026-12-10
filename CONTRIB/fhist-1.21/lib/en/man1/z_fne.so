@@ -1,0 +1,51 @@
+.\"
+.\"     fhist - file history and comparison tools
+.\"     Copyright (C) 1994, 1998, 2008-2010 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.br
+.ne 1i
+.SH FILE NAME EXPANSION
+As a convenience,
+if a pathname begins with a period and a environment variable
+exists with that name,
+then the value of the environment variable will be used
+as the actual pathname.
+For example,
+if a environment variable of
+.I ".FOO"
+has the value
+.IR "this.is.a.long.name" ,
+then the command
+.RS
+.nf
+\*(n) \-o .FOO
+.fi
+.RE
+is actually equivalent to the command
+.RS
+.nf
+\*(n) \-o this.is.a.long.name
+.fi
+.RE
+If you want to prevent the expansion of a
+pathname which begins with a period,
+then you can use an alternate form for the pathname, as in:
+.RS
+.nf
+\*(n) \-o ./.FOO
+.fi
+.RE

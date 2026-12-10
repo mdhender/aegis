@@ -1,0 +1,39 @@
+.\"
+.\"     fhist - file history and comparison tools
+.\"     Copyright (C) 2004, 2008, 2010 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 16
+The ./configure script now understands the --with-nlsdir option,
+so that you can place the \f[CW]\.mo\fP files.
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 15
+The \fIfhist\fP(1) program is now able to cope with numeric modules names.
+.TP 2n
+.if n *
+.if t \(bu
+.\" change 12
+The occasional false negative from test 26 has been fixed.
+It was failing for some users because of message translation
+(internationalization) issues.
+.\" ------------------------------------------------------------------------
+.\" Add new text above this line.
+.SS Version 1.13 (2003-Mar-13)

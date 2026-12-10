@@ -1,0 +1,37 @@
+.\"
+.\"     fhist - file history and comparison tools
+.\"     Copyright (C) 1999, 2000, 2008, 2009 Peter Miller
+.\"
+.\"     This program is free software; you can redistribute it and/or modify
+.\"     it under the terms of the GNU General Public License as published by
+.\"     the Free Software Foundation; either version 3 of the License, or
+.\"     (at your option) any later version.
+.\"
+.\"     This program is distributed in the hope that it will be useful,
+.\"     but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\"     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+.\"     GNU General Public License for more details.
+.\"
+.\"     You should have received a copy of the GNU General Public License
+.\"     along with this program. If not, see
+.\"     <http://www.gnu.org/licenses/>.
+.\"
+.br
+.ne 2i
+.SH BINARY FILES
+In general, \*(n) can handle all text files you throw at it, even
+international text with unusual encodings.  However, \*(n) is \fIunable\fP
+to cope elegantly with files which contain the NUL character.
+.PP
+The \fIfcomp\fP(1) program simply prints a warning, and continues,
+you need to know that it converts NUL characters into an 0x80 value
+before performing the comparison.
+.PP
+The \fIfmerge\fP(1) program also converts the NUL character to an 0x80
+value before merging, after a warning, and any output file will contain
+this value, rather than the original NUL character.
+.PP
+The \fIfhist\fP(1) program, however, generates a fatal error if any input
+file contains NUL characters.  This is intended to protect your source
+files for unintentional corruption.  Use \fB\-BINary\fP for files which
+absolutely must contain NUL characters.

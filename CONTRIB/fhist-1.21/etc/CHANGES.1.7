@@ -1,0 +1,356 @@
+
+
+
+Project "fhist.1.7"                                               Page 1
+List of Changes                                 Tue Oct 16 21:53:12 2001
+
+Change  State           Description
+------- -------         -------------
+  10    completed       prepare for release
+  11    completed       fcomp -binary
+  12    completed       fcomp -binary, again
+  13    completed       build glitch
+  14    completed       rpm man pages
+  15    completed       PDF documentation
+
+
+
+Project "fhist.1.7", Change 10                                    Page 1
+Change Details                                  Tue Oct 16 21:53:12 2001
+
+NAME
+        Project "fhist.1.7", Delta 1, Change 10.
+
+SUMMARY
+        prepare for release
+
+DESCRIPTION
+        This change prepares FHist for the next public release.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         etc/CHANGES.1.6
+        source  modify      3 -> 4    lib/en/readme/new.1.6.so
+        source  create      1         lib/en/readme/new.1.7.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Apr 11      pmiller
+                        09:31:58 2000
+        develop_begin   Tue Apr 11      pmiller  Elapsed time: 0.041
+                        09:31:59 2000            days.
+        develop_end     Tue Apr 11      pmiller
+                        09:50:37 2000
+        review_pass     Tue Apr 11      pmiller
+                        09:50:52 2000
+        integrate_begin Tue Apr 11      pmiller
+                        09:50:55 2000
+        integrate_pass  Tue Apr 11      pmiller
+                        09:53:05 2000
+
+
+
+Project "fhist.1.7", Change 11                                    Page 1
+Change Details                                  Tue Oct 16 21:53:12 2001
+
+NAME
+        Project "fhist.1.7", Delta 2, Change 11.
+
+SUMMARY
+        fcomp -binary
+
+DESCRIPTION
+        This change adds a -binary option to the fcomp program.  This
+        compares binary files one byte at a time.  The differences are
+        displayed a hexadecimal byte valiues, and the "line numbers"
+        (addresses) are also shown in hexadecimal.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      9 -> 10   common/compare.c
+        source  modify      5 -> 6    common/compare.h
+        source  modify      1 -> 2    common/input.c
+        source  modify      1 -> 2    common/input.h
+        source  create      1         common/input/hexify.c
+        source  create      1         common/input/hexify.h
+        source  modify      8 -> 9    fcomp/main.c
+        source  modify      1 -> 2    lib/en/readme/new.1.7.so
+        test    modify      2 -> 3    test/00/t0001a.sh
+        test    modify      2 -> 3    test/00/t0004a.sh
+        test    modify      2 -> 3    test/00/t0005a.sh
+        test    modify      2 -> 3    test/00/t0006a.sh
+        test    modify      2 -> 3    test/00/t0008a.sh
+        test    modify      2 -> 3    test/00/t0009a.sh
+        test    modify      2 -> 3    test/00/t0011a.sh
+        test    modify      1 -> 2    test/00/t0022a.sh
+        test    create      1         test/00/t0024a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Oct 23      pmiller
+                        07:42:21 2000
+        develop_begin   Mon Oct 23      pmiller  Elapsed time: 0.356
+                        07:42:22 2000            days.
+        develop_end     Mon Oct 23      pmiller
+                        10:22:23 2000
+        review_pass     Mon Oct 23      pmiller
+                        10:22:26 2000
+        integrate_begin Mon Oct 23      pmiller
+                        10:22:28 2000
+        integrate_pass  Mon Oct 23      pmiller
+                        10:24:26 2000
+
+
+
+Project "fhist.1.7", Change 12                                    Page 1
+Change Details                                  Tue Oct 16 21:53:12 2001
+
+NAME
+        Project "fhist.1.7", Delta 3, Change 12.
+
+SUMMARY
+        fcomp -binary, again
+
+DESCRIPTION
+        This change adds the manual entry omitted by change 11.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by chain.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      5 -> 6    etc/fhist.html
+        source  modify      3 -> 4    etc/fhist.lsm
+        source  modify      9 -> 10   fcomp/main.c
+        source  modify      4 -> 5    lib/en/man1/fcomp.1
+        source  modify      6 -> 7    lib/en/man1/fhist.1
+        source  modify      3 -> 4    lib/en/man1/z_cr.so
+        source  modify      4 -> 5    lib/en/readme/main.man
+        source  modify      2 -> 3    lib/en/readme/new.1.7.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Oct 23      pmiller
+                        10:26:55 2000
+        develop_begin   Mon Oct 23      pmiller  Elapsed time: 0.052
+                        10:26:55 2000            days.
+        develop_end     Mon Oct 23      pmiller
+                        10:50:22 2000
+        review_pass     Mon Oct 23      pmiller
+                        10:50:26 2000
+        integrate_begin Mon Oct 23      pmiller
+                        10:50:30 2000
+        integrate_pass  Mon Oct 23      pmiller
+                        10:51:41 2000
+
+
+
+Project "fhist.1.7", Change 13                                    Page 1
+Change Details                                  Tue Oct 16 21:53:13 2001
+
+NAME
+        Project "fhist.1.7", Delta 4, Change 13.
+
+SUMMARY
+        build glitch
+
+DESCRIPTION
+        This change fixes a problem with the common/ac/wchar.h file.
+
+        My thanks to Gerald T Kraus <gerald_t_kraus@fanniemae.com> fopr
+        reporting this problem.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    common/ac/wchar.h
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Feb  6      pmiller
+                        07:50:49 2001
+        develop_begin   Tue Feb  6      pmiller
+                        07:50:50 2001
+        develop_end     Tue Feb  6      pmiller
+                        07:56:19 2001
+        review_pass     Tue Feb  6      pmiller
+                        07:56:28 2001
+        integrate_begin Tue Feb  6      pmiller  Elapsed time: 0.039
+                        07:56:35 2001            days.
+        integrate_pass  Tue Feb  6      pmiller
+                        08:14:14 2001
+
+
+
+Project "fhist.1.7", Change 14                                    Page 1
+Change Details                                  Tue Oct 16 21:53:13 2001
+
+NAME
+        Project "fhist.1.7", Delta 5, Change 14.
+
+SUMMARY
+        rpm man pages
+
+DESCRIPTION
+        This change copes with the way man pages are installed these
+        days.
+        My thanks to Cal Webster <cwebster@ec.rr.com> for reporting this
+        problem.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      4 -> 5    etc/spec.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon May 14      pmiller
+                        20:50:15 2001
+        develop_begin   Mon May 14      pmiller  Elapsed time: 0.144
+                        20:50:16 2001            days.
+        develop_end     Mon May 14      pmiller
+                        21:55:01 2001
+        review_pass     Mon May 14      pmiller
+                        21:55:48 2001
+        integrate_begin Mon May 14      pmiller
+                        21:55:51 2001
+        integrate_pass  Mon May 14      pmiller
+                        21:58:25 2001
+
+
+
+Project "fhist.1.7", Change 15                                    Page 1
+Change Details                                  Tue Oct 16 21:53:13 2001
+
+NAME
+        Project "fhist.1.7", Delta 6, Change 15.
+
+SUMMARY
+        PDF documentation
+
+DESCRIPTION
+        This change changes the documentation to use PDF.
+
+        A number of missing includes were added, too.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      2 -> 3    common/input.c
+        source  modify      1 -> 2    common/output/private.c
+        source  modify      6 -> 7    common/version.c
+        source  modify      7 -> 8    etc/archive.cook
+        source  modify      4 -> 5    etc/document.cook
+        source  modify      6 -> 7    etc/fhist.html
+        source  modify      4 -> 5    etc/fhist.lsm
+        source  modify      8 -> 9    fhist/extract.c
+        source  modify      5 -> 6    fhist/modlin.c
+        source  modify      3 -> 4    lib/en/building/main.man
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Oct 16      pmiller
+                        20:29:03 2001
+        develop_begin   Tue Oct 16      pmiller  Elapsed time: 0.037
+                        20:29:03 2001            days.
+        develop_end     Tue Oct 16      pmiller
+                        20:45:39 2001
+        review_pass     Tue Oct 16      pmiller
+                        20:45:43 2001
+        integrate_begin Tue Oct 16      pmiller
+                        20:45:47 2001
+        integrate_      Tue Oct 16      pmiller
+        begin_undo      20:47:55 2001
+        develop_end_    Tue Oct 16      pmiller  Elapsed time: 0.087
+        undo            20:48:01 2001            days.
+        develop_end     Tue Oct 16      pmiller
+                        21:27:12 2001
+
+
+
+
+Project "fhist.1.7", Change 15                                    Page 2
+Change Details                                  Tue Oct 16 21:53:13 2001
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        review_pass     Tue Oct 16      pmiller
+                        21:27:15 2001
+        integrate_begin Tue Oct 16      pmiller
+                        21:27:19 2001
+        integrate_pass  Tue Oct 16      pmiller
+                        21:29:46 2001

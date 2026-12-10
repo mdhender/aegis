@@ -1,0 +1,242 @@
+.\"
+.\" fhist - file history and comparison tools
+.\" Copyright (C) 1998, 2000, 2001, 2003, 2006, 2008-2010, 2012 Peter Miller
+.\"
+.\" This program is free software; you can redistribute it and/or modify
+.\" it under the terms of the GNU General Public License as published by
+.\" the Free Software Foundation; either version 3 of the License, or
+.\" (at your option) any later version.
+.\"
+.\" This program is distributed in the hope that it will be useful,
+.\" but WITHOUT ANY WARRANTY; without even the implied warranty of
+.\" MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+.\" General Public License for more details.
+.\"
+.\" You should have received a copy of the GNU General Public License along
+.\" with this program. If not, see <http://www.gnu.org/licenses/>.
+.\"
+.ad l
+.hy 0
+.nf
+.so etc/version.so
+<html>
+<head>
+<link rel="icon" href="fhist.ico" type="image/x-icon">
+<link rel="shortcut icon" href="fhist.ico" type="image/x-icon">
+<title>FHist \*(v)</title></head>
+<body><h1>
+<img src="fhist-64.png" align=left>
+<img src="fhist-64.png" align=right>
+<center>fhist \*(v)</center></h1>
+The FHist package contains 3 utilities,
+a file history tool &ldquo;<i>fhist</i>&rdquo;,
+a file comparison tool &ldquo;<i>fcomp</i>&rdquo;, and
+a file merging tool &ldquo;<i>fmerge</i>&rdquo;.
+All three are bundled together,
+because they all use the same minimal-difference algorithm.
+<p>
+The history tool presented here, fhist, is a <i>minimal</i> history tool.
+It provides no locking or branching.  This can be useful in contexts
+where the configuration management or change control be being provided
+by some other tool.
+<p>
+The history tool, <i>fhist</i> is able to handle binary files.
+The file comparison tool, <i>fcomp</i>, usually does a line-for-line
+plain-text comparison, however it is also capable of a byte-for-byte
+binary comparison.
+<p></br>
+<h1> Files for Download </h1>
+There are several ways to obtain this software,
+either as source code or as pre-compiled binaries.
+<p>
+<table>
+
+<tr>
+    <td valign="top" align="center" >
+        <img src="fhist-64.png" />
+    </td>
+    <td valign="top" >
+        <h2> The Master Sources </h2>
+        You can download the following files from this web site:
+        <table>
+        <tr>
+        <th>File Name</th>
+        <th>Description</th>
+        </tr>
+        <tr>
+        <td valign="top" nowrap>
+        <a href="fhist-\*(V).README"><tt>fhist-\*(V).README</tt></a></td>
+        <td valign="top">
+        The <tt>README</tt> file from the tar distribution.</td>
+        </tr>
+        <tr>
+        <td valign="top" nowrap>
+        <a href="fhist-\*(v).lsm"><tt>fhist-\*(v).lsm</tt></a></td>
+        <td valign="top">
+        Brief description in
+        <a href="ftp://sunsite.unc.edu/pub/Linux/LSM-TEMPLATE">LSM</a>
+        format.</td>
+        </tr>
+        <tr>
+        <td valign="top" nowrap>
+        <a href="fhist-\*(v).spec"><tt>fhist-\*(v).spec</tt></a></td>
+        <td valign="top">
+        RedHat package manager specification file
+        (<a href="http://www.rpm.org/">RPM</a>)</td>
+        </tr>
+        <tr>
+        <td valign="top" nowrap>
+        <a href="fhist-\*(V).tar.gz"><tt>fhist-\*(V).tar.gz</tt></a></td>
+        <td valign="top">
+        The complete source.</td>
+        </tr>
+        <tr>
+        <td valign="top" nowrap>
+        <a href="fhist-\*(V).pdf"><tt>fhist-\*(V).pdf</tt></a></td>
+        <td valign="top">
+        Reference Manual, in Adobe AcroRead format.</td>
+        </tr>
+        <tr>
+        <td valign="top" nowrap>
+        <a href="ChangeLog"><tt>ChangeLog</tt></a></td>
+        <td valign="top">
+        The change log for the project, sorted most recent to least recent.
+        </tr>
+        </table>
+        <p><br/>
+    </td>
+    </tr>
+
+<tr>
+    <td valign="top" align="center" width=64>
+        <a href="https://sourceforge.net/project/showfiles.php?group_id=75707"
+        ><img src="http://libexplain.sourceforge.net/sf.png" border=0 /></a>
+    </td>
+    <td valign="top" >
+        <h2> SourceForge </h2>
+        <ul><li>
+        FHist is also available from <a
+        href="https://sourceforge.net/project/showfiles.php?group_id=75707"
+        >SourceForge's download mirrors</a>.  The download mirrors will probably
+        faster than the other links on this page,
+        and
+        <li>
+        here is the <a href="https://sourceforge.net/projects/fhist/"
+        >SourceForge Project</a> page.
+        </ul>
+        <p><br/>
+    </td>
+    </tr>
+
+<tr>
+    <td valign="top" align="center" >
+        <a href="https://launchpad.net/~pmiller-opensource/+archive/ppa" ><img
+        src="http://miller.emu.id.au/pmiller/software/launchpad-logo.png"
+        border=0 /></a>
+    </td>
+    <td valign="top" >
+        <h2> Ubuntu Packages </h2>
+        If you use Ubuntu Linux, there are pre-built packages available
+        for installation using the normal sudo apt-get install method,
+        <a href="https://launchpad.net/~pmiller-opensource/+archive/ppa"
+        >from this package archive</a> (<a
+        href="https://help.launchpad.net/Packaging/PPA" >PPA</a>).
+        <p>
+        Instructions are available there for how to manually add the PPA
+        to your <tt>/etc/apt/sources.list</tt> file, but the following
+        commands are sufficient on recent versions of Ubuntu:
+        <blockquote>
+<pre>sudo add-apt-repository ppa:pmiller-opensource/ppa
+sudo apt-get update
+sudo apt-get install fhist</pre>
+        <blockquote>
+        <p><br/>
+    </td>
+    </tr>
+
+<tr>
+    <td valign="top" align="center" >
+        <a href="http://aegis.sourceforge.net/cgi-bin/aeget/fhist.\*(v)/?menu"
+        ><img src="http://aegis.sourceforge.net/aegis.png" border=0></a>
+    </td>
+    <td valign="top" >
+        <h2> The Bleeding Edge </h2>
+        <ul><li>
+        FHist is developed using <a href="http://aegis.sourceforge.net/"
+        >Aegis</a>, a transaction based software configuration management
+        package.
+        <li>
+        The <a
+        href="http://aegis.sourceforge.net/cgi-bin/aeget/fhist.\*(v)/?menu"
+        >Aegis repository</a> for this project is available,
+        and
+        <li>
+        an integration <img
+        src="http://aegis.sourceforge.net/cgi-bin/aeget/icon/rss.png" alt="RSS"
+        /> feed is available <a
+href="http://aegis.sourceforge.net/cgi-bin/aeget/fhist.\*(v)/?rss+completed.xml"
+        >here</a>.
+        </ul>
+        <p><br/>
+    </td>
+    </tr>
+
+</table>
+.\" ------------------------------------------------------------------------
+<hr>
+
+<table border=0><tr><td width=129>
+<a href="http://www.fsf.org/">
+<img
+src="http://upload.wikimedia.org/wikipedia/commons/b/bf/\
+GNU-FDL-ic%C3%B4ne-Transparente.PNG"
+border=0 width=129 height=122></a>
+</td><td width="35%" valign="top">
+FHist is maintained by
+<a href="mailto:pmiller@opensource.org.au">Peter Miller</a>
+and is freely distributable under the terms and conditions of the
+<a href="http://www.gnu.org/licenses/gpl.txt">GNU GPL</a>.
+</td><td width=110>
+<a href="http://www.opensource.org/docs/definition.php">
+<img
+src="http://www.opensource.org/trademarks/opensource/web/opensource-110x95.png"
+border="0" width="110" height="95"></a>
+</td><td valign="top" align="right">
+There is more <a
+href="http://miller.emu.id.au/pmiller/"
+>Software by Peter Miller</a>
+at his home page.
+</td><td>
+<a href="http://miller.emu.id.au/pmiller/">
+<img src="http://miller.emu.id.au/pmiller/pmiller_2003_colour.64.png"
+border=0>
+</a>
+</td></tr></table>
+.\" ------------------------------------------------------------------------
+<hr>
+This page is hosted by <a href="http://sourceforge.net"><img
+src="http://sourceforge.net/sflogo.php?group_id=75707&amp;type=1"
+width="88" height="31" border="0" alt="SourceForge.net Logo" align=right>
+SourceForge</a>.
+<p>
+This page has been accessed approximately
+<img
+src="http://miller.emu.id.au/cgi-bin/web_hit_counter?pmiller_fhist_\*(v)"
+>
+times since
+.ds MO1 Jan
+.ds MO2 Feb
+.ds MO3 Mar
+.ds MO4 Apr
+.ds MO5 May
+.ds MO6 Jun
+.ds MO7 Jul
+.ds MO8 Aug
+.ds MO9 Sep
+.ds MO10 Oct
+.ds MO11 Nov
+.ds MO12 Dec
+.nr y4 \n[yr]+1900
+\n[dy]-\*[MO\n[mo]]-\n[y4].
+</body></html>
+.\" vim: set ts=8 sw=4 et :

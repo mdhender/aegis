@@ -1,0 +1,1009 @@
+fhist (1.21.D001-1) unstable; urgency=low
+
+  * This change set prepares the fhist project for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 13 Jul 2012 14:47:14 +1000
+
+fhist (1.20.D021-1) unstable; urgency=low
+
+  * This change set is one of several introducing strict string constant const-
+    ness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 13 Jul 2012 13:08:15 +1000
+
+fhist (1.20.D020-1) unstable; urgency=low
+
+  * This change set is one of several introducing strict string constant const-
+    ness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 13 Jul 2012 12:43:57 +1000
+
+fhist (1.20.D019-1) unstable; urgency=low
+
+  * This change et fixes a problem where on document has using the wrong include
+    for etc/version.so
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 13 Jul 2012 12:27:54 +1000
+
+fhist (1.20.D018-1) unstable; urgency=low
+
+  * This change set adds to the places where libexplain is used.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 13 Jul 2012 12:19:41 +1000
+
+fhist (1.20.D017-1) unstable; urgency=low
+
+  * This change set is one of several introducing strict string constant const-
+    ness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 16:31:17 +1000
+
+fhist (1.20.D016-1) unstable; urgency=low
+
+  * This change set is one of several introducing strict string constant const-
+    ness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 16:23:11 +1000
+
+fhist (1.20.D015-1) unstable; urgency=low
+
+  * This change set is one of several introducing strict string constant const-
+    ness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 16:15:56 +1000
+
+fhist (1.20.D014-1) unstable; urgency=low
+
+  * This change set is one of several introducing strict string constant const-
+    ness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 15:49:33 +1000
+
+fhist (1.20.D013-1) unstable; urgency=low
+
+  * This change set is one of several introducing strict string constant const-
+    ness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 15:43:21 +1000
+
+fhist (1.20.D012-1) unstable; urgency=low
+
+  * This change set is one of several instroducing strict string constant
+    constness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 15:36:33 +1000
+
+fhist (1.20.D011-1) unstable; urgency=low
+
+  * This change set is one of several instroducing strict string constant
+    constness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 15:28:37 +1000
+
+fhist (1.20.D010-1) unstable; urgency=low
+
+  * This change set is one of several instroducing strict string constant
+    constness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 15:16:43 +1000
+
+fhist (1.20.D009-1) unstable; urgency=low
+
+  * This change set is one of several instroducing strict string constant
+    constness.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 15:11:02 +1000
+
+fhist (1.20.D008-1) unstable; urgency=low
+
+  * This change set turns on the last of the gcc -Wextra warnings, and fixes the
+    problems found.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 13:12:31 +1000
+
+fhist (1.20.D007-1) unstable; urgency=low
+
+  * This change set turns on the gcc -Wsign-compare warning, anf then fixed all
+    of the problems found.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 13:04:02 +1000
+
+fhist (1.20.D006-1) unstable; urgency=low
+
+  * This change set turns on the gcc -Wunused warning, and then fixes all the
+    problems cound.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 12:44:20 +1000
+
+fhist (1.20.D005-1) unstable; urgency=low
+
+  * This change set alters the build to ony print command summaries.  If you
+    want the whole command, put verbose=1 on th aeb command line.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 12 Jul 2012 12:08:32 +1000
+
+fhist (1.20.D004-1) unstable; urgency=low
+
+  * This change et adds a bunch more fp=0 after uses of fclose.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 11 Jul 2012 21:38:57 +1000
+
+fhist (1.20.D003-1) unstable; urgency=low
+
+  * This change et copes with recent aemakegen(1) changes.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 11 Jul 2012 21:33:49 +1000
+
+fhist (1.20.D002-1) unstable; urgency=low
+
+  * This change set fixes the incorrect Debian package description.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 18 Jun 2012 13:55:02 +1000
+
+fhist (1.20.D001-1) unstable; urgency=low
+
+  * This change set prepares the fhist project for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 21 May 2012 09:33:16 +1000
+
+fhist (1.19.D008-1) unstable; urgency=low
+
+  * This change set fixes a problem where there were still vestages of the old
+    etc/fhist.html file lying around.  This messes up the build when integrating
+    branches.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 21 May 2012 09:20:52 +1000
+
+fhist (1.19.D007-1) unstable; urgency=low
+
+  * This change set pretties up the web site a little.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 21 May 2012 09:08:38 +1000
+
+fhist (1.19.D006-1) unstable; urgency=low
+
+  * This change set teaches the build how to check for debian packages that may
+    be absent, but need to build, after a system upgrade.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 21 May 2012 08:57:12 +1000
+
+fhist (1.19.D005-1) unstable; urgency=low
+
+  * This change fixes a bug in the ppa uplaod script. Sometimes ot would upload
+    the wrong version.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 21 May 2012 00:20:27 +1000
+
+fhist (1.19.D004-1) unstable; urgency=low
+
+  * This change et copes with the recent gcc 4.5 release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 21 May 2012 00:17:17 +1000
+
+fhist (1.19.D003-1) unstable; urgency=low
+
+  * This change et adds Natty to the list of Ubuntu releases to upload.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 11 Nov 2010 12:26:10 +1100
+
+fhist (1.19.D002-1) unstable; urgency=low
+
+  * This change set fixes the sourceforge link on the d/l list.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 17 Sep 2010 22:27:06 +1000
+
+fhist (1.19.D001-1) unstable; urgency=low
+
+  * This change set prepares the fhist project for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 17 Sep 2010 22:01:33 +1000
+
+fhist (1.18.D020-1) unstable; urgency=low
+
+  * This change set fixes a problem with the internationalization portion of the
+    build.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 17 Sep 2010 21:20:20 +1000
+
+fhist (1.18.D019-1) unstable; urgency=low
+
+  * This change set makes some minor changes to the web site.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 17 Sep 2010 21:10:41 +1000
+
+fhist (1.18.D018-1) unstable; urgency=low
+
+  * This change set fixes a problem with the website redirects, now that the
+    index file has been renamed.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 17 Sep 2010 19:46:04 +1000
+
+fhist (1.18.D017-1) unstable; urgency=low
+
+  * The tests require uudecode to operate, but wharutils was missing from Build-
+    Depends.
+  * My thanks to the LaunchPas PPA for finding this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 16 Sep 2010 15:17:50 +1000
+
+fhist (1.18.D016-1) unstable; urgency=low
+
+  * The release notes file had an incorrect include directive.
+  * My thanks to the LaunchPas PPA for finding this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 16 Sep 2010 15:02:59 +1000
+
+fhist (1.18.D015-1) unstable; urgency=low
+
+  * This change set adds a link to the SAegis report to the home page.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 16 Sep 2010 13:04:10 +1000
+
+fhist (1.18.D014-1) unstable; urgency=low
+
+  * The web site has been improved, it now includes a link to the LP PPA.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 16 Sep 2010 12:53:46 +1000
+
+fhist (1.18.D013-1) unstable; urgency=low
+
+  * The code has been refactored to use explain_output* in preference to
+    duplicating the same functionality.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 16 Sep 2010 12:23:05 +1000
+
+fhist (1.18.D012-1) unstable; urgency=low
+
+  * This change set refactors to use libexplain rather them the r_* memory
+    functions.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 16 Sep 2010 11:47:50 +1000
+
+fhist (1.18.D011-1) unstable; urgency=low
+
+  * This change set changes the code to use libexplain for system call errors.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 16 Sep 2010 11:21:06 +1000
+
+fhist (1.18.D010-1) unstable; urgency=low
+
+  * This change set changes the code to use libexplain's explain_program_name_
+    get function to obtain the program's name.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 16 Sep 2010 09:58:46 +1000
+
+fhist (1.18.D009-1) unstable; urgency=low
+
+  * This change set adds the etc/ppa-upload.sh script, for use when uploading
+    sourec packages to the LP PPA.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 16 Sep 2010 09:39:32 +1000
+
+fhist (1.18.D008-1) unstable; urgency=low
+
+  * The integration build now creates a Debian package.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 16 Sep 2010 09:35:34 +1000
+
+fhist (1.18.D007-1) unstable; urgency=low
+
+  * This change set refactors they way the Makefile.in file is built.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 15 Sep 2010 23:23:05 +1000
+
+fhist (1.18.D006-1) unstable; urgency=low
+
+  * The release not sorting has been simplified, and als made more robust.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 15 Sep 2010 22:31:09 +1000
+
+fhist (1.18.D005-1) unstable; urgency=low
+
+  * The png2ico command no longer needs to be present in order to build fhist.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 20 Nov 2009 21:34:30 +1100
+
+fhist (1.18.D004-1) unstable; urgency=low
+
+  * Another problem that only showed when DEBUG is defined has been fixed.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 20 Nov 2009 12:57:08 +1100
+
+fhist (1.18.D003-1) unstable; urgency=low
+
+  * This patch fixes a DEBUG build problem.
+  * My thanks to Walter Franzini for this patch.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 20 Nov 2009 12:53:12 +1100
+
+fhist (1.18.D002-1) unstable; urgency=low
+
+  * This change set switches to 64-bit architecture by default.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 20 Nov 2009 12:51:32 +1100
+
+fhist (1.18.D001-1) unstable; urgency=low
+
+  * This change set prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 16 Oct 2009 13:08:25 +1100
+
+fhist (1.17.D005-1) unstable; urgency=low
+
+  * The .XX macro usage has been made conditional in the man pages, to silence
+    Debian lintian warnings.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 16 Oct 2009 12:29:19 +1100
+
+fhist (1.17.D004-1) unstable; urgency=low
+
+  * The use of naked "-" have been replaced with "\-" for option introducers,
+    "\[hy]" for hyphens, and "\[mi]" for minus signs.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 16 Oct 2009 12:23:31 +1100
+
+fhist (1.17.D003-1) unstable; urgency=low
+
+  * The author's email address has been updated.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 21 Jul 2009 17:07:20 +1000
+
+fhist (1.17.D002-1) unstable; urgency=low
+
+  * The web site now points as the sf.net downloads as a second source.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 17 Jun 2008 17:22:08 +1000
+
+fhist (1.17.D001-1) unstable; urgency=low
+
+  * This change set prepares FHist for its next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 17 Jun 2008 16:53:00 +1000
+
+fhist (1.16.D014-1) unstable; urgency=low
+
+  * This change set removes all tab characters from the sources.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 17 Jun 2008 16:20:25 +1000
+
+fhist (1.16.D013-1) unstable; urgency=low
+
+  * Some of the copyright notices have been updated.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 17 Jun 2008 15:48:12 +1000
+
+fhist (1.16.D012-1) unstable; urgency=low
+
+  * This change set moves the licensing of the fiels toGPL version 3.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 17 Jun 2008 15:37:12 +1000
+
+fhist (1.16.D011-1) unstable; urgency=low
+
+  * This change set removes the last of MANIFEST, it was an old
+    comp.sources.unix relic, not long gone.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 17 Jun 2008 15:27:04 +1000
+
+fhist (1.16.D010-1) unstable; urgency=low
+
+  * The Free Software Foundation's address has been fixed in the source files.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 17 Jun 2008 15:17:23 +1000
+
+fhist (1.16.D009-1) unstable; urgency=low
+
+  * This change set gets rid of redundant white space on the ends of source
+    lines.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 17 Jun 2008 15:04:03 +1000
+
+fhist (1.16.D008-1) unstable; urgency=low
+
+  * This change set fixed a number of build problems with the most recent tool
+    chain.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 17 Jun 2008 13:07:35 +1000
+
+fhist (1.16.D007-1) unstable; urgency=low
+
+  * This change set removes some left over debug code.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 30 Oct 2006 08:38:21 +1100
+
+fhist (1.16.D006-1) unstable; urgency=low
+
+  * The common/str.c file has been optimized to use an O(1) new string creation
+    algorithm, rather then the original O(n) algorithm.	 This is significant for
+    large files.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 10 Oct 2006 08:39:21 +1000
+
+fhist (1.16.D005-1) unstable; urgency=low
+
+  * The build system has been enhanced to allow arch specific flags for config/
+    compile/link
+  * My thanks to Jerry Pendergraft for this patch.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 14 Sep 2006 09:07:07 +1000
+
+fhist (1.16.D004-1) unstable; urgency=low
+
+  * The web page has had a few improvements and cleanups.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 14 Sep 2006 09:02:41 +1000
+
+fhist (1.16.D003-1) unstable; urgency=low
+
+  * There is a new icon for the fhist project.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 24 Aug 2006 10:13:35 +1000
+
+fhist (1.16.D002-1) unstable; urgency=low
+
+  * The fhsit command now accepts a remark string on the command line.
+  * My thanks to Jerry Pendergraft for this suggestion.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 19 Aug 2006 17:49:04 +1000
+
+fhist (1.16.D001-1) unstable; urgency=low
+
+  * This change prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 20 Dec 2005 23:15:25 +1100
+
+fhist (1.15.D005-1) unstable; urgency=low
+
+  * This change fixes a couple of build problems.  This only affected the Cook
+    builds, the distributed makefile works just fine.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 20 Dec 2005 22:56:51 +1100
+
+fhist (1.15.D004-1) unstable; urgency=low
+
+  * There is a new fmerge -ignore-identical-conflicts option which may be used
+    to suppress logical conflicts in which the same thing is done by both
+    variants.  This better matches user's expectations.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 20 Dec 2005 20:38:35 +1100
+
+fhist (1.15.D003-1) unstable; urgency=low
+
+  * This change rebuilds the project, to cope with a new version of gcc.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 03 Dec 2005 10:57:42 +1100
+
+fhist (1.15.D002-1) unstable; urgency=low
+
+  * This change updates the web page to use aeget links.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 08 Nov 2005 20:52:31 +1100
+
+fhist (1.15.D001-1) unstable; urgency=low
+
+  * This change prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 08 Nov 2005 20:31:43 +1100
+
+fhist (1.14.D003-1) unstable; urgency=low
+
+  * There is a new "fcomp --no-binary" option, which may be used to prevent the
+    comparison of binary file, itstead it threats them both as empty.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 14 Nov 2004 13:51:42 +1100
+
+fhist (1.14.D002-1) unstable; urgency=low
+
+  * A small build problem on MacOS X has been fixed.  The <grp.h> include file
+    needs to be preceeded by <sys/types.h> on that system.
+  * My thanks to Michael Schwern <schwern.michael@grantstreet.com> for reporting
+    this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 09 Jun 2004 10:34:34 +1000
+
+fhist (1.14.D001-1) unstable; urgency=low
+
+  * This change prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 09 Jun 2004 09:03:19 +1000
+
+fhist (1.13.D006-1) unstable; urgency=low
+
+  * This change updates the release notes
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 07 Jun 2004 20:22:09 +1000
+
+fhist (1.13.D005-1) unstable; urgency=low
+
+  * The configure script now allows placement of the NLSDIR.
+  * My thanks to Michael Schwern <schwern.michael@grantstreet.com> for this
+    suggestion.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 07 Jun 2004 18:07:01 +1000
+
+fhist (1.13.D004-1) unstable; urgency=low
+
+  * The fhist program is now able to cope with numeric modules names.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 07 May 2004 23:19:38 +1000
+
+fhist (1.13.D003-1) unstable; urgency=low
+
+  * This change fixes test 26, which was failing for some users because of
+    message translation (internationalization) issues.
+  * My thanks to Evelien Snel <evelien.snel@xs4all.nl> for reporting this
+    problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 15 Jan 2004 13:52:49 +1100
+
+fhist (1.13.D002-1) unstable; urgency=low
+
+  * This change updates the link to the GNU GPL on the web page.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 22 Aug 2003 13:22:28 +1000
+
+fhist (1.13.D001-1) unstable; urgency=low
+
+  * This change prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 13 Mar 2003 11:46:29 +1100
+
+fhist (1.12.D006-1) unstable; urgency=low
+
+  * This change fixes a couple more things on the web page.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 13 Mar 2003 11:27:20 +1100
+
+fhist (1.12.D005-1) unstable; urgency=low
+
+  * This change adds some more links to the web site.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 13 Mar 2003 11:18:02 +1100
+
+fhist (1.12.D004-1) unstable; urgency=low
+
+  * This change adds release instructions, so that nothing gets forgotten when
+    the project is next released.  This coinciodes with obtaining a SourceForge
+    project for FHist.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 13 Mar 2003 09:48:29 +1100
+
+fhist (1.12.D003-1) unstable; urgency=low
+
+  * This change fixes some of the tests which were susceptible to the widht of
+    the display causing tests to fail.
+  * My thanks to Mark Veltzer <mark@veltzer.org> for reporting this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 06 Mar 2003 09:05:35 +1100
+
+fhist (1.12.D002-1) unstable; urgency=low
+
+  * This change removes all references to the cuserid function, it wasn't
+    sufficiently predictable to be used in real programs.
+  * My thanks to Duncan McEwan <duncan@mcs.vuw.ac.nz> for this suggestion.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 28 Nov 2002 14:53:53 +1100
+
+fhist (1.12.D001-1) unstable; urgency=low
+
+  * This change prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 28 Nov 2002 12:19:41 +1100
+
+fhist (1.11.D002-1) unstable; urgency=low
+
+  * This change gets rid of the last couple of references to the _ macro.  The
+    reason I missed them was because they aren't compiled on Linux.
+  * My thanks to Duncan McEwan <duncan@mcs.vuw.ac.nz> for reporting this
+    problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 26 Nov 2002 15:37:22 +1100
+
+fhist (1.11.D001-1) unstable; urgency=low
+
+  * This change prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 26 Nov 2002 09:48:28 +1100
+
+fhist (1.10.D007-1) unstable; urgency=low
+
+  * This change converts the last few files from K&R function definitions to
+    ANSI C.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 26 Nov 2002 09:34:41 +1100
+
+fhist (1.10.D006-1) unstable; urgency=low
+
+  * This change removes all of the _() prototype declaration insulation, and
+    most of the K&R function definitions.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 25 Nov 2002 23:26:00 +1100
+
+fhist (1.10.D005-1) unstable; urgency=low
+
+  * This change fixes a bug where extracting a previous bianry revision did not
+    decode the quoted printable encoding.
+  * My thanks to Duncan McEwan <duncan@mcs.vuw.ac.nz> for reporting this
+    problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 25 Nov 2002 17:38:16 +1100
+
+fhist (1.10.D004-1) unstable; urgency=low
+
+  * This change fixes a problem where a checkin of a binary file could have a
+    newline added.
+  * My thanks to Duncan McEwan <duncan@mcs.vuw.ac.nz> for reporting this
+    problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 23 Nov 2002 23:43:02 +1100
+
+fhist (1.10.D003-1) unstable; urgency=low
+
+  * This change copes with recent GNU Ausoconf features.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 22 Nov 2002 17:21:04 +1100
+
+fhist (1.10.D002-1) unstable; urgency=low
+
+  * This change fixes a bug which leaves garbage files behind if a create fails.
+  * My thanks to Robin Lee Powell <rlpowell@digitalkingdom.org> for reporting
+    this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 05 Sep 2002 10:50:02 +1000
+
+fhist (1.10.D001-1) unstable; urgency=low
+
+  * This change prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 09 Jul 2002 12:03:53 +1000
+
+fhist (1.9.D007-1) unstable; urgency=low
+
+  * This change copes with recent GNU Gettext changes.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 09 Jul 2002 11:41:37 +1000
+
+fhist (1.9.D006-1) unstable; urgency=low
+
+  * This change fixes the declaration of wint_t, and makes sure that wchar.h is
+    included wherever wint_t is used.
+  * My thanks to Christopher JS Vance <vance@aurema.com> for reporting this
+    problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 09 Jul 2002 09:56:10 +1000
+
+fhist (1.9.D005-1) unstable; urgency=low
+
+  * This change fixes a small but in the interrupt handling.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 17 Mar 2002 15:38:55 +1100
+
+fhist (1.9.D004-1) unstable; urgency=low
+
+  * This change adds the --no-keywords option to the fhist tool.  This disabled
+    the keyword substitutions.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 10 Dec 2001 08:59:37 +1100
+
+fhist (1.9.D003-1) unstable; urgency=low
+
+  * This change removes mention of the groff patch
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 19 Nov 2001 17:59:35 +1100
+
+fhist (1.9.D002-1) unstable; urgency=low
+
+  * This change copes with recent Bison changes.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 19 Nov 2001 15:44:05 +1100
+
+fhist (1.9.D001-1) unstable; urgency=low
+
+  * This change fixes the branch for work. (I ended the previous branch by
+    accident).
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 23 Oct 2001 11:46:37 +1000
+
+fhist (1.8.D001-1) unstable; urgency=low
+
+  * This change repares fhist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 16 Oct 2001 22:26:58 +1000
+
+fhist (1.7.D006-1) unstable; urgency=low
+
+  * This change changes the documentation to use PDF.
+  * A number of missing includes were added, too.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 16 Oct 2001 21:29:46 +1000
+
+fhist (1.7.D005-1) unstable; urgency=low
+
+  * This change copes with the way man pages are installed these days.
+  * My thanks to Cal Webster <cwebster@ec.rr.com> for reporting this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 14 May 2001 21:58:25 +1000
+
+fhist (1.7.D004-1) unstable; urgency=low
+
+  * This change fixes a problem with the common/ac/wchar.h file.
+  * My thanks to Gerald T Kraus <gerald_t_kraus@fanniemae.com> fopr reporting
+    this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 06 Feb 2001 08:14:14 +1100
+
+fhist (1.7.D003-1) unstable; urgency=low
+
+  * This change adds the manual entry omitted by change 11.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 23 Oct 2000 10:51:41 +1100
+
+fhist (1.7.D002-1) unstable; urgency=low
+
+  * This change adds a -binary option to the fcomp program.  This compares
+    binary files one byte at a time.  The differences are displayed a
+    hexadecimal byte valiues, and the "line numbers" (addresses) are also shown
+    in hexadecimal.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 23 Oct 2000 10:24:26 +1100
+
+fhist (1.7.D001-1) unstable; urgency=low
+
+  * This change prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 11 Apr 2000 09:53:05 +1000
+
+fhist (1.6.D008-1) unstable; urgency=low
+
+  * This change adds support for binary files.	It does this by storing files
+    internally encoded as quoted printable.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 10 Apr 2000 22:12:46 +1000
+
+fhist (1.6.D007-1) unstable; urgency=low
+
+  * This change fixed a couple of Y2K documentation glitches.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 10 Apr 2000 21:45:31 +1000
+
+fhist (1.6.D006-1) unstable; urgency=low
+
+  * This change improves various aspects of the error message system, in
+    preparation for other changes.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 10 Apr 2000 10:10:27 +1000
+
+fhist (1.6.D005-1) unstable; urgency=low
+
+  * This change fixed a bug where fhist would discard the last line of a file if
+    it was missing the terminating newline.
+  * My thanks to Geoff Soutter <geoff@whitewolf.com.au> for reporting this
+    problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 07 Apr 2000 21:47:23 +1000
+
+fhist (1.6.D004-1) unstable; urgency=low
+
+  * This change adds the --make-path option to the fhist command.
+  * My thanks to Bud P. Bruegger <bud@sistema.it> for this suggestion.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 15 Nov 1999 16:43:00 +1100
+
+fhist (1.6.D003-1) unstable; urgency=low
+
+  * This change fixes the ownership attrinbution on the web page to mention
+    David Bell.	 My thanks to Bob Barry <bobb@adsme.co.za> for pointing out this
+    unfortunate oversight.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 09 Nov 1999 11:32:49 +1100
+
+fhist (1.6.D002-1) unstable; urgency=low
+
+  * This change fixes a SEGFAULT in fhist when you use the -t option (extract to
+    terminal).
+  * My thanks to Alex <alexis@cyberdeck.net> for reporting this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 28 Oct 1999 13:25:13 +1000
+
+fhist (1.6.D001-1) unstable; urgency=low
+
+  * This change prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 25 Oct 1999 14:20:30 +1000
+
+fhist (1.5.D006-1) unstable; urgency=low
+
+  * This change fixes some yacc compile warnings.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 25 Oct 1999 11:23:31 +1000
+
+fhist (1.5.D005-1) unstable; urgency=low
+
+  * This change fixed a bug in the fcomp -blank option, which failed to
+    terminate when run with with two identical files.
+  * My thanks to Alex <alexis@cyberdeck.net> for reporting this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 25 Oct 1999 09:17:28 +1000
+
+fhist (1.5.D004-1) unstable; urgency=low
+
+  * This change updates the FSF address in the GPL file headers.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sat, 07 Aug 1999 14:05:57 +1000
+
+fhist (1.5.D003-1) unstable; urgency=low
+
+  * This change fixes a problem with the pathconf function on HP/UX machines.
+  * My thanks to Marko Schuetz <marko@ki.informatik.uni-frankfurt.de> for
+    reporting this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 05 Jul 1999 08:55:51 +1000
+
+fhist (1.5.D002-1) unstable; urgency=low
+
+  * This change improves the generated RPM spec files, so that RPMs can be
+    produced by users other than root.
+  * My thanks to John Interrante <interran@crd.ge.com> for reporting this
+    problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 10 Jun 1999 11:59:24 +1000
+
+fhist (1.5.D001-1) unstable; urgency=low
+
+  * This change prepares FHist for the next public release.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 01 Jun 1999 12:30:24 +1000
+
+fhist (1.4.D006-1) unstable; urgency=low
+
+  * This change fixes a bug in fcomp which incorrectly reported binary files
+    being the same.  While it is not a complete fix (only a near-total re-write
+    could do that) it helps a great deal.
+  * In addition, binary files are now detected on input an warned about (fcomp,
+    fmerge) or errored (fhist) as appropriate.	The manual pages have been
+    updated to reflect this.
+  * My thanks to Benoit Jauvin-Girard <jhove@cam.org> for reporting this
+    problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 01 Jun 1999 12:15:08 +1000
+
+fhist (1.4.D005-1) unstable; urgency=low
+
+  * This change improves the use made of GNU Autoconf to get Cygnus (etc) builds
+    working better.
+  * My thanks to Ted Byers <rtbyers@bconnex.net> for this suggestion.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 27 Jan 1999 22:42:01 +1100
+
+fhist (1.4.D004-1) unstable; urgency=low
+
+  * This change corrects a bug where obsolete S_IFMT/S_IFDIR usage is not
+    portable.
+  * My thasnks to Dean Giberson <dean.giberson@mindless.com> for reporting this
+    problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 22 Jan 1999 16:34:18 +1100
+
+fhist (1.4.D003-1) unstable; urgency=low
+
+  * This change elimitaes a few potential buffer overruns.
+  * My thanks to Erick <rudeyak@yahoo.com> for reporting this problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Fri, 20 Nov 1998 10:24:32 +1100
+
+fhist (1.4.D002-1) unstable; urgency=low
+
+  * There are changes with the version numbering in the distribution set.  This
+    change brings them up-to-date.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 17 Sep 1998 13:05:55 +1000
+
+fhist (1.4.D001-1) unstable; urgency=low
+
+  * This change prepares version 1.4 for release.  It corrects a number of
+    configuration and build problems found during test installs on various
+    architectures.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 17 Sep 1998 12:05:10 +1000
+
+fhist (1.3.D015-1) unstable; urgency=low
+
+  * This change updates the building instructions to cover the new
+    internationalization and configuration details.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 16 Sep 1998 08:51:44 +1000
+
+fhist (1.3.D014-1) unstable; urgency=low
+
+  * Tjis change fixes a number of build warnings only seen at integrate build
+    time.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 14 Sep 1998 17:26:40 +1000
+
+fhist (1.3.D013-1) unstable; urgency=low
+
+  * This change moves the documentation into a language-specific directory, and
+    creates the reference manual.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 14 Sep 1998 15:45:36 +1000
+
+fhist (1.3.D012-1) unstable; urgency=low
+
+  * This change updates the build system to exploit the new cook cascade
+    feature, and some others.  This makes the builds go fater, not that this is
+    a very large project, but it gains symmetry with my other main projects.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 14 Sep 1998 10:52:29 +1000
+
+fhist (1.3.D011-1) unstable; urgency=low
+
+  * This change corrects one of the translations.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 14 Sep 1998 08:40:02 +1000
+
+fhist (1.3.D010-1) unstable; urgency=low
+
+  * This change moves the man pages into the English sub-tree.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 14 Sep 1998 08:31:40 +1000
+
+fhist (1.3.D009-1) unstable; urgency=low
+
+  * This change adds the rest of the message file commentary (common, fcomp,
+    fmerge)
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 10 Sep 1998 17:33:25 +1000
+
+fhist (1.3.D008-1) unstable; urgency=low
+
+  * This change adds the commentary to the fhist error messages.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Thu, 10 Sep 1998 13:00:13 +1000
+
+fhist (1.3.D007-1) unstable; urgency=low
+
+  * This change extracts the error messages for the fhist program. There is also
+    some tidying-up of the error messages surrounding file operations.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 08 Sep 1998 10:25:22 +1000
+
+fhist (1.3.D006-1) unstable; urgency=low
+
+  * This change continues to internationalize the code.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 02 Sep 1998 22:34:58 +1000
+
+fhist (1.3.D005-1) unstable; urgency=low
+
+  * This is the first of several changes which introduce internationalization
+    support.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Wed, 02 Sep 1998 14:05:54 +1000
+
+fhist (1.3.D004-1) unstable; urgency=low
+
+  * This change fixes a number of build problems.  In essence, this change
+    preparse fhist for internationalization of its error messages.
+  * My thanks to Henrik Weber <Henrik.Weber@bku.db.de> for reporting this
+    problem.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 01 Sep 1998 17:07:29 +1000
+
+fhist (1.3.D003-1) unstable; urgency=low
+
+  * This change updates the FSF to be the new one.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Tue, 01 Sep 1998 13:38:38 +1000
+
+fhist (1.3.D002-1) unstable; urgency=low
+
+  * Thsi chanmge adds and LSM file.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Mon, 06 Apr 1998 14:29:03 +1000
+
+fhist (1.3.D001-1) unstable; urgency=low
+
+  * New release derived from fhist.1.2.
+
+ -- Peter Miller <pmiller@opensource.org.au>  Sun, 29 Mar 1998 22:15:24 +1000
+

@@ -1,0 +1,1567 @@
+
+
+
+Project "fhist.1.3"                                              Page 1
+List of Changes                                Wed Sep 16 08:59:56 1998
+
+Change  State           Description
+------- -------         -------------
+  10    completed       New release derived from fhist.1.2.
+  11    completed       LSM file
+  12    completed       fix build problems
+  13    completed       new FSF address
+  14    completed       internationalization support
+  15    completed       initernationalization
+  16    completed       fhist internationalization
+  17    completed       fhist message comments
+  18    completed       message commentary
+  19    completed       translation fix
+  20    completed       move man pages
+  21    completed       new cook features
+  22    completed       reference manual
+  23    completed       fix build warnings
+  24    completed       update the building instructions
+
+
+
+Project "fhist.1.3", Change 10                                   Page 1
+Change Details                                 Wed Sep 16 08:59:57 1998
+
+NAME
+        Project "fhist.1.3", Delta 1, Change 10.
+
+SUMMARY
+        New release derived from fhist.1.2.
+
+DESCRIPTION
+        New release derived from fhist.1.2.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "unspecified"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   create      1         BUILDING
+        source  create      1         LICENSE
+        build   create      1         MANIFEST
+        build   create      1         Makefile.in
+        build   create      1         README
+        source  create      1         aux/BUILDING.man
+        source  create      1         aux/CHANGES.1.0
+        source  create      1         aux/CHANGES.1.1
+        source  create      1         aux/CHANGES.sh
+        source  create      1         aux/Howto.cook
+        source  create      1         aux/MANIFEST.sh
+        source  create      1         aux/Makefi.file.sh
+        source  create      1         aux/Makefile.awk
+        source  create      1         aux/Makefile.head
+        source  create      1         aux/Makefile.sh
+        source  create      1         aux/README.man
+        source  create      1         aux/config.h.in
+        source  create      1         aux/config.h.in1
+        source  create      1         aux/config.h.in2
+        source  create      1         aux/configure.in
+        source  create      1         aux/new.1.1.so
+        source  create      1         aux/new.1.2.so
+        build   create      1         aux/new.so
+        source  create      1         aux/patch.file.sh
+        source  create      1         aux/patches.sh
+        source  create      1         aux/template/c
+        source  create      1         aux/template/generic
+        source  create      1         aux/template/h
+        source  create      1         aux/template/man
+        source  create      1         aux/template/ms
+        source  create      1         aux/template/sh
+        source  create      1         aux/template/test
+        source  create      1         common/ac/dirent.h
+
+
+
+Project "fhist.1.3", Change 10                                   Page 2
+Change Details                                 Wed Sep 16 08:59:57 1998
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         common/ac/limits.h
+        source  create      1         common/ac/stdarg.h
+        source  create      1         common/ac/stddef.h
+        source  create      1         common/ac/stdlib.h
+        source  create      1         common/ac/string.h
+        source  create      1         common/ac/time.h
+        source  create      1         common/ac/unistd.h
+        source  create      1         common/ansi.c
+        source  create      1         common/arglex.c
+        source  create      1         common/arglex.h
+        source  create      1         common/cmalloc.c
+        source  create      1         common/cmalloc.h
+        source  create      1         common/compare.c
+        source  create      1         common/compare.h
+        build   create      1         common/config.h.in
+        source  create      1         common/error.c
+        source  create      1         common/error.h
+        source  create      1         common/fileio.c
+        source  create      1         common/fileio.h
+        source  create      1         common/help.c
+        source  create      1         common/help.h
+        source  create      1         common/main.h
+        source  create      1         common/mprintf.c
+        source  create      1         common/mprintf.h
+        source  create      1         common/pager.c
+        source  create      1         common/pager.h
+        build   create      1         common/patchlevel.h
+        source  create      1         common/str.c
+        source  create      1         common/str.h
+        source  create      1         common/version.c
+        source  create      1         common/version.h
+        source  create      1         common/version_stmp.c
+        source  create      1         common/version_stmp.h
+        source  create      1         config
+        build   create      1         configure
+        build   create      1         doc/version.so
+        source  create      1         fcomp/main.c
+        source  create      1         fhist/breaks.c
+        source  create      1         fhist/breaks.h
+        source  create      1         fhist/diff.c
+        source  create      1         fhist/diff.h
+        source  create      1         fhist/extract.c
+        source  create      1         fhist/extract.h
+        source  create      1         fhist/fhist.h
+        source  create      1         fhist/list.c
+        source  create      1         fhist/list.h
+        source  create      1         fhist/main.c
+        source  create      1         fhist/modlin.c
+        source  create      1         fhist/modlin.h
+        source  create      1         fhist/name.c
+        source  create      1         fhist/name.h
+        source  create      1         fhist/prune.c
+        source  create      1         fhist/prune.h
+        source  create      1         fhist/subroutine.c
+        source  create      1         fhist/subroutine.h
+
+
+
+Project "fhist.1.3", Change 10                                   Page 3
+Change Details                                 Wed Sep 16 08:59:57 1998
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         fhist/update.c
+        source  create      1         fhist/update.h
+        source  create      1         fmerge/main.c
+        source  create      1         fmerge/work.c
+        source  create      1         fmerge/work.h
+        source  create      1         man1/fcomp.1
+        source  create      1         man1/fhist.1
+        source  create      1         man1/fmerge.1
+        source  create      1         man1/o__rules.so
+        source  create      1         man1/o_help.so
+        source  create      1         man1/o_version.so
+        source  create      1         man1/z_cr.so
+        source  create      1         man1/z_exit.so
+        source  create      1         man1/z_fne.so
+        source  create      1         man1/z_ref.so
+        test    create      1         test/00/t0001a.sh
+        test    create      1         test/00/t0002a.sh
+        test    create      1         test/00/t0003a.sh
+        test    create      1         test/00/t0004a.sh
+        test    create      1         test/00/t0005a.sh
+        test    create      1         test/00/t0006a.sh
+        test    create      1         test/00/t0007a.sh
+        test    create      1         test/00/t0008a.sh
+        test    create      1         test/00/t0009a.sh
+        test    create      1         test/00/t0010a.sh
+        test    create      1         test/00/t0011a.sh
+        test    create      1         test/00/t0012a.sh
+        test    create      1         test/00/t0013a.sh
+        test    create      1         test/00/t0014a.sh
+        test    create      1         test/00/t0015a.sh
+        test    create      1         test/00/t0016a.sh
+        test    create      1         test/00/t0017a.sh
+        source  create      1         txt2c/main.c
+        source  create      1         txt2c/txt2c.c
+        source  create      1         txt2c/txt2c.h
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sun Mar 29      pmiller
+                        22:13:49 1998
+        develop_begin   Sun Mar 29      pmiller
+                        22:13:49 1998
+        develop_end     Sun Mar 29      pmiller
+                        22:13:49 1998
+        review_pass     Sun Mar 29      pmiller
+                        22:13:49 1998
+        integrate_begin Sun Mar 29      pmiller
+                        22:13:49 1998
+        integrate_pass  Sun Mar 29      pmiller
+                        22:15:24 1998
+
+
+
+Project "fhist.1.3", Change 11                                   Page 1
+Change Details                                 Wed Sep 16 08:59:57 1998
+
+NAME
+        Project "fhist.1.3", Delta 2, Change 11.
+
+SUMMARY
+        LSM file
+
+DESCRIPTION
+        Thsi chanmge adds and LSM file.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        build   remove      1         BUILDING
+        build   remove      1         MANIFEST
+        build   remove      1         Makefile.in
+        build   remove      1         README
+        source  create      1         aux/CHANGES.1.2
+        source  modify      1 -> 2    aux/Howto.cook
+        source  create      1         aux/MANIFEST.head
+        source  modify      1 -> 2    aux/Makefi.file.sh
+        source  modify      1 -> 2    aux/Makefile.head
+        source  modify      1 -> 2    aux/Makefile.sh
+        source  modify      1 -> 2    aux/README.man
+        source  create      1         aux/archive.cook
+        source  modify      1 -> 2    aux/configure.in
+        source  create      1         aux/fhist.gif.uue
+        source  create      1         aux/fhist.html
+        source  create      1         aux/fhist.lsm
+        source  modify      1 -> 2    aux/new.1.1.so
+        source  modify      1 -> 2    aux/new.1.2.so
+        source  create      1         aux/new.1.3.so
+        build   remove      1         aux/new.so
+        source  create      1         aux/rpm-build.sh
+        source  create      1         aux/so.sh
+        source  create      1         aux/spec.sh
+        source  create      1         aux/ssp.awk
+        source  create      1         common/ac/stdio.h
+        source  modify      1 -> 2    common/ac/unistd.h
+        source  modify      1 -> 2    common/ansi.c
+        source  modify      1 -> 2    common/compare.c
+        source  modify      1 -> 2    common/compare.h
+        build   remove      1         common/config.h.in
+        source  modify      1 -> 2    common/error.c
+        source  modify      1 -> 2    common/fileio.c
+        source  modify      1 -> 2    common/fileio.h
+
+
+
+Project "fhist.1.3", Change 11                                   Page 2
+Change Details                                 Wed Sep 16 08:59:57 1998
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    common/help.c
+        source  modify      1 -> 2    common/mprintf.c
+        source  modify      1 -> 2    common/pager.c
+        source  modify      1 -> 2    common/pager.h
+        build   remove      1         common/patchlevel.h
+        source  modify      1 -> 2    common/str.c
+        source  modify      1 -> 2    common/version.c
+        source  modify      1 -> 2    config
+        build   remove      1         configure
+        build   remove      1         doc/version.so
+        source  modify      1 -> 2    fcomp/main.c
+        source  modify      1 -> 2    fhist/diff.c
+        source  modify      1 -> 2    fhist/extract.c
+        source  modify      1 -> 2    fhist/list.c
+        source  modify      1 -> 2    fhist/main.c
+        source  modify      1 -> 2    fhist/name.c
+        source  modify      1 -> 2    fhist/prune.c
+        source  modify      1 -> 2    fhist/subroutine.c
+        source  modify      1 -> 2    fhist/subroutine.h
+        source  modify      1 -> 2    fhist/update.c
+        source  modify      1 -> 2    fmerge/main.c
+        source  modify      1 -> 2    fmerge/work.c
+        source  modify      1 -> 2    txt2c/main.c
+        source  modify      1 -> 2    txt2c/txt2c.c
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sun Mar 29      pmiller
+                        22:17:42 1998
+        develop_begin   Sun Mar 29      pmiller  Elapsed time: 6.000
+                        22:17:46 1998            days.
+        develop_end     Mon Apr  6      pmiller
+                        14:18:28 1998
+        review_pass     Mon Apr  6      pmiller
+                        14:18:35 1998
+        integrate_begin Mon Apr  6      pmiller  Elapsed time: 0.023
+                        14:18:44 1998            days.
+        integrate_pass  Mon Apr  6      pmiller
+                        14:29:03 1998
+
+
+
+Project "fhist.1.3", Change 12                                   Page 1
+Change Details                                 Wed Sep 16 08:59:58 1998
+
+NAME
+        Project "fhist.1.3", Delta 4, Change 12.
+
+SUMMARY
+        fix build problems
+
+DESCRIPTION
+        This change fixes a number of build problems.  In essence, this
+        change preparse fhist for internationalization of its error
+        messages.
+
+        My thanks to Henrik Weber <Henrik.Weber@bku.db.de> for
+        reporting this problem.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         common/ac/ctype.h
+        source  modify      2 -> 3    common/ac/dirent.h
+        source  create      1         common/ac/libintl.c
+        source  create      1         common/ac/libintl.h
+        source  modify      2 -> 3    common/ac/limits.h
+        source  modify      2 -> 3    common/ac/stdarg.h
+        source  modify      2 -> 3    common/ac/stddef.h
+        source  modify      2 -> 3    common/ac/stdlib.h
+        source  create      1         common/ac/string.c
+                                      Moved from common/ansi.c
+        source  modify      2 -> 3    common/ac/string.h
+        source  modify      2 -> 3    common/ac/time.h
+        source  create      1         common/ac/unistd.c
+        source  modify      3 -> 4    common/ac/unistd.h
+        source  create      1         common/ac/wchar.h
+        source  create      1         common/ac/wctype.c
+        source  create      1         common/ac/wctype.h
+        source  remove      2         common/ansi.c
+                                      Moved to common/ac/string.c
+        source  modify      2 -> 3    common/arglex.c
+        source  modify      3 -> 4    common/compare.c
+        source  modify      3 -> 4    common/error.c
+        source  modify      3 -> 4    common/help.c
+        source  modify      3 -> 4    common/str.c
+        source  modify      3 -> 4    config
+        source  modify      1 -> 2    etc/Howto.cook
+        source  modify      1 -> 2    etc/config.h.in
+        source  modify      1 -> 2    etc/configure.in
+
+
+
+Project "fhist.1.3", Change 12                                   Page 2
+Change Details                                 Wed Sep 16 08:59:58 1998
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      3 -> 4    fhist/main.c
+        source  modify      3 -> 4    fhist/name.c
+        source  modify      3 -> 4    fhist/subroutine.c
+        source  modify      3 -> 4    txt2c/txt2c.c
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Sep  1      pmiller
+                        12:01:50 1998
+        develop_begin   Tue Sep  1      pmiller  Elapsed time: 0.673
+                        12:01:55 1998            days.
+        develop_end     Tue Sep  1      pmiller
+                        17:04:52 1998
+        review_pass     Tue Sep  1      pmiller
+                        17:04:55 1998
+        integrate_begin Tue Sep  1      pmiller
+                        17:04:58 1998
+        integrate_pass  Tue Sep  1      pmiller
+                        17:07:29 1998
+
+
+
+Project "fhist.1.3", Change 13                                   Page 1
+Change Details                                 Wed Sep 16 08:59:58 1998
+
+NAME
+        Project "fhist.1.3", Delta 3, Change 13.
+
+SUMMARY
+        new FSF address
+
+DESCRIPTION
+        This change updates the FSF to be the new one.
+
+        This change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    LICENSE
+        source  remove      1         aux/BUILDING.man
+                                      Moved to etc/BUILDING.man
+        source  remove      1         aux/CHANGES.1.0
+                                      Moved to etc/CHANGES.1.0
+        source  remove      1         aux/CHANGES.1.1
+                                      Moved to etc/CHANGES.1.1
+        source  remove      1         aux/CHANGES.1.2
+                                      Moved to etc/CHANGES.1.2
+        source  remove      1         aux/CHANGES.sh
+                                      Moved to etc/CHANGES.sh
+        source  remove      2         aux/Howto.cook
+                                      Moved to etc/Howto.cook
+        source  remove      1         aux/MANIFEST.head
+                                      Moved to etc/MANIFEST.head
+        source  remove      1         aux/MANIFEST.sh
+                                      Moved to etc/MANIFEST.sh
+        source  remove      2         aux/Makefi.file.sh
+                                      Moved to etc/Makefi.file.sh
+        source  remove      1         aux/Makefile.awk
+                                      Moved to etc/Makefile.awk
+        source  remove      2         aux/Makefile.head
+                                      Moved to etc/Makefile.head
+        source  remove      2         aux/Makefile.sh
+                                      Moved to etc/Makefile.sh
+        source  remove      2         aux/README.man
+                                      Moved to etc/README.man
+        source  remove      1         aux/archive.cook
+                                      Moved to etc/archive.cook
+        source  remove      1         aux/config.h.in
+                                      Moved to etc/config.h.in
+        source  remove      1         aux/config.h.in1
+                                      Moved to etc/config.h.in1
+        source  remove      1         aux/config.h.in2
+                                      Moved to etc/config.h.in2
+
+
+
+Project "fhist.1.3", Change 13                                   Page 2
+Change Details                                 Wed Sep 16 08:59:58 1998
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  remove      2         aux/configure.in
+                                      Moved to etc/configure.in
+        source  remove      1         aux/fhist.gif.uue
+                                      Moved to etc/fhist.gif.uue
+        source  remove      1         aux/fhist.html
+                                      Moved to etc/fhist.html
+        source  remove      1         aux/fhist.lsm
+                                      Moved to etc/fhist.lsm
+        source  remove      2         aux/new.1.1.so
+                                      Moved to etc/new.1.1.so
+        source  remove      2         aux/new.1.2.so
+                                      Moved to etc/new.1.2.so
+        source  remove      1         aux/new.1.3.so
+                                      Moved to etc/new.1.3.so
+        source  remove      1         aux/patch.file.sh
+                                      Moved to etc/patch.file.sh
+        source  remove      1         aux/patches.sh
+                                      Moved to etc/patches.sh
+        source  remove      1         aux/rpm-build.sh
+                                      Moved to etc/rpm-build.sh
+        source  remove      1         aux/so.sh
+                                      Moved to etc/so.sh
+        source  remove      1         aux/spec.sh
+                                      Moved to etc/spec.sh
+        source  remove      1         aux/ssp.awk
+                                      Moved to etc/ssp.awk
+        source  remove      1         aux/template/c
+                                      Moved to etc/template/c
+        source  remove      1         aux/template/generic
+                                      Moved to etc/template/generic
+        source  remove      1         aux/template/h
+                                      Moved to etc/template/h
+        source  remove      1         aux/template/man
+                                      Moved to etc/template/man
+        source  remove      1         aux/template/ms
+                                      Moved to etc/template/ms
+        source  remove      1         aux/template/sh
+                                      Moved to etc/template/sh
+        source  remove      1         aux/template/test
+                                      Moved to etc/template/test
+        source  modify      1 -> 2    common/ac/dirent.h
+        source  modify      1 -> 2    common/ac/limits.h
+        source  modify      1 -> 2    common/ac/stdarg.h
+        source  modify      1 -> 2    common/ac/stddef.h
+        source  modify      1 -> 2    common/ac/stdlib.h
+        source  modify      1 -> 2    common/ac/string.h
+        source  modify      1 -> 2    common/ac/time.h
+        source  modify      2 -> 3    common/ac/unistd.h
+        source  modify      2 -> 3    common/ansi.c
+        source  modify      1 -> 2    common/arglex.c
+        source  modify      1 -> 2    common/arglex.h
+        source  modify      1 -> 2    common/cmalloc.c
+        source  modify      1 -> 2    common/cmalloc.h
+        source  modify      2 -> 3    common/compare.c
+        source  modify      2 -> 3    common/compare.h
+
+
+
+Project "fhist.1.3", Change 13                                   Page 3
+Change Details                                 Wed Sep 16 08:59:58 1998
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      2 -> 3    common/error.c
+        source  modify      1 -> 2    common/error.h
+        source  modify      2 -> 3    common/fileio.c
+        source  modify      2 -> 3    common/fileio.h
+        source  modify      2 -> 3    common/help.c
+        source  modify      1 -> 2    common/help.h
+        source  modify      1 -> 2    common/main.h
+        source  modify      2 -> 3    common/mprintf.c
+        source  modify      1 -> 2    common/mprintf.h
+        source  modify      2 -> 3    common/pager.c
+        source  modify      2 -> 3    common/pager.h
+        source  modify      2 -> 3    common/str.c
+        source  modify      1 -> 2    common/str.h
+        source  modify      2 -> 3    common/version.c
+        source  modify      1 -> 2    common/version.h
+        source  modify      1 -> 2    common/version_stmp.c
+        source  modify      1 -> 2    common/version_stmp.h
+        source  modify      2 -> 3    config
+        source  create      1         etc/BUILDING.man
+                                      Moved from aux/BUILDING.man
+        source  create      1         etc/CHANGES.1.0
+                                      Moved from aux/CHANGES.1.0
+        source  create      1         etc/CHANGES.1.1
+                                      Moved from aux/CHANGES.1.1
+        source  create      1         etc/CHANGES.1.2
+                                      Moved from aux/CHANGES.1.2
+        source  create      1         etc/CHANGES.sh
+                                      Moved from aux/CHANGES.sh
+        source  create      1         etc/Howto.cook
+                                      Moved from aux/Howto.cook
+        source  create      1         etc/MANIFEST.head
+                                      Moved from aux/MANIFEST.head
+        source  create      1         etc/MANIFEST.sh
+                                      Moved from aux/MANIFEST.sh
+        source  create      1         etc/Makefi.file.sh
+                                      Moved from aux/Makefi.file.sh
+        source  create      1         etc/Makefile.awk
+                                      Moved from aux/Makefile.awk
+        source  create      1         etc/Makefile.head
+                                      Moved from aux/Makefile.head
+        source  create      1         etc/Makefile.sh
+                                      Moved from aux/Makefile.sh
+        source  create      1         etc/README.man
+                                      Moved from aux/README.man
+        source  create      1         etc/archive.cook
+                                      Moved from aux/archive.cook
+        source  create      1         etc/config.h.in
+                                      Moved from aux/config.h.in
+        source  create      1         etc/config.h.in1
+                                      Moved from aux/config.h.in1
+        source  create      1         etc/config.h.in2
+                                      Moved from aux/config.h.in2
+        source  create      1         etc/configure.in
+                                      Moved from aux/configure.in
+        source  create      1         etc/fhist.gif.uue
+
+
+
+Project "fhist.1.3", Change 13                                   Page 4
+Change Details                                 Wed Sep 16 08:59:58 1998
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+                                      Moved from aux/fhist.gif.uue
+        source  create      1         etc/fhist.html
+                                      Moved from aux/fhist.html
+        source  create      1         etc/fhist.lsm
+                                      Moved from aux/fhist.lsm
+        source  create      1         etc/new.1.1.so
+                                      Moved from aux/new.1.1.so
+        source  create      1         etc/new.1.2.so
+                                      Moved from aux/new.1.2.so
+        source  create      1         etc/new.1.3.so
+                                      Moved from aux/new.1.3.so
+        source  create      1         etc/patch.file.sh
+                                      Moved from aux/patch.file.sh
+        source  create      1         etc/patches.sh
+                                      Moved from aux/patches.sh
+        source  create      1         etc/rpm-build.sh
+                                      Moved from aux/rpm-build.sh
+        source  create      1         etc/so.sh
+                                      Moved from aux/so.sh
+        source  create      1         etc/spec.sh
+                                      Moved from aux/spec.sh
+        source  create      1         etc/ssp.awk
+                                      Moved from aux/ssp.awk
+        source  create      1         etc/template/c
+                                      Moved from aux/template/c
+        source  create      1         etc/template/generic
+                                      Moved from aux/template/generic
+        source  create      1         etc/template/h
+                                      Moved from aux/template/h
+        source  create      1         etc/template/man
+                                      Moved from aux/template/man
+        source  create      1         etc/template/ms
+                                      Moved from aux/template/ms
+        source  create      1         etc/template/sh
+                                      Moved from aux/template/sh
+        source  create      1         etc/template/test
+                                      Moved from aux/template/test
+        source  modify      2 -> 3    fcomp/main.c
+        source  modify      1 -> 2    fhist/breaks.c
+        source  modify      1 -> 2    fhist/breaks.h
+        source  modify      2 -> 3    fhist/diff.c
+        source  modify      1 -> 2    fhist/diff.h
+        source  modify      2 -> 3    fhist/extract.c
+        source  modify      1 -> 2    fhist/extract.h
+        source  modify      1 -> 2    fhist/fhist.h
+        source  modify      2 -> 3    fhist/list.c
+        source  modify      1 -> 2    fhist/list.h
+        source  modify      2 -> 3    fhist/main.c
+        source  modify      1 -> 2    fhist/modlin.c
+        source  modify      1 -> 2    fhist/modlin.h
+        source  modify      2 -> 3    fhist/name.c
+        source  modify      1 -> 2    fhist/name.h
+        source  modify      2 -> 3    fhist/prune.c
+        source  modify      1 -> 2    fhist/prune.h
+        source  modify      2 -> 3    fhist/subroutine.c
+
+
+
+Project "fhist.1.3", Change 13                                   Page 5
+Change Details                                 Wed Sep 16 08:59:58 1998
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      2 -> 3    fhist/subroutine.h
+        source  modify      2 -> 3    fhist/update.c
+        source  modify      1 -> 2    fhist/update.h
+        source  modify      2 -> 3    fmerge/main.c
+        source  modify      2 -> 3    fmerge/work.c
+        source  modify      1 -> 2    fmerge/work.h
+        source  modify      1 -> 2    man1/fcomp.1
+        source  modify      1 -> 2    man1/fhist.1
+        source  modify      1 -> 2    man1/fmerge.1
+        source  modify      1 -> 2    man1/o__rules.so
+        source  modify      1 -> 2    man1/o_help.so
+        source  modify      1 -> 2    man1/o_version.so
+        source  modify      1 -> 2    man1/z_cr.so
+        source  modify      1 -> 2    man1/z_exit.so
+        source  modify      1 -> 2    man1/z_fne.so
+        source  modify      1 -> 2    man1/z_ref.so
+        test    modify      1 -> 2    test/00/t0001a.sh
+        test    modify      1 -> 2    test/00/t0002a.sh
+        test    modify      1 -> 2    test/00/t0003a.sh
+        test    modify      1 -> 2    test/00/t0004a.sh
+        test    modify      1 -> 2    test/00/t0005a.sh
+        test    modify      1 -> 2    test/00/t0006a.sh
+        test    modify      1 -> 2    test/00/t0007a.sh
+        test    modify      1 -> 2    test/00/t0008a.sh
+        test    modify      1 -> 2    test/00/t0009a.sh
+        test    modify      1 -> 2    test/00/t0010a.sh
+        test    modify      1 -> 2    test/00/t0011a.sh
+        test    modify      1 -> 2    test/00/t0012a.sh
+        test    modify      1 -> 2    test/00/t0013a.sh
+        test    modify      1 -> 2    test/00/t0014a.sh
+        test    modify      1 -> 2    test/00/t0015a.sh
+        test    modify      1 -> 2    test/00/t0016a.sh
+        test    modify      1 -> 2    test/00/t0017a.sh
+        source  modify      2 -> 3    txt2c/main.c
+        source  modify      2 -> 3    txt2c/txt2c.c
+        source  modify      1 -> 2    txt2c/txt2c.h
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Sep  1      pmiller
+                        12:43:32 1998
+        develop_begin   Tue Sep  1      pmiller  Elapsed time: 0.117
+                        12:43:36 1998            days.
+        develop_end     Tue Sep  1      pmiller
+                        13:36:04 1998
+        review_pass     Tue Sep  1      pmiller
+                        13:36:10 1998
+        integrate_begin Tue Sep  1      pmiller
+                        13:36:14 1998
+        integrate_pass  Tue Sep  1      pmiller
+                        13:38:38 1998
+
+
+
+Project "fhist.1.3", Change 14                                   Page 1
+Change Details                                 Wed Sep 16 08:59:59 1998
+
+NAME
+        Project "fhist.1.3", Delta 5, Change 14.
+
+SUMMARY
+        internationalization support
+
+DESCRIPTION
+        This is the first of several changes which introduce
+        internationalization support.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         common/ac/locale.h
+        source  create      1         common/ac/termios.h
+        source  create      1         common/ac/wchar.c
+        source  modify      3 -> 4    common/arglex.c
+        source  modify      2 -> 3    common/arglex.h
+        source  modify      2 -> 3    common/cmalloc.c
+        source  create      1         common/env.c
+        source  create      1         common/env.h
+        source  modify      4 -> 5    common/error.c
+        source  modify      2 -> 3    common/error.h
+        source  create      1         common/error_intl.c
+        source  create      1         common/error_intl.h
+        source  modify      4 -> 5    common/help.c
+        source  create      1         common/language.c
+        source  create      1         common/language.h
+        source  create      1         common/libdir.c
+        source  create      1         common/libdir.h
+        source  create      1         common/mem.c
+        source  create      1         common/mem.h
+        source  modify      3 -> 4    common/mprintf.c
+        source  create      1         common/page.c
+        source  create      1         common/page.h
+        source  create      1         common/progname.c
+        source  create      1         common/progname.h
+        source  modify      4 -> 5    common/str.c
+        source  create      1         common/sub.c
+        source  create      1         common/sub.h
+        source  create      1         common/sub/basename.c
+        source  create      1         common/sub/basename.h
+        source  create      1         common/sub/date.c
+        source  create      1         common/sub/date.h
+        source  create      1         common/sub/dirname.c
+
+
+
+Project "fhist.1.3", Change 14                                   Page 2
+Change Details                                 Wed Sep 16 08:59:59 1998
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         common/sub/dirname.h
+        source  create      1         common/sub/downcase.c
+        source  create      1         common/sub/downcase.h
+        source  create      1         common/sub/errno.c
+        source  create      1         common/sub/errno.h
+        source  create      1         common/sub/expr.c
+        source  create      1         common/sub/expr.h
+        source  create      1         common/sub/expr_gram.h
+        source  create      1         common/sub/expr_gram.y
+        source  create      1         common/sub/expr_lex.c
+        source  create      1         common/sub/expr_lex.h
+        source  create      1         common/sub/ident.c
+        source  create      1         common/sub/ident.h
+        source  create      1         common/sub/left.c
+        source  create      1         common/sub/left.h
+        source  create      1         common/sub/length.c
+        source  create      1         common/sub/length.h
+        source  create      1         common/sub/plural.c
+        source  create      1         common/sub/plural.h
+        source  create      1         common/sub/private.h
+        source  create      1         common/sub/progname.c
+        source  create      1         common/sub/progname.h
+        source  create      1         common/sub/right.c
+        source  create      1         common/sub/right.h
+        source  create      1         common/sub/upcase.c
+        source  create      1         common/sub/upcase.h
+        source  create      1         common/sub/zero_pad.c
+        source  create      1         common/sub/zero_pad.h
+        source  create      1         common/trace.c
+        source  create      1         common/trace.h
+        source  modify      3 -> 4    common/version.c
+        source  create      1         common/wstr.c
+        source  create      1         common/wstr.h
+        source  create      1         common/wstr_list.c
+        source  create      1         common/wstr_list.h
+        source  modify      2 -> 3    etc/Howto.cook
+        source  modify      2 -> 3    etc/config.h.in
+        source  modify      2 -> 3    etc/configure.in
+        source  create      1         etc/libdir-h.in
+        source  create      1         etc/txt2c.awk
+        source  modify      3 -> 4    fcomp/main.c
+        source  modify      4 -> 5    fhist/main.c
+        source  modify      3 -> 4    fmerge/main.c
+        source  remove      3         txt2c/main.c
+        source  remove      4         txt2c/txt2c.c
+        source  remove      2         txt2c/txt2c.h
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Sep  1      pmiller
+                        17:08:35 1998
+        develop_begin   Tue Sep  1      pmiller  Elapsed time: 1.000
+                        17:08:38 1998            days.
+        develop_end     Wed Sep  2      pmiller
+
+
+
+Project "fhist.1.3", Change 14                                   Page 3
+Change Details                                 Wed Sep 16 08:59:59 1998
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+                        13:55:17 1998
+        review_pass     Wed Sep  2      pmiller
+                        13:55:20 1998
+        integrate_begin Wed Sep  2      pmiller  Elapsed time: 0.023
+                        13:55:23 1998            days.
+        integrate_pass  Wed Sep  2      pmiller
+                        14:05:54 1998
+
+
+
+Project "fhist.1.3", Change 15                                   Page 1
+Change Details                                 Wed Sep 16 08:59:59 1998
+
+NAME
+        Project "fhist.1.3", Delta 6, Change 15.
+
+SUMMARY
+        initernationalization
+
+DESCRIPTION
+        This change continues to internationalize the code.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      5 -> 6    common/help.c
+        source  modify      2 -> 3    common/help.h
+        source  modify      5 -> 6    common/str.c
+        source  modify      3 -> 4    etc/Howto.cook
+        source  create      1         etc/i18n.cook
+        source  create      1         etc/zer-len-msg.sh
+        source  modify      5 -> 6    fhist/main.c
+        source  modify      4 -> 5    fmerge/main.c
+        source  create      1         lib/en/LC_MESSAGES/common.po
+        source  create      1         lib/en/LC_MESSAGES/fcomp.po
+        source  create      1         lib/en/LC_MESSAGES/fhist.po
+        source  create      1         lib/en/LC_MESSAGES/fmerge.po
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Sep  2      pmiller
+                        14:07:39 1998
+        develop_begin   Wed Sep  2      pmiller  Elapsed time: 1.000
+                        14:07:44 1998            days.
+        develop_end     Wed Sep  2      pmiller
+                        22:33:04 1998
+        review_pass     Wed Sep  2      pmiller
+                        22:33:09 1998
+        integrate_begin Wed Sep  2      pmiller
+                        22:33:14 1998
+        integrate_pass  Wed Sep  2      pmiller
+                        22:34:58 1998
+
+
+
+Project "fhist.1.3", Change 16                                   Page 1
+Change Details                                 Wed Sep 16 09:00:00 1998
+
+NAME
+        Project "fhist.1.3", Delta 7, Change 16.
+
+SUMMARY
+        fhist internationalization
+
+DESCRIPTION
+        This change extracts the error messages for the fhist program.
+        There is also some tidying-up of the error messages surrounding
+        file operations.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      4 -> 5    common/compare.c
+        source  modify      3 -> 4    common/fileio.c
+        source  modify      3 -> 4    common/fileio.h
+        source  modify      6 -> 7    common/help.c
+        source  modify      3 -> 4    common/pager.c
+        source  modify      4 -> 5    common/version.c
+        source  modify      1 -> 2    etc/i18n.cook
+        source  modify      3 -> 4    fhist/diff.c
+        source  modify      3 -> 4    fhist/extract.c
+        source  modify      3 -> 4    fhist/list.c
+        source  modify      6 -> 7    fhist/main.c
+        source  modify      2 -> 3    fhist/modlin.c
+        source  modify      4 -> 5    fhist/name.c
+        source  modify      3 -> 4    fhist/prune.c
+        source  modify      4 -> 5    fhist/subroutine.c
+        source  modify      3 -> 4    fhist/subroutine.h
+        source  modify      3 -> 4    fhist/update.c
+        source  modify      3 -> 4    fmerge/work.c
+        source  modify      1 -> 2    lib/en/LC_MESSAGES/common.po
+        source  modify      1 -> 2    lib/en/LC_MESSAGES/fhist.po
+        source  modify      1 -> 2    lib/en/LC_MESSAGES/fmerge.po
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Wed Sep  2      pmiller
+                        22:36:32 1998
+        develop_begin   Wed Sep  2      pmiller  Elapsed time: 4.000
+                        22:36:35 1998            days.
+        develop_end     Tue Sep  8      pmiller
+                        10:23:20 1998
+
+
+
+Project "fhist.1.3", Change 16                                   Page 2
+Change Details                                 Wed Sep 16 09:00:00 1998
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        review_pass     Tue Sep  8      pmiller
+                        10:23:20 1998
+        integrate_begin Tue Sep  8      pmiller
+                        10:23:21 1998
+        integrate_pass  Tue Sep  8      pmiller
+                        10:25:22 1998
+
+
+
+Project "fhist.1.3", Change 17                                   Page 1
+Change Details                                 Wed Sep 16 09:00:00 1998
+
+NAME
+        Project "fhist.1.3", Delta 8, Change 17.
+
+SUMMARY
+        fhist message comments
+
+DESCRIPTION
+        This change adds the commentary to the fhist error messages.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      3 -> 4    common/error.h
+        source  modify      2 -> 3    etc/i18n.cook
+        source  modify      4 -> 5    fhist/diff.c
+        source  modify      4 -> 5    fhist/extract.c
+        source  modify      4 -> 5    fhist/list.c
+        source  modify      7 -> 8    fhist/main.c
+        source  modify      5 -> 6    fhist/name.c
+        source  modify      4 -> 5    fhist/prune.c
+        source  modify      5 -> 6    fhist/subroutine.c
+        source  modify      4 -> 5    fhist/update.c
+        source  modify      2 -> 3    lib/en/LC_MESSAGES/common.po
+        source  modify      2 -> 3    lib/en/LC_MESSAGES/fhist.po
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Sep  8      pmiller
+                        10:25:44 1998
+        develop_begin   Tue Sep  8      pmiller  Elapsed time: 2.339
+                        10:25:47 1998            days.
+        develop_end     Thu Sep 10      pmiller
+                        12:58:21 1998
+        review_pass     Thu Sep 10      pmiller
+                        12:58:24 1998
+        integrate_begin Thu Sep 10      pmiller
+                        12:58:27 1998
+        integrate_pass  Thu Sep 10      pmiller
+                        13:00:13 1998
+
+
+
+Project "fhist.1.3", Change 18                                   Page 1
+Change Details                                 Wed Sep 16 09:00:00 1998
+
+NAME
+        Project "fhist.1.3", Delta 9, Change 18.
+
+SUMMARY
+        message commentary
+
+DESCRIPTION
+        This change adds the rest of the message file commentary
+        (common, fcomp, fmerge)
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      4 -> 5    fcomp/main.c
+        source  modify      5 -> 6    fmerge/main.c
+        source  modify      4 -> 5    fmerge/work.c
+        source  modify      3 -> 4    lib/en/LC_MESSAGES/common.po
+        source  modify      1 -> 2    lib/en/LC_MESSAGES/fcomp.po
+        source  modify      2 -> 3    lib/en/LC_MESSAGES/fmerge.po
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Thu Sep 10      pmiller
+                        13:03:54 1998
+        develop_begin   Thu Sep 10      pmiller  Elapsed time: 0.595
+                        13:03:57 1998            days.
+        develop_end     Thu Sep 10      pmiller
+                        17:31:38 1998
+        review_pass     Thu Sep 10      pmiller
+                        17:31:50 1998
+        integrate_begin Thu Sep 10      pmiller
+                        17:31:53 1998
+        integrate_pass  Thu Sep 10      pmiller
+                        17:33:25 1998
+
+
+
+Project "fhist.1.3", Change 19                                   Page 1
+Change Details                                 Wed Sep 16 09:00:00 1998
+
+NAME
+        Project "fhist.1.3", Delta 11, Change 19.
+
+SUMMARY
+        translation fix
+
+DESCRIPTION
+        This change corrects one of the translations.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    etc/MANIFEST.sh
+        source  modify      3 -> 4    lib/en/LC_MESSAGES/fhist.po
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Thu Sep 10      pmiller
+                        17:34:43 1998
+        develop_begin   Thu Sep 10      pmiller  Elapsed time: 2.000
+                        17:34:46 1998            days.
+        develop_end     Mon Sep 14      pmiller
+                        08:38:34 1998
+        review_pass     Mon Sep 14      pmiller
+                        08:38:39 1998
+        integrate_begin Mon Sep 14      pmiller
+                        08:38:41 1998
+        integrate_pass  Mon Sep 14      pmiller
+                        08:40:02 1998
+
+
+
+Project "fhist.1.3", Change 20                                   Page 1
+Change Details                                 Wed Sep 16 09:00:00 1998
+
+NAME
+        Project "fhist.1.3", Delta 10, Change 20.
+
+SUMMARY
+        move man pages
+
+DESCRIPTION
+        This change moves the man pages into the English sub-tree.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  remove      2         LICENSE
+                                      Moved to lib/en/man1/fhist_lic.1
+        source  modify      7 -> 8    common/help.c
+        source  modify      3 -> 4    common/help.h
+        source  create      1         common/str_list.c
+        source  create      1         common/str_list.h
+        source  modify      5 -> 6    common/version.c
+        source  modify      4 -> 5    etc/Howto.cook
+        source  modify      1 -> 2    etc/Makefi.file.sh
+        source  modify      1 -> 2    etc/Makefile.head
+        source  modify      1 -> 2    etc/Makefile.sh
+        source  modify      1 -> 2    etc/README.man
+        source  modify      1 -> 2    etc/archive.cook
+        source  modify      3 -> 4    etc/configure.in
+        source  modify      1 -> 2    etc/spec.sh
+        source  remove      1         etc/txt2c.awk
+        source  modify      5 -> 6    fcomp/main.c
+        source  modify      8 -> 9    fhist/main.c
+        source  modify      6 -> 7    fmerge/main.c
+        source  modify      4 -> 5    lib/en/LC_MESSAGES/common.po
+        source  create      1         lib/en/man1/fcomp.1
+                                      Moved from man1/fcomp.1
+        source  create      1         lib/en/man1/fhist.1
+                                      Moved from man1/fhist.1
+        source  create      1         lib/en/man1/fhist_lic.1
+                                      Moved from LICENSE
+        source  create      1         lib/en/man1/fmerge.1
+                                      Moved from man1/fmerge.1
+        source  create      1         lib/en/man1/o__rules.so
+                                      Moved from man1/o__rules.so
+        source  create      1         lib/en/man1/o_help.so
+                                      Moved from man1/o_help.so
+        source  create      1         lib/en/man1/o_version.so
+
+
+
+Project "fhist.1.3", Change 20                                   Page 2
+Change Details                                 Wed Sep 16 09:00:00 1998
+
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+                                      Moved from man1/o_version.so
+        source  create      1         lib/en/man1/z_cr.so
+                                      Moved from man1/z_cr.so
+        source  create      1         lib/en/man1/z_exit.so
+                                      Moved from man1/z_exit.so
+        source  create      1         lib/en/man1/z_fne.so
+                                      Moved from man1/z_fne.so
+        source  create      1         lib/en/man1/z_ref.so
+                                      Moved from man1/z_ref.so
+        source  create      1         lib/en/reference/main.man
+        source  remove      2         man1/fcomp.1
+                                      Moved to lib/en/man1/fcomp.1
+        source  remove      2         man1/fhist.1
+                                      Moved to lib/en/man1/fhist.1
+        source  remove      2         man1/fmerge.1
+                                      Moved to lib/en/man1/fmerge.1
+        source  remove      2         man1/o__rules.so
+                                      Moved to lib/en/man1/o__rules.so
+        source  remove      2         man1/o_help.so
+                                      Moved to lib/en/man1/o_help.so
+        source  remove      2         man1/o_version.so
+                                      Moved to lib/en/man1/o_version.so
+        source  remove      2         man1/z_cr.so
+                                      Moved to lib/en/man1/z_cr.so
+        source  remove      2         man1/z_exit.so
+                                      Moved to lib/en/man1/z_exit.so
+        source  remove      2         man1/z_fne.so
+                                      Moved to lib/en/man1/z_fne.so
+        source  remove      2         man1/z_ref.so
+                                      Moved to lib/en/man1/z_ref.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Thu Sep 10      pmiller
+                        17:52:15 1998
+        develop_begin   Thu Sep 10      pmiller  Elapsed time: 1.000
+                        17:52:18 1998            days.
+        develop_end     Fri Sep 11      pmiller
+                        17:32:27 1998
+        review_pass     Fri Sep 11      pmiller
+                        17:32:31 1998
+        integrate_begin Fri Sep 11      pmiller  Elapsed time: 1.000
+                        17:32:33 1998            days.
+        integrate_pass  Mon Sep 14      pmiller
+                        08:31:40 1998
+
+
+
+Project "fhist.1.3", Change 21                                   Page 1
+Change Details                                 Wed Sep 16 09:00:01 1998
+
+NAME
+        Project "fhist.1.3", Delta 12, Change 21.
+
+SUMMARY
+        new cook features
+
+DESCRIPTION
+        This change updates the build system to exploit the new cook
+        cascade feature, and some others.  This makes the builds go
+        fater, not that this is a very large project, but it gains
+        symmetry with my other main projects.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      5 -> 6    etc/Howto.cook
+        source  modify      2 -> 3    etc/Makefi.file.sh
+        source  modify      2 -> 3    etc/archive.cook
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Sep 14      pmiller
+                        08:42:03 1998
+        develop_begin   Mon Sep 14      pmiller  Elapsed time: 0.285
+                        08:42:20 1998            days.
+        develop_end     Mon Sep 14      pmiller
+                        10:50:24 1998
+        review_pass     Mon Sep 14      pmiller
+                        10:50:27 1998
+        integrate_begin Mon Sep 14      pmiller
+                        10:50:30 1998
+        integrate_pass  Mon Sep 14      pmiller
+                        10:52:29 1998
+
+
+
+Project "fhist.1.3", Change 22                                   Page 1
+Change Details                                 Wed Sep 16 09:00:01 1998
+
+NAME
+        Project "fhist.1.3", Delta 13, Change 22.
+
+SUMMARY
+        reference manual
+
+DESCRIPTION
+        This change moves the documentation into a language-specific
+        directory, and creates the reference manual.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      4 -> 5    config
+        source  remove      1         etc/BUILDING.man
+                                      Moved to lib/en/building/main.man
+        source  modify      6 -> 7    etc/Howto.cook
+        source  modify      2 -> 3    etc/MANIFEST.sh
+        source  modify      3 -> 4    etc/Makefi.file.sh
+        source  modify      2 -> 3    etc/Makefile.head
+        source  modify      2 -> 3    etc/Makefile.sh
+        source  remove      2         etc/README.man
+                                      Moved to lib/en/readme/main.man
+        source  modify      3 -> 4    etc/archive.cook
+        source  create      1         etc/document.cook
+        source  modify      1 -> 2    etc/fhist.html
+        source  modify      1 -> 2    etc/fhist.lsm
+        source  create      1         etc/ptx.ignore
+        source  create      1         etc/ptx.sh
+        source  create      1         etc/ptx1.awk
+        source  create      1         etc/ptx2.awk
+        source  create      1         etc/ref-toc.so
+        source  modify      2 -> 3    etc/spec.sh
+        source  modify      1 -> 2    etc/template/man
+        source  create      1         lib/en/building/main.man
+                                      Moved from etc/BUILDING.man
+        source  modify      1 -> 2    lib/en/man1/fcomp.1
+        source  modify      1 -> 2    lib/en/man1/fhist.1
+        source  modify      1 -> 2    lib/en/man1/fhist_lic.1
+        source  modify      1 -> 2    lib/en/man1/fmerge.1
+        source  modify      1 -> 2    lib/en/man1/z_cr.so
+        source  create      1         lib/en/readme/main.man
+                                      Moved from etc/README.man
+        source  modify      1 -> 2    lib/en/reference/main.man
+
+
+
+Project "fhist.1.3", Change 22                                   Page 2
+Change Details                                 Wed Sep 16 09:00:01 1998
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Sep 14      pmiller
+                        12:30:19 1998
+        develop_begin   Mon Sep 14      pmiller  Elapsed time: 0.331
+                        12:30:23 1998            days.
+        develop_end     Mon Sep 14      pmiller
+                        14:59:24 1998
+        review_pass     Mon Sep 14      pmiller
+                        14:59:30 1998
+        integrate_begin Mon Sep 14      pmiller
+                        14:59:33 1998
+        integrate_fail  Mon Sep 14      pmiller  obsolete reference to
+                        15:01:15 1998            a common/sub/expr_
+                                                 gram.gen.d file
+                                                 Elapsed time: 0.051
+                                                 days.
+        develop_end     Mon Sep 14      pmiller
+                        15:23:59 1998
+        review_pass     Mon Sep 14      pmiller
+                        15:28:53 1998
+        integrate_begin Mon Sep 14      pmiller
+                        15:30:29 1998
+        integrate_fail  Mon Sep 14      pmiller  obsolete reference to
+                        15:31:37 1998            the "doc/version.so"
+                                                 file
+        develop_end     Mon Sep 14      pmiller
+                        15:36:05 1998
+        review_pass     Mon Sep 14      pmiller
+                        15:36:08 1998
+        integrate_begin Mon Sep 14      pmiller
+                        15:36:10 1998
+        integrate_fail  Mon Sep 14      pmiller  obsolete reference to
+                        15:37:32 1998            "etc/new.so" file
+        develop_end     Mon Sep 14      pmiller
+                        15:41:47 1998
+        review_pass     Mon Sep 14      pmiller
+                        15:41:51 1998
+        integrate_begin Mon Sep 14      pmiller
+                        15:41:53 1998
+        integrate_pass  Mon Sep 14      pmiller
+                        15:45:36 1998
+
+
+
+Project "fhist.1.3", Change 23                                   Page 1
+Change Details                                 Wed Sep 16 09:00:01 1998
+
+NAME
+        Project "fhist.1.3", Delta 14, Change 23.
+
+SUMMARY
+        fix build warnings
+
+DESCRIPTION
+        Tjis change fixes a number of build warnings only seen at
+        integrate build time.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      4 -> 5    etc/archive.cook
+        source  modify      1 -> 2    etc/document.cook
+        source  modify      2 -> 3    etc/fhist.html
+        source  modify      1 -> 2    lib/en/building/main.man
+        source  modify      1 -> 2    lib/en/readme/main.man
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Sep 14      pmiller
+                        16:51:00 1998
+        develop_begin   Mon Sep 14      pmiller  Elapsed time: 0.076
+                        16:51:03 1998            days.
+        develop_end     Mon Sep 14      pmiller
+                        17:25:14 1998
+        review_pass     Mon Sep 14      pmiller
+                        17:25:18 1998
+        integrate_begin Mon Sep 14      pmiller
+                        17:25:20 1998
+        integrate_pass  Mon Sep 14      pmiller
+                        17:26:40 1998
+
+
+
+Project "fhist.1.3", Change 24                                   Page 1
+Change Details                                 Wed Sep 16 09:00:01 1998
+
+NAME
+        Project "fhist.1.3", Delta 15, Change 24.
+
+SUMMARY
+        update the building instructions
+
+DESCRIPTION
+        This change updates the building instructions to cover the new
+        internationalization and configuration details.
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      3 -> 4    etc/Makefile.sh
+        source  modify      2 -> 3    etc/document.cook
+        source  remove      1         etc/new.1.1.so
+                                      Moved to lib/en/readme/new.1.1.so
+        source  remove      1         etc/new.1.2.so
+                                      Moved to lib/en/readme/new.1.2.so
+        source  remove      1         etc/new.1.3.so
+                                      Moved to lib/en/readme/new.1.3.so
+        source  modify      2 -> 3    lib/en/building/main.man
+        source  modify      2 -> 3    lib/en/man1/fcomp.1
+        source  modify      2 -> 3    lib/en/man1/fhist.1
+        source  modify      2 -> 3    lib/en/man1/fmerge.1
+        source  modify      2 -> 3    lib/en/man1/z_cr.so
+        source  modify      2 -> 3    lib/en/readme/main.man
+        source  create      1         lib/en/readme/new.1.1.so
+                                      Moved from etc/new.1.1.so
+        source  create      1         lib/en/readme/new.1.2.so
+                                      Moved from etc/new.1.2.so
+        source  create      1         lib/en/readme/new.1.3.so
+                                      Moved from etc/new.1.3.so
+        source  create      1         lib/en/reference/i18n.pic.so
+        source  create      1         lib/en/reference/i18n.so
+        source  modify      2 -> 3    lib/en/reference/main.man
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Sep 15      pmiller
+                        17:21:03 1998
+        develop_begin   Tue Sep 15      pmiller  Elapsed time: 1.000
+                        17:21:08 1998            days.
+        develop_end     Wed Sep 16      pmiller
+
+
+
+Project "fhist.1.3", Change 24                                   Page 2
+Change Details                                 Wed Sep 16 09:00:01 1998
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+                        08:45:19 1998
+        review_pass     Wed Sep 16      pmiller
+                        08:47:16 1998
+        integrate_begin Wed Sep 16      pmiller
+                        08:47:23 1998
+        integrate_pass  Wed Sep 16      pmiller
+                        08:51:44 1998

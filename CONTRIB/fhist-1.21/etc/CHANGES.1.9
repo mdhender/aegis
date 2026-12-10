@@ -1,0 +1,398 @@
+
+
+
+Project "fhist.1.9"                                               Page 1
+List of Changes                                 Tue Jul  9 11:52:20 2002
+
+Change  State           Description
+------- -------         -------------
+  10    completed       oops
+  11    completed       no groff patch
+  12    completed       bison crap
+  15    completed       fhist --no-keywords
+  16    completed       interrupt handing
+  17    completed       wint_t
+  18    completed       gettext crap
+
+
+
+Project "fhist.1.9", Change 10                                    Page 1
+Change Details                                  Tue Jul  9 11:52:20 2002
+
+NAME
+        Project "fhist.1.9", Delta 1, Change 10.
+
+SUMMARY
+        oops
+
+DESCRIPTION
+        This change fixes the branch for work. (I ended the previous
+        branch by accident).
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         etc/CHANGES.1.8
+        source  create      1         lib/en/readme/new.1.9.so
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Oct 23      pmiller
+                        11:41:51 2001
+        develop_begin   Tue Oct 23      pmiller
+                        11:41:51 2001
+        develop_end     Tue Oct 23      pmiller
+                        11:45:52 2001
+        review_pass     Tue Oct 23      pmiller
+                        11:45:59 2001
+        integrate_begin Tue Oct 23      pmiller
+                        11:46:01 2001
+        integrate_pass  Tue Oct 23      pmiller
+                        11:46:37 2001
+
+
+
+Project "fhist.1.9", Change 11                                    Page 1
+Change Details                                  Tue Jul  9 11:52:20 2002
+
+NAME
+        Project "fhist.1.9", Delta 3, Change 11.
+
+SUMMARY
+        no groff patch
+
+DESCRIPTION
+        This change removes mention of the groff patch
+
+        This change is exempt from testing against the development
+        directory.  This change is exempt from testing against the
+        baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      6 -> 7    etc/configure.in
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Fri Nov  2      pmiller
+                        14:52:26 2001
+        develop_begin   Fri Nov  2      pmiller  Elapsed time: 11.413
+                        14:52:26 2001            days.
+        develop_end     Mon Nov 19      pmiller
+                        17:58:20 2001
+        review_pass     Mon Nov 19      pmiller
+                        17:58:30 2001
+        integrate_begin Mon Nov 19      pmiller
+                        17:58:32 2001
+        integrate_pass  Mon Nov 19      pmiller
+                        17:59:35 2001
+
+
+
+Project "fhist.1.9", Change 12                                    Page 1
+Change Details                                  Tue Jul  9 11:52:20 2002
+
+NAME
+        Project "fhist.1.9", Delta 2, Change 12.
+
+SUMMARY
+        bison crap
+
+DESCRIPTION
+        This change copes with recent Bison changes.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      5 -> 6    common/arglex.c
+        source  modify      4 -> 5    common/cmalloc.c
+        source  modify     10 -> 11   common/compare.c
+        source  modify      6 -> 7    common/compare.h
+        source  modify      8 -> 9    common/str.c
+        source  modify      1 -> 2    common/str_list.c
+        source  modify     10 -> 11   etc/Howto.cook
+        source  modify     12 -> 13   fhist/subroutine.c
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Nov 19      pmiller
+                        14:51:01 2001
+        develop_begin   Mon Nov 19      pmiller  Elapsed time: 0.116
+                        14:51:01 2001            days.
+        develop_end     Mon Nov 19      pmiller
+                        15:43:20 2001
+        review_pass     Mon Nov 19      pmiller
+                        15:43:22 2001
+        integrate_begin Mon Nov 19      pmiller
+                        15:43:24 2001
+        integrate_pass  Mon Nov 19      pmiller
+                        15:44:05 2001
+
+
+
+Project "fhist.1.9", Change 15                                    Page 1
+Change Details                                  Tue Jul  9 11:52:20 2002
+
+NAME
+        Project "fhist.1.9", Delta 4, Change 15.
+
+SUMMARY
+        fhist --no-keywords
+
+DESCRIPTION
+        This change adds the --no-keywords option to the fhist tool.
+        This disabled the keyword substitutions.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_enhancement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      1 -> 2    etc/template/test
+        source  modify     14 -> 15   fhist/main.c
+        source  modify      6 -> 7    fhist/modlin.c
+        source  modify      2 -> 3    fhist/modlin.h
+        source  modify      7 -> 8    lib/en/man1/fhist.1
+        source  modify      1 -> 2    lib/en/readme/new.1.9.so
+        test    create      1         test/00/t0025a.sh
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Mon Dec 10      pmiller
+                        08:21:14 2001
+        develop_begin   Mon Dec 10      pmiller  Elapsed time: 0.082
+                        08:21:14 2001            days.
+        develop_end     Mon Dec 10      pmiller
+                        08:58:10 2001
+        review_pass     Mon Dec 10      pmiller
+                        08:58:37 2001
+        integrate_begin Mon Dec 10      pmiller
+                        08:58:39 2001
+        integrate_pass  Mon Dec 10      pmiller
+                        08:59:37 2001
+
+
+
+Project "fhist.1.9", Change 16                                    Page 1
+Change Details                                  Tue Jul  9 11:52:20 2002
+
+NAME
+        Project "fhist.1.9", Delta 5, Change 16.
+
+SUMMARY
+        interrupt handing
+
+DESCRIPTION
+        This change fixes a small but in the interrupt handling.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      3 -> 4    fhist/breaks.c
+        source  modify     15 -> 16   fhist/main.c
+        source  modify      7 -> 8    fhist/modlin.c
+        source  modify      3 -> 4    fhist/modlin.h
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Sun Mar 17      pmiller
+                        15:32:23 2002
+        develop_begin   Sun Mar 17      pmiller
+                        15:32:23 2002
+        develop_end     Sun Mar 17      pmiller
+                        15:38:12 2002
+        review_pass     Sun Mar 17      pmiller
+                        15:38:18 2002
+        integrate_begin Sun Mar 17      pmiller
+                        15:38:20 2002
+        integrate_pass  Sun Mar 17      pmiller
+                        15:38:55 2002
+
+
+
+Project "fhist.1.9", Change 17                                    Page 1
+Change Details                                  Tue Jul  9 11:52:21 2002
+
+NAME
+        Project "fhist.1.9", Delta 6, Change 17.
+
+SUMMARY
+        wint_t
+
+DESCRIPTION
+        This change fixes the declaration of wint_t, and makes sure that
+        wchar.h is included wherever wint_t is used.
+
+        My thanks to Christopher JS Vance <vance@aurema.com> for
+        reporting this problem.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by external_bug.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  modify      3 -> 4    common/ac/stddef.h
+        source  modify      2 -> 3    common/ac/wchar.h
+        source  modify      2 -> 3    common/ac/wctype.h
+        source  modify      7 -> 8    etc/configure.in
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Jul  9      pmiller
+                        09:36:40 2002
+        develop_begin   Tue Jul  9      pmiller  Elapsed time: 0.040
+                        09:36:40 2002            days.
+        develop_end     Tue Jul  9      pmiller
+                        09:54:39 2002
+        review_pass     Tue Jul  9      pmiller
+                        09:54:53 2002
+        integrate_begin Tue Jul  9      pmiller
+                        09:54:56 2002
+        integrate_pass  Tue Jul  9      pmiller
+                        09:56:10 2002
+
+
+
+Project "fhist.1.9", Change 18                                    Page 1
+Change Details                                  Tue Jul  9 11:52:21 2002
+
+NAME
+        Project "fhist.1.9", Delta 7, Change 18.
+
+SUMMARY
+        gettext crap
+
+DESCRIPTION
+        This change copes with recent GNU Gettext changes.
+
+        This change must pass a full regression test.  This change is
+        exempt from testing against the development directory.  This
+        change is exempt from testing against the baseline.
+
+
+ARCHITECTURE
+        This change must build and test in the "linux-i486"
+        architecture.
+
+CAUSE
+        This change was caused by internal_improvement.
+
+FILES
+        Type    Action   Edit         File Name
+        ------- -------- -------      -----------
+        source  create      1         etc/Howto.conf.in
+        source  modify     11 -> 12   etc/Howto.cook
+        source  modify      5 -> 6    etc/Makefi.file.sh
+        source  modify      4 -> 5    etc/Makefile.head
+        source  modify      8 -> 9    etc/configure.in
+        source  modify      3 -> 4    etc/i18n.cook
+        source  create      1         etc/msgfmt.sh
+        source  modify      8 -> 9    lib/en/LC_MESSAGES/common.po
+        source  modify      2 -> 3    lib/en/LC_MESSAGES/fcomp.po
+        source  modify      4 -> 5    lib/en/LC_MESSAGES/fhist.po
+        source  modify      3 -> 4    lib/en/LC_MESSAGES/fmerge.po
+
+HISTORY
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        new_change      Tue Jul  9      pmiller
+                        10:54:03 2002
+        develop_begin   Tue Jul  9      pmiller  Elapsed time: 0.060
+                        10:54:04 2002            days.
+        develop_end     Tue Jul  9      pmiller
+                        11:21:15 2002
+        develop_end_    Tue Jul  9      pmiller
+        undo            11:21:20 2002
+        develop_end     Tue Jul  9      pmiller
+                        11:30:31 2002
+        review_pass     Tue Jul  9      pmiller
+                        11:30:41 2002
+        integrate_begin Tue Jul  9      pmiller
+                        11:30:43 2002
+        integrate_      Tue Jul  9      pmiller
+        begin_undo      11:38:34 2002
+        develop_end_    Tue Jul  9      pmiller
+        undo            11:38:45 2002
+
+
+
+Project "fhist.1.9", Change 18                                    Page 2
+Change Details                                  Tue Jul  9 11:52:21 2002
+
+        What            When            Who      Comment
+        ------          ------          -----    ---------
+        develop_end     Tue Jul  9      pmiller
+                        11:39:57 2002
+        review_pass     Tue Jul  9      pmiller
+                        11:40:02 2002
+        integrate_begin Tue Jul  9      pmiller
+                        11:40:04 2002
+        integrate_pass  Tue Jul  9      pmiller
+                        11:41:37 2002
