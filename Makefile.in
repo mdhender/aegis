@@ -4690,9 +4690,9 @@ aeexport/main.$(OBJEXT): aeexport/arglex3.h aeexport/change/functor/export.h \
 #line 1478 "aemakegen/target/make/makefile.cc"
 aefind/cmdline.yacc.cc aefind/cmdline.yacc.h: aefind/cmdline.y
 	$(YACC) -d $(YFLAGS) aefind/cmdline.y
-	sed -e 's/[yY][yY]/cmdline_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/cmdline_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' -e \
 		'/<stddef.h>/d' y.tab.c > aefind/cmdline.yacc.cc
-	sed -e 's/[yY][yY]/cmdline_/g' -e 's/Y_TAB_H/aefind_cmdline_YACC_H/g' \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/cmdline_/g' -e 's/Y_TAB_H/aefind_cmdline_YACC_H/g' \
 		y.tab.h > aefind/cmdline.yacc.h
 	test -f y.output && mv y.output aefind/cmdline.output || true
 	rm -f y.tab.c y.tab.h y.output || true
@@ -8364,10 +8364,10 @@ aeimport/format/rcs.$(OBJEXT): aeimport/format.h aeimport/format/rcs.cc \
 aeimport/format/rcs/gram.yacc.cc aeimport/format/rcs/gram.yacc.h: \
 		aeimport/format/rcs/gram.y
 	$(YACC) -d $(YFLAGS) aeimport/format/rcs/gram.y
-	sed -e 's/[yY][yY]/format_rcs_gram_/g' -e '/<stdio.h>/d' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/format_rcs_gram_/g' -e '/<stdio.h>/d' -e \
 		'/<stdlib.h>/d' -e '/<stddef.h>/d' y.tab.c > \
 		aeimport/format/rcs/gram.yacc.cc
-	sed -e 's/[yY][yY]/format_rcs_gram_/g' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/format_rcs_gram_/g' -e \
 		's/Y_TAB_H/aeimport_format_rcs_gram_YACC_H/g' y.tab.h > \
 		aeimport/format/rcs/gram.yacc.h
 	test -f y.output && mv y.output aeimport/format/rcs/gram.output || true
@@ -8429,10 +8429,10 @@ aeimport/format/sccs.$(OBJEXT): aeimport/format.h aeimport/format/sccs.cc \
 aeimport/format/sccs/gram.yacc.cc aeimport/format/sccs/gram.yacc.h: \
 		aeimport/format/sccs/gram.y
 	$(YACC) -d $(YFLAGS) aeimport/format/sccs/gram.y
-	sed -e 's/[yY][yY]/format_sccs_gram_/g' -e '/<stdio.h>/d' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/format_sccs_gram_/g' -e '/<stdio.h>/d' -e \
 		'/<stdlib.h>/d' -e '/<stddef.h>/d' y.tab.c > \
 		aeimport/format/sccs/gram.yacc.cc
-	sed -e 's/[yY][yY]/format_sccs_gram_/g' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/format_sccs_gram_/g' -e \
 		's/Y_TAB_H/aeimport_format_sccs_gram_YACC_H/g' y.tab.h > \
 		aeimport/format/sccs/gram.yacc.h
 	test -f y.output && mv y.output aeimport/format/sccs/gram.output || true
@@ -11434,9 +11434,9 @@ common/fstrcmp.$(OBJEXT): common/ac/assert.h common/ac/new.h \
 #line 1478 "aemakegen/target/make/makefile.cc"
 common/gettime.yacc.cc common/gettime.yacc.h: common/gettime.y
 	$(YACC) -d $(YFLAGS) common/gettime.y
-	sed -e 's/[yY][yY]/gettime_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/gettime_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' -e \
 		'/<stddef.h>/d' y.tab.c > common/gettime.yacc.cc
-	sed -e 's/[yY][yY]/gettime_/g' -e 's/Y_TAB_H/common_gettime_YACC_H/g' \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/gettime_/g' -e 's/Y_TAB_H/common_gettime_YACC_H/g' \
 		y.tab.h > common/gettime.yacc.h
 	test -f y.output && mv y.output common/gettime.output || true
 	rm -f y.tab.c y.tab.h y.output || true
@@ -13111,9 +13111,9 @@ fmtgen/main.$(OBJEXT): common/ac/assert.h common/ac/shared_ptr.h \
 #line 1478 "aemakegen/target/make/makefile.cc"
 fmtgen/parse.yacc.cc fmtgen/parse.yacc.h: fmtgen/parse.y
 	$(YACC) -d $(YFLAGS) fmtgen/parse.y
-	sed -e 's/[yY][yY]/parse_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/parse_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' -e \
 		'/<stddef.h>/d' y.tab.c > fmtgen/parse.yacc.cc
-	sed -e 's/[yY][yY]/parse_/g' -e 's/Y_TAB_H/fmtgen_parse_YACC_H/g' \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/parse_/g' -e 's/Y_TAB_H/fmtgen_parse_YACC_H/g' \
 		y.tab.h > fmtgen/parse.yacc.h
 	test -f y.output && mv y.output fmtgen/parse.output || true
 	rm -f y.tab.c y.tab.h y.output || true
@@ -19594,9 +19594,9 @@ libaegis/aer/pos.$(OBJEXT): common/ac/assert.h common/ac/shared_ptr.h \
 #line 1478 "aemakegen/target/make/makefile.cc"
 libaegis/aer/report.yacc.cc libaegis/aer/report.yacc.h: libaegis/aer/report.y
 	$(YACC) -d $(YFLAGS) libaegis/aer/report.y
-	sed -e 's/[yY][yY]/aer_report_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/aer_report_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' \
 		-e '/<stddef.h>/d' y.tab.c > libaegis/aer/report.yacc.cc
-	sed -e 's/[yY][yY]/aer_report_/g' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/aer_report_/g' -e \
 		's/Y_TAB_H/libaegis_aer_report_YACC_H/g' y.tab.h > \
 		libaegis/aer/report.yacc.h
 	test -f y.output && mv y.output libaegis/aer/report.output || true
@@ -27660,9 +27660,9 @@ libaegis/gonzo.$(OBJEXT): common/ac/assert.h common/ac/ctype.h common/ac/new.h \
 #line 1478 "aemakegen/target/make/makefile.cc"
 libaegis/gram.yacc.cc libaegis/gram.yacc.h: libaegis/gram.y
 	$(YACC) -d $(YFLAGS) libaegis/gram.y
-	sed -e 's/[yY][yY]/gram_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/gram_/g' -e '/<stdio.h>/d' -e '/<stdlib.h>/d' -e \
 		'/<stddef.h>/d' y.tab.c > libaegis/gram.yacc.cc
-	sed -e 's/[yY][yY]/gram_/g' -e 's/Y_TAB_H/libaegis_gram_YACC_H/g' \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/gram_/g' -e 's/Y_TAB_H/libaegis_gram_YACC_H/g' \
 		y.tab.h > libaegis/gram.yacc.h
 	test -f y.output && mv y.output libaegis/gram.output || true
 	rm -f y.tab.c y.tab.h y.output || true
@@ -33535,10 +33535,10 @@ libaegis/sub/expr.$(OBJEXT): common/ac/assert.h common/ac/shared_ptr.h \
 libaegis/sub/expr_gram.yacc.cc libaegis/sub/expr_gram.yacc.h: \
 		libaegis/sub/expr_gram.y
 	$(YACC) -d $(YFLAGS) libaegis/sub/expr_gram.y
-	sed -e 's/[yY][yY]/sub_expr_gram_/g' -e '/<stdio.h>/d' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/sub_expr_gram_/g' -e '/<stdio.h>/d' -e \
 		'/<stdlib.h>/d' -e '/<stddef.h>/d' y.tab.c > \
 		libaegis/sub/expr_gram.yacc.cc
-	sed -e 's/[yY][yY]/sub_expr_gram_/g' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/sub_expr_gram_/g' -e \
 		's/Y_TAB_H/libaegis_sub_expr_gram_YACC_H/g' y.tab.h > \
 		libaegis/sub/expr_gram.yacc.h
 	test -f y.output && mv y.output libaegis/sub/expr_gram.output || true
@@ -33887,10 +33887,10 @@ libaegis/sub/plural_forms.$(OBJEXT): common/ac/assert.h common/ac/libintl.h \
 libaegis/sub/plural_gram.yacc.cc libaegis/sub/plural_gram.yacc.h: \
 		libaegis/sub/plural_gram.y
 	$(YACC) -d $(YFLAGS) libaegis/sub/plural_gram.y
-	sed -e 's/[yY][yY]/sub_plural_gram_/g' -e '/<stdio.h>/d' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/sub_plural_gram_/g' -e '/<stdio.h>/d' -e \
 		'/<stdlib.h>/d' -e '/<stddef.h>/d' y.tab.c > \
 		libaegis/sub/plural_gram.yacc.cc
-	sed -e 's/[yY][yY]/sub_plural_gram_/g' -e \
+	sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/sub_plural_gram_/g' -e \
 		's/Y_TAB_H/libaegis_sub_plural_gram_YACC_H/g' y.tab.h > \
 		libaegis/sub/plural_gram.yacc.h
 	test -f y.output && mv y.output libaegis/sub/plural_gram.output || true

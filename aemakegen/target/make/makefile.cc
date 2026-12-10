@@ -1455,9 +1455,11 @@ target_make_makefile::process_item_yacc(const nstring &fn)
         rhs.push_back(fn);
         nstring_list body;
         body.push_back("$(YACC) -d $(YFLAGS) " + fn);
+        // Bison emits YYerror as a token and yyerror as a function.
+        // Keep their names distinct before replacing both prefixes.
         body.push_back
         (
-            "sed -e 's/[yY][yY]/" + yy + "_/g' "
+            "sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/" + yy + "_/g' "
                 "-e '/<stdio.h>/d' "
                 "-e '/<stdlib.h>/d' "
                 "-e '/<stddef.h>/d' "
@@ -1466,7 +1468,7 @@ target_make_makefile::process_item_yacc(const nstring &fn)
         nstring YY = fn.trim_extension().identifier();
         body.push_back
         (
-            "sed -e 's/[yY][yY]/" + yy + "_/g' "
+            "sed -e 's/YYerror/YYerror_token/g' -e 's/[yY][yY]/" + yy + "_/g' "
                 "-e 's/Y_TAB_H/" + YY + "_YACC_H/g' "
                 "y.tab.h > " + oh
         );
